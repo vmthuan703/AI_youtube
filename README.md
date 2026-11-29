@@ -14,66 +14,66 @@
 <!-- DAILY:START -->
 ## Báo cáo hôm nay
 
-_Cập nhật tự động 2026-11-28. Số liệu từ YouTube Data API, đối chiếu bằng tay trước khi quyết định._
+_Cập nhật tự động 2026-11-29. Số liệu từ YouTube Data API, đối chiếu bằng tay trước khi quyết định._
 
-### Tóm tắt thu thập 2026-11-28
+### Tóm tắt thu thập 2026-11-29
 
 - Quota đã dùng: 2194 / ngân sách 6000 đơn vị
-- Kênh theo dõi: 60 · video đã chụp: 2131
+- Kênh theo dõi: 60 · video đã chụp: 2166
 
 #### What-If Fiction × Mỹ
 
 - Truy vấn đã chạy: 20 · bỏ qua: 0 · lỗi: 0
 - Kênh mới thêm vào theo dõi: không
 - Kênh bỏ khỏi theo dõi vì lệch ngách: không
-- Bảng chấm nhanh (chỉ dữ liệu hôm nay): **CẦN THEO DÕI** · tuổi trung vị top 5: 58.1 tháng · video ≥ 100k: 451
+- Bảng chấm nhanh (chỉ dữ liệu hôm nay): **CẦN THEO DÕI** · tuổi trung vị top 5: 58.1 tháng · video ≥ 100k: 461
 
 | Kênh mới thắng | Tuổi (ngày) | Sub | Video to nhất |
 |---|---|---|---|
-| Born in Lore | 31 | 56.700 | 5.387.560 |
-| ConChaser | 35 | 35.900 | 3.284.335 |
-| Minute Zero | 49 | 24.100 | 2.482.483 |
-| IfYou Films | 34 | 9.120 | 2.407.604 |
-|  Jeremy Bearimy | 48 | 68.100 | 2.056.643 |
-| The Hidden Why | 50 | 4.620 | 2.029.676 |
-| DOOMPERK | 39 | 26.200 | 1.758.317 |
-| OminiAM | 53 | 8.620 | 1.722.543 |
-| Araragi | 140 | 26.300 | 1.665.979 |
-| Miko | 42 | 19.900 | 1.653.305 |
+| Born in Lore | 32 | 59.000 | 5.639.641 |
+| ConChaser | 36 | 36.400 | 3.335.665 |
+| Minute Zero | 50 | 24.100 | 2.489.324 |
+| IfYou Films | 35 | 9.310 | 2.459.219 |
+|  Jeremy Bearimy | 49 | 68.400 | 2.059.462 |
+| The Hidden Why | 51 | 4.780 | 2.050.234 |
+| DOOMPERK | 40 | 26.500 | 1.790.875 |
+| OminiAM | 54 | 8.630 | 1.729.778 |
+| Araragi | 141 | 26.400 | 1.674.650 |
+| Miko | 43 | 20.200 | 1.668.170 |
 
-Xem thêm: [dữ liệu ngày 2026-11-28](https://github.com/vmthuan703/AI_youtube/blob/research/reports/data/2026-11-28/TOM_TAT.md)
+Xem thêm: [dữ liệu ngày 2026-11-29](https://github.com/vmthuan703/AI_youtube/blob/research/reports/data/2026-11-29/TOM_TAT.md)
 
 <!-- DAILY:END -->
 
 <!-- WEEKLY:START -->
 ## Báo cáo tuần mới nhất
 
-_Báo cáo 2026-W47 · nguồn `SO_LIEU.md`. Chỉ trích phần đầu, bản đầy đủ ở link bên dưới._
+_Báo cáo 2026-W48 · nguồn `SO_LIEU.md`. Chỉ trích phần đầu, bản đầy đủ ở link bên dưới._
 
 #### Bảng chấm ô
 
 | Điều kiện | Ngưỡng | Số đo | Kết quả |
 |---|---|---|---|
-| Có kênh ≤ 3 tháng đã có video ≥ 100k | có |  Jeremy Bearimy, Any Minute Now, Born in Lore, ConChaser, DOOMPERK (+56 kênh) | đạt |
-| Tuổi trung vị 5 kênh có video to nhất | ≤ 12 tháng | 57.9 tháng (ngày tạo kênh, video cũ nhất) | không |
-| view/sub trung vị (5 kênh đó) | ≥ 10× | 74.3 | đạt |
-| Số video dài ≥ 100k | ≥ 8 (cần, không đủ) | 438 | đạt |
-| View trung vị của video ≥ 100k | 150k–600k | 288.548 | đạt |
+| Có kênh ≤ 3 tháng đã có video ≥ 100k | có |  Jeremy Bearimy, Any Minute Now, Born in Lore, ConChaser, CurioMunduu (+67 kênh) | đạt |
+| Tuổi trung vị 5 kênh có video to nhất | ≤ 12 tháng | 58.1 tháng (ngày tạo kênh, video cũ nhất) | không |
+| view/sub trung vị (5 kênh đó) | ≥ 10× | 73.7 | đạt |
+| Số video dài ≥ 100k | ≥ 8 (cần, không đủ) | 497 | đạt |
+| View trung vị của video ≥ 100k | 150k–600k | 303.835 | đạt |
 | Kênh đúng ngách (top 5, tự động theo tiêu đề) | ≥ 80% | 2/2 kênh có đủ tiêu đề | — |
 
 5 kênh có video to nhất (dùng cho 3 dòng tuổi, view/sub, đúng ngách; **cần đọc tay xác minh đúng ngách**, kênh sai thì thêm vào `exclude_channels` trong config):
 
 | Kênh | Tuổi (ngày) | Sub | Video to nhất | Tỉ lệ tiêu đề khớp |
 |---|---|---|---|---|
-| Papa Joel | 2.743 | 3.040.000 | 5.619.018 | chưa theo dõi |
-| Ifverse | 1.760 | 64.000 | 4.753.656 | chưa theo dõi |
-| Born in Lore | 25 | 37.300 | 3.367.483 | 100% |
-| ConChaser | 29 | 33.200 | 2.946.209 | 97% |
-| Joe Bartolozzi | 2.364 | 6.300.000 | 2.520.758 | chưa theo dõi |
+| Papa Joel | 2.750 | 3.080.000 | 7.370.063 | chưa theo dõi |
+| Born in Lore | 32 | 59.000 | 5.639.641 | 80% |
+| Ifverse | 1.767 | 64.700 | 4.768.887 | chưa theo dõi |
+| ConChaser | 36 | 36.400 | 3.335.665 | 79% |
+| Joe Bartolozzi | 2.371 | 6.360.000 | 2.559.138 | chưa theo dõi |
 
 **Kết luận số: CẦN THEO DÕI.** Tuổi kênh dự báo mạnh nhất. View trung vị càng cao thì cửa càng đóng.
 
-Xem thêm: [báo cáo đầy đủ 2026-W47](https://github.com/vmthuan703/AI_youtube/blob/research/reports/reports/2026-W47/SO_LIEU.md) · [mọi báo cáo tuần](https://github.com/vmthuan703/AI_youtube/blob/research/reports/reports/INDEX.md)
+Xem thêm: [báo cáo đầy đủ 2026-W48](https://github.com/vmthuan703/AI_youtube/blob/research/reports/reports/2026-W48/SO_LIEU.md) · [mọi báo cáo tuần](https://github.com/vmthuan703/AI_youtube/blob/research/reports/reports/INDEX.md)
 
 <!-- WEEKLY:END -->
 

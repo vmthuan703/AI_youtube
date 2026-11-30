@@ -1,0 +1,51 @@
+{
+ "about": "3.0 idea -> visual metaphor recipes (T.meta.*). Pick the most literal one first.",
+ "recipes": {
+  "time passing": [
+   "hourglass .set(k)",
+   "clock .set(hours)",
+   "calendar .set(day)",
+   "timeline .set(k)"
+  ],
+  "chance / odds / luck": [
+   "dice .set(t, {face})",
+   "barChart of the odds"
+  ],
+  "fair or unfair / a choice": [
+   "scale .set(-1..1)"
+  ],
+  "energy / health / tired": [
+   "battery .set(k)",
+   "heart .set(t, bpm)"
+  ],
+  "money / rich / cost": [
+   "moneyStack .set(k)",
+   "arrow .set(k)",
+   "bigNumber('$1,000,000')"
+  ],
+  "growth / decline": [
+   "arrow .set(+-k)",
+   "barChart .set(k)"
+  ],
+  "an idea / realising": [
+   "lightbulb .set(k)",
+   "dollyZoom on the face"
+  ],
+  "unknown / mystery": [
+   "question()",
+   "dutchPush"
+  ],
+  "the whole world / everyone": [
+   "globe .set(t)"
+  ],
+  "how big / how small": [
+   "sizeLine([{h, label}...])"
+  ],
+  "a huge number": [
+   "bigNumber(text) + crashZoom"
+  ],
+  "love / fear (heartbeat)": [
+   "heart .set(t, rising bpm)"
+  ]
+ }
+}

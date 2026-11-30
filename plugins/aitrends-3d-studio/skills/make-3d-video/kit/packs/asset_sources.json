@@ -1,0 +1,61 @@
+{
+ "about": "3.0 outside assets. Licences as published by each source (check again before use). Put models in refs/assets/<pack>/ and mocap in refs/mocap/.",
+ "sources": [
+  {
+   "name": "Kenney",
+   "url": "https://kenney.nl/assets",
+   "licence": "CC0 1.0",
+   "use": true,
+   "what": "low-poly packs: city, nature, space, castle, cars, furniture"
+  },
+  {
+   "name": "Quaternius",
+   "url": "https://quaternius.com",
+   "licence": "CC0 1.0",
+   "use": true,
+   "what": "animated animals, monsters, mechs, nature (glTF)"
+  },
+  {
+   "name": "KayKit (Kay Lousberg)",
+   "url": "https://kaylousberg.itch.io",
+   "licence": "CC0 1.0",
+   "use": true,
+   "what": "dungeon, city builder, halloween, space base"
+  },
+  {
+   "name": "Poly Haven",
+   "url": "https://polyhaven.com",
+   "licence": "CC0 1.0",
+   "use": true,
+   "what": "HDRI skies, textures, some models"
+  },
+  {
+   "name": "CMU Graphics Lab Motion Capture",
+   "url": "http://mocap.cs.cmu.edu",
+   "licence": "free to use (credit appreciated)",
+   "use": true,
+   "what": "2600+ takes: walks, runs, falls, jumps, climbs, fights (BVH conversions)"
+  },
+  {
+   "name": "100STYLE",
+   "url": "https://www.ianxmason.com/100style/",
+   "licence": "CC BY 4.0 (credit in the description)",
+   "use": true,
+   "what": "locomotion in 100 styles (BVH)"
+  },
+  {
+   "name": "Ubisoft LAFAN1",
+   "url": "https://github.com/ubisoft/ubisoft-laforge-animation-dataset",
+   "licence": "CC BY-NC-ND 4.0",
+   "use": false,
+   "what": "parkour, falls, fights - non-commercial, not for a monetised channel"
+  },
+  {
+   "name": "Bandai Namco Research motion dataset",
+   "url": "https://github.com/BandaiNamcoResearchInc/Bandai-Namco-Research-Motiondataset",
+   "licence": "CC BY-NC 4.0",
+   "use": false,
+   "what": "stylised actions - non-commercial, not for a monetised channel"
+  }
+ ]
+}

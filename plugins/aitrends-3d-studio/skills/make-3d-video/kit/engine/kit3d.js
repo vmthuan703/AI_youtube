@@ -340,3 +340,12 @@ export { rng, key, smoothKey, ease, clamp, lerp, noise };
 export * as cine from './cine20.js';   // 2.0 film picture: T.cine.stage(T, { look })
 export * as usa from './usa20.js';     // 2.0 American sets with depth: T.usa.mapleStreet(st, { season })
 export * as wx from './weather20.js';  // 2.0 weather: T.wx.leaves / rain / snow / motes
+// 3.0: complex actions, film cameras, people for any topic, topic sets, visual metaphors, baked physics, mocap, outside models
+export * as act3 from './act30.js';      // T.act3.fall / push / wallClimb / kongVault / crawl / ladder ... (see act30.js)
+export * as cam3 from './camera30.js';   // T.cam3.shot(camera, t, name, o) — old + new framings; shake, autoCam, flare
+export * as ppl from './people30.js';    // T.ppl.age / build / creature / costume / zombify
+export * as topic from './topics30.js';  // T.topic.desert(st) ... 23 topic sets; TOPIC_LOOK
+export * as meta from './metaphor30.js'; // T.meta.hourglass() ... visual metaphors with .set(k)
+export * as phys from './phys30.js';     // await T.phys.ready(); T.phys.bake / debris (Rapier, baked in init)
+export * as mocap from './mocap30.js';   // await T.mocap.load(url); T.mocap.apply(ch, clip, t, o)
+export * as assets from './assets30.js'; // await T.assets.load(name, url); T.assets.place(name, { height, palette })

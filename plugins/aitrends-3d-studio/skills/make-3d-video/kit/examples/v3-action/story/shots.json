@@ -1,0 +1,314 @@
+{
+ "title": "v3-action",
+ "duration": 97.0,
+ "shots": [
+  {
+   "id": "push",
+   "start": 0,
+   "end": 3.6,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "drag",
+   "start": 3.6,
+   "end": 7.0,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "piggy",
+   "start": 7.0,
+   "end": 10.4,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "slip",
+   "start": 10.4,
+   "end": 13.4,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "fallside",
+   "start": 13.4,
+   "end": 17.4,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "stumble",
+   "start": 17.4,
+   "end": 20.4,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "speedvault",
+   "start": 20.4,
+   "end": 23.4,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "kongvault",
+   "start": 23.4,
+   "end": 26.4,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "wallclimb",
+   "start": 26.4,
+   "end": 30.8,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "jumproll",
+   "start": 30.8,
+   "end": 33.8,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "slide",
+   "start": 33.8,
+   "end": 36.6,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "crawl",
+   "start": 36.6,
+   "end": 39.6,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "ladder",
+   "start": 39.6,
+   "end": 43.0,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "heavy",
+   "start": 43.0,
+   "end": 46.6,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "fight",
+   "start": 46.6,
+   "end": 49.8,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "ages",
+   "start": 49.8,
+   "end": 52.8,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "costumes",
+   "start": 52.8,
+   "end": 55.8,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "creatures",
+   "start": 55.8,
+   "end": 58.8,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "meta",
+   "start": 58.8,
+   "end": 62.8,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "physics",
+   "start": 62.8,
+   "end": 66.4,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "mocap",
+   "start": 66.4,
+   "end": 69.4,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_desert",
+   "start": 69.4,
+   "end": 70.6,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_jungle",
+   "start": 70.6,
+   "end": 71.8,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_cave",
+   "start": 71.8,
+   "end": 73.0,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_volcano",
+   "start": 73.0,
+   "end": 74.2,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_arctic",
+   "start": 74.2,
+   "end": 75.4,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_canyon",
+   "start": 75.4,
+   "end": 76.6,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_egyptTemple",
+   "start": 76.6,
+   "end": 77.8,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_castleHall",
+   "start": 77.8,
+   "end": 79.0,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_medievalVillage",
+   "start": 79.0,
+   "end": 80.2,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_wildWest",
+   "start": 80.2,
+   "end": 81.4,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_romanForum",
+   "start": 81.4,
+   "end": 82.6,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_trench",
+   "start": 82.6,
+   "end": 83.8,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_office",
+   "start": 83.8,
+   "end": 85.0,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_courtroom",
+   "start": 85.0,
+   "end": 86.2,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_airplaneCabin",
+   "start": 86.2,
+   "end": 87.4,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_carInterior",
+   "start": 87.4,
+   "end": 88.6,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_subwayCar",
+   "start": 88.6,
+   "end": 89.8,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_prisonCell",
+   "start": 89.8,
+   "end": 91.0,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_operatingRoom",
+   "start": 91.0,
+   "end": 92.2,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_spaceStation",
+   "start": 92.2,
+   "end": 93.4,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_bloodVessel",
+   "start": 93.4,
+   "end": 94.6,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_hauntedHouse",
+   "start": 94.6,
+   "end": 95.8,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "set_ruinedCity",
+   "start": 95.8,
+   "end": 97.0,
+   "line": "",
+   "camera": "manual"
+  }
+ ]
+}

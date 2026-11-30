@@ -1,0 +1,17 @@
+{
+ "title": "3.0 demo: actions, cameras, people, topic sets, metaphors, physics, mocap",
+ "aspect": "16:9",
+ "resolution": "1080p",
+ "fps": 30,
+ "quality": "high",
+ "style": "cine",
+ "palette": null,
+ "voiceover": null,
+ "duration": 97.0,
+ "captions": false,
+ "bars": "cine",
+ "fadeIn": 0.2,
+ "fadeOut": 0.3,
+ "speechBubbles": false,
+ "handheld": 0.15
+}

@@ -16,7 +16,7 @@ Work inside the studio folder the brief names; `P` below is `projects/<slug>`.
 4. `P/story/slices/<bid>.json`: your shots' full entries and `neighbours_auto` (the template shots around yours: match their
    place, spots, faces and screen direction).
 Nothing else up front. Only when a call you need is missing from the cheat sheet: grep (never read whole) the plugin's
-`references/engine-api/*.md` or the studio's `examples/INDEX.md` and read only the matching lines. Never read engine source,
+`references/engine-api/*.md` or the studio's `examples/INDEX.md` and read only the matching lines. For falls, pushes, parkour, creatures, costumes, topic sets, metaphors, physics or film camera moves read `references/engine-3.0.md`. Never read engine source,
 other shot files, `_places.js` / `_kit.js` bodies or example folders. Run several greps or reads in ONE turn when you can.
 
 ## Build

@@ -420,7 +420,7 @@ def verify_catalog(cat, quiet=False):
                 bad.append(f"duplicate id {e['id']}")
             ids.add(e["id"])
             call = e.get("call") or (f"T.W.{e['id']}" if kind in ("sets", "props") else "")
-            for name in re.findall(r"T\.(?:W\.|act\.|FX3\.)?(\w+)", call):
+            for name in re.findall(r"T\.(?:W\.|act\.|act3\.|cam3\.|ppl\.|topic\.|meta\.|phys\.|FX3\.)?(\w+)", call):
                 if name not in exports:
                     bad.append(f"{kind}/{e['id']}: {name} is not exported by the engine")
             for p in re.findall(r"'(\w+)'", call) if call.startswith("pose") else []:

@@ -37,7 +37,7 @@ for (const e of CAT.sets) {
     init(T) {
       const so = d.stage?.time ? { ...T.W.schoolTime(d.stage.time) } : { mood: d.stage?.mood || 'day' };
       const st = T.stage({ ...so, fov: cam[2], fog: so.fog || [30, 220] });
-      const fn = (e.call || '').replace(/^T\.W\./, ''); const set = T.W[fn](st, { ...(e.opts || {}), ...(d.opts || {}) });
+      const path = (e.call || '').replace(/^T\./, '').split('.'), fn = path.length > 1 ? path.reduce((o, k) => o[k], T) : T.W[path[0]]; const set = fn(st, { ...(e.opts || {}), ...(d.opts || {}) });   // 3.0: T.topic.* sets too
       if (d.extra === 'planet') T.W.planet(st, { r: 2.2, pos: [0, 1.2, -2] });
       let hero = null; if (cam[3] && d.hero !== false) hero = st.add(T.character(HERO).place(cam[3][0], set?.heightAt ? set.heightAt(cam[3][0], cam[3][1]) : 0, cam[3][1], -0.3));
       return { st, set, hero };

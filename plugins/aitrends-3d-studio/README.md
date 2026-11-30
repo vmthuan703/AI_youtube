@@ -4,6 +4,12 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật người que 3D đầu tròn to, hero áo phao chanh tóc bạch kim anime, bối cảnh đơn giản mà điện ảnh, ánh sáng hoàng hôn phấn,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## Mới trong 3.2.0 — video tiếng Việt
+- **Giọng tiếng Việt `tools/tts_vieneu.py`:** VieNeu-TTS v3 Turbo (Apache-2.0, chạy CPU nên GPU rảnh để render), nhân bản giọng kể của kênh (`channel/voices/narrator_vi_ref.wav`), nhân vật khác dùng 25 giọng có sẵn (`preset:Ngọc Linh`…). Cùng đầu ra như Chatterbox (words.json, lines.json…), Whisper tiếng Việt kiểm tra từng đoạn, tự đọc số/%/đô la/"10x"/IQ bằng tiếng Việt.
+- **Project `lang: vi`:** `new_project.py --lang vi`, `pipeline.py voice|project --lang vi` (hoặc `brand.json` "lang": "vi").
+- **Chữ có dấu:** engine nạp bộ chữ latin-ext + vietnamese cho mọi font; Fredoka không có dấu tiếng Việt nên ở project `vi` được thay bằng Nunito. Nút và màn hình cuối thành "ĐĂNG KÝ", "XEM THÊM NẾU NHƯ".
+- Đánh giá giọng (01/12/2026): VieNeu nhân bản giọng kênh sai 2,7% từ (Whisper), Edge 9,6%; ZaloPay F5 không ra tiếng; v-tts, Viterbox, viXTTS không cho dùng thương mại.
+
 ## Mới trong 3.1.0 — gọi /make-3d-video tốn ít token hơn, bỏ thumbnail
 - **SKILL.md thành bộ chỉ đường** (~5 KB thay vì ~22 KB): chỉ còn luật vàng, luật token và bảng giai đoạn. Chi tiết từng giai đoạn nằm trong `references/stages/` (a-script, a-voice-story, b-shots, c-deliver), chỉ đọc khi tới giai đoạn đó; `/make-3d-video tiếp <slug>` đọc STATE.md rồi đúng một file.
 - **Bộ điều phối `tools/pipeline.py`:** `check`, `match`, `voice`, `project`, `qc`, `final` — mỗi giai đoạn máy móc là một lệnh, tự chạy lại một lần khi lỗi, ghi log và STATE.md, in một dòng `RESULT`.

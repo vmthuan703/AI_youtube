@@ -53,3 +53,4 @@ index when no script is newer) and get back only the passing script's path, its 
    The user can ask for the old checkpoint (`set_match.py --ask`); then send the report lines and `STILL` files and ask per ❌.
 4. `render.mjs` refuses sheets and renders while a shots.json `set` is unknown or a character is outside the roster and
    `roles_new.js` (`--force` overrides).
+- **Vietnamese script (3.2):** `script_check.py` / `retention.py` score English only; answer the Story logic questions by reading, write titles as "Nếu Bạn…" / "Sẽ Ra Sao Nếu Bạn…" (≤ 60 characters, a number or a second person, ends with "?"), see `reports/2026-12-01_thi_truong_viet/BAO_CAO.md` in the repo.

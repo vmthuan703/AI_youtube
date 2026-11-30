@@ -18,6 +18,15 @@
       "MOM": "af_sarah",
       "COACH": "am_fenrir",
       "SHADY": "am_echo"
+    },
+    "vi": {
+      "engine": "vieneu",
+      "ref": "channel/voices/narrator_vi_ref.wav",
+      "targetWpm": [
+        190,
+        240
+      ],
+      "_note": "3.2 Vietnamese videos: VieNeu-TTS clone of the channel narrator (picked 2026-12-01)"
     }
   },
   "style": "cine",
@@ -42,5 +51,6 @@
   "cleanup": {
     "enabled": true,
     "folder": "_xoa_duoc"
-  }
+  },
+  "lang": "en"
 }

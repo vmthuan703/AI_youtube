@@ -2,6 +2,8 @@
 // 16:9 stage = 1920x1080, 9:16 stage = 1080x1920. The player scales to output pixels.
 import { STYLES, BASE_MOODS, PALETTES } from './styles.js';
 
+// 3.2: L(en, vi) picks the on-screen word for the project's language (config.json "lang")
+export const L = (en, vi) => (E.cfg && E.cfg.lang === 'vi' ? vi : en);
 export const E = { W: 1920, H: 1080, PX: 1, fps: 24, vertical: false, style: null, styleId: 'pearl', palette: null, curMood: null, cfg: {}, words: [], lines: [], shots: [] };
 export const V = (h, v) => (E.vertical ? v : h);           // pick a value by aspect: V(landscape, vertical)
 

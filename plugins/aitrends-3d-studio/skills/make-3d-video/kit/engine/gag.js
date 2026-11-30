@@ -2,7 +2,7 @@
 // winks and leaves. No narration. It runs across cuts, so it lives outside the shots, with its own small transparent 3D canvas.
 //   config.json: "subscribeGag": { "enabled": true, "at": 90, "dur": 5, "label": "SUBSCRIBE", "done": "SUBSCRIBED" }
 // The outfit comes from channel/cast.js (HERO). audio/mix.py adds the pop and click cues from the same settings.
-import { E, clamp, ease, prog, lerp } from './core.js';
+import { E, L, clamp, ease, prog, lerp } from './core.js';
 import { pill, pillWidth } from './ui2d.js';
 
 let G = null, three = null, make = null, cfg = null, outfit = null;
@@ -46,7 +46,7 @@ export function drawGag(mg, t) {
   const hx = px + ((hand.x + 1) / 2) * LW, hy = py + ((1 - hand.y) / 2) * LH;
   // the button sits in the hand, under the hero's fingers
   mg.save(); mg.setTransform(E.PX, 0, 0, E.PX, 0, 0);
-  const label = done ? (cfg.done || 'SUBSCRIBED') : (cfg.label || 'SUBSCRIBE');
+  const label = done ? (cfg.done || L('SUBSCRIBED', 'ĐÃ ĐĂNG KÝ')) : (cfg.label || L('SUBSCRIBE', 'ĐĂNG KÝ'));
   const icon = done ? 'check' : null;
   pill(mg, { str: label, x: hx - 24 - pillWidth(mg, label, 38, icon) / 2, y: hy + 6, size: 38, icon, t: lt, start: 0.3, a: clamp(1 - outK * 3), bg: done ? 'rgba(96,92,110,.95)' : '#d81e3f', line: 'rgba(255,255,255,.4)', color: '#ffffff' });
   mg.restore();

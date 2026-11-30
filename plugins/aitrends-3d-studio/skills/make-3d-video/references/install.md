@@ -39,6 +39,13 @@ session, github.com release assets are blocked by the network policy: say which 
 source silently.
 
 ## 4. Check and self-test
+
+**Vietnamese videos (3.2, optional):** `py -3.11 -m venv .venvs\vieneu`, then
+`.venvs\vieneu\Scripts\python -m pip install vieneu faster-whisper scipy num2words soundfile`. VieNeu-TTS v3 Turbo (code and
+weights Apache-2.0) runs on the CPU via ONNX and downloads its model on first use (default Hugging Face cache). Check with
+`.venvs\vieneu\Scripts\python tools/tts_vieneu.py --script <x> --list-voices`. The channel narrator clone reads
+`channel/voices/narrator_vi_ref.wav` (`brand.json` → `voice.vi.ref`).
+
 1. `python tools/doctor.py` until every required line is OK (use `python3` or `py -3` where needed). It also reports
    whether a GPU is available: without one, 3D frames render on the CPU (see render-qc.md for timing).
 2. Self-test: `node render.mjs --project examples/speed-demo --sheet --scale 0.4`. It writes

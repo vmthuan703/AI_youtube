@@ -111,6 +111,8 @@ index when no script is newer) and get back only the passing script's path, its 
   check has LOOK/MISS items; after the user says continue, run it with `--accept-script-check`.
 
 ## Stage 1b: Cast and set match (2.2), once the script is final
+0. (3.0) `python tools/readiness.py --script <file>`: topic packs this script touches, % ready and the sets, costumes, creatures,
+   metaphors, actions, cameras, look, music and palette to use first. Read `references/engine-3.0.md` when it lists anything new.
 1. In the same read as the Story logic answers, write `projects/<slug>/story/needs.json`: `places`, `props`, `actions`, `fx` and
    **`characters`** (every person the script names or shows: `{name, quote, desc, sex, age}`), schema in `set-match.md`.
 2. `python tools/set_match.py --project projects/<slug> --script <file>` and `python tools/cast_match.py --project projects/<slug>`.

@@ -110,6 +110,9 @@ simple characters, real staging, real light.
 - The final grade (lift/gamma/gain, saturation, vignette, grain) comes from the style and applies to every frame.
 
 ## Camera (never static)
+3.0 film moves (`T.cam3.shot`, `references/engine-3.0.md`): dollyZoom for realisations, groundTrack for falls, rail for runs,
+ heroLow for vaults and power, craneUp for reveals, bulletTime for freezes, steadicam to follow into a place, snorricam for panic,
+ dutchPush for unease, fgPass as a natural wipe; add `T.cam3.shake` on every impact. Use at most one showy move per 4 shots.
 Every shot moves: slow push-in, lateral truck, orbit, crane up/down, follow, or handheld shake for action. The player adds a light
 hand-held drift to every 3D shot (`config.handheld` 0.35), so even a locked shot breathes; set `"handheld": 0` on macros and tripod-still comedy beats.
 Moves through several keys flow without stopping (`T.dolly` is one smooth curve). Accents, used on the beat of the words:

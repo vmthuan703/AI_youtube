@@ -1,0 +1,784 @@
+{
+ "about": "3.0 topic packs: keywords -> sets, costumes, creatures, metaphors, actions, cameras, music mood, palette, shot recipes. tools/readiness.py reads it.",
+ "version": "3.0.0",
+ "topics": {
+  "survival_desert": {
+   "kw": [
+    "desert",
+    "sahara",
+    "dehydrat",
+    "sand",
+    "oasis",
+    "sa mạc",
+    "khát"
+   ],
+   "sets": [
+    "desert",
+    "canyon"
+   ],
+   "look": "clearDay",
+   "meta": [
+    "hourglass",
+    "battery",
+    "calendar"
+   ],
+   "acts": [
+    "crawl",
+    "fall",
+    "stumble"
+   ],
+   "cams": [
+    "craneUp",
+    "groundTrack",
+    "topDown"
+   ],
+   "music": "tense",
+   "palette": [
+    "#e0b878",
+    "#c0703a",
+    "#5a8ad8"
+   ],
+   "recipes": [
+    "day count: calendar flips + hero crawls (T.act3.crawl) + topDown on the footprints",
+    "heat: dollyZoom on the face, haze, battery draining"
+   ]
+  },
+  "jungle_survival": {
+   "kw": [
+    "jungle",
+    "rainforest",
+    "amazon",
+    "rừng rậm",
+    "rừng"
+   ],
+   "sets": [
+    "jungle",
+    "cave"
+   ],
+   "look": "fogMorning",
+   "acts": [
+    "crawl",
+    "wallClimb",
+    "slideUnder"
+   ],
+   "cams": [
+    "steadicam",
+    "rail",
+    "fgPass"
+   ],
+   "music": "adventure",
+   "palette": [
+    "#3a5a2a",
+    "#5aa04a",
+    "#e8d070"
+   ],
+   "recipes": [
+    "lost: steadicam behind the hero through the ferns",
+    "danger: rackPush from the leaves to the eyes"
+   ]
+  },
+  "cave_dark": {
+   "kw": [
+    "cave",
+    "underground",
+    "trapped",
+    "hang động",
+    "hầm"
+   ],
+   "sets": [
+    "cave"
+   ],
+   "look": "night",
+   "acts": [
+    "crawl",
+    "ladder"
+   ],
+   "cams": [
+    "steadicam",
+    "dutchPush"
+   ],
+   "music": "dark",
+   "palette": [
+    "#3a3238",
+    "#5ad8ff",
+    "#ffa040"
+   ]
+  },
+  "disaster_volcano": {
+   "kw": [
+    "volcano",
+    "eruption",
+    "lava",
+    "núi lửa",
+    "dung nham"
+   ],
+   "sets": [
+    "volcano",
+    "ruinedCity"
+   ],
+   "look": "dusk",
+   "acts": [
+    "fall",
+    "stumble",
+    "jumpDownRoll"
+   ],
+   "fx": [
+    "fire",
+    "smoke",
+    "T.phys.debris"
+   ],
+   "cams": [
+    "craneUp",
+    "groundTrack",
+    "shake boom"
+   ],
+   "music": "epic",
+   "palette": [
+    "#3a2a2a",
+    "#ff6a1a",
+    "#ffb04a"
+   ]
+  },
+  "arctic": {
+   "kw": [
+    "arctic",
+    "antarctica",
+    "north pole",
+    "frozen",
+    "bắc cực",
+    "băng"
+   ],
+   "sets": [
+    "arctic"
+   ],
+   "look": "snowDay",
+   "acts": [
+    "slip",
+    "crawl"
+   ],
+   "fx": [
+    "T.wx.snow",
+    "breath"
+   ],
+   "cams": [
+    "craneUp",
+    "rail"
+   ],
+   "music": "cold",
+   "palette": [
+    "#eef4fa",
+    "#8ab0d8",
+    "#2a4a6a"
+   ]
+  },
+  "ancient_egypt": {
+   "kw": [
+    "egypt",
+    "pharaoh",
+    "pyramid",
+    "mummy",
+    "ai cập",
+    "kim tự tháp",
+    "xác ướp"
+   ],
+   "sets": [
+    "egyptTemple",
+    "desert"
+   ],
+   "costumes": [
+    "pharaoh"
+   ],
+   "creatures": [
+    "skeleton"
+   ],
+   "cams": [
+    "craneUp",
+    "heroLow"
+   ],
+   "music": "mystery",
+   "palette": [
+    "#e2c086",
+    "#2a5ac0",
+    "#e8c040"
+   ]
+  },
+  "medieval": {
+   "kw": [
+    "medieval",
+    "knight",
+    "castle",
+    "kingdom",
+    "trung cổ",
+    "hiệp sĩ",
+    "lâu đài",
+    "vương quốc"
+   ],
+   "sets": [
+    "castleHall",
+    "medievalVillage"
+   ],
+   "costumes": [
+    "knight",
+    "king",
+    "queen",
+    "wizard"
+   ],
+   "acts": [
+    "push",
+    "kick",
+    "hitReact"
+   ],
+   "cams": [
+    "heroLow",
+    "arc",
+    "craneUp"
+   ],
+   "music": "epic",
+   "palette": [
+    "#8a8078",
+    "#8a1a2a",
+    "#c8a040"
+   ]
+  },
+  "wild_west": {
+   "kw": [
+    "cowboy",
+    "wild west",
+    "sheriff",
+    "outlaw",
+    "miền tây",
+    "cao bồi"
+   ],
+   "sets": [
+    "wildWest",
+    "desert",
+    "canyon"
+   ],
+   "costumes": [
+    "cowboy"
+   ],
+   "acts": [
+    "speedVault",
+    "dodge"
+   ],
+   "cams": [
+    "rail",
+    "whipPan",
+    "heroLow"
+   ],
+   "music": "western",
+   "palette": [
+    "#d8b07a",
+    "#8a5a3a",
+    "#5a8ad8"
+   ]
+  },
+  "ancient_rome": {
+   "kw": [
+    "rome",
+    "roman",
+    "gladiator",
+    "colosseum",
+    "la mã",
+    "đấu sĩ"
+   ],
+   "sets": [
+    "romanForum"
+   ],
+   "costumes": [
+    "roman"
+   ],
+   "acts": [
+    "push",
+    "kick",
+    "fall"
+   ],
+   "cams": [
+    "arc",
+    "bulletTime"
+   ],
+   "music": "epic",
+   "palette": [
+    "#efe8d8",
+    "#c02a2a",
+    "#c8a040"
+   ]
+  },
+  "war_history": {
+   "kw": [
+    "war",
+    "ww1",
+    "ww2",
+    "soldier",
+    "trench",
+    "chiến tranh",
+    "người lính"
+   ],
+   "sets": [
+    "trench",
+    "ruinedCity"
+   ],
+   "costumes": [
+    "soldier"
+   ],
+   "acts": [
+    "crawl",
+    "jumpDownRoll",
+    "drag"
+   ],
+   "fx": [
+    "smoke",
+    "T.phys.debris"
+   ],
+   "cams": [
+    "groundTrack",
+    "steadicam",
+    "shake boom"
+   ],
+   "music": "somber",
+   "palette": [
+    "#5a4a3a",
+    "#5a6a3a",
+    "#a89a70"
+   ]
+  },
+  "office_work": {
+   "kw": [
+    "office",
+    "boss",
+    "job",
+    "coworker",
+    "văn phòng",
+    "sếp",
+    "công việc"
+   ],
+   "sets": [
+    "office"
+   ],
+   "meta": [
+    "clock",
+    "barChart",
+    "moneyStack",
+    "arrow"
+   ],
+   "cams": [
+    "ots",
+    "rackPush",
+    "topDown"
+   ],
+   "music": "light",
+   "palette": [
+    "#d8dce0",
+    "#4a80c0",
+    "#ffb84a"
+   ]
+  },
+  "law_crime": {
+   "kw": [
+    "court",
+    "judge",
+    "trial",
+    "guilty",
+    "jail",
+    "prison",
+    "tòa án",
+    "nhà tù",
+    "phạm tội"
+   ],
+   "sets": [
+    "courtroom",
+    "prisonCell"
+   ],
+   "costumes": [
+    "detective"
+   ],
+   "meta": [
+    "scale"
+   ],
+   "cams": [
+    "dutchPush",
+    "rackPush",
+    "heroLow"
+   ],
+   "music": "tense",
+   "palette": [
+    "#c8a878",
+    "#5a3a24",
+    "#1a3a8a"
+   ]
+  },
+  "travel_plane": {
+   "kw": [
+    "plane",
+    "flight",
+    "airport",
+    "pilot",
+    "máy bay",
+    "chuyến bay"
+   ],
+   "sets": [
+    "airplaneCabin"
+   ],
+   "acts": [
+    "stumble",
+    "fall"
+   ],
+   "cams": [
+    "snorricam",
+    "dutchPush",
+    "shake rumble"
+   ],
+   "music": "tense",
+   "palette": [
+    "#eceae4",
+    "#2a3a6a",
+    "#bfe0ff"
+   ]
+  },
+  "car_road": {
+   "kw": [
+    "car",
+    "drive",
+    "road trip",
+    "crash",
+    "xe hơi",
+    "lái xe",
+    "tai nạn"
+   ],
+   "sets": [
+    "carInterior",
+    "mapleStreet"
+   ],
+   "cams": [
+    "ots",
+    "snorricam",
+    "shake impact"
+   ],
+   "music": "drive",
+   "palette": [
+    "#2a2e36",
+    "#bfe0ff",
+    "#ffb84a"
+   ]
+  },
+  "city_subway": {
+   "kw": [
+    "subway",
+    "metro",
+    "commute",
+    "tàu điện"
+   ],
+   "sets": [
+    "subwayCar",
+    "trainStation"
+   ],
+   "acts": [
+    "stumble",
+    "push"
+   ],
+   "cams": [
+    "rail",
+    "steadicam"
+   ],
+   "music": "urban",
+   "palette": [
+    "#c8ccd4",
+    "#3a7ac0",
+    "#c03a5a"
+   ]
+  },
+  "hospital_surgery": {
+   "kw": [
+    "surgery",
+    "operation",
+    "hospital",
+    "phẫu thuật",
+    "bệnh viện"
+   ],
+   "sets": [
+    "operatingRoom",
+    "hospitalHall"
+   ],
+   "costumes": [
+    "surgeon"
+   ],
+   "meta": [
+    "heart",
+    "battery"
+   ],
+   "cams": [
+    "topDown",
+    "rackPush"
+   ],
+   "music": "tense",
+   "palette": [
+    "#bfe0d8",
+    "#4aa8a0",
+    "#ff3a5a"
+   ]
+  },
+  "inside_body": {
+   "kw": [
+    "blood",
+    "cell",
+    "virus",
+    "immune",
+    "inside your body",
+    "máu",
+    "tế bào",
+    "trong cơ thể"
+   ],
+   "sets": [
+    "bloodVessel"
+   ],
+   "meta": [
+    "heart",
+    "barChart"
+   ],
+   "cams": [
+    "flyThrough",
+    "fgPass"
+   ],
+   "music": "wonder",
+   "palette": [
+    "#a8283a",
+    "#e03a4a",
+    "#f0eef4"
+   ]
+  },
+  "space": {
+   "kw": [
+    "space",
+    "astronaut",
+    "mars",
+    "moon",
+    "space station",
+    "alien",
+    "vũ trụ",
+    "phi hành gia",
+    "sao hỏa",
+    "người ngoài hành tinh"
+   ],
+   "sets": [
+    "spaceStation",
+    "space"
+   ],
+   "costumes": [
+    "astronaut"
+   ],
+   "creatures": [
+    "alien",
+    "robot"
+   ],
+   "meta": [
+    "globe"
+   ],
+   "cams": [
+    "flyThrough",
+    "orbit360",
+    "snorricam"
+   ],
+   "music": "wonder",
+   "palette": [
+    "#d8dce4",
+    "#2ad8ff",
+    "#ff9a2a"
+   ]
+  },
+  "horror_ghost": {
+   "kw": [
+    "ghost",
+    "haunted",
+    "zombie",
+    "monster",
+    "curse",
+    "con ma",
+    "ma ám",
+    "xác sống",
+    "quái vật"
+   ],
+   "sets": [
+    "hauntedHouse",
+    "ruinedCity",
+    "cave"
+   ],
+   "creatures": [
+    "ghost",
+    "zombie",
+    "skeleton",
+    "monster"
+   ],
+   "acts": [
+    "crawl",
+    "fall",
+    "dodge"
+   ],
+   "cams": [
+    "dutchPush",
+    "dollyZoom",
+    "steadicam"
+   ],
+   "music": "horror",
+   "palette": [
+    "#4a3a4a",
+    "#ffa04a",
+    "#2a4a6a"
+   ]
+  },
+  "apocalypse": {
+   "kw": [
+    "apocalypse",
+    "end of the world",
+    "last person",
+    "tận thế",
+    "người cuối cùng"
+   ],
+   "sets": [
+    "ruinedCity",
+    "desert"
+   ],
+   "creatures": [
+    "zombie"
+   ],
+   "acts": [
+    "speedVault",
+    "wallClimb",
+    "drag",
+    "piggyback"
+   ],
+   "fx": [
+    "T.phys.debris",
+    "smoke"
+   ],
+   "cams": [
+    "craneUp",
+    "rail",
+    "heroLow"
+   ],
+   "music": "somber",
+   "palette": [
+    "#6a6460",
+    "#c0703a",
+    "#5a8ad8"
+   ]
+  },
+  "time_money_chance": {
+   "kw": [
+    "chance",
+    "odds",
+    "probability",
+    "rich",
+    "million",
+    "billion",
+    "years",
+    "xác suất",
+    "tỷ phú",
+    "triệu",
+    "thời gian"
+   ],
+   "sets": [
+    "explainer",
+    "office"
+   ],
+   "meta": [
+    "dice",
+    "hourglass",
+    "clock",
+    "moneyStack",
+    "barChart",
+    "arrow",
+    "calendar",
+    "timeline"
+   ],
+   "cams": [
+    "fgPass",
+    "topDown",
+    "pushIn"
+   ],
+   "music": "light",
+   "palette": [
+    "#ffd84a",
+    "#5aa8ff",
+    "#ff5a7a"
+   ]
+  },
+  "fantasy_magic": {
+   "kw": [
+    "magic",
+    "wizard",
+    "dragon",
+    "spell",
+    "phép thuật",
+    "pháp sư",
+    "con rồng"
+   ],
+   "sets": [
+    "castleHall",
+    "cave",
+    "medievalVillage"
+   ],
+   "costumes": [
+    "wizard",
+    "king",
+    "knight"
+   ],
+   "creatures": [
+    "monster"
+   ],
+   "fx": [
+    "glowLight",
+    "sparks"
+   ],
+   "cams": [
+    "orbit360",
+    "craneUp",
+    "heroLow"
+   ],
+   "music": "fantasy",
+   "palette": [
+    "#3a2a8a",
+    "#ffe68a",
+    "#c02a3a"
+   ]
+  },
+  "superhero_power": {
+   "kw": [
+    "superpower",
+    "superhero",
+    "powers",
+    "strongest",
+    "siêu năng lực",
+    "siêu anh hùng",
+    "mạnh nhất"
+   ],
+   "sets": [
+    "mainStreet",
+    "ruinedCity",
+    "rooftop"
+   ],
+   "costumes": [
+    "superhero",
+    "ninja"
+   ],
+   "acts": [
+    "kongVault",
+    "wallClimb",
+    "jumpDownRoll",
+    "push",
+    "kick"
+   ],
+   "cams": [
+    "bulletTime",
+    "heroLow",
+    "rail",
+    "shake boom"
+   ],
+   "music": "epic",
+   "palette": [
+    "#c02a3a",
+    "#2a5ac0",
+    "#ffd84a"
+   ]
+  }
+ }
+}

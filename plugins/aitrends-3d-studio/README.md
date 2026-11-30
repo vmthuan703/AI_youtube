@@ -4,6 +4,17 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật người que 3D đầu tròn to, hero áo phao chanh tóc bạch kim anime, bối cảnh đơn giản mà điện ảnh, ánh sáng hoàng hôn phấn,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## Mới trong 3.0.0 — chuyển động phức tạp, góc máy điện ảnh, sẵn sàng cho nhiều chủ đề
+- **Khung xương mới:** lưng trên cong được (`chest2`), xương đòn (`clavL/R`), tuỳ chỉnh tỉ lệ cơ thể (`body`, `girth`) — mặt và trang phục giữ nguyên.
+- **Chuyển động phức tạp `T.act3`:** ngã 4 hướng + đứng dậy, trượt chân, vấp, đẩy/xô ngã, kéo lê, cõng, speed vault, kong vault, trèo qua tường, nhảy xuống lộn người, trượt dưới rào, bò, leo thang, đẩy vật nặng, né, trúng đòn, đá.
+- **17 góc máy mới `T.cam3`:** dolly zoom, arc, orbit 360, bullet time, rail, crane up, top-down, ground track, steadicam, snorricam, hero low, fly-through, whip pan, foreground wipe, overhead, dutch push, rack push; rung camera theo va chạm; tự chọn góc (`"camera": "auto"`); flare anamorphic.
+- **Nhân vật cho mọi chủ đề `T.ppl`:** 5 độ tuổi, 5 vóc dáng, 16 bộ trang phục (hiệp sĩ, phi hành gia, cao bồi, pharaoh, lính, pháp sư…), 6 sinh vật (robot, người ngoài hành tinh, zombie, ma, bộ xương, quái vật) — luôn dựng từ roster.
+- **23 bối cảnh chủ đề `T.topic`:** sa mạc, rừng rậm, hang động, núi lửa, bắc cực, hẻm núi, Ai Cập, lâu đài, làng trung cổ, miền Tây, La Mã, chiến hào, văn phòng, tòa án, máy bay, xe hơi, tàu điện ngầm, nhà tù, phòng mổ, trạm vũ trụ, mạch máu, nhà ma, thành phố đổ nát.
+- **16 ẩn dụ hình ảnh `T.meta`** (đồng hồ cát, xúc xắc, cân, pin, biểu đồ, quả địa cầu, tim đập…) + `packs/metaphors.json`.
+- **Thư viện mới:** Rapier (vật lý nướng sẵn: vụn đổ, vật nảy), simplex-noise (địa hình, quả địa cầu), three-mesh-bvh (sẵn cho raycast nhanh), BVHLoader (mocap CMU/100STYLE), GLTFLoader + toon hoá (model CC0 Kenney/Quaternius/KayKit).
+- **Chuẩn bị theo chủ đề:** `packs/topics.json` (23 gói: từ khoá → bối cảnh, trang phục, ẩn dụ, hành động, góc máy, nhạc, bảng màu, công thức shot), `tools/readiness.py` chấm % sẵn sàng của kịch bản, `packs/asset_sources.json` (nguồn CC0 + cảnh báo giấy phép phi thương mại).
+- Demo: `examples/v3-action` (44 shot). Tài liệu: `references/engine-3.0.md`.
+
 Mọi khung hình đều dựng bằng code (Three.js) và render từng khung một. Không dùng AI tạo ảnh/video, nên nhân vật
 giữ nguyên dáng suốt video và chữ luôn nét. Giọng đọc mặc định dùng Chatterbox (MIT, chạy máy cá nhân), dự phòng Kokoro-82M (Apache-2.0).
 

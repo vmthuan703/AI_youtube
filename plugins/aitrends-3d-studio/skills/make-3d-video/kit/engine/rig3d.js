@@ -30,7 +30,10 @@ const smin = (a, b, k = 0.02) => { const m = Math.min(a, b); return m - k * Math
 // Pose = { y, hips:[pitch,yaw,roll], spine:[pitch,yaw,roll], head:[pitch,yaw,roll],
 //          armL/armR: [raise, az, bend, twist] | {to:[x,y,z], pole?:[x,y,z]},     (character space, metres)
 //          legL/legR: [lift, side, knee, twist] | {to:[x,y,z], pole?:[x,y,z]},
-//          handL/handR: 'fist'|'open'|'point'|'relaxed', foot? }
+//          handL/handR: 'fist'|'open'|'point'|'relaxed', foot?,
+//          3.0: chest2:[pitch,yaw,roll] upper-back bend (max 40), clavL/clavR:[up,fwd] shoulder shrug/reach (-1..1) }
+// Skeleton map (3.0, names used by mocap30 and docs): hips=pelvis, spine=chest, chest2=upper back, neck, head, clav/upperArm/foreArm/hand,
+// thigh/shin/foot per side. Outfit: body:{...BODY keys} overrides proportions, girth scales the torso width.
 // Degrees. pitch + = lean/nod forward; yaw + = turn to the character's LEFT; arm raise 0 = hanging, 90 = horizontal,
 // 180 = straight up; az 0 = forward, 90 = out to the side, negative = across the body; bend = elbow flex.
 // Leg lift + = thigh forward, side + = outward, knee + = bend. L = character's left (+x side when facing +z).
@@ -476,7 +479,7 @@ export function character(outfit = {}, opts = {}) {
   const olM = olC && !ghost ? new THREE.MeshBasicMaterial({ color: new THREE.Color(olC), side: THREE.BackSide, fog: true }) : null;
   const V2 = build2(outfit), B0 = V2 ? BODY2 : BODY;   // 2.0.1
   const AK = outfit.arms ?? S().arms ?? (LEGACY ? 1 : V2 ? 1.2 : 1.25);   // 1.0.2: arm length factor (1.25 = a raised hand clears the big head)
-  const B = AK === 1 ? B0 : { ...B0, upperArm: B0.upperArm * AK, foreArm: B0.foreArm * AK };
+  const B = { ...(AK === 1 ? B0 : { ...B0, upperArm: B0.upperArm * AK, foreArm: B0.foreArm * AK }), ...(outfit.body || {}) };   // 3.0: outfit.body overrides proportions (ages, builds)
   root.userData.build = V2 ? 2 : 1; root.userData.bodyScale = scale;
   // 2.0.1 waist: every top narrows toward the hem and fills out at the chest (x and z scaled by height); hem bands and rows follow
   const waist = (y) => V2 ? 0.9 + 0.15 * smooth((y + 0.08) / 0.46) : 1;
@@ -511,7 +514,7 @@ export function character(outfit = {}, opts = {}) {
     : crop ? [[0.001, -0.06], [0.185, -0.06], [0.2, -0.035], [0.205, 0.05], [0.205, 0.28], [0.205, 0.38], [0.18, 0.45], [0.11, 0.5], [0.06, 0.52], [0.001, 0.52]]
     : chunky ? [[0.001, -0.17], [0.19, -0.17], [0.205, -0.13], [0.2, 0.05], [0.205, 0.28], [0.205, 0.38], [0.18, 0.45], [0.11, 0.5], [0.06, 0.52], [0.001, 0.52]]
     : [[0.001, -0.07], [0.16, -0.07], [0.172, -0.03], [0.165, 0.12], [0.172, 0.28], [0.178, 0.37], [0.15, 0.44], [0.09, 0.49], [0.055, 0.51], [0.001, 0.51]];
-  const torsoGeo = warp(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 32)); torsoGeo.scale(1, 1, top === 'none' ? 1 : 0.7);
+  const torsoGeo = warp(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 32)); { const g = outfit.girth || 1; torsoGeo.scale(g, 1, (top === 'none' ? 1 : 0.7) * g); }   // 3.0 girth
   // 1.0: a "seated" morph of the torso: the hem below the hips gathers up to the hip line and bunches out a little, so a
   // jacket or hoodie rests on the seat instead of passing through it (driven by the sit amount in pose()).
   { const pos = torsoGeo.attributes.position, sitP = new Float32Array(pos.array.length), lowY = prof[0][1];
@@ -780,12 +783,18 @@ export function character(outfit = {}, opts = {}) {
     if (V2 && up2 > 1e-4) { const sh = (a) => !a || Array.isArray(a) ? a : a.mix ? { ...a, mix: a.mix.map(sh) } : a.rel && a.to ? { ...a, to: [a.to[0], a.to[1] + up2, a.to[2]], pole: a.pole && [a.pole[0], a.pole[1] + up2, a.pole[2]] } : a; p = { ...p, armL: sh(p.armL), armR: sh(p.armR) }; }
     pelvis.position.set(V2 ? p.sx || 0 : 0, B.hipY + yy, 0); pelvis.rotation.copy(eul(p.hips || [0, 0, 0]));
     chest.rotation.copy(eul(p.spine || [0, 0, 0])); head.rotation.copy(eul(p.head || [0, 0, 0]));
+    // 3.0 upper spine: p.chest2 [pitch, yaw, roll] bends the upper back (neck, head and shoulders) about a pivot mid-chest
+    const c2 = p.chest2 && p.chest2.map(v => clamp(v, -40, 40)), PV = new THREE.Vector3(0, B.chestH * 0.55, 0);
+    if (c2) { neck.position.set(0, B.chestH, 0).sub(PV).applyEuler(eul(c2)).add(PV); neck.rotation.copy(eul(c2)); } else { neck.position.set(0, B.chestH, 0); neck.rotation.set(0, 0, 0); }
     body.updateMatrixWorld(true);
     if (V2 && kSeat > 0) {   // floor guard: longer legs must not sink through the floor (kneeling, crouching, squatting)
       let low = 1; for (const [side, s] of [['L', 1], ['R', -1]]) { const lg = p['leg' + side] || [0, 3, 2, 0]; if (!Array.isArray(lg) && !lg.mix) continue; const [kn, an] = legPts(lg, toBody(pelvis, new THREE.Vector3(s * B.hipX, 0, 0)), s); low = Math.min(low, kn.y - 0.06, an.y - B.ankleY); }
       if (low < 0) { pelvis.position.y -= low * kSeat; body.updateMatrixWorld(true); } }
     for (const [side, s] of [['L', 1], ['R', -1]]) {
-      const sh = toBody(chest, new THREE.Vector3(s * (chunky ? B.shoulderX + 0.02 : B.shoulderX), B.shoulderY, 0));
+      const shL = new THREE.Vector3(s * (chunky ? B.shoulderX + 0.02 : B.shoulderX), B.shoulderY, 0), cl = p['clav' + side];   // 3.0 clavicle: clavL/R [up, fwd] -1..1
+      if (cl) shL.add(new THREE.Vector3(0, clamp(cl[0] || 0, -1, 1) * 0.05, clamp(cl[1] || 0, -1, 1) * 0.05));
+      if (c2) shL.sub(PV).applyEuler(eul(c2)).add(PV);
+      const sh = toBody(chest, shL);
       const a = p['arm' + side] || [6, 12, 12, 0]; let el, wr, d2;
       if (a && a.mix) { [el, wr] = limbMix(a, sh, s, armPts, B.upperArm, B.foreArm); d2 = wr.clone().sub(el).normalize(); }
       else if (Array.isArray(a)) { const [d, dd] = fkArm(a, s); const bq = body.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(chest.getWorldQuaternion(new THREE.Quaternion())); d.applyQuaternion(bq); dd.applyQuaternion(bq); el = sh.clone().addScaledVector(d, B.upperArm); wr = el.clone().addScaledVector(dd, B.foreArm); d2 = dd; }

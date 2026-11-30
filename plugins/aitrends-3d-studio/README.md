@@ -4,6 +4,12 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật người que 3D đầu tròn to, hero áo phao chanh tóc bạch kim anime, bối cảnh đơn giản mà điện ảnh, ánh sáng hoàng hôn phấn,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## Mới trong 3.1.0 — gọi /make-3d-video tốn ít token hơn, bỏ thumbnail
+- **SKILL.md thành bộ chỉ đường** (~5 KB thay vì ~22 KB): chỉ còn luật vàng, luật token và bảng giai đoạn. Chi tiết từng giai đoạn nằm trong `references/stages/` (a-script, a-voice-story, b-shots, c-deliver), chỉ đọc khi tới giai đoạn đó; `/make-3d-video tiếp <slug>` đọc STATE.md rồi đúng một file.
+- **Bộ điều phối `tools/pipeline.py`:** `check`, `match`, `voice`, `project`, `qc`, `final` — mỗi giai đoạn máy móc là một lệnh, tự chạy lại một lần khi lỗi, ghi log và STATE.md, in một dòng `RESULT`.
+- **Mô tả skill ngắn lại** (nằm trong danh sách skill của mọi phiên).
+- **Bỏ phần thumbnail:** skill `/make-thumbnail`, Stage 9, `references/thumbnails.md`, `engine/thumb3d.js`, `engine/thumbcine.js`, `render.mjs --thumbs`, `tools/new_thumbs.mjs`, `tools/thumb_sheet.mjs`, `examples/thumb-cine` (mục 2.1.0 bên dưới chỉ còn là lịch sử).
+
 ## Mới trong 3.0.0 — chuyển động phức tạp, góc máy điện ảnh, sẵn sàng cho nhiều chủ đề
 - **Khung xương mới:** lưng trên cong được (`chest2`), xương đòn (`clavL/R`), tuỳ chỉnh tỉ lệ cơ thể (`body`, `girth`) — mặt và trang phục giữ nguyên.
 - **Chuyển động phức tạp `T.act3`:** ngã 4 hướng + đứng dậy, trượt chân, vấp, đẩy/xô ngã, kéo lê, cõng, speed vault, kong vault, trèo qua tường, nhảy xuống lộn người, trượt dưới rào, bò, leo thang, đẩy vật nặng, né, trúng đòn, đá.
@@ -20,7 +26,7 @@ giữ nguyên dáng suốt video và chữ luôn nét. Giọng đọc mặc đ�
 
 ## Mới trong 2.3.0 — dựng shot bằng mẫu, agent riêng, mỗi giai đoạn một phiên
 - **Mẫu cho shot thường** (`engine/templates3d.js`, `tools/gen_shots.py`, `references/templates.md`): shot thiết lập bối cảnh, toàn cảnh, đối thoại, phản ứng, cận cực, insert, đi bộ và sân khấu tím chỉ là một dòng dữ liệu trong `story/tpl_spec.py`. Mỗi video viết `scenes/_places.js` một lần (bối cảnh, vị trí đứng, nhân vật, đạo cụ, hiệu ứng); shot tự sinh vào `scenes/shots/auto_*.js`. Shot đặc biệt (mở đầu, cao trào, tiết lộ, tay cầm đạo cụ, hiệu ứng) vẫn viết tay theo batch, dùng chung bối cảnh. Đo trên "Helping the Wrong Way": 124/215 shot từ mẫu, render giống hệt từng pixel bản thử.
-- **Agent riêng của plugin** (`agents/`): `script-gate`, `script-reviewer` (mức Sâu), `kit-builder` (bộ dựng chung, mẫu, thumbnail), `shot-builder` (từng batch shot đặc biệt). Mỗi agent chỉ có 6–8 công cụ thay vì ~50, luật cố định nằm trong agent nên brief rất ngắn.
+- **Agent riêng của plugin** (`agents/`): `script-gate`, `script-reviewer` (mức Sâu), `kit-builder` (bộ dựng chung, mẫu), `shot-builder` (từng batch shot đặc biệt). Mỗi agent chỉ có 6–8 công cụ thay vì ~50, luật cố định nằm trong agent nên brief rất ngắn.
 - **0 lỗi đỏ trong từng batch**, tối đa 60 lượt gọi công cụ mỗi batch, không còn bước "sửa hết lỗi QC" cuối video; dòng `RESULT` của `--qc` liệt kê mọi `qcIgnore`.
 - **Mỗi giai đoạn một phiên:** A (script → giọng → phân cảnh), B (dựng shot), C (âm thanh → render → giao). `new_project.py` tạo `story/STATE.md` ghi quyết định, phản hồi và bước tiếp; phiên mới chỉ cần `/make-3d-video tiếp <slug>`.
 - **Cheat sheet theo video** (`references/cheatsheet-template.md`): batch chỉ đọc một trang API của video thay vì tài liệu tham chiếu.
@@ -88,7 +94,6 @@ giữ nguyên dáng suốt video và chữ luôn nét. Giọng đọc mặc đ�
 - **Trang phục chuyển động:** khăn lắc theo bước và bay theo gió, mũ hoodie có dáng thật, áo phao gom lại khi ngồi.
 - **Bối cảnh tháng 11:** bữa tối Lễ Tạ ơn, phố bí ngô, cơn gió cuốn lá, trận bóng tối thứ Sáu.
 - **Sổ bài học tự động:** sau mỗi lần render bản cuối, lỗi kiểm tra, lỗi render và góp ý của bạn được gộp vào `channel/LESSONS.md`; đầu video sau Claude đọc sổ và đưa danh sách việc cần chú ý (`node tools/retro.mjs --next`), ghi góp ý bằng `--note`. Sổ còn đề xuất bối cảnh hợp mùa (có sẵn chưa dùng và nên thêm mới), đồ hoạ và kỹ xảo (theo bảng điểm hình ảnh, kỹ xảo có sẵn ít dùng, kỹ xảo mới nên thêm).
-- **Thumbnail 3D** (`T.thumb`, `--thumbs`). Ví dụ: `examples/v103-demo`. Từ 2.1.0 thumbnail dựng kiểu điện ảnh, xem mục 2.1.0.
 
 ## Mới trong 1.0.2 — chuyển động tự nhiên, bắt lỗi tự động
 - **Kiểm tra lỗi tự động** (`--qc`): tay chân xuyên đồ vật hoặc người khác, mặt bị che, máy quay nằm trong tường / xe / người hoặc nhảy giữa cảnh, chân trượt, khớp giật. Còn lỗi đỏ thì không cho render bản cuối.

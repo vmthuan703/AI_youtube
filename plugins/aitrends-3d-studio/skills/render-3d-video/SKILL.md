@@ -1,6 +1,6 @@
 ---
 name: render-3d-video
-description: "This skill should be used when the user runs /render-3d-video or asks to \"build the 3D scenes\", \"check the shots\", \"show me a contact sheet\", \"preview the video\", \"render the video\", \"render in 1080p60 / 4K / 9:16\", \"export in high quality\", \"re-render after a fix\", or \"export the final MP4\" for an aiTrends 3D Studio project. It writes or repairs shot code in batches with contact-sheet QC, makes preview clips, sets the export quality, runs the full frame-by-frame render, and muxes the final video with sound.\n"
+description: "Use for /render-3d-video or \"build / check the 3D shots\", \"contact sheet\", \"preview\", \"render 1080p60 / 4K / 9:16\", \"re-render\", \"export the MP4\" in aiTrends 3D Studio: shot batches with QC, previews, final render."
 metadata:
   version: "0.3.0"
   author: aiTrends
@@ -10,11 +10,11 @@ metadata:
 
 Work inside `aitrends-3d-studio/` on the active project (ask if several exist). Read `engine-api.md` (core) and `render-qc.md`
 (non-negotiables + QC checklist) in `../make-3d-video/references/` before writing or fixing scenes; grep `engine-api/*.md` and
-`examples/INDEX.md` for calls instead of reading examples or engine code. Follow "Token budget" in `../make-3d-video/SKILL.md`:
+`examples/INDEX.md` for calls instead of reading examples or engine code. Follow "Token rules" in `../make-3d-video/SKILL.md`:
 batches in the plugin's agents, long runs in the background, every `render.mjs` run ends with one `RESULT` line to read.
 
 ## 1. Build or repair shots (2.3: templates + special-shot batches)
-- **Building a whole video:** follow `../make-3d-video/SKILL.md` → Stage 6: one `aitrends-3d-studio:kit-builder` agent for the
+- **Building a whole video:** follow `../make-3d-video/references/stages/b-shots.md`: one `aitrends-3d-studio:kit-builder` agent for the
   kit and the template shots (`tools/gen_shots.py`, `references/templates.md`), then one `aitrends-3d-studio:shot-builder` agent
   per batch in `story/batches.json`, each to 0 red. A repair of a few shots goes to one `shot-builder` with the shot ids.
 - Template shots (`scenes/shots/auto_*.js`) are fixed in `scenes/_places.js` or `story/tpl_spec.py` and regenerated with
@@ -27,8 +27,6 @@ batches in the plugin's agents, long runs in the background, every `render.mjs` 
   open only the `--changed` sheet. Repeat until clean.
 - Motion: `--gif` (1.0.2: one small looping GIF per shot in `build/gifs/`, `--gif id,id` for some) — open the GIFs of every
   shot with people moving: stills hide jerks and sliding feet. `--stills t1,t2,t3` or `--from A --to B --scale 0.5` (preview.mp4).
-- **Thumbnails (1.0.3)**: a thumbnail project (one shot per layout A–D, overlays with `T.thumb`) renders with `--thumbs` →
-  build/thumbs/*.jpg + grid.jpg; follow the AI_youtube prompts/thumbnail_style.md rules.
 - **Motion QC (1.0.2)**: `node render.mjs --project projects/<slug> --qc` checks sampled frames for limbs inside props or other
   bodies, hidden faces, the camera inside a wall / car / person or jumping mid-shot, sliding feet and snapping joints
   (`build/qc_motion.json`). Fix every RED before the final render (the full render refuses while any is left, `--force`

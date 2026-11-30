@@ -1,6 +1,6 @@
 ---
 name: new-3d-video
-description: "This skill should be used when the user runs /new-3d-video or asks to \"start a new 3D video\", \"set up a 3D video from this script\", \"make the voiceover for my 3D video\", \"time my script\", or \"plan the 3D shots for my script\" in the aiTrends 3D Studio. It covers channel settings and the script check, installing or checking the studio, the Chatterbox voiceover with word timings, creating the project, and the story breakdown with the shot list.\n"
+description: "Use for /new-3d-video or \"start / set up a new 3D video\", \"make the voiceover\", \"plan the shots\" in aiTrends 3D Studio: script check, studio install, Chatterbox voiceover with timings, project and shot list (phase A)."
 metadata:
   version: "0.3.0"
   author: aiTrends
@@ -12,8 +12,8 @@ Stages 1–4 of the aiTrends 3D Studio pipeline. Shared references live in `../m
 this skill's base directory); the studio kit is `../make-3d-video/kit/`.
 
 ## 0. Script depth gate (default: mức Sâu)
-This is phase A of a video (`../make-3d-video/SKILL.md` → "Sessions and hand-over"): keep `story/STATE.md` up to date and end the
-phase by handing over to a new session. Before the survey and before any voice: follow `../make-3d-video/SKILL.md` → Stage 0 in one
+This is phase A of a video (`../make-3d-video/SKILL.md` → "Phases"): keep `story/STATE.md` up to date and end the
+phase by handing over to a new session. Before the survey and before any voice: follow `../make-3d-video/references/stages/a-script.md` → Stage 0 in one
 `aitrends-3d-studio:script-gate` agent (8-step Sâu process, blind council, gate:
 logic no P0, facts correct, template risk <= 3, every factor >= 7, fantasy >= 8, total >= 8). "mức chuẩn" or "bỏ qua mức" skips
 it for one video. A user-brought script is scored, not rewritten. Only a gate-passing (or user-chosen) script goes on to step 1.
@@ -27,7 +27,7 @@ one line (with the render-time estimate from `render-qc.md`), offer to change th
 
 Then `python tools/script_check.py --script <file> --title "<title>"`: show the table, answer the **Story logic** questions it lists (power rule, timeline, climax cause and effect, twist, safety, science, cast: the hero is a boy and the best friend is a girl) with the script lines that break them, say what matters most, and ask whether the user wants to edit the script first. It never changes the script, and neither do you.
 
-**Cast and set match (2.2), once the script is final.** Follow `../make-3d-video/SKILL.md` → Stage 1b: write `story/needs.json`
+**Cast and set match (2.2), once the script is final.** Follow `../make-3d-video/references/stages/a-script.md` → Stage 1b: write `story/needs.json`
 (places, props, actions, fx and characters) in the same read as the Story logic answers, run `python tools/set_match.py --project
 projects/<slug> --script <file>` and `python tools/cast_match.py --project projects/<slug>`. Missing sets are built in this video and
 missing characters become roles in `scenes/roles_new.js` without asking; the promote step after the video proposes them for the plugin.

@@ -1,6 +1,6 @@
 ---
 name: 3d-video-styles
-description: "This skill should be used when the user runs /3d-video-styles or asks to \"show me 3D style options\", \"compare the looks\", \"pick a style for my 3D video\", \"make it warmer / darker / more neon\", \"use black stickmen instead\", \"create a custom style\", or \"change the colour grade\" for an aiTrends 3D Studio video. It renders the same shots of the user's story in the preset styles (pearl, cinematic, soft, ink, toon, golden, neon, noir) and palettes as a comparison grid, records the choice, and builds custom styles.\n"
+description: "Use for /3d-video-styles or \"compare / pick a 3D style\", \"warmer, darker, more neon\", \"custom colour grade\" in aiTrends 3D Studio: renders the same shots in preset styles and palettes, records the pick."
 metadata:
   version: "0.2.0"
   author: aiTrends

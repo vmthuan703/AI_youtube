@@ -11,7 +11,6 @@ Look up the call you need, then read only those lines (Read with offset/limit). 
 | look-demo | 2 | a.js — one shot per reference-video situation: face close-up (casino), diner booth, hallway OTS, explainer stage with |
 | school-demo | 2 | school-demo (0.2.8): the ready-made school sets (T.W.busStop / busInside / lockerHall / schoolFront / cafeteria / court / schoolYard), |
 | speed-demo | 7 | cast.js — one outfit per recurring character. Signature colour = identity; keep it identical in every shot. |
-| thumb-cine | 2 | Every character is a roster role from /channel/cast.js with the script's name. Never write an outfit from scratch. |
 | v1-demo | 2 | v1-demo (1.0): the new everyday places (T.W.stairwell / classroom / cityBusStop / shopStreet / residential / streetFood / cafe), |
 | v1-more | 2 | v1-more (1.0): supermarket, hospital hallway, rooftop, train station; snow cover, puddles, leaves; lightning, cloud shadows, |
 | v101-school | 2 | v101-school (1.0.1): an American high-school day in 20 shots — suburb bus stop in the fall, lockers and the bell, chem lab, library, |
@@ -106,7 +105,7 @@ Look up the call you need, then read only those lines (Read with offset/limit). 
 - `T.sitDown` examples/v1-demo/scenes/shots/v1.js:27
 - `T.speak3` examples/v1-more/scenes/shots/more.js:65, examples/v103-demo/scenes/shots/demo.js:17
 - `T.sphere` examples/v101-school/scenes/shots/school.js:132, examples/v102-motion/scenes/shots/motion.js:103, examples/worlds-demo/scenes/shots/wave2.js:9
-- `T.spot` examples/thumb-cine/scenes/shots/thumbs.js:37, examples/v2-demo/scenes/shots/demo.js:37, examples/v2-sets/scenes/shots/sets.js:17
+- `T.spot` examples/v2-demo/scenes/shots/demo.js:37, examples/v2-sets/scenes/shots/sets.js:17
 - `T.stage` examples/catalog/scenes/shots/catalog.js:39, examples/diagram-gallery/scenes/shots/a.js:10, examples/look-demo/scenes/shots/a.js:8
 - `T.textTex` examples/look-demo/scenes/shots/a.js:30, examples/v102-motion/scenes/shots/motion.js:9, examples/v103-demo/scenes/shots/demo.js:9
 - `T.throw3` examples/v101-school/scenes/shots/school.js:89
@@ -114,7 +113,7 @@ Look up the call you need, then read only those lines (Read with offset/limit). 
 - `T.toss` examples/v101-school/scenes/shots/school.js:88
 - `T.turn3` examples/v1-demo/scenes/shots/v1.js:80, examples/v201-body/scenes/shots/body.js:47
 - `T.usa.busStopSign` examples/v2-demo/scenes/shots/demo.js:10
-- `T.usa.highSchool` examples/thumb-cine/scenes/shots/thumbs.js:13, examples/v2-sets/scenes/shots/sets.js:22
+- `T.usa.highSchool` examples/v2-sets/scenes/shots/sets.js:22
 - `T.usa.mainStreet` examples/v2-sets/scenes/shots/sets.js:8, examples/v201-body/scenes/shots/body.js:5
 - `T.usa.mapleStreet` examples/thumb-cine/scenes/shots/thumbs.js:34, examples/v2-demo/scenes/shots/demo.js:8
 - `T.W.alarmLight` examples/v101-school/scenes/shots/school.js:69

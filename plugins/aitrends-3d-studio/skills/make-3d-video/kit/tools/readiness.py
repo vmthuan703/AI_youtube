@@ -72,6 +72,8 @@ def main():
             print(f"- recipe: {r}")
         if miss:
             print(f"- NOT in the engine yet: {', '.join(miss)}")
+    top = out['topics'][0] if out['topics'] else None
+    print(f"RESULT ok {len(out['topics'])} topic(s)" + (f": {top['topic']} {top['ready']}% ready" if top else ''))
     if a.json:
         os.makedirs(os.path.dirname(os.path.abspath(a.json)), exist_ok=True)
         json.dump(out, open(a.json, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

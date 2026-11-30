@@ -61,7 +61,6 @@ aitrends-3d-studio/
   examples/diagram-gallery/ (every picture in diagrams2d.js and a diagram on a blurred scene)
   examples/worlds-demo/  (0.2.7: beach, sunrise wading, island, snow, aurora, farm, underwater, campfire, blade, torch, phone light, game HUD + counters, POV, icons, versus, planet;
                           wave2.js: slice, debris, pool splash, farm animals, beach critters, stadium, boxing ring, track + results board, clone army, news wall, billboard, phone feed)
-  examples/thumb-cine/   (2.1: two cinematic thumbnail options, golden hour and wet night)
   examples/school-demo/  (0.2.8: bus stop, inside the bus, locker hall, school front, cafeteria arm wrestling, outdoor court, PE yard, bed and floor poses, car lift, body3)
   projects/<slug>/
      config.json   input/ (voiceover, script, music)   timeline/ (words, sentences, beats, lines)

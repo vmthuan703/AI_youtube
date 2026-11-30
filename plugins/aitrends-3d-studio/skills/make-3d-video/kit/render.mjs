@@ -6,7 +6,6 @@
 //   node render.mjs --project P --styles cinematic,ink,toon,golden,neon,noir --at 3.5,12,40   style comparison grid
 //   node render.mjs --project P --bench                               time this machine (GPU or CPU) and estimate the full render
 // --legacy renders with the 0.2.x look (before/after comparisons).
-//   node render.mjs --project P --thumbs                              1.0.3 a 1280x720 JPG per shot + 2x2 grid (thumbnail projects)
 //   node render.mjs --project P --gif [id,id]                         1.0.2 a small looping GIF per shot (build/gifs) to check motion
 //   node render.mjs --catalog [id,id]                                  1.0.5 one still per ready-made set -> examples/catalog/build/sheets
 //   node render.mjs --project P --qc [--every 0.5]                   1.0.2 motion QC: clipping, hidden faces, camera in walls, sliding feet, snapping joints
@@ -112,7 +111,7 @@ const QUALITY = {
 const QN = QUALITY[args.quality] ? args.quality : QUALITY[CFG.quality] ? CFG.quality : 'high', Q = QUALITY[QN];
 if (args.gif && !args.scale) args.scale = '0.35';
 const PREVIEW = !!(args.from || args.to || (args.scale && +args.scale < 1));
-const SS = PREVIEW || args.sheet || args.stills || args.styles || args.gif || args.thumbs ? 1 : +(args.ss || Q.ss);
+const SS = PREVIEW || args.sheet || args.stills || args.styles || args.gif ? 1 : +(args.ss || Q.ss);
 const FORMAT = (args.format || (PREVIEW ? 'jpeg' : Q.format)) === 'jpeg' ? 'jpeg' : 'png';
 
 async function openPlayer(browser, style) {
@@ -287,19 +286,6 @@ async function renderStills() {
   const missing = all.filter(a => /MISSING/.test(a.label)).map(a => a.label.split(' ')[0]);
   RESULT = `${errs.length || missing.length ? 'fail' : 'ok'} ${all.length} still(s) -> ${sheets.map(f => path.relative(PROJECT, f)).join(', ') || path.relative(PROJECT, dir)}${missing.length ? `; MISSING ${missing.join(',')}` : ''}${errs.length ? `; ${errs.length} shot error(s), first: ${errs[0]}` : ''}`;
 }
-// --thumbs (1.0.3): one JPG per shot (1280×720, the frame at shotsjson "thumbAt" or just before the shot ends) + a 2×2 grid to pick from.
-async function renderThumbs() {
-  const browser = await launch(); const page = await openPlayer(browser); const fps = FPS;
-  const list = await page.evaluate('window.SHOT_LIST'), dir = path.join(BUILD, 'thumbs'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-  const outs = [];
-  for (const sh of list) { const t = sh.thumbAt != null ? sh.start + sh.thumbAt : sh.end - 2 / fps; await page.evaluate(i => window.renderFrame(i), Math.round(t * fps));
-    const png = path.join(dir, `_${sh.id}.png`), out = path.join(dir, `${sh.id}.jpg`); fs.writeFileSync(png, await page.screenshot({ type: 'png' }));
-    spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', png, '-vf', 'scale=1280:720:flags=lanczos', '-q:v', '2', out]); fs.rmSync(png, { force: true }); outs.push(out); }
-  if (outs.length >= 2) { const n = Math.min(4, outs.length), ins = outs.slice(0, n).flatMap(f => ['-i', f]), lay = ['0_0', 'w0_0', '0_h0', 'w0_h0'].slice(0, n).join('|');
-    spawnSync('ffmpeg', ['-v', 'error', '-y', ...ins, '-filter_complex', `xstack=inputs=${n}:layout=${lay}:fill=black`, '-q:v', '3', path.join(dir, 'grid.jpg')]); }
-  (await page.evaluate('window.ERRORS')).forEach(e => console.log('  shot error:', e));
-  await browser.close(); console.log(`Wrote ${outs.length} thumbnail(s) + grid to ${dir}`); RESULT = `ok ${outs.length} thumbnail(s) -> ${path.relative(PROJECT, dir)}`;
-}
 // --gif [ids] (1.0.2): a looping GIF per shot (10 fps, small) to judge motion — stills hide jerks and sliding feet.
 // ids: comma-separated shot ids, default all. --gifFps N, --scale K (default 0.35). Output build/gifs/<id>.gif.
 async function renderGifs() {
@@ -358,7 +344,7 @@ if (args.changed && !args.catalog) { const c = changedShots(); args.only = c;
   else if (!c.size) { console.log('RESULT ok nothing changed since the last sheet'); server.close(); process.exit(0); }
   else console.log(`--changed: ${[...c].join(', ')}`); }
 setGate();
-try { if (args.bench) await bench(); else if (args.qc) { const q = await runQC(); if (q.red) process.exitCode = 2; } else if (args.thumbs) await renderThumbs(); else if (args.gif) await renderGifs(); else if (args.sheet || args.stills || args.styles) { await renderStills();
+try { if (args.bench) await bench(); else if (args.qc) { const q = await runQC(); if (q.red) process.exitCode = 2; } else if (args.gif) await renderGifs(); else if (args.sheet || args.stills || args.styles) { await renderStills();
     if (ROLES_SRC && fs.existsSync(path.join(BUILD, 'sheets', 'sheet_01.png'))) { const to = path.join(ROLES_SRC, 'build', 'sheets', 'roles.png'); fs.mkdirSync(path.dirname(to), { recursive: true });
       fs.copyFileSync(path.join(BUILD, 'sheets', 'sheet_01.png'), to); RESULT = RESULT.replace(/->.*?(;|$)/, `-> build/sheets/roles.png$1`); } } else await renderVideo(); }
 catch (e) { console.error('RENDER FAILED:', e.message); process.exitCode = 1; RESULT = 'fail ' + e.message; }

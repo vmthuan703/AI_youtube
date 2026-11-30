@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""3.1 pipeline runner: chains the steps of a stage that need no judgement, so Claude makes ONE call per stage and reads ONE line.
+Run from the studio root. Each step's full output goes to projects/<slug>/build/pipeline.log (or build_voice/<slug>/pipeline.log
+before the project exists); a failed step is retried once (--retries), then the run stops and prints the step and its last lines.
+Every run appends one line to story/STATE.md → "## Log" when the project exists, and ends with:  RESULT ok|fail <stage> ...
+
+  python tools/pipeline.py check   --slug S --script F --title "T"           # Stage 1 + 1b: lessons, script check, retention, readiness
+  python tools/pipeline.py match   --slug S --script F                       # Stage 1b: set match + cast match (needs story/needs.json)
+  python tools/pipeline.py voice   --slug S --script F --voices "NARRATOR=am_puck+1.5" [--lexicon L] [--preview 6] [--accept]
+  python tools/pipeline.py project --slug S --script F --title "T"           # Stage 3.3–3.5: new_project, timeline, beats
+  python tools/pipeline.py qc      --slug S                                  # Stage 6c: whole-video motion QC
+  python tools/pipeline.py final   --slug S                                  # Stage 8: render → mix → scorecard → lessons → promote list
+  add --dry to print the commands only.  Long stages (voice, final): start in the background and wait for the notification.
+"""
+import argparse, datetime, os, subprocess, sys, time
+
+sys.stdout.reconfigure(encoding="utf-8")
+ROOT = os.getcwd()
+PY = sys.executable
+CB = next((p for p in [os.path.join(ROOT, ".venvs", "chatterbox", "Scripts", "python.exe"), os.path.join(ROOT, ".venvs", "chatterbox", "bin", "python")] if os.path.exists(p)), PY)
+
+
+def steps(a):
+    s, P, V = a.slug, f"projects/{a.slug}", f"build_voice/{a.slug}"
+    if a.stage == "check":
+        return [("lessons", ["node", "tools/retro.mjs", "--next"], False),
+                ("script_check", [PY, "tools/script_check.py", "--script", a.script, "--title", a.title or s, "--out", f"{V}/script_check.md"], True),
+                ("retention", [PY, "tools/retention.py", "--script", a.script, "--out", f"{V}/retention.md"], True),
+                ("readiness", [PY, "tools/readiness.py", "--script", a.script, "--json", f"{V}/readiness.json"], True)]
+    if a.stage == "match":
+        return [("set_match", [PY, "tools/set_match.py", "--project", P, "--script", a.script], True),
+                ("cast_match", [PY, "tools/cast_match.py", "--project", P], True)]
+    if a.stage == "voice":
+        cmd = [CB, "tools/tts_chatterbox.py", "--script", a.script, "--out-dir", V, "--voices", a.voices]
+        if a.lexicon: cmd += ["--lexicon", a.lexicon]
+        if a.preview: cmd += ["--preview", str(a.preview)]
+        if a.accept: cmd += ["--accept-script-check"]
+        return [("voiceover", cmd, True)]
+    if a.stage == "project":
+        return [("new_project", [PY, "tools/new_project.py", "--name", s, "--voice", f"{V}/voiceover.mp3", "--lines", f"{V}/lines.json", "--script", a.script, "--title", a.title or s], True),
+                ("timeline", [PY, "tools/parse_script.py", "--project", P, "--script", f"{V}/words.json"], True),
+                ("beats", [PY, "tools/beats.py", "--project", P], True)]
+    if a.stage == "qc":
+        return [("qc", ["node", "render.mjs", "--project", P, "--qc"], True)]
+    if a.stage == "final":
+        return [("render", ["node", "render.mjs", "--project", P], True),
+                ("mix", [PY, "audio/mix.py", "--project", P], True),
+                ("scorecard", [PY, "tools/qc_metrics.py", "--project", P], False),
+                ("lessons", ["node", "tools/retro.mjs", "--project", P], False),
+                ("promote", [PY, "tools/promote.py", "--project", P], False)]
+    raise SystemExit("unknown stage")
+
+
+def summary(name, out):
+    lines = [l for l in out.splitlines() if l.strip()]
+    res = [l for l in lines if l.startswith("RESULT")]
+    return res[-1] if res else (lines[-1][:200] if lines else "")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("stage", choices=["check", "match", "voice", "project", "qc", "final"])
+    ap.add_argument("--slug", required=True)
+    ap.add_argument("--script"); ap.add_argument("--title"); ap.add_argument("--voices", default="NARRATOR=am_puck+1.5")
+    ap.add_argument("--lexicon"); ap.add_argument("--preview", type=int); ap.add_argument("--accept", action="store_true")
+    ap.add_argument("--retries", type=int, default=1); ap.add_argument("--dry", action="store_true")
+    a = ap.parse_args()
+    if a.stage in ("check", "match", "voice", "project") and not a.script:
+        ap.error("--script is needed for " + a.stage)
+    proj = os.path.join(ROOT, "projects", a.slug)
+    logdir = os.path.join(proj, "build") if os.path.isdir(proj) else os.path.join(ROOT, "build_voice", a.slug)
+    os.makedirs(logdir, exist_ok=True)
+    log = open(os.path.join(logdir, "pipeline.log"), "a", encoding="utf-8")
+    t0, notes, ok = time.time(), [], True
+    for name, cmd, must in steps(a):
+        if a.dry:
+            print(" ".join(f'"{c}"' if " " in c else c for c in cmd)); continue
+        for attempt in range(a.retries + 1):
+            log.write(f"\n=== {datetime.datetime.now():%H:%M:%S} {name} (try {attempt + 1}): {' '.join(cmd)}\n"); log.flush()
+            p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+            log.write(p.stdout + p.stderr); log.flush()
+            # exit 2 = a real QC red / refusal, not a crash: don't retry it
+            if p.returncode == 0 or p.returncode == 2: break
+        line = summary(name, p.stdout + p.stderr)
+        notes.append(f"{name}: {'ok' if p.returncode == 0 else 'FAIL'}{' — ' + line if line else ''}")
+        if p.returncode != 0 and must:
+            ok = False
+            tail = "\n".join((p.stdout + p.stderr).strip().splitlines()[-8:])
+            print(f"step {name} failed (exit {p.returncode}); last lines:\n{tail}")
+            break
+    if a.dry: return
+    for n in notes: print("- " + n)
+    res = f"RESULT {'ok' if ok else 'fail'} {a.stage} {a.slug} in {time.time() - t0:.0f}s (log: {os.path.relpath(log.name, ROOT)})"
+    print(res)
+    state = os.path.join(proj, "story", "STATE.md")
+    if os.path.exists(state):
+        s = open(state, encoding="utf-8").read()
+        if "## Log" not in s: s += "\n## Log\n"
+        s += f"- {datetime.date.today()} pipeline {a.stage}: {'ok' if ok else 'FAIL'} ({'; '.join(n.split(' — ')[0] for n in notes)})\n"
+        open(state, "w", encoding="utf-8").write(s)
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

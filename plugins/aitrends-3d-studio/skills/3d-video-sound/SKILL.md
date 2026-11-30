@@ -1,6 +1,6 @@
 ---
 name: 3d-video-sound
-description: "This skill should be used when the user runs /3d-video-sound or asks to \"add music\", \"add sound effects\", \"design the sound\", \"change the music mood\", \"use my own music\", \"the music is too loud/quiet\", \"remix the audio\", or \"redo the soundtrack\" for an aiTrends 3D Studio video. It plans mood-based generated music, places SFX and ambience cues on the shot list, mixes them under the voiceover with ducking and loudness normalisation, and muxes the final MP4.\n"
+description: "Use for /3d-video-sound or \"add music / sound effects\", \"change the music mood\", \"music too loud\", \"redo the soundtrack\" in aiTrends 3D Studio: mood music, SFX and ambience cues, ducked mix, final MP4."
 metadata:
   version: "0.2.0"
   author: aiTrends

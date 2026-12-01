@@ -95,6 +95,7 @@ def load_spec(path):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--project', required=True); ap.add_argument('--batches', action='store_true')
+    ap.add_argument('--allow-templates', action='store_true', help='3.3.0: accept more than 60% template shots')
     ap.add_argument('--batch-size', type=int, default=18); ap.add_argument('--spec', default=None)
     a = ap.parse_args()
     P = os.path.abspath(a.project); story = os.path.join(P, 'story'); shots_p = os.path.join(story, 'shots.json')
@@ -121,8 +122,9 @@ def main():
     for p, L in by.items(): print(f'  auto_{p}.js: {",".join(s["id"] for s in L)}')
     B = batches(shots, story, a.batch_size) if a.batches else []
     for b in B: print(f"  {b['id']}: {len(b['shots'])} shots {'/'.join(b['places'])}  {b['shots'][0]}..{b['shots'][-1]}")
-    warn = f'; auto share {share:.0f}% is over 60%: keep the hook, the climax, reveals and props in action hand-made' if share > 60 else ''
-    print(f'RESULT ok auto {len(auto)} / manual {len(shots) - len(auto)} / total {len(shots)} ({share:.0f}% auto)'
+    over = share > 60 and not getattr(a, 'allow_templates', False)   # 3.3.0: a fail, not a warning (96% template shots hid every action the narration named)
+    warn = f'; auto share {share:.0f}% is over 60%: keep the hook, the climax, reveals and props in action hand-made (tools/line_check.py lists them)' if share > 60 else ''
+    print(f'RESULT {"fail" if over else "ok"} auto {len(auto)} / manual {len(shots) - len(auto)} / total {len(shots)} ({share:.0f}% auto)'
           + (f', {len(B)} batch(es) -> story/batches.json' if a.batches else '') + warn)
 
 

@@ -4,6 +4,7 @@
 // Layout (metres): the street runs along x. Near sidewalk z = -1..1, curb at z = 1, road z = 1..9, far curb 9, far sidewalk
 // z = 10..12. Near houses stand at z = -11 and face +z; far houses at z = 22 and face -z.
 import * as THREE from 'three';
+import { vnSkip, vnHouse, vnTree, vnShop } from './vn_dress.js';   // 3.3.0 Vietnam swaps (vi projects only)
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng, shade, mix, lerp, noise } from './core.js';
 import { mat, box, rbox, cyl, cone, sphere, plane, group, glow, glowMat, canvasTex, cached, textTex, lightCone, basic, color } from './kit3d.js';
@@ -40,6 +41,7 @@ function tex(material, t, rx, ry) { const m = t.clone(); m.needsUpdate = true; m
 // ---------------------------------------------------------------- an American house (faces +z, front wall at z = d/2)
 // o: { w, d, h, color, trim, roof, door, porch, garage (-1 left | 1 right | 0), lit, flag, snow, xmas, pumpkins, seed, floors }
 export function usHouse(o = {}) {
+  { const _v = vnHouse(o); if (_v) return _v; }   // 3.3.0 vi: shophouses
   const r = rng(o.seed || 1), w = o.w || 9, d = o.d || 8, floors = o.floors || (r() < 0.45 ? 2 : 1), h = o.h || floors * 2.9, c = o.color || '#e8e2d4', trim = o.trim || '#f6f2ea', roofC = o.roof || '#4a4448', F = 0.45;
   const g = group(), wall = mat('#ffffff', { rough: 0.9, map: null }); const st = siding(c).clone(); st.needsUpdate = true; st.wrapS = st.wrapT = THREE.RepeatWrapping; st.repeat.set(1, h / 1.6); wall.map = st;
   const trimM = mat(trim, { rough: 0.8 }), roofM = mat('#ffffff', { rough: 0.95 }); const rt = shingles(roofC).clone(); rt.needsUpdate = true; rt.wrapS = rt.wrapT = THREE.RepeatWrapping; rt.repeat.set(2.2, 2.2); roofM.map = rt;
@@ -96,6 +98,7 @@ export function usHouse(o = {}) {
 // ---------------------------------------------------------------- trees with a real canopy (one merged mesh, vertex colours)
 // maple({ h, r, colors: [dark, mid, bright], seed, bare, snow }) — trunk, forked branches, and ~34 soft leaf clumps shaded from below
 export function maple(o = {}) {
+  { const _v = vnTree(o); if (_v) return _v; }   // 3.3.0 vi: street tree
   const r = rng(o.seed || 3), H = o.h || 7.5, R = o.r || 3.0, cols = (o.colors || ['#b8441c', '#e8862a', '#f6c040']).map(c => new THREE.Color(c));
   const g = group(), bark = mat(o.bark || '#3a2a26', { rough: 0.95 }); g.userData.dynamic = true;
   const th = H * 0.5; const trunk = cyl(0.16, 0.3, th, bark, 0, th / 2, 0, 9); g.add(trunk); g.add(cone(0.42, 0.5, bark, 0, 0.2, 0, 9));
@@ -120,8 +123,8 @@ export function pine(o = {}) { const r = rng(o.seed || 2), H = o.h || 7, g = gro
   g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return g; }
 
 // ---------------------------------------------------------------- street furniture
-export function mailbox(o = {}) { const g = group(box(0.09, 1.05, 0.09, mat('#6a4a36', { rough: 0.9 }), 0, 0.52, 0)); const b = rbox(0.22, 0.24, 0.48, 0.09, mat(o.color || '#2a3038', { rough: 0.4, metal: 0.6 }), 0, 1.15, 0.05); g.add(b, box(0.02, 0.16, 0.06, mat('#d8342a'), 0.12, 1.24, 0.12)); if (o.snow) g.add(rbox(0.24, 0.07, 0.5, 0.03, mat('#f4f6ff'), 0, 1.3, 0.05)); return g; }
-export function stopSign(o = {}) { const g = group(cyl(0.035, 0.035, 2.4, mat('#8a8e94', { metal: 0.7, rough: 0.4 }), 0, 1.2, 0, 6)); const f = cyl(0.38, 0.38, 0.03, mat('#c8202a', { rough: 0.5 }), 0, 2.25, 0.03, 8); f.rotation.set(R2, Math.PI / 8, 0); g.add(f);
+export function mailbox(o = {}) { { const _v = vnSkip(o); if (_v) return _v; } const g = group(box(0.09, 1.05, 0.09, mat('#6a4a36', { rough: 0.9 }), 0, 0.52, 0)); const b = rbox(0.22, 0.24, 0.48, 0.09, mat(o.color || '#2a3038', { rough: 0.4, metal: 0.6 }), 0, 1.15, 0.05); g.add(b, box(0.02, 0.16, 0.06, mat('#d8342a'), 0.12, 1.24, 0.12)); if (o.snow) g.add(rbox(0.24, 0.07, 0.5, 0.03, mat('#f4f6ff'), 0, 1.3, 0.05)); return g; }
+export function stopSign(o = {}) { { const _v = vnSkip(o); if (_v) return _v; } const g = group(cyl(0.035, 0.035, 2.4, mat('#8a8e94', { metal: 0.7, rough: 0.4 }), 0, 1.2, 0, 6)); const f = cyl(0.38, 0.38, 0.03, mat('#c8202a', { rough: 0.5 }), 0, 2.25, 0.03, 8); f.rotation.set(R2, Math.PI / 8, 0); g.add(f);
   const t = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.26), new THREE.MeshStandardMaterial({ map: textTex(o.text || 'STOP', { w: 256, h: 110, size: 92, color: '#ffffff', font: 'Nunito', weight: 900 }), transparent: true, roughness: 0.5 })); t.position.set(0, 2.25, 0.05); g.add(t); return g; }
 export function busStopSign() { const g = group(cyl(0.03, 0.03, 2.5, mat('#8a8e94', { metal: 0.7, rough: 0.4 }), 0, 1.25, 0, 6)); g.add(rbox(0.5, 0.62, 0.03, 0.04, mat('#f2c21a', { rough: 0.5 }), 0, 2.2, 0.03));
   const t = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.5), new THREE.MeshStandardMaterial({ map: textTex('SCHOOL\nBUS\nSTOP', { w: 256, h: 280, size: 62, color: '#1a1a1e', font: 'Nunito', weight: 900 }), transparent: true, roughness: 0.5 })); t.position.set(0, 2.2, 0.05); g.add(t); return g; }
@@ -130,7 +133,7 @@ export function lampUS(o = {}) { const h = o.h || 6.4, m = mat('#3a3e46', { meta
   if (o.on) { const c = o.color || '#ffc888'; const b = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.03, 0.46), glowMat(c, 4)); b.position.set(0, h - 0.07, 2.0); g.add(b); const gl = glow(c, 3.4, 0.5); gl.position.set(0, h - 0.15, 2.0); g.add(gl); const lc = lightCone(3.0, h, c, o.cone ?? 0.045); lc.position.set(0, h - 0.05, 2.0); g.add(lc); g.head = [0, h - 0.1, 2.0]; }
   return g; }
 function fence(x0, x1, z, o = {}) { const g = group(), m = mat(o.color || '#f2efe8', { rough: 0.8 }); const n = Math.round((x1 - x0) / 0.16); for (let i = 0; i <= n; i++) { const x = x0 + i * 0.16; g.add(box(0.09, 0.9, 0.025, m, x, 0.5, z)); const tip = cone(0.064, 0.1, m, x, 1.0, z, 4); tip.rotation.y = Math.PI / 4; tip.scale.z = 0.3; g.add(tip); } g.add(box(x1 - x0, 0.07, 0.04, m, (x0 + x1) / 2, 0.32, z - 0.03), box(x1 - x0, 0.07, 0.04, m, (x0 + x1) / 2, 0.76, z - 0.03)); g.traverse(q => { if (q.isMesh) q.castShadow = true; }); return g; }
-export function waterTower(o = {}) { const g = group(), m = mat(o.color || '#dfe6ea', { rough: 0.5, metal: 0.2 }), H = 26; g.add(cyl(5, 5, 6, m, 0, H, 0, 20)); const top = cone(5.2, 2.2, m, 0, H + 4.1, 0, 20), bot = sphere(5, m, 0, H - 3, 0, 20, 10); bot.scale.y = 0.45; g.add(top, bot, cyl(0.6, 0.6, H - 4, m, 0, (H - 4) / 2, 0, 8));
+export function waterTower(o = {}) { { const _v = vnSkip(o); if (_v) return _v; } const g = group(), m = mat(o.color || '#dfe6ea', { rough: 0.5, metal: 0.2 }), H = 26; g.add(cyl(5, 5, 6, m, 0, H, 0, 20)); const top = cone(5.2, 2.2, m, 0, H + 4.1, 0, 20), bot = sphere(5, m, 0, H - 3, 0, 20, 10); bot.scale.y = 0.45; g.add(top, bot, cyl(0.6, 0.6, H - 4, m, 0, (H - 4) / 2, 0, 8));
   for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.283; const leg = cyl(0.22, 0.22, H - 1, m, Math.cos(a) * 5.4, (H - 1) / 2, Math.sin(a) * 5.4, 6); leg.rotation.set(Math.sin(a) * -0.09, 0, Math.cos(a) * 0.09); g.add(leg); }
   const t = new THREE.Mesh(new THREE.CylinderGeometry(5.03, 5.03, 3, 20, 1, true, -0.9, 1.8), new THREE.MeshStandardMaterial({ map: textTex(o.text || 'MAPLE FALLS', { w: 1024, h: 256, size: 150, color: '#2a4a7a', font: 'Nunito', weight: 900 }), transparent: true, roughness: 0.6 })); t.position.y = H; g.add(t); return g; }
 function wires(st, pts, sag = 0.7, offs = [-1, 0, 1]) { const m = new THREE.MeshBasicMaterial({ color: '#15131a' }); for (let i = 0; i + 1 < pts.length; i++) for (const dz of offs) { const a = new THREE.Vector3(pts[i][0], pts[i][1], pts[i][2] + dz), b = new THREE.Vector3(pts[i + 1][0], pts[i + 1][1], pts[i + 1][2] + dz), P = []; for (let k = 0; k <= 12; k++) { const q = k / 12, p = a.clone().lerp(b, q); p.y -= sag * 4 * q * (1 - q); P.push(p); } const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 12, 0.018, 4), m); t.userData.dynamic = true; st.scene.add(t); } }
@@ -198,6 +201,7 @@ const brick = (c) => cached('brick' + c, () => canvasTex(256, 256, (g, w, h) => 
 const awnTex = (c) => cached('awn' + c, () => canvasTex(128, 32, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#f4f0e6' : c; g.fillRect(i * 16, 0, 16, h); } }, [1, 1]));
 // storefront({ w, floors, color, sign, signColor, signBg, awning, neon, lit, kind: 'shop' | 'diner' | 'cinema' }) — faces +z, front wall at z = 0
 export function storefront(o = {}) {
+  { const _v = vnShop(o); if (_v) return _v; }   // 3.3.0 vi: shophouse
   const w = o.w || 8, floors = o.floors || 2, h = 4 + (floors - 1) * 3.3, d = o.d || 10, c = o.color || '#9a4a3a', lit = o.lit ?? 0.5, r = rng(o.seed || 1), g = group();
   const wall = mat('#ffffff', { rough: 0.95 }); tex(wall, brick(c), w / 2.2, h / 2.2); g.add(box(w, h, d, wall, 0, h / 2, -d / 2));
   const trim = mat(o.trim || '#e8e2d4', { rough: 0.8 }), dark = mat('#22242c', { rough: 0.6 });

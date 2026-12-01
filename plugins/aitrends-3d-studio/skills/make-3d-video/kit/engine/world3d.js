@@ -6,6 +6,7 @@
 //   st.add(T.at(T.W.car({ color: '#d63a2a' }), x, 0, z, yaw));
 // Real point lights are expensive: sets add at most `lights` of them near `focus` (default 4); the rest are glow-only.
 import * as THREE from 'three';
+import { vnSkip } from './vn_dress.js';   // 3.3.0 Vietnam swaps (vi projects only)
 import { dust } from './fx3d.js';
 import { S, mood, shade, mix, rng, clamp, lerp, noise } from './core.js';
 import { mat, box, rbox, cyl, sphere, plane, group, at, canvasTex, lamp, lightCone, glow, glowMat, prep, roundedBoxGeo, textTex, screen, cached, asphalt, tiles, planks, carpet, ground, color, cone, torus, capsule, mesh, contactShadow } from './kit3d.js';
@@ -76,7 +77,7 @@ export function streetLamp(o = {}) {
 export function trafficLight(o = {}) { const p = mat('#1a1820', { rough: 0.5, metal: 0.4 }); const g = group(cyl(0.08, 0.08, 4.2, p, 0, 2.1, 0, 10)); const hb = rbox(0.38, 1.05, 0.32, 0.06, p, 0, 4.3, 0.1); g.add(hb); const st = o.state || 'red'; [['red', '#ff3a2a', 4.62], ['yellow', '#ffc23a', 4.3], ['green', '#3aff8a', 3.98]].forEach(([k, c, y]) => { const on = k === st; const l = new THREE.Mesh(new THREE.CircleGeometry(0.11, 20), on ? glowMat(c, 2.5) : mat(shade(c, -0.75))); l.position.set(0, y, 0.27); g.add(l); if (on) { const h = glow(c, 1.2, 0.6); h.position.set(0, y, 0.3); g.add(h); } }); return g; }
 export function tree(o = {}) { const s = o.s || 1, c = o.color || '#1f2a2a'; const g = group(cyl(0.12 * s, 0.18 * s, 2.4 * s, mat('#2a1d1a'), 0, 1.2 * s, 0, 8)); const leaf = mat(c, { flat: true, rough: 0.95 }); const r = rng(o.seed || 2); if (o.type === 'pine') { for (let k = 0; k < 3; k++) g.add(cone((1.4 - k * 0.35) * s, 1.8 * s, leaf, 0, (2.2 + k * 1.0) * s, 0, 8)); } else for (const [dx, dy, dz, rr] of [[0, 3.2, 0, 1.3], [-0.8, 2.7, 0.3, 0.95], [0.75, 2.8, -0.25, 1.0], [0.1, 3.9, 0.2, 0.8]]) { const m = sphere(rr * s * (0.9 + r() * 0.2), leaf, dx * s, dy * s, dz * s, 10, 8); g.add(m); } return g; }
 export function bench(o = {}) { const w = mat(o.color || '#4a3428', { rough: 0.9 }), m = mat('#1a1820', { metal: 0.5, rough: 0.5 }); const g = group(); for (let i = 0; i < 3; i++) g.add(box(1.8, 0.05, 0.12, w, 0, 0.45, -0.15 + i * 0.15)); for (let i = 0; i < 2; i++) { const b = box(1.8, 0.1, 0.04, w, 0, 0.7 + i * 0.16, -0.27); b.rotation.x = -0.15; g.add(b); } for (const x of [-0.75, 0.75]) g.add(box(0.06, 0.45, 0.45, m, x, 0.22, 0), box(0.06, 0.45, 0.05, m, x, 0.75, -0.28)); return g; }
-export function hydrant(o = {}) { const m = mat(o.color || '#c23a2a', { rough: 0.5 }); return group(cyl(0.13, 0.15, 0.6, m, 0, 0.3, 0), sphere(0.13, m, 0, 0.62, 0), cyl(0.05, 0.05, 0.4, m, 0, 0.42, 0)); }
+export function hydrant(o = {}) { { const _v = vnSkip(o); if (_v) return _v; } const m = mat(o.color || '#c23a2a', { rough: 0.5 }); return group(cyl(0.13, 0.15, 0.6, m, 0, 0.3, 0), sphere(0.13, m, 0, 0.62, 0), cyl(0.05, 0.05, 0.4, m, 0, 0.42, 0)); }
 export function trashCan(o = {}) { const m = mat(o.color || '#2a3a3a', { rough: 0.6, metal: 0.3 }); return group(cyl(0.28, 0.25, 0.9, m, 0, 0.45, 0, 16), cyl(0.3, 0.3, 0.06, m, 0, 0.92, 0, 16)); }
 // stylised car: body along z (front = +z). type: sports|sedan|suv|taxi|police|van. lights: headlight glow + optional real spot
 export function car(o = {}) {
@@ -488,6 +489,7 @@ export * from './school10.js';   // 1.0.1: American high school sets + props (li
 export * from './season10.js';
 export * from './strength12.js';   // 1.0.4: weight room, climbing gym, breakable light tower, tractor tire, barbell, stream corner, locker row
 export * from './fall11.js';   // 1.0.3: American November (thanksgivingDinner, pumpkinStreet, leafGust, pumpkin, turkey, pie...)   // 1.0.1: school weather, seasons, time of day (fallDay, snowDay, breath, windowRain, powerCut, capToss, ...)
+export * from './vn90.js';    // 3.3.0: Vietnam late 1990s (classroom90, schoolYard90, alley90, home90, clinic90 + bicycle90, cub90, crtTV, ceilingFan, ...)
 export * from './home15.js';   // 1.0.5: home sets promoted from past videos (teenBedroom, homeKitchen, livingRoom, phoneClose) + ambulance, fireTruck, ladder, skateboard, cake
 export { swingDoor } from './act10.js';   // 1.0.2: a door on a real hinge (T.act.door opens it by the handle)
 export { mapleStreet, mainStreet, highSchool, backdrop, usHouse, storefront, maple, pine as pineUS, mailbox, stopSign, busStopSign, powerPole, lampUS, waterTower } from './usa20.js';   // 2.0 American sets with depth

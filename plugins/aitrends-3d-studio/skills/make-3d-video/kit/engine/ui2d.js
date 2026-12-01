@@ -94,7 +94,8 @@ export function captions(g, globalT, o = {}) {
 // ---------------------------------------------------------------- 3D-explainer graphics (the look of the reference videos)
 // Labels use S().ui.labelFont: 'ui' (rounded heavy sans, letter-spaced) or 'serif' (Playfair small caps). All take t/start
 // for a pop-in (ease.outBack) and fade with a.
-const LF = () => (S().ui.labelFont === 'serif' ? FONTS.serif : FONTS.ui);
+const VI = () => E.cfg?.lang === 'vi';
+const LF = () => (VI() ? FONTS.ui : S().ui.labelFont === 'serif' ? FONTS.serif : FONTS.ui);   // 3.3.0: Vietnamese labels always bold sans
 // pop in at `start`; with `end` (a time, or 'shot' = the end of the current shot) shrink away in the 0.22 s before it,
 // so labels leave before the cut instead of vanishing with it
 const popK = (t, start = 0, end = null) => {
@@ -114,7 +115,7 @@ export const pillWidth = (g, str, size, icon = null) => { const f = LF(), w8 = f
 // Text never gets smaller than a phone can read: each label has a default size and a floor (logical px at 1080 high).
 // E.cfg.textScale (config.json) scales every default, e.g. 1.1 for a mostly-mobile audience.
 const TS = () => E.cfg?.textScale ?? 1;
-const sized = (o, def, min) => ({ ...o, size: Math.max((o.size ?? def * TS()), min) });
+const sized = (o, def, min) => ({ ...o, size: Math.max((o.size ?? def * TS()), min) * (VI() ? 1.25 : 1) });   // 3.3.0: +25% on vi projects
 export function pill(g, o = {}) {
   o = sized(o, V(50, 58), V(36, 42));
   const { x = E.W / 2, y = V(140, 260), size = V(48, 56), gold = false, color = null, a = 1, t = null, start = 0, end = null, icon = null, bg = null, line = null } = o;

@@ -10,6 +10,7 @@
 //   const y = T.W.schoolYard(st)     // PE field: grass, running lane, goals, fence, school behind
 //   const k = T.W.court(st)          // outdoor basketball court (asphalt, hoops at x = ±11.5); indoor games: T.W.gym
 import * as THREE from 'three';
+import { vnBusColor } from './vn_dress.js';   // 3.3.0 vi: green city bus
 import { S, shade, rng } from './core.js';
 import { mat, box, rbox, cyl, plane, group, at, canvasTex, lamp, glow, glowMat, textTex, ground, torus, asphalt } from './kit3d.js';
 import { tree, bench, locker, counter, poster, ceilingLamp, trashCan, bulletinBoard, wallClock, room } from './world3d.js';
@@ -20,7 +21,7 @@ const sign = (txt, w, h, bg, fg, size = 52) => mat('#ffffff', { map: textTex(txt
 // ---------------------------------------------------------------- yellow school bus (exterior), front = +x, door on the +z side at x ≈ 3.9.
 // o.door: 0 closed .. 1 folded open (default 1). Returns the group with .door (pivot) and the anchors .doorX/.stepY.
 export function schoolBus(o = {}) {
-  const y = mat(o.color || '#f2b632', { keepSat: true, rough: 0.5 }), blk = mat('#1e1a22'), glass = mat('#2a3448', { rough: 0.1, metal: 0.3, transparent: true, opacity: 0.35 });
+  const y = mat(vnBusColor(o) || '#f2b632', { keepSat: true, rough: 0.5 }), blk = mat('#1e1a22'), glass = mat('#2a3448', { rough: 0.1, metal: 0.3, transparent: true, opacity: 0.35 });
   const g = group(box(9, 1.0, 2.5, y, 0, 1.4, 0), box(9, 0.32, 2.5, y, 0, 2.72, 0), box(1.6, 1.4, 2.4, y, 5.2, 1.2, 0), box(9.02, 0.1, 2.52, blk, 0, 1.25, 0), box(9.02, 0.1, 2.52, blk, 0, 1.6, 0));
   for (let x = -4.4; x <= 4.4; x += 1.1) g.add(box(0.1, 0.66, 2.52, y, x, 2.22, 0));
   for (const sz of [-1, 1]) g.add(plane(9, 0.66, glass, 0, 2.22, sz * 1.24));

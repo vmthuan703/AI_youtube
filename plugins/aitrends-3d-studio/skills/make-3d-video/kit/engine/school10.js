@@ -22,6 +22,7 @@
 //        stopSign, pickup, jukebox, discoBall, balloon, balloonArch, paSpeaker, testPaper, tray, milkshake, umbrella, gradCap, football, pompom,
 //        newspaper, ballotBox, sinkUnit, bell (rings), LETTERMAN (outfit fields for a varsity jacket: { ...STUDENT, ...T.W.LETTERMAN }).
 import * as THREE from 'three';
+import { vnSkip, vnPickup } from './vn_dress.js';   // 3.3.0 Vietnam swaps (vi projects only)
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { shade, mix, rng, clamp, lerp } from './core.js';
 import { LEGACY, mat, box, rbox, cyl, sphere, plane, group, at, canvasTex, lamp, glow, glowMat, textTex, ground, cone, torus, tiles, planks, asphalt, screen, cached, contactShadow, spot, lightCone, carpet } from './kit3d.js';
@@ -105,6 +106,7 @@ export function trophyCase(o = {}) {
 const flagTex = () => cached('usflag', () => canvasTex(380, 200, (g, W, H) => { for (let i = 0; i < 13; i++) { g.fillStyle = i % 2 ? '#f4f2ee' : '#b8283a'; g.fillRect(0, (i * H) / 13, W, H / 13 + 1); }
   g.fillStyle = '#2a3a6e'; g.fillRect(0, 0, W * 0.4, H * 7 / 13); g.fillStyle = '#f4f2ee'; for (let j = 0; j < 9; j++) for (let i = 0; i < (j % 2 ? 5 : 6); i++) { g.beginPath(); g.arc(10 + i * 25 + (j % 2 ? 12 : 0), 8 + j * 11.5, 2.6, 0, 7); g.fill(); } }));
 export function usFlag(o = {}) {
+  { const _v = vnSkip(o); if (_v) return _v; }
   const h = o.h || 2.3, m = mat('#c8a050', { metal: 0.8, rough: 0.3 });
   const geo = new THREE.PlaneGeometry(0.9, 0.5, 12, 4), P = geo.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i) + 0.45; P.setZ(i, Math.sin(x * 7) * 0.04 * x); P.setY(i, P.getY(i) - x * x * 0.25); } geo.computeVertexNormals();
   const f = new THREE.Mesh(geo, mat('#ffffff', { map: flagTex(), rough: 0.85, side: THREE.DoubleSide })); f.position.set(0.47, h - 0.4, 0); f.castShadow = true;
@@ -141,12 +143,12 @@ export function piano(o = {}) { const b = mat('#121216', { clearcoat: 1, rough: 
 export function examBed(o = {}) { const p = mat(o.color || '#5a8aa0', { rough: 0.45, clearcoat: 0.3 }), fr = mat('#c8ccd4', { metal: 0.6, rough: 0.35 });
   const g = group(box(0.7, 0.6, 1.8, fr, 0, 0.3, 0), rbox(0.72, 0.12, 1.85, 0.04, p, 0, 0.66, 0), box(0.5, 0.005, 1.8, mat('#f8f6f0', { rough: 0.9 }), 0, 0.725, 0.02), cyl(0.06, 0.06, 0.55, mat('#f8f6f0'), 0, 0.72, -0.9, 14).rotateZ(R2));
   const back = rbox(0.72, 0.1, 0.6, 0.04, p, 0, 0.82, -0.62); back.rotation.x = 0.5; g.add(back); return g; }
-export function mailbox(o = {}) { const m = mat(o.color || '#2a3a5a', { metal: 0.4, rough: 0.4 }); const top = cyl(0.12, 0.12, 0.45, m, 0, 0, 0, 16, ); top.rotation.x = R2; top.scale.set(1, 1, 1);
+export function mailbox(o = {}) { { const _v = vnSkip(o); if (_v) return _v; } const m = mat(o.color || '#2a3a5a', { metal: 0.4, rough: 0.4 }); const top = cyl(0.12, 0.12, 0.45, m, 0, 0, 0, 16, ); top.rotation.x = R2; top.scale.set(1, 1, 1);
   const g = group(box(0.07, 1.0, 0.07, mat('#f2ece0'), 0, 0.5, 0), box(0.24, 0.16, 0.45, m, 0, 1.08, 0), at(top, 0, 1.16, 0), box(0.02, 0.18, 0.06, mat('#d8343a', { keepSat: true }), 0.13, 1.25, -0.05)); return g; }
-export function stopSign(o = {}) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.02, 8), mat('#ffffff', { map: textTex('STOP', { w: 256, h: 256, bg: '#c8202a', color: '#ffffff', size: 84, font: 'Nunito' }), rough: 0.5 }));
+export function stopSign(o = {}) { { const _v = vnSkip(o); if (_v) return _v; } const s = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.02, 8), mat('#ffffff', { map: textTex('STOP', { w: 256, h: 256, bg: '#c8202a', color: '#ffffff', size: 84, font: 'Nunito' }), rough: 0.5 }));
   s.rotation.x = R2; s.rotation.y = PI / 8; s.position.set(0, 2.2, 0.02); return group(cyl(0.03, 0.03, 2.2, mat('#a8acb8', { metal: 0.7 }), 0, 1.1, 0, 8), s); }
 // pickup({ color }) — a full-size pickup truck, front = +x
-export function pickup(o = {}) { const b = mat(o.color || '#8a2a2a', { rough: 0.3, metal: 0.4, clearcoat: 0.8 }), dk = mat('#18181e'), gl = mat('#1c2638', { rough: 0.05, metal: 0.4 }), cr = mat('#d8dce4', { metal: 0.9, rough: 0.15 });
+export function pickup(o = {}) { { const _v = vnPickup(o); if (_v) return _v; } const b = mat(o.color || '#8a2a2a', { rough: 0.3, metal: 0.4, clearcoat: 0.8 }), dk = mat('#18181e'), gl = mat('#1c2638', { rough: 0.05, metal: 0.4 }), cr = mat('#d8dce4', { metal: 0.9, rough: 0.15 });
   const g = group(rbox(5.6, 0.8, 2.0, 0.12, b, 0, 0.95, 0), rbox(1.9, 0.8, 1.9, 0.15, b, 0.7, 1.7, 0), box(1.7, 0.6, 1.92, gl, 0.75, 1.72, 0), box(2.3, 0.5, 1.9, dk, -1.6, 1.3, 0), box(0.06, 0.35, 1.9, cr, 2.82, 0.9, 0));
   for (const [x, z] of [[-1.8, 0.95], [-1.8, -0.95], [1.8, 0.95], [1.8, -0.95]]) { const w = cyl(0.42, 0.42, 0.3, dk, x, 0.42, z, 20); w.rotation.x = R2; g.add(w, at(cyl(0.22, 0.22, 0.32, cr, 0, 0, 0, 12), x, 0.42, z).rotateX(R2)); }
   for (const z of [-0.7, 0.7]) g.add(at(sphere(0.09, glowMat('#fff4d8', 1.6), 0, 0, 0, 10, 8), 2.82, 1.05, z)); return g; }

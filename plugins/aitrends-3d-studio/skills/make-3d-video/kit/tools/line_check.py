@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""tools/line_check.py — 3.3.0 "does the picture show what the line says?" before any long render.
+
+  python tools/line_check.py --project projects/<slug>            table of misses + RESULT ok|fail
+  python tools/line_check.py --project projects/<slug> --json     machine output
+
+Born from the "về năm bố mẹ 18 tuổi" review (2026-12-01): 96% template shots showed people standing still while the narration said
+"cất vào ngăn tủ", "huých vai", "xoa tay", "giật vở", "ép phượng", "nhúng săm", "ăn kem"; props it named (que kem, tờ báo, vết sẹo,
+chậu nước) were missing; 66 seated/in-bed shots were silenced with qcIgnore. This tool fails the phase on those patterns:
+
+0. VISUAL BEATS (primary, any story): story/visual_beats.json, written at the story breakdown from the script itself (not from a word
+   list), says for every shot what must be seen:  {"s012": {"who": ["MOM"], "do": ["putIn"], "props": ["luuBut", "drawer"],
+   "place": "room26", "must": "mẹ cất cuốn lưu bút bìa xanh vào ngăn tủ"}}  ("none": true for a shot with nothing concrete).
+   Each shot is checked against its beat: every `who` in the cast, every `do` acted, every prop held/placed (name match), the place.
+   Manual shots are listed for the still audit (tools/audit_prep.py + the shot-auditor agent), which judges the rendered picture.
+
+1. ACTION verbs in a shot's line (Vietnamese and English lexicon below) need, in that shot or the next one: a template cast entry with
+   a matching `do` (engine/act33.js), a walk/run for movement verbs, a hand-made (manual) shot, or a `"shows": ["<word>"]` note on
+   the shot after you looked at it.
+2. PROP nouns need a prop/hold whose name matches, a manual shot, or `"shows"`.
+3. Template share over 60% fails (keep the hook, the climax, reveals and props in action hand-made).
+4. qcIgnore on more than 10% of shots fails; every qcIgnore shot needs `"qcChecked": true` (you opened its still at full size).
+A project can extend the lexicon in story/line_check.json: {"actions": {"word": ["doName", ...]}, "props": {"word": ["propName regex"]}}.
+"""
+import argparse, json, os, re, sys, unicodedata
+sys.stdout.reconfigure(encoding='utf-8')
+
+ACTIONS = {   # word in the line -> acceptable `do` names ('walk' = a walk/run entry, 'manual' only = must be hand-made)
+    'cất': ['putIn'], 'bỏ vào': ['putIn'], 'lấy ra': ['takeOut'], 'lấy trong': ['takeOut'], 'rút ra': ['takeOut'], 'móc ra': ['takeOut'],
+    'chép': ['write'], 'viết': ['write'], 'ghi': ['write'], 'huých': ['nudge'], 'xoa': ['rubHands'], 'giật': ['snatch', 'lose'],
+    'ép': ['press'], 'nhúng': ['dip'], 'ăn': ['eat'], 'uống': ['eat'], 'bật dậy': ['wakeUp'], 'ngồi dậy': ['wakeUp'], 'tỉnh dậy': ['wakeUp'],
+    'ngơ ngác': ['sweep', 'wakeUp'], 'nhìn quanh': ['sweep'], 'chạy': ['walk'], 'đi bộ': ['walk'], 'bước': ['walk'], 'đạp xe': ['manual'],
+    'ôm': ['manual'], 'nắm lấy tay': ['manual'], 'đặt': ['manual', 'putIn'], 'kéo': ['manual', 'walk'], 'đẩy': ['manual'], 'treo': ['manual'],
+    'put away': ['putIn'], 'take out': ['takeOut'], 'write': ['write'], 'nudge': ['nudge'], 'rub': ['rubHands'], 'snatch': ['snatch'], 'grab': ['snatch'],
+    'press': ['press'], 'dip': ['dip'], 'eat': ['eat'], 'drink': ['eat'], 'sit up': ['wakeUp'], 'run': ['walk'], 'walk': ['walk'], 'hug': ['manual'],
+}
+PROPS = {   # word -> regexes matched against prop / hold names in the shot (and the shot's set name)
+    'kem': ['kem', 'icecream'], 'báo': ['newspaper', 'bao'], 'tivi': ['tv', 'crt'], 'chậu': ['basin', 'chau', 'sam'], 'quạt': ['fan', 'quat'],
+    'sẹo': ['seo', 'scar'], 'vỉ thuốc': ['aspirin', 'pill', 'thuoc'], 'lưu bút': ['luubut', 'luu'], 'phượng': ['phuong', 'luubut'], 'xe đạp': ['bicycle', 'xe', 'bike'],
+    'ngăn tủ': ['drawer', 'cabinet', 'tu'], 'sổ đầu bài': ['sodaubai', 'so'], 'bằng khen': ['bangkhen', 'award'], 'giấy': ['giay', 'note', 'paper'],
+    'vở': ['vo', 'notebook', 'book'], 'tiền': ['tien', 'money', 'note'], 'cốc': ['cup', 'mia', 'coc'], 'trứng': ['trung', 'egg'], 'dịch truyền': ['iv', 'clinic'],
+    'ice cream': ['icecream', 'kem'], 'newspaper': ['newspaper'], 'scar': ['scar', 'seo'], 'drawer': ['drawer'], 'basin': ['basin'],
+}
+norm = lambda s: unicodedata.normalize('NFC', (s or '').lower())
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('--project', required=True); ap.add_argument('--json', action='store_true'); a = ap.parse_args()
+    P = a.project; S = json.load(open(os.path.join(P, 'story', 'shots.json'), encoding='utf-8')); shots = S['shots']
+    extra = os.path.join(P, 'story', 'line_check.json')
+    if os.path.exists(extra):
+        x = json.load(open(extra, encoding='utf-8')); ACTIONS.update(x.get('actions', {})); PROPS.update(x.get('props', {}))
+
+    def covers(sh):
+        tpl = sh.get('tpl') or {}; dos, walks, props = set(), False, set()
+        for c in tpl.get('cast', []):
+            if c.get('do'): dos.add(c['do'].get('name'))
+            if c.get('walk'): walks = True
+            if c.get('hold'): props.add(norm(c['hold'].get('name')))
+        if tpl.get('prop'): props.add(norm(tpl['prop'].get('name')))
+        props.add(norm(sh.get('set') or sh.get('place') or ''))
+        return dos, walks, props, not sh.get('auto', False), [norm(w) for w in sh.get('shows', [])]
+
+    miss = []
+    beats_p = os.path.join(P, 'story', 'visual_beats.json'); BEATS = json.load(open(beats_p, encoding='utf-8')) if os.path.exists(beats_p) else None
+    if BEATS is not None:
+        for sh in shots:
+            bt = BEATS.get(sh['id'])
+            if bt is None:
+                if norm(sh.get('line')): miss.append((sh['id'], 'beat', '(no visual beat planned)', 'add it to story/visual_beats.json'))
+                continue
+            if bt.get('none') or not sh.get('auto'): continue   # manual shots: judged on the still by the shot-auditor
+            tpl = sh.get('tpl') or {}; cast = {c.get('id') for c in tpl.get('cast', [])}; dos = {(c.get('do') or {}).get('name') for c in tpl.get('cast', [])}
+            names = {norm((c.get('hold') or {}).get('name')) for c in tpl.get('cast', [])} | {norm((tpl.get('prop') or {}).get('name'))}
+            for w in bt.get('who', []):
+                if w not in cast: miss.append((sh['id'], 'who', w, 'put the character in the shot'))
+            for d in bt.get('do', []):
+                if d not in dos: miss.append((sh['id'], 'do', d, 'cast do={"name": "%s"} or a manual shot' % d))
+            for pr in bt.get('props', []):
+                if not any(norm(pr) in n or n in norm(pr) for n in names if n) and norm(pr) not in [norm(x) for x in sh.get('shows', [])]:
+                    miss.append((sh['id'], 'prop', pr, 'hold / prop / or "shows" after checking the still'))
+            if bt.get('place') and bt['place'] != (sh.get('place') or sh.get('set')): miss.append((sh['id'], 'place', bt['place'], 'the shot is at ' + str(sh.get('place'))))
+    for i, sh in enumerate(shots):
+        line = norm(sh.get('line'))
+        if not line: continue
+        here = [covers(sh)] + ([covers(shots[i + 1])] if i + 1 < len(shots) else [])
+        for w, ok in ACTIONS.items():
+            if not re.search(r'(?<!\w)' + re.escape(w) + r'(?!\w)', line): continue
+            good = any(manual or w in shows or (d & set(ok)) or ('walk' in ok and wk) for d, wk, _p, manual, shows in here)
+            if not good: miss.append((sh['id'], 'action', w, ' / '.join(ok)))
+        for w, pats in PROPS.items():
+            if not re.search(r'(?<!\w)' + re.escape(w) + r'(?!\w)', line): continue
+            good = any(manual or w in shows or any(re.search(p, q) for p in pats for q in pr) for _d, _wk, pr, manual, shows in here)
+            if not good: miss.append((sh['id'], 'prop', w, ' / '.join(pats)))
+    share = 100 * sum(1 for s in shots if s.get('auto')) / max(1, len(shots))
+    ign = [s['id'] for s in shots if s.get('qcIgnore')]; unchecked = [s['id'] for s in shots if s.get('qcIgnore') and not s.get('qcChecked')]
+    problems = []
+    if share > 60: problems.append(f'template share {share:.0f}% > 60%')
+    if len(ign) > 0.1 * len(shots): problems.append(f'qcIgnore on {len(ign)} shots (> 10%)')
+    if unchecked: problems.append(f'{len(unchecked)} qcIgnore shot(s) without "qcChecked": {" ".join(unchecked[:12])}')
+    if a.json:
+        print(json.dumps({'misses': miss, 'share': share, 'qcIgnore': ign, 'problems': problems}, ensure_ascii=False, indent=1)); return
+    if miss:
+        print('| shot | kind | word in the line | show it with |\n|---|---|---|---|')
+        for m in miss: print(f'| {m[0]} | {m[1]} | {m[2]} | {m[3]} (or a manual shot, or "shows") |')
+    for p in problems: print('PROBLEM ' + p)
+    ok = not miss and not problems
+    print(f'RESULT {"ok" if ok else "fail"} line check: {len(miss)} word(s) not shown, template share {share:.0f}%, qcIgnore {len(ign)}' + ('' if ok else ' -> fix before the preview'))
+    sys.exit(0 if ok else 2)
+
+
+if __name__ == '__main__':
+    main()

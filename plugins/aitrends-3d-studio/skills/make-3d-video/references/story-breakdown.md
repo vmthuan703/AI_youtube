@@ -15,7 +15,7 @@ Length: 1,500–1,650 words is the channel plan; references run 1,730–1,800.
 
 The check also flags these: **Hero name fits the hero** (a girl's name for the boy hero), **Weekdays run in order**, **Day count adds up**
 (a "thirty days to ..." deadline that ends after the story's last day) and **Punchlines land when heard** (a 1–4 word answer such as
-"You say YouTube."). It also checks the opening rules from the 2026-11-11 retention review: **Rule stated early** (the "Here's the rule" line before word 70, about 26 s) and **Name, age and flash-forward are short** (25 words or fewer from "Your name is"). Story-logic question 10 asks for the first consequence of the power before word 120. These are a trial: the channel compares the 11/11-12/11 videos with the 13/11 ones. Under the table it lists the **Story logic** questions. Answer each one in writing before the voice.
+"You say YouTube."). Under the table it lists the **Story logic** questions. Answer each one in writing before the voice.
 
 ## Hooks and retention (2.0)
 - Write three openings of about 28 words (10 seconds). Each one starts inside an action the viewer can picture, speaks to "you", shows
@@ -64,6 +64,14 @@ Read the whole transcript (`timeline/transcript.txt`) twice. Then write `story/b
 - **Motifs:** recurring devices tied to the story (a corner multiplier badge "10x", a ticking clock, the hero's colour
   as the colour of the power, a freeze look for slowed time).
 - **Act / music plan:** sections with a mood and intensity (sound-design.md).
+
+**Visual beats first (3.3.0).** Before cutting shots, read the script sentence by sentence and write `story/visual_beats.json`: for
+each future shot, what the viewer must SEE, taken from the words themselves — `who` (cast ids), `do` (the hand/body action: an
+act33 action or "manual: <motion>"), `props` (every object the sentence names), `place`, and `must` (the sentence's picture in
+one line). Every verb that is a physical action and every concrete noun becomes something on screen; feelings become a face and a
+gesture; a "then vs now" contrast becomes two shots or a split. A sentence that only names a past habit ("chỉ biết đọc báo và ngủ
+gật trước tivi") still shows that habit (the newspaper, the TV, the dozing). `tools/line_check.py` checks every shot against its
+beat, and the shot-auditor checks the rendered stills against it.
 
 Then **rewrite `story/shots.json`** (schema in engine-api.md). For every shot set:
 `id, start, end, line, scene` (one concrete sentence: shot type, framing, action, camera move, e.g. "LOW WIDE: hero

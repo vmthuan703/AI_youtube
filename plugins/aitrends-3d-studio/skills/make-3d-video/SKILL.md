@@ -44,7 +44,7 @@ LESSONS.md) is never overwritten. References (by need only): `references/stages/
 |---|---|---|---|---|
 | A1 | 0 script gate · 1 intake/check · 1b cast + set match | `stages/a-script.md` | `pipeline.py check`, `pipeline.py match` | final script, needs/set/cast match |
 | A2 | 2 install · 3 voice + timeline · 4 breakdown · 5 style | `stages/a-voice-story.md` | `pipeline.py voice` (preview, then full), `pipeline.py project` | shots.json + bible.md, STATE "next: 6a" |
-| B | 6a kit + templates · 6b special batches · 6c QC | `stages/b-shots.md` | `pipeline.py qc` | every shot, `--qc` 0 red, STATE "next: 7" |
+| B | 6a kit + templates · 6b special batches · 6b+ line check · 6b++ still audit (shot-auditor) · 6c QC | `stages/b-shots.md` | `pipeline.py qc`, `pipeline.py audit` | every shot passes the audit, `--qc` 0 red, `line_check` ok, STATE "next: 7" |
 | C | 7 sound · 8 preview, final, mix, lessons, promote | `stages/c-deliver.md` | `pipeline.py final` (background) | the MP4 + promote proposal |
 
 At the end of a phase: update STATE.md (decisions with reasons, user feedback in their words, open issues, next step; ≤ 60 lines),

@@ -18,8 +18,18 @@ and its bible rows, loops sheet → `--qc` 0 red → sheet once, stops at 60 too
   not to a new fix-everything agent.
 - Read its report, then open its sheet once. Note the batch in STATE.md.
 
+**6b+. Line check (3.3.0):** `python tools/line_check.py --project projects/<slug>` lists every verb and prop the narration names that no shot shows ("cất vào ngăn tủ", "xoa tay", "que kem", "vết sẹo"...). Fix each with a `do` action, a prop, or a hand-made shot; after looking at the still, a shot may carry `"shows": ["<word>"]`. Then open every shot's still at full size next to its line: does the picture show the verb and the prop? Template share must stay ≤ 60%.
+
+**6b++. Look at every shot (3.3.0, the self-check loop):** `python tools/audit_prep.py --project projects/<slug>` renders one still per
+shot at its key moment and writes `build/audit/index.md`; run one `aitrends-3d-studio:shot-auditor` agent on it (brief: the project
+folder). It judges each picture against its line and beat (action visible, props readable, Vietnamese place and light, nobody
+floating, framing, main roles distinct, text) and writes `story/audit.json` with a concrete fix per failing shot. Apply the fixes,
+re-run `audit_prep.py --only <failed ids>` and the auditor on them, until every shot passes. The QC adds the physical checks on
+every frame: `support` (sitting/lying on nothing, feet off the floor), `action` (hands out of frame during a `do`), `prop` (the
+prop a shot is about off screen or hidden).
+
 **6c. Close phase B:** `node render.mjs --project projects/<slug> --qc` in the background (the whole video; the RESULT line
-names every `qcIgnore`), fix any red through the batch that owns the shot, then STATE.md "next: Stage 7" and hand over.
+names every `qcIgnore`), fix any red through the batch that owns the shot, then STATE.md "next: Stage 7" and hand over. **Never silence QC in bulk** (3.3.0): a `qcIgnore` only after opening that shot's still at full size, with `"qcChecked": true`; more than 10% of shots ignored fails `line_check.py` (a seated body over air or in a bed means the set is wrong: fix the seat, the bed or the framing).
 
 The shot rules (depth, sun, acting, contact, props, explainers, light limits) are in `render-qc.md` → "Shot non-negotiables";
 the templates follow them by construction, and the QC checklist in the same file is what every sheet is judged against.

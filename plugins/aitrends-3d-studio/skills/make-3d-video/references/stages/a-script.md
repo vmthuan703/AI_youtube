@@ -4,8 +4,7 @@ Read at the start of a video. `python tools/pipeline.py check ...` runs the comm
 
 ## One-prompt run: `/make-3d-video <idea or script>`
 Run every stage with the channel defaults (`channel/brand.json`: voice, `cine` style, format, export quality) and stop **once**:
-- **The script checkpoint.** From an idea: write the script by the channel rules (`prompts/QUY_TAC_VIET_SCRIPT_KENH.md` in the
-  repo when it exists, and `story-breakdown.md` → "Writing a script"), write **three openings** of about 28 words to
+- **The script checkpoint.** From an idea: write the script by `story-breakdown.md` → "Writing a script", write **three openings** of about 28 words to
   `build_voice/<slug>/hooks.txt` (blocks separated by `---`), rank them with `python tools/retention.py --hooks <file>`, put the best
   one on the script, run `tools/script_check.py` and `python tools/retention.py --script <file> --out build_voice/<slug>/retention.md`,
   fix every FLAT window and LOOK/MISS you can and re-run. Show the title, the three hooks with scores, the retention table, what is
@@ -17,8 +16,7 @@ Run every stage with the channel defaults (`channel/brand.json`: voice, `cine` s
 
 ## Stage 0: Script depth gate (default: mức Sâu)
 Before any voice is generated. The user can say "mức chuẩn" or "bỏ qua mức" for one video. When the repo has
-`prompts/MUC_SAU_VIET_SCRIPT.md`, **run it in one `aitrends-3d-studio:script-gate` agent** (it reads that file and
-`QUY_TAC_VIET_SCRIPT_KENH.md` itself, runs every role as an `aitrends-3d-studio:script-reviewer` agent, reuses the past-scripts
+`prompts/MUC_SAU_VIET_SCRIPT.md`, **run it in one `aitrends-3d-studio:script-gate` agent** (it reads that file itself, runs every role as an `aitrends-3d-studio:script-reviewer` agent, reuses the past-scripts
 index when no script is newer) and get back only the passing script's path, its score table and the open issues:
 - The file holds the steps and the gate (logic no P0, facts no false item, template risk ≤ 3, every factor ≥ 7, fantasy ≥ 8,
   total ≥ 8). 3D changes: no "TTS editor" reviewer; the cast rule (hero boy, best friend girl, roster roles). A script the user

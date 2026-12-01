@@ -1,0 +1,17 @@
+{
+ "title": "vn90 props",
+ "aspect": "16:9",
+ "resolution": "1080p",
+ "fps": 30,
+ "quality": "standard",
+ "style": "pearl",
+ "palette": null,
+ "voiceover": null,
+ "duration": 4,
+ "captions": false,
+ "bars": "none",
+ "fadeIn": 0,
+ "fadeOut": 0,
+ "speechBubbles": false,
+ "handheld": 0
+}

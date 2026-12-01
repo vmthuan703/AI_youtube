@@ -93,6 +93,30 @@ export function probe(stg, opts = {}) {
       const hit = RAY.intersectObjects(others, false).find(x => { for (let q = x.object; q; q = q.parent) if (q === ch) return false; return true; }); if (hit) blocked++; }
     if (blocked >= 3) out.issues.push({ kind: 'occluded', sev: opts.subject ? 'red' : 'amber', msg: `${ch.userData.label || ch.userData.speaker || 'character'}: face ${Math.round(blocked / 5 * 100)}% hidden` });
   }
+  // 3.3.0 support: a body whose pelvis is low (sitting, kneeling, lying) needs a surface right under the pelvis; standing feet need
+  // the floor under them. Catches "sitting on air", "lying above the bed", "standing in mid-air" in any set, not only known ones.
+  const floorish = []; scene.traverse(m => { if (m.isMesh && m.visible && !(m.material?.transparent) && m.name !== 'mirror') floorish.push(m); });
+  const down = new THREE.Vector3(0, -1, 0);
+  const surfaceBelow = (p, far, self) => { RAY.set(p, down); RAY.near = 0; RAY.far = far;
+    return RAY.intersectObjects(floorish, false).find(x => { for (let q = x.object; q; q = q.parent) if (q === self) return false; return !x.face || x.face.normal.y > -0.2; }); };
+  for (const ch of people) {
+    if (ch.userData.noSupportCheck) continue;
+    const J = ch.joints(), who = ch.userData.label || ch.userData.speaker || 'character', feetY = Math.min(J.L.an.y, J.R.an.y), low = J.pelvis.y - feetY < 0.55 * J.k;
+    const fx = (J.L.an.x + J.R.an.x) / 2, fz = (J.L.an.z + J.R.an.z) / 2, onFeet = Math.hypot(J.pelvis.x - fx, J.pelvis.z - fz) < 0.3 && J.pelvis.y - feetY > 0.15;   // crouching/kneeling: the feet carry it
+    if ((low || ch.userData.seated) && !onFeet) { const hit = surfaceBelow(J.pelvis.clone().setY(J.pelvis.y + 0.05), 0.62 * J.k + 0.05, ch);   // the toy body is thick: a seat sits ~0.42·k under the pelvis joint; nothing within 0.62·k = sitting on air
+      if (!hit) out.issues.push({ kind: 'support', sev: 'red', msg: `${who}: sitting or lying on nothing (no seat/bed under the hips)` }); }
+    else if (!ch.userData.moving) { const hit = surfaceBelow(new THREE.Vector3((J.L.an.x + J.R.an.x) / 2, feetY + 0.1, (J.L.an.z + J.R.an.z) / 2), 0.28, ch);
+      if (!hit) out.issues.push({ kind: 'support', sev: 'amber', msg: `${who}: feet not on any floor` }); }
+    // 3.3.0 action visibility: during a hand action (template cast `do`) both hands must be inside the frame
+    if (ch.userData.acting) { const off = [J.L.wr, J.R.wr].filter(p => { const n = p.clone().project(cam); return n.z > 1 || Math.abs(n.x) > 0.96 || Math.abs(n.y) > 0.96; });
+      if (off.length) out.issues.push({ kind: 'action', sev: 'red', msg: `${who}: ${ch.userData.acting} — ${off.length === 2 ? 'both hands' : 'a hand'} out of frame, the action is not visible` }); }
+  }
+  // props the shot is about (an insert's prop, a prop held during an action) must be on screen and not hidden behind something
+  scene.traverse(o => { if (!o.userData?.mustShow || !o.visible) return; const b = new THREE.Box3().setFromObject(o); if (b.isEmpty()) return; const c = b.getCenter(new THREE.Vector3()), n = c.clone().project(cam);
+    if (n.z > 1 || Math.abs(n.x) > 0.98 || Math.abs(n.y) > 0.98) { out.issues.push({ kind: 'prop', sev: 'red', msg: `${o.userData.mustShow}: the prop the shot is about is out of frame` }); return; }
+    const d = c.clone().sub(cam.position), L = d.length(); RAY.set(cam.position, d.normalize()); RAY.near = 0.02; RAY.far = L - 0.03;
+    const hit = RAY.intersectObjects(floorish, false).find(x => { for (let q = x.object; q; q = q.parent) if (q === o) return false; return true; });
+    if (hit) out.issues.push({ kind: 'prop', sev: 'amber', msg: `${o.userData.mustShow}: the prop is hidden behind ${hit.object.name || 'something'}` }); });
   return out;
 }
 // motion checks from snapshots at consecutive frames (a, b, c = f-1, f, f+1), dt = 1/fps

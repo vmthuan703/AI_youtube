@@ -236,6 +236,7 @@ export const asphalt = (base = '#26243a', rep = [8, 8]) => canvasTex(512, 512, (
 // a texture with text on it (signs, screens, labels). o: {bg, color, size, font, weight, glow}
 export function textTex(str, o = {}) {
   const { w = 512, h = 128, bg = null, color = '#fff', size = 72, font = 'Fredoka', weight = 700, glow = 0, align = 'center' } = o;
+  if (isVIcfg(E.cfg) && o.vi !== false) str = viText(str);   // 3.3.0: Vietnamese sign words on a vi project
   return canvasTex(w, h, (g) => { if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); } g.font = `${weight} ${size}px "${font}"`; g.textAlign = align; g.textBaseline = 'middle'; if (glow) { g.shadowColor = color; g.shadowBlur = glow; } g.fillStyle = color; String(str).split('\n').forEach((ln, i, a) => g.fillText(ln, align === 'center' ? w / 2 : 16, h / 2 + (i - (a.length - 1) / 2) * size * 1.1)); });
 }
 // flat panel that shows a canvas drawn by fn(g, w, h, t) and can be redrawn each frame (phone screens, TVs, billboards)
@@ -332,7 +333,10 @@ export { FINGERS, restBoxes } from './rig3d.js';
 export { character, POSES3, posesAt3, flow3, exprAt, walkPose3, walkPose2, breathe3, blendPose3, EXPRESSIONS, BODY, BODY2, build2 } from './rig3d.js';
 export { walkTo, idle3, speak3, listen3, lookAtSpeaker, handheld, chase, crashZoom, punch, dutch, rackFocus, pov, povArms, armWrestle, reachPose, body3, squash, climb, jump3, sitDown, turn3, throw3, throwHand, reachTo, toss, lockerDoor } from "./motion3d.js";
 export { camShot, CAMS } from './camera10.js';   // 1.0 named camera framings
-export * as W from './world3d.js';
+import { vnWrap } from './vn_dress.js';
+import { viText, isVIcfg } from './vi_words.js';
+// 3.3.0: T.W is world3d with every ready-made set wrapped by the Vietnam dressing (only active on a "lang": "vi" project)
+export const W = vnWrap(W3);
 export * as FX3 from './fx3d.js';
 export * as act from './act10.js';   // 1.0.2: action library (door, carry, sitOn, runStop, trip, vault, climbOn, hug, highFive, armAround, pullRun, catchFall, gaze, react, busyCrowd)
 export { rng, key, smoothKey, ease, clamp, lerp, noise };

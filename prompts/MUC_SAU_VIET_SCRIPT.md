@@ -1,6 +1,6 @@
 # Mức Sâu: quy trình viết và chấm script What If
 
-> Chốt ngày 14/11/2026 sau lần chạy thử trên video "What IF You Could Shrink Anything?". Dùng khi người dùng nói "viết script mức sâu". Đọc [QUY_TAC_VIET_SCRIPT_KENH.md](QUY_TAC_VIET_SCRIPT_KENH.md) trước (mục 1b mở đầu 30 giây, mục 4 câu kêu gọi cuối cố định) và [SCRIPT_CHECKLIST.md](../../aitrends-3d-studio/SCRIPT_CHECKLIST.md) mục A.
+> Chốt ngày 14/11/2026 sau lần chạy thử trên video "What IF You Could Shrink Anything?". Dùng khi người dùng nói "viết script mức sâu". Đọc [SCRIPT_CHECKLIST.md](../../aitrends-3d-studio/SCRIPT_CHECKLIST.md) mục A.
 
 ## 0. Giới hạn cần nhớ
 - Mọi điểm do tác nhân AI chấm, chưa có người thật và chưa có số liệu giữ chân thật để hiệu chỉnh. Các ngưỡng là quy ước của người dùng, không phải số đã kiểm chứng.

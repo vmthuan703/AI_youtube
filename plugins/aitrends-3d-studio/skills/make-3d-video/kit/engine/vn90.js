@@ -12,6 +12,7 @@
 //                                       // h.sofa(i) [x, z, yaw, seatY], h.bed [x, y, z] (lie), h.tv (h.tv.screen.update(t)), h.table
 //   const k = T.W.clinic90(st, { rain }) // trạm xá: giường sắt có màn, cột truyền dịch, quạt trần, đèn tuýp, ghế băng gỗ;
 //                                       // k.bed(i) [x, y, z] (lie), k.side(i) [x, z, yaw] (stand by bed i), k.bench(i) seats, k.fan
+// 3.3.0: woodStool, basin90, newspaper90, iceCreamBar, drawerCabinet; sets bedroom26vn, ruralRoad90; ceilingFan/standFan spin by themselves
 // Props: bicycle90, cub90, crtTV, ceilingFan, standFan, thermos, teaSet, longDesk, xoiBaskets, plasticStool, nonLa, phuongTree,
 //        tubeHouse, wire (sagging cable between two points), ironBed.
 import * as THREE from 'three';
@@ -84,14 +85,18 @@ export function crtTV(o = {}) {
 export function ceilingFan(o = {}) {
   const m = mat(o.color || '#e8e2d4', { rough: 0.5 }), drop = o.drop ?? 0.6, g = group(cyl(0.012, 0.012, drop, mat('#3a3a40'), 0, -drop / 2, 0, 6), cyl(0.1, 0.12, 0.12, m, 0, -drop - 0.04, 0, 20));
   const bl = group(); for (let k = 0; k < 3; k++) { const b = rbox(0.62, 0.012, 0.11, 0.004, mat(o.blade || '#8ab0c8', { rough: 0.45 }), 0.4, 0, 0); const p = group(b); p.rotation.y = k * PI * 2 / 3; p.rotation.x = 0.06; bl.add(p); }
-  bl.position.y = -drop - 0.1; g.add(bl); g.blades = bl; g.userData.dynamic = true; return g;
+  bl.position.y = -drop - 0.1; g.add(bl); g.blades = bl; g.userData.dynamic = true;
+  const spin = o.speed ?? 5.5; bl.children[0].children[0].onBeforeRender = () => { if (o.spin !== false) bl.rotation.y = (globalThis.E3D_T || 0) * spin; };   // 3.3.0: turns by itself
+  return g;
 }
 // standFan({ color }) — quạt cây; g.head turns (g.head.rotation.y), g.blades spin around z. Bottom at y 0.
 export function standFan(o = {}) {
   const m = mat(o.color || '#3a6a9a', { rough: 0.45, clearcoat: 0.3 }), wh = mat('#e8e4dc', { rough: 0.5 }), g = group(cyl(0.2, 0.22, 0.05, m, 0, 0.025, 0, 20), cyl(0.02, 0.02, 1.0, wh, 0, 0.55, 0, 8));
   const head = group(rbox(0.14, 0.14, 0.18, 0.05, m, 0, 0, -0.08)); const cage = torus(0.22, 0.008, wh, 32); head.add(cage); for (let k = 0; k < 6; k++) { const s = rod([0, 0, 0.03], [Math.cos(k * PI / 3) * 0.22, Math.sin(k * PI / 3) * 0.22, 0], 0.003, wh, 3); head.add(s); }
   const bl = group(); for (let k = 0; k < 3; k++) { const p = group(rbox(0.09, 0.17, 0.008, 0.004, mat('#6a9ac8', { rough: 0.4, transparent: true, opacity: 0.85 }), 0, 0.1, 0)); p.rotation.z = k * PI * 2 / 3; bl.add(p); }
-  bl.position.z = -0.01; head.add(bl, cyl(0.04, 0.04, 0.03, m, 0, 0, 0).rotateX(R2)); head.position.y = 1.1; g.add(head); g.head = head; g.blades = bl; g.userData.dynamic = true; return g;
+  bl.position.z = -0.01; head.add(bl, cyl(0.04, 0.04, 0.03, m, 0, 0, 0).rotateX(R2)); head.position.y = 1.1; g.add(head); g.head = head; g.blades = bl; g.userData.dynamic = true;
+  bl.children[0].children[0].onBeforeRender = () => { if (o.spin !== false) { const T3 = globalThis.E3D_T || 0; bl.rotation.z = T3 * (o.speed ?? 14); head.rotation.y = Math.sin(T3 * 0.5) * 0.6; } };   // 3.3.0: blades spin, head sweeps
+  return g;
 }
 // thermos({ color }) — phích nước hoa văn. Bottom at y 0.
 export function thermos(o = {}) {
@@ -107,12 +112,12 @@ export function teaSet(o = {}) {
   return g;
 }
 // longDesk({ color }) — bàn gỗ dài liền ghế cho 2 học sinh; front edge of the top faces -z (the board). g.seats = [[x, z], [x, z]] local
-export function longDesk(o = {}) {
-  const w = o.w || 1.25, wood = mat(o.color || '#9a6a42', { map: planks(o.color || '#9a6a42', 6, [1, 1]), rough: 0.55, clearcoat: 0.25 }), dark = mat(shade(o.color || '#9a6a42', -0.3), { rough: 0.6 });
-  const g = group(box(w, 0.04, 0.44, wood, 0, 0.74, 0), box(w, 0.22, 0.02, dark, 0, 0.6, -0.21), box(w - 0.06, 0.02, 0.36, dark, 0, 0.6, 0));
-  g.add(box(w, 0.035, 0.26, wood, 0, 0.44, 0.48), box(w, 0.1, 0.02, wood, 0, 0.56, 0.62));   // bench seat + low backrest bar
-  for (const sx of [-1, 1]) { const x = sx * (w / 2 - 0.05); g.add(box(0.05, 0.74, 0.05, dark, x, 0.37, -0.18), box(0.05, 0.74, 0.05, dark, x, 0.37, 0.18), box(0.05, 0.6, 0.05, dark, x, 0.3, 0.6), box(0.05, 0.05, 0.84, dark, x, 0.08, 0.2)); }
-  g.seats = [[-w / 4, 0.5], [w / 4, 0.5]]; return g;
+export function longDesk(o = {}) {   // 3.3.0: taller desk (0.80), solid bench (top 0.47) with an apron, sized to the rig
+  const w = o.w || 1.35, wood = mat(o.color || '#9a6a42', { map: planks(o.color || '#9a6a42', 6, [1, 1]), rough: 0.55, clearcoat: 0.25 }), dark = mat(shade(o.color || '#9a6a42', -0.3), { rough: 0.6 });
+  const g = group(box(w, 0.05, 0.48, wood, 0, 0.8, 0), box(w, 0.26, 0.03, dark, 0, 0.64, -0.23), box(0.04, 0.26, 0.46, dark, -w / 2 + 0.02, 0.64, 0), box(0.04, 0.26, 0.46, dark, w / 2 - 0.02, 0.64, 0));
+  g.add(box(w, 0.06, 0.32, wood, 0, 0.44, 0.5), box(w - 0.04, 0.3, 0.03, dark, 0, 0.26, 0.36), box(w, 0.12, 0.03, wood, 0, 0.6, 0.66));   // bench seat, apron under its front, backrest bar
+  for (const sx of [-1, 1]) { const x = sx * (w / 2 - 0.05); g.add(box(0.06, 0.8, 0.06, dark, x, 0.4, -0.2), box(0.06, 0.8, 0.06, dark, x, 0.4, 0.2), box(0.06, 0.62, 0.06, dark, x, 0.31, 0.64), box(0.06, 0.06, 0.9, dark, x, 0.08, 0.22)); }
+  g.seats = [[-w / 4, 0.5], [w / 4, 0.5]]; g.seatY = 0.47; return g;
 }
 // plasticStool({ color }) — ghế nhựa thấp. Bottom at y 0, top at 0.3.
 export function plasticStool(o = {}) { const m = mat(o.color || '#d8343a', { rough: 0.35, clearcoat: 0.4 }); const g = group(rbox(0.3, 0.035, 0.3, 0.06, m, 0, 0.3, 0), box(0.24, 0.06, 0.24, m, 0, 0.26, 0)); for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(rod([sx * 0.1, 0.26, sz * 0.1], [sx * 0.15, 0, sz * 0.15], 0.022, m, 6)); for (const sx of [-1, 1]) g.add(box(0.03, 0.025, 0.26, m, sx * 0.13, 0.1, 0), box(0.26, 0.025, 0.03, m, 0, 0.1, sx * 0.13)); return g; }
@@ -223,7 +228,7 @@ export function classroom90(st, o = {}) {
   // long desks: two columns either side of the aisle
   const seats = [], r = rng(o.seed || 4), dz = 1.25, z0 = -d / 2 + 2.3;
   for (let ri = 0; ri < rows; ri++) for (let ci = 0; ci < 2; ci++) { const x = ci === 0 ? -1.75 : 1.75, z = z0 + ri * dz; const dk = put(st, longDesk({}), x, z);
-    for (const [sx, sz] of dk.seats) seats.push([x + sx, z + sz, PI, SEAT + 0.02]);
+    for (const [sx, sz] of dk.seats) seats.push([x + sx, z + sz, PI, dk.seatY]);
     if (r() < 0.8) put(st, rbox(0.34, 0.24, 0.08, 0.03, mat(['#3a3a5a', '#5a3a2a', '#2a4a3a'][(r() * 3) | 0], { rough: 0.8 }), 0, 0, 0), x + (r() - 0.5) * 0.6, z + 0.02, 0.1, 0.88, false);
     if (r() < 0.7) put(st, box(0.2, 0.015, 0.28, mat('#e8e2d0'), 0, 0, 0), x - 0.3 + r() * 0.2, z - 0.05, r() * 0.5, 0.77, false); }
   // back wall: notice board, a red flag-free wall clock; door at the front right
@@ -304,7 +309,7 @@ export function home90(st, o = {}) {
   put(st, group(box(1.5, 0.05, 0.42, mat('#6a3a22', { rough: 0.45, clearcoat: 0.4 }), 0, 0.42, 0), box(1.5, 0.35, 0.04, mat('#6a3a22'), 0, 0.7, -0.2), ...[-0.7, 0.7].map(x => box(0.05, 0.42, 0.38, mat('#4a2814'), x, 0.21, 0))), tx, tz + 0.95, PI); seats.push([tx - 0.4, tz + 0.95, PI, SEAT + 0.02], [tx + 0.4, tz + 0.95, PI, SEAT + 0.02]);
   put(st, teaSet({}), tx - 0.15, tz, 0.3, 0.485, false); put(st, thermos({}), tx + 0.35, tz - 0.12, 0, 0.485, false);
   // bed with a net in the back-left corner, barred window, stand fan, tube light, wall clock
-  const bed = put(st, ironBed({ net: true, color: '#4a3a2a', sheet: '#e8dcc8' }), -w / 2 + 0.75, -d / 2 + 1.25); bed.scale.x = 1.4;
+  const bed = put(st, ironBed(o.bamboo ? { net: !!o.net, color: '#c8a45a', sheet: '#d8c49a' } : { net: o.net ?? true, color: '#4a3a2a', sheet: '#e8dcc8' }), -w / 2 + 0.75, -d / 2 + 1.25); bed.scale.x = 1.4;   // o.bamboo: giường tre
   sideWindow(st, -w / 2, 0.9, { night, w: 1.2, h: 1.4, frame: '#5a7a9a', y: 1.6 });
   put(st, standFan({}), -0.6, 1.2, 0.6); tubeLight(st, 0, h - 0.4, -d / 2 + 0.06, 0); const L = lamp('#f4f6ff', o.lamp ?? (night ? 4 : 2), 9, { bulb: false }); L.position.set(0, h - 0.6, 0); st.add(L);
   st.add(at(group(cyl(0.18, 0.18, 0.04, mat('#5a3a22'), 0, 0, 0).rotateX(R2), plane(0.3, 0.3, mat('#ffffff', { map: canvasTex(128, 128, (g, W) => { g.fillStyle = '#f4efe2'; g.beginPath(); g.arc(W / 2, W / 2, W / 2, 0, 7); g.fill(); g.strokeStyle = '#2a2a2a'; g.lineWidth = 6; g.beginPath(); g.moveTo(W / 2, W / 2); g.lineTo(W / 2, 20); g.moveTo(W / 2, W / 2); g.lineTo(W - 30, W / 2 + 10); g.stroke(); }), transparent: true }), 0, 0, 0.025)), -0.7, 2.45, -d / 2 + 0.04));
@@ -332,3 +337,87 @@ export function clinic90(st, o = {}) {
   put(st, group(box(0.9, 2.2, 0.06, mat('#8ab0c0', { rough: 0.6 }), 0, 1.1, 0)), w / 2 - 0.04, d / 2 - 1.3, -R2, 0, false);
   return { bed: (i = 0) => beds[i % 3], beds, side: (i = 0) => [beds[i % 3][0] + 0.75, beds[i % 3][2] + 0.75, PI * 0.85], bench: (i = 0) => [1.0 + (i % 3) * 0.4, d / 2 - 0.5, PI, SEAT + 0.02], fan, iv, w, d, h };
 }
+
+// ================================================================ 3.3.0 props for hand actions and Vietnamese homes
+// woodStool({ h }) — ghế đẩu gỗ, seat top at h (templates add one under a seated character with nothing to sit on)
+export function woodStool(o = {}) { const h = o.h ?? 0.44, m = mat(o.color || '#7a5032', { rough: 0.6 }); const g = group(box(0.34, 0.04, 0.34, m, 0, h - 0.02, 0)); for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(box(0.04, h - 0.04, 0.04, m, sx * 0.13, (h - 0.04) / 2, sz * 0.13)); g.add(box(0.28, 0.03, 0.03, m, 0, 0.12, 0.13), box(0.28, 0.03, 0.03, m, 0, 0.12, -0.13)); return g; }
+// basin90({ color }) — chậu nhựa: red/blue plastic basin, rolled lip, rippling water and rising bubbles; g.water
+export function basin90(o = {}) { const c = o.color || '#c8343a', m = mat(c, { rough: 0.35, clearcoat: 0.4 }), g = group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.24, 0.2, 28, 1, true), m); body.position.y = 0.1; g.add(body, cyl(0.24, 0.24, 0.01, m, 0, 0.005, 0, 28), torus(0.34, 0.022, m, 30).rotateX(R2).translateZ(-0.2));
+  const water = new THREE.Mesh(new THREE.CircleGeometry(0.32, 28), new THREE.MeshStandardMaterial({ color: '#7ab4d8', transparent: true, opacity: 0.72, roughness: 0.05, metalness: 0.1 })); water.rotation.x = -R2; water.position.y = 0.17; g.add(water); g.water = water;
+  water.onBeforeRender = () => { const t = globalThis.E3D_T || 0; water.position.y = 0.17 + Math.sin(t * 3) * 0.004; };
+  for (let i = 0; i < 6; i++) { const b = sphere(0.012 + (i % 3) * 0.004, mat('#eef8ff', { transparent: true, opacity: 0.85 }), 0.08 + (i % 2) * 0.03, 0.18, 0.02 * i - 0.04, 8, 6); b.onBeforeRender = () => { const t = (globalThis.E3D_T || 0) * 0.8 + i * 0.37; b.position.y = 0.17 + ((t % 1) * 0.08); }; g.add(b); }
+  return g; }
+// newspaper90({ open }) — tờ báo
+export function newspaper90(o = {}) { const tex = canvasTex(512, 360, (c, W, H) => { c.fillStyle = '#ece6d6'; c.fillRect(0, 0, W, H); c.fillStyle = '#1a1a1a'; c.font = '900 54px Nunito'; c.fillText('BÁO MỚI', 24, 62); c.fillRect(24, 76, W - 48, 4); for (let i = 0; i < 9; i++) { c.fillStyle = i % 4 === 0 ? '#555' : '#9a9a9a'; c.fillRect(24 + (i % 2) * 245, 100 + Math.floor(i / 2) * 50, 220, i % 4 === 0 ? 26 : 12); } });
+  return group(plane(o.open ? 0.56 : 0.28, 0.38, mat('#ffffff', { map: tex, rough: 0.95, side: THREE.DoubleSide }))); }
+// iceCreamBar({ n, melt }) — que kem, n side by side
+export function iceCreamBar(o = {}) { const g = group(); for (let i = 0; i < (o.n || 1); i++) { const q = group(rbox(0.05, 0.1, 0.022, 0.014, mat(['#f4e0b0', '#c8783a', '#e8a0b8'][i % 3], { rough: 0.5 }), 0, 0.11, 0), box(0.014, 0.08, 0.007, mat('#e8d0a0'), 0, 0.028, 0)); if (o.melt) q.add(sphere(0.013, mat('#f4e0b0'), 0.017, 0.055, 0.01, 8, 6)); q.position.x = (i - ((o.n || 1) - 1) / 2) * 0.065; g.add(q); } return g; }
+// drawerCabinet({ open }) — tủ gỗ có ngăn kéo; g.drawer slides out along +z (set g.drawer.position.z = 0.226 … 0.55); g.slot inside it
+export function drawerCabinet(o = {}) { const wood = mat(o.color || '#6a3a22', { map: planks(o.color || '#6a3a22', 5, [1, 1]), rough: 0.45, clearcoat: 0.4 }), dark = mat('#4a2814');
+  const g = group(box(0.9, 0.9, 0.45, wood, 0, 0.45, 0), box(0.86, 0.02, 0.02, dark, 0, 0.62, 0.226));
+  const dr = group(box(0.8, 0.2, 0.42, wood, 0, 0, -0.2), box(0.82, 0.22, 0.02, wood, 0, 0, 0.01), box(0.14, 0.03, 0.03, mat('#c8a45a', { metal: 0.6 }), 0, 0, 0.035)); dr.position.set(0, 0.74, 0.226); g.add(dr); g.drawer = dr;
+  if (o.open) dr.position.z = 0.226 + 0.32; g.slot = [0, 0.78, 0.1]; return g; }
+
+// ================================================================ PHÒNG NGỦ CHUNG CƯ 2026 (bedroom26vn)
+// Vietnamese apartment bedroom today: bed with a blanket on the left, study desk + lamp, wardrobe, air-con over a grilled window
+// that looks onto tube houses and power lines, a drawer cabinet by the door. b.bedTop (lie), b.sitBed [x, y, z, yaw] (bed edge),
+// b.desk, b.chair [x, z, yaw, seatY], b.door, b.drawer (drawerCabinet; slide b.drawer.drawer.position.z), b.drawerAt [x, y, z]
+export function bedroom26vn(st, o = {}) {
+  const w = o.w || 6.5, d = o.d || 6, h = 3.0, night = o.night ?? isNight(st);
+  shell90(st, w, d, h, { wall: o.wall || '#e8e0d0', dado: o.dado || '#d8ccb8', dadoH: 0.12, floor: '#c8a57a', floorTex: planks('#c8a57a', 12, [w / 2.2, d / 2.2]), floorRough: 0.4, ceiling: '#f4f0e8' });
+  const view = canvasTex(1024, 512, (c, W, H) => { const gr = c.createLinearGradient(0, 0, 0, H); (night ? ['#0e1430', '#24305e', '#3a4070'] : ['#9cc4ee', '#cfe2f4', '#f2ecdc']).forEach((cc, i) => gr.addColorStop(i / 2, cc)); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    const r = rng(12); let x = 0; while (x < W) { const bw = 60 + r() * 60, bh = H * (0.35 + r() * 0.4); c.fillStyle = night ? '#1a1a30' : ['#e2c86a', '#d89a7a', '#a8c8b0', '#e8dcc0', '#c8a8c8'][(r() * 5) | 0]; c.fillRect(x, H - bh, bw, bh);
+      for (let yy = H - bh + 14; yy < H - 20; yy += 34) { c.fillStyle = night ? (r() < 0.5 ? '#ffcf80' : '#2a2a40') : '#3a4a5a'; c.fillRect(x + 10, yy, bw - 20, 14); } x += bw + 2; }
+    c.strokeStyle = night ? 'rgba(10,10,20,.9)' : 'rgba(30,30,40,.8)'; c.lineWidth = 3; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(0, 90 + k * 12); c.quadraticCurveTo(W / 2, 150 + k * 16, W, 80 + k * 14); c.stroke(); } });
+  const win = group(new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.3), new THREE.MeshBasicMaterial({ map: view, toneMapped: false, color: new THREE.Color(night ? 0.9 : 1.1, night ? 0.9 : 1.1, night ? 1.0 : 1.1) })));
+  const fr = mat('#f4f2ee', { rough: 0.5 }); win.add(box(2.1, 0.06, 0.1, fr, 0, 0.68, 0.02), box(2.1, 0.06, 0.14, fr, 0, -0.68, 0.04), box(0.06, 1.4, 0.1, fr, -1.03, 0, 0.02), box(0.06, 1.4, 0.1, fr, 1.03, 0, 0.02), box(0.04, 1.3, 0.08, fr, 0, 0, 0.02));
+  for (let i = 1; i < 8; i++) win.add(box(0.015, 1.3, 0.015, mat('#3a3a40', { metal: 0.5 }), -1 + i * 0.25, 0, 0.09));
+  win.position.set(0.6, 1.6, -d / 2 + 0.02); st.add(win);
+  st.add(box(0.9, 0.3, 0.22, mat('#f4f4f2', { rough: 0.3 }), 0.6, 2.62, -d / 2 + 0.12), box(0.8, 0.02, 0.02, mat('#c8c8cc'), 0.6, 2.5, -d / 2 + 0.23));
+  st.add(box(0.06, 2.2, 1.0, mat(o.curtain || '#6a8aa8', { rough: 0.9 }), -0.5, 1.55, -d / 2 + 0.12), box(0.06, 2.2, 1.0, mat(o.curtain || '#6a8aa8', { rough: 0.9 }), 1.7, 1.55, -d / 2 + 0.12));
+  const bx = -w / 2 + 1.0, bz = -0.6, bed = group(box(1.4, 0.32, 2.05, mat('#8a6a4a', { rough: 0.5 }), 0, 0.16, 0), rbox(1.36, 0.16, 1.98, 0.06, mat('#f2eee6', { rough: 0.95 }), 0, 0.4, 0),
+    rbox(0.6, 0.12, 0.34, 0.06, mat('#ffffff', { rough: 0.95 }), 0, 0.54, -0.76), box(1.42, 0.8, 0.07, mat('#8a6a4a'), 0, 0.5, -1.04));
+  bed.add(rbox(1.38, 0.08, 1.1, 0.04, mat(o.blanket || '#d88a6a', { rough: 0.95 }), 0, 0.52, 0.42)); bed.position.set(bx, 0, bz); st.add(bed); st.add(contactShadow(bed));
+  put(st, group(box(1.3, 0.05, 0.6, mat('#e8dcc8', { rough: 0.4 }), 0, 0.75, 0), box(0.05, 0.75, 0.56, mat('#c8b8a0'), -0.62, 0.375, 0), box(0.05, 0.75, 0.56, mat('#c8b8a0'), 0.62, 0.375, 0)), w / 2 - 0.9, -d / 2 + 0.45);
+  const L = lamp('#ffd8a0', night ? 2.6 : 1.0, 4); L.position.set(w / 2 - 0.5, 1.15, -d / 2 + 0.4); st.add(L);
+  put(st, woodStool({ h: 0.46 }), w / 2 - 0.9, -d / 2 + 1.05);
+  put(st, group(box(1.1, 2.1, 0.58, mat('#d8c8a8', { rough: 0.5 }), 0, 1.05, 0), box(0.02, 2.0, 0.02, mat('#9a8a70'), 0, 1.05, 0.3)), w / 2 - 0.35, 0.9, -R2);
+  const dc = drawerCabinet({}); put(st, dc, -w / 2 + 1.0, d / 2 - 0.5, PI);
+  const fan = standFan({}); put(st, fan, 0.6, 0.9, PI * 0.8);
+  const cl = lamp('#fff4e4', night ? 3.0 : 1.2, 8, { bulb: false }); cl.position.set(0, h - 0.4, 0); st.add(cl);
+  st.add(box(1.2, 0.04, 0.3, glowMat('#fff6ea', night ? 1.3 : 0.6), 0, h - 0.03, 0));
+  return { bedTop: [bx, 0.5, bz + 0.1], lieAt: [bx, 0.5, bz + 0.1], sitBed: [bx + 0.72, 0.42, bz + 0.2, R2], desk: [w / 2 - 0.9, 0.78, -d / 2 + 0.45], chair: [w / 2 - 0.9, -d / 2 + 1.05, PI, 0.46],
+    door: [w / 2 - 0.6, 0, d / 2 - 0.4], drawer: dc, drawerAt: [-w / 2 + 1.0, 0.78, d / 2 - 0.75], fan, w, d, h };
+}
+
+// ================================================================ ĐƯỜNG ĐẤT NÔNG THÔN 1998 (ruralRoad90)
+// Dirt road along x with puddles, rice paddies both sides, bamboo clumps, power poles, tube houses far off.
+// o.wet: dark mud and reflective puddles (default on rain/storm moods). r.road [x0, x1, z], r.poles
+export function ruralRoad90(st, o = {}) {
+  const r = rng(o.seed || 33), wet = o.wet ?? /rain|storm|night/.test(st.moodName || ''), Lx = o.length || 80;
+  st.add(ground(220, 140, wet ? '#3a4a2a' : '#5a7a3a', tiles(wet ? '#3a4a2a' : '#5a7a3a', 1, [60, 40], 'rgba(0,0,0,.08)'), { rough: 0.9 }));
+  const mud = mat(wet ? '#4a3626' : '#8a6a46', { rough: wet ? 0.35 : 0.95, map: canvasTex(512, 256, (c, W, H) => { c.fillStyle = wet ? '#4a3626' : '#8a6a46'; c.fillRect(0, 0, W, H); for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(${wet ? '30,20,10' : '60,40,20'},${0.08 + r() * 0.14})`; c.beginPath(); c.ellipse(r() * W, r() * H, 6 + r() * 26, 3 + r() * 10, 0, 0, 7); c.fill(); }
+    c.strokeStyle = 'rgba(30,20,10,.35)'; c.lineWidth = 6; for (const y of [H * 0.32, H * 0.68]) { c.beginPath(); c.moveTo(0, y); for (let x = 0; x < W; x += 40) c.lineTo(x, y + Math.sin(x * 0.05) * 6); c.stroke(); } }, [Lx / 8, 1]) });
+  const road = plane(Lx, 3.2, mud); road.rotation.x = -Math.PI / 2; road.position.y = 0.012; st.add(road);
+  for (let i = 0; i < 14; i++) { const p = new THREE.Mesh(new THREE.CircleGeometry(0.4 + r() * 0.5, 18), new THREE.MeshStandardMaterial({ color: wet ? '#2a3448' : '#6a5a4a', roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.85 })); p.rotation.x = -Math.PI / 2; p.scale.y = 0.5 + r() * 0.4; p.position.set(-Lx / 2 + r() * Lx, 0.016, (r() - 0.5) * 2.4); st.add(p); }
+  for (const side of [-1, 1]) for (let k = 0; k < 6; k++) { const fx = -Lx / 2 + 8 + k * 14, fz = side * 9; const f = plane(12, 12, mat(k % 2 ? '#6a9a4a' : '#7aa858', { rough: 0.8, map: tiles(k % 2 ? '#6a9a4a' : '#7aa858', 14, [1, 1], 'rgba(40,80,30,.35)') })); f.rotation.x = -Math.PI / 2; f.position.set(fx, 0.02, fz); st.add(f);
+    st.add(box(12.2, 0.18, 0.4, mat('#7a5a3a', { rough: 0.95 }), fx, 0.09, side * 3.1)); }
+  for (let i = 0; i < 9; i++) { const bx = -Lx / 2 + 5 + i * 9 + r() * 3, bz = (i % 2 ? 1 : -1) * (4.2 + r() * 2), g = group(); for (let k = 0; k < 9; k++) { const a = r() * 6.28, rr = r() * 0.6, hh = 5 + r() * 3; const c = cyl(0.04, 0.05, hh, mat('#6a8a3a', { rough: 0.7 }), Math.cos(a) * rr, hh / 2, Math.sin(a) * rr, 6); c.rotation.z = (r() - 0.5) * 0.25; g.add(c); }
+    for (let k = 0; k < 10; k++) { const s2 = sphere(0.7 + r() * 0.6, mat('#4a7a2e', { flat: true, rough: 0.9 }), (r() - 0.5) * 1.6, 4.5 + r() * 2.5, (r() - 0.5) * 1.6, 7, 5); s2.scale.y = 0.6; g.add(s2); } g.position.set(bx, 0, bz); st.add(g); }
+  const poles = []; for (let i = 0; i < 6; i++) { const px = -Lx / 2 + 6 + i * 14; const p = group(box(0.18, 7.5, 0.18, mat('#9a968e', { rough: 0.9 }), 0, 3.75, 0), box(1.2, 0.1, 0.1, mat('#8a867e'), 0, 7.0, 0)); p.rotation.z = (r() - 0.5) * 0.08; p.position.set(px, 0, -2.3); st.add(p); poles.push(px); }
+  for (let i = 0; i < poles.length - 1; i++) for (let k = 0; k < 3; k++) st.add(wire({ from: [poles[i] - 0.5 + k * 0.5, 7.0, -2.3], to: [poles[i + 1] - 0.5 + k * 0.5, 7.0, -2.3], sag: 0.8, n: 16 }));
+  for (let i = 0; i < 6; i++) { const hs = tubeHouse({ w: 3.4, floors: 2, color: ['#e2c86a', '#d89a7a', '#e8dcc0'][i % 3], seed: 70 + i, shop: false, lit: wet }); hs.position.set(-Lx / 2 + 10 + i * 12, 0, -26 - r() * 6); st.add(hs); }
+  skyDome(st, { clouds: wet ? 18 : 8 }); if (wet) mirror(st, { w: Lx, d: 3.2, strength: 0.3 });
+  return { road: [-Lx / 2, Lx / 2, 0], poles };
+}
+
+// 3.3.0 the objects actions imply (act33 ACTION_PROPS): a pen, a food item, a book with pressed flowers; and an open notebook for desks
+export function actionProp(kind) {
+  if (kind === 'pen') return group(cyl(0.006, 0.006, 0.14, mat('#2a4a9a', { rough: 0.4 }), 0, 0.07, 0, 8), cone(0.006, 0.02, mat('#d8d0c0'), 0, -0.01, 0, 8).rotateX(Math.PI));
+  if (kind === 'food') return iceCreamBar({});
+  if (kind === 'flowerBook') { const g = notebook90(); for (let i = 0; i < 3; i++) g.add(sphere(0.018, mat('#e0452a', { keepSat: true }), -0.05 + i * 0.05, 0.02, 0.02 * i, 8, 6)); return g; }
+  return group();
+}
+export function notebook90(o = {}) { const g = group(box(0.34, 0.012, 0.24, mat('#f4f0e4', { rough: 0.9 }), 0, 0.006, 0), box(0.006, 0.014, 0.24, mat('#8a8a9a'), 0, 0.007, 0));
+  for (let i = 0; i < 6; i++) g.add(box(0.13, 0.002, 0.004, mat('#7a8ac8'), -0.08, 0.013, -0.09 + i * 0.035), box(0.13, 0.002, 0.004, mat('#7a8ac8'), 0.08, 0.013, -0.09 + i * 0.035)); return g; }

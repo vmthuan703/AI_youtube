@@ -81,11 +81,13 @@ The place comes from the shot's `place` (or `set`) in shots.json; `stage` shots 
 | `label`, `heading`, `title`, `rec` | day label pill, stage heading, big title, security-camera frame |
 | `pills`, `items` | pills `{ str, at, word, x, y, gold, icon, size, end, count }`; items `meter` / `icon` / `tag` |
 
+**3.3.0 hand actions:** a cast entry's `do: {name, t, dur, period, side, sitAt}` acts out a verb (`engine/act33.js`): `write`, `nudge`, `rubHands`, `snatch` + `lose` (pair them on the two characters, both `hold` the same prop), `putIn`, `takeOut`, `press`, `dip`, `eat`, `wakeUp` (with `bed: true`: lies until t, then sits bolt upright on the bed edge and looks around), `sweep`. A shot with a hand action is framed at least `full`, so the hands and the prop show. A seated cast entry (`sit`) with nothing under it gets a wooden stool (turn off with `stool: false`).
+
 Cast entry: `{ id, at: 'A' | [x, z, yaw], y, sit, pose: 'stand' | [[t, pose], …], expr: name | [[t, name], …], glow: k | [[t, k], …],
 face: '<id>', walk: { from, to, t0, t1, run }, turn: [[t, yaw], …], bed, hold: propSpec, talk: false, still, lookFixed }`.
 
 ## What stays hand-made
-The first shot, the hook (about the first 20 s), the climax, reveals and twists, anything where hands meet props or people
+**3.3.0: over 60% template shots is a fail** in `gen_shots.py` (`--allow-templates` to override) and `tools/line_check.py`. The first shot, the hook (about the first 20 s), the climax, reveals and twists, anything where hands meet props or people
 (help up, hand-over, hug), effects that carry the story (blast, trail, glow change on a beat), screens with footage, and
 diagrams beyond a stage with pills. Aim for 45–60% template shots; more makes the video feel samey. Two template shots in a
 row should differ in camera, side or distance.

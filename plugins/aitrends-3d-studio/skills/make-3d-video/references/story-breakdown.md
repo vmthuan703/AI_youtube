@@ -65,6 +65,14 @@ Read the whole transcript (`timeline/transcript.txt`) twice. Then write `story/b
   as the colour of the power, a freeze look for slowed time).
 - **Act / music plan:** sections with a mood and intensity (sound-design.md).
 
+**Visual beats first (3.3.0).** Before cutting shots, read the script sentence by sentence and write `story/visual_beats.json`: for
+each future shot, what the viewer must SEE, taken from the words themselves — `who` (cast ids), `do` (the hand/body action: an
+act33 action or "manual: <motion>"), `props` (every object the sentence names), `place`, and `must` (the sentence's picture in
+one line). Every verb that is a physical action and every concrete noun becomes something on screen; feelings become a face and a
+gesture; a "then vs now" contrast becomes two shots or a split. A sentence that only names a past habit ("chỉ biết đọc báo và ngủ
+gật trước tivi") still shows that habit (the newspaper, the TV, the dozing). `tools/line_check.py` checks every shot against its
+beat, and the shot-auditor checks the rendered stills against it.
+
 Then **rewrite `story/shots.json`** (schema in engine-api.md). For every shot set:
 `id, start, end, line, scene` (one concrete sentence: shot type, framing, action, camera move, e.g. "LOW WIDE: hero
 sprints past camera left→right, car frozen behind, speed lines, follow cam + shake"), `set`, `in` (transition), `look`,

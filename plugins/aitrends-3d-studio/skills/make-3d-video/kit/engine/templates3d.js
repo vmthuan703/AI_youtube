@@ -19,7 +19,9 @@
 // Shot non-negotiables (render-qc.md) handled here: a camera move every shot, feet on the place's floor y (place.y or place.yAt),
 // ≤ 5 lights (only the first glowing character may own a real light), dof only from camShot close framings, draw() pure in t,
 // dust indoors, the shot's look/weather from shots.json (applied by the stage).
+import * as THREE from 'three';
 import { E, V, registerShot, ease, clamp, lerp, wordTime, text } from './core.js';
+import { actPose, actProp, actWake, ACTION_PROPS } from './act33.js';   // 3.3.0: cast.do = a hand action (see act33.js)
 import * as UI from './ui2d.js';
 import * as D from './diagrams2d.js';
 
@@ -56,6 +58,11 @@ export function makeTemplates(cfg = {}) {
     const mk = PROPS[p.name]; if (!mk) throw new Error(`templates3d: unknown prop ${p.name} (add it to props: in scenes/_places.js)`);
     const obj = mk(T, p.opts || {}); if (p.scale) obj.scale.setScalar(p.scale); obj.userData.dynamic = true; return obj;
   }
+  const RC = new THREE.Raycaster();
+  function hasSeat(st, x, y, z) {   // a mesh top within 12 cm under the seat height at (x, z)
+    st.scene.updateMatrixWorld(true); RC.set(new THREE.Vector3(x, y + 0.08, z), new THREE.Vector3(0, -1, 0)); RC.far = 0.22; RC.camera = st.camera;
+    return RC.intersectObjects(st.scene.children, true).some((h) => h.object.isMesh && !h.object.material?.transparent && h.face && h.face.normal.y > 0.3);
+  }
   function spot(pl, at) { if (Array.isArray(at)) return [at[0], at[1], at[2] ?? 0]; return pl.spots[at] || pl.spots.A; }
 
   function build(id, tpl) {
@@ -70,17 +77,22 @@ export function makeTemplates(cfg = {}) {
         (tpl.cast || []).forEach((cs, i) => {
           const w0 = cs.walk, [x, z, yaw] = spot(pl, w0 ? w0.from.concat([w0.yaw0 ?? Math.atan2(w0.to[0] - w0.from[0], w0.to[1] - w0.from[1])]) : cs.at);   // walkers start facing their way
           const y = cs.y ?? (cs.sit && pl.seatY != null ? pl.seatY : pl.yAt ? pl.yAt(x, z) : pl.y);
+          if (cs.sit && cs.stool !== false && !hasSeat(st, x, y, z)) { const sg = T.W.woodStool({ h: y }); sg.position.set(x, 0, z + 0.04); sg.rotation.y = yaw; st.add(sg); }   // 3.3.0: never sit on air
           const ch = T.character(who(cs.id), { seed: i + 3 }).place(x, y, z, yaw); st.add(ch);
-          if (cs.bed) { if (!cfg.bed || !set.bedTop) throw new Error(`templates3d: ${id} puts ${cs.id} in bed, but the place has no bedTop or _places.js has no bed:`); cfg.bed.place(ch, set.bedTop); }
+          if (cs.bed) { if (!cfg.bed || !set.bedTop) throw new Error(`templates3d: ${id} puts ${cs.id} in bed, but the place has no bedTop or _places.js has no bed:`); cfg.bed.place(ch, set.bedTop);
+            if (cs.do && cs.do.name === 'wakeUp') { const b = set.bedTop; (s.wake ||= {})[cs.id] = { lie: [ch.position.x, ch.position.y, ch.position.z, ch.rotation.y], sit: cs.do.sitAt || [b[0], b[1] - 0.06, b[2] + 0.55, 0] }; } }
           s.c[cs.id] = ch; s.specs.push(cs);
+          ch.userData.label = ch.userData.label || cs.id; if (cs.sit || cs.bed) ch.userData.seated = true; if (cs.walk) ch.userData.moving = true; if (cs.do && !['sweep'].includes(cs.do.name)) ch.userData.acting = cs.do.name;   // 3.3.0 QC flags
           if (cs.glow != null && cfg.glow) {   // close framings and flashbacks bloom white at full glow: scale k down there
             const sc = (/closeup|xcu|insert|pushIn|ots/.test(tpl.cam || '') ? 0.55 : 1) * (sh.look === 'flashback' ? 0.5 : 1), g0 = cs.glow;
             const k = sc === 1 ? g0 : typeof g0 === 'number' ? g0 * sc : g0.map(([a, v]) => [a, v * sc]);
             cfg.glow(T, st, ch, { k, light: !lit, seed: i + 1 }); lit = true; }
-          if (cs.hold) { const o = makeProp(T, st, cs.hold); if (cs.hold.wrist) st.add(o); else ch.hold(o, cs.hold.hand || 'R', { rot: cs.hold.rot || [0, 0, 0] }); s.props.push([o, cs.hold, ch]); }
+          if (cs.do && !cs.hold && ACTION_PROPS[cs.do.name] && cs.do.prop !== false) { const o = T.W.actionProp(ACTION_PROPS[cs.do.name]); ch.hold(o, 'R', { rot: [0, 0, 0] }); o.userData.mustShow = cs.do.name; s.props.push([o, { name: ACTION_PROPS[cs.do.name] }, ch]); (s.hold ||= {})[cs.id] = o;
+            if (cs.do.name === 'write' && cs.sit) { const nb = T.W.notebook90(); nb.position.set(x + Math.sin(yaw) * 0.42, (cs.y ?? 0.47) + 0.36, z + Math.cos(yaw) * 0.42); nb.rotation.y = yaw; st.add(nb); } }   // 3.3.0: write = pen in hand + notebook on the desk
+          if (cs.hold) { const o = makeProp(T, st, cs.hold); if (cs.do || tpl.kind === 'insert') o.userData.mustShow = cs.hold.name; if (cs.hold.wrist) st.add(o); else ch.hold(o, cs.hold.hand || 'R', { rot: cs.hold.rot || [0, 0, 0] }); s.props.push([o, cs.hold, ch]); (s.hold ||= {})[cs.id] = o; }
         });
         (tpl.cast || []).forEach((cs) => { if (cs.face && s.c[cs.face] && !cs.walk) { const o = s.c[cs.face].position; s.c[cs.id].faceTo(o.x, o.z); } });
-        if (tpl.prop) { const p = tpl.prop, o = makeProp(T, st, p); const host = p.on && s.c[p.on];
+        if (tpl.prop) { const p = tpl.prop, o = makeProp(T, st, p); o.userData.mustShow = p.name; const host = p.on && s.c[p.on];
           if (host && !p.wrist) host.hold(o, p.hand || 'R', { rot: p.rot || [0, 0, 0] }); else { st.add(o); if (p.at) { o.position.set(...p.at); o.rotation.y = p.yaw || 0; } }
           s.prop = o; s.props.push([o, p, host]); }
         // establish on a walker: aim at where the subject STARTS (a live target made the smart camera jump mid-shot)
@@ -106,6 +118,7 @@ export function makeTemplates(cfg = {}) {
     for (const cs of s.specs) {
       const ch = s.c[cs.id]; ch.updateMatrixWorld(true);
       let p = cs.bed ? cfg.bed.pose(T, t, { arms: 'side' }) : Array.isArray(cs.pose) ? T.posesAt3(t, cs.pose) : (cs.pose || 'stand');
+      if (cs.do) { p = actPose(T, t, cs.do, typeof p === 'string' ? p : null) || p; if (s.wake && s.wake[cs.id]) actWake(ch, t, cs.do, s.wake[cs.id].lie, s.wake[cs.id].sit); actProp(t, cs.do, s.hold && s.hold[cs.id]); }
       if (!cs.still) p = T.idle3(p, t, { seed: s.specs.indexOf(cs) + 2, k: cs.id === HERO ? 0.6 : 1 });
       // speak3: keep the nods, drop its free-hand beat (it toggles 22° in one frame when the arm crosses 70° → QC 'arm snaps')
       const spk = who(cs.id).speaker; if (spk && cs.talk !== false) { const base = typeof p === 'string' ? T.POSES3[p] : p, q = T.speak3(p, spk, gt);
@@ -124,7 +137,8 @@ export function makeTemplates(cfg = {}) {
   }
 
   function camera(s, t, info, T, tpl) {
-    const cam = s.st.camera, dur = info.dur, pl = s.pl, k = tpl.cam || 'medium';
+    const cam = s.st.camera, dur = info.dur, pl = s.pl, acting = (tpl.cast || []).some((c) => c.do && !['sweep', 'wakeUp'].includes(c.do.name));
+    let k = tpl.cam || 'medium'; if (acting && ['closeup', 'xcu', 'pushIn', 'medium'].includes(k)) k = 'full';   // 3.3.0: a hand action is framed wide enough to see the hands and the prop
     const a = (tpl.a ? s.c[tpl.a] : null) || (tpl.focus ? null : Object.values(s.c)[0]) || tpl.focus || pl.focus, b = tpl.b ? s.c[tpl.b] : null;
     if (tpl.kind === 'stage') {   // front-on explainer framing, slow push (fov 24)
       T.dolly(cam, t, [[0, { pos: [0.3, 1.45, 12.6], look: [0, 1.0, 0], fov: 24 }], [dur, { pos: [0.05, 1.35, 11.4], look: [0, 1.0, 0], fov: 23 }]]);

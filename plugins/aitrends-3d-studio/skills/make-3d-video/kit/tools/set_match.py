@@ -177,6 +177,10 @@ def build_report(P, script, needs_path, cat):
             pref = None
             if e is not None and e.get("prefer"):
                 pref = next((x for x in cat["sets"] if x["id"] == e["prefer"]), None)
+            # 3.3.0: a Vietnamese project prefers the Vietnam sets (tag vn90) when one of the alternatives is one
+            if kind == "sets" and VI_PROJECT[0] and e is not None and "vn90" not in (pref or e).get("tags", []):
+                vn = next((x for x in alts if "vn90" in x.get("tags", [])), None)
+                if vn is not None: pref = vn
             items.append({"kind": kind, "name": need.get("name", ""), "quote": need.get("quote", ""), "desc": need.get("desc", ""), "status": status,
                           "use": (pref or e)["id"] if e else None, "alts": [a["id"] for a in alts], "decision": old_dec.get(need.get("name", ""))})
             it = items[-1]
@@ -435,6 +439,9 @@ def verify_catalog(cat, quiet=False):
     return 1 if bad else 0
 
 
+VI_PROJECT = [False]   # 3.3.0: set from the project's config.json lang
+
+
 def main():
     try:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -477,6 +484,8 @@ def main():
     if not a.project:
         ap.error("--project is required")
     P = os.path.abspath(a.project)
+    try: VI_PROJECT[0] = json.load(open(os.path.join(P, 'config.json'), encoding='utf-8')).get('lang') == 'vi'
+    except Exception: pass
     if a.decide:
         decide(P, a.decide, cat)
     if a.added:

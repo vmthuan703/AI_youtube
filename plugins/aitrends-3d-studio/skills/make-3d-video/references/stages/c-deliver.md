@@ -8,7 +8,7 @@ runs after the final render (or `python audio/mix.py --project projects/<slug>` 
 
 ## Stage 8: Render and deliver
 Read `render-qc.md`.
-1. Preview: `node render.mjs --project projects/<slug> --from 0 --to 40 --scale 0.5`, then `python tools/qc_metrics.py --project
+1. Preview (3.3.0: three windows, not only the opening): the hook `--from 0 --to 30`, the busiest action stretch and the climax, each `--scale 0.5`, then `python tools/qc_metrics.py --project
    projects/<slug>`. Send the preview (or sheets), the scorecard and the render-time estimate: the last checkpoint before the long
    render. Check **moving** previews of dialogue shots, seated shots and prop inserts: jitter and clipping only show in motion.
 2. Final: `node render.mjs --project projects/<slug> > projects/<slug>/build/render.log 2>&1` **in the background**; wait for the

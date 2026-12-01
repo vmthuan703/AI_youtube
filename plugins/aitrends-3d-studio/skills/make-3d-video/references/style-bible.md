@@ -220,3 +220,14 @@ Six videos of the genre, 10–11 minutes each, mostly from one channel, so this 
   strong vignette, visible grain; close-ups use shallow depth of field.
 - **End screen:** the cast lined up on the explainer stage (relaxed poses, faces visible), a subscribe pill and a like
   button above them, "MORE WHAT IFS" (`UI.subscribeRow`).
+
+## 3.3.0 cast and places (from the "về năm bố mẹ 18 tuổi" review)
+- **Main roles stand out from the crowd.** Every named main role (the parents, the grandparent, the best friend) carries one signature
+  accent no extra wears: a coloured hair ribbon, a jacket over the uniform, a bag, a hat. Uniform crowds stay in dimmed white. The
+  first time a main role appears: a close-up with a name pill.
+- **Vietnamese projects (`lang: vi`) use Vietnamese places:** `set_match` prefers the `vn90` sets (classroom90, schoolYard90, alley90,
+  home90, clinic90, bedroom26vn, ruralRoad90); the other sets are dressed by `vn_dress.js`. Never an American farm, suburb or high
+  school for a Vietnamese road, house or school.
+- **Every verb and prop the narration names is on screen** (`tools/line_check.py`). A close-up never carries a hand action: hands
+  and the prop must be in the frame.
+- **Labels on Vietnamese projects** are bold Nunito, 25% larger (`ui2d.js`), never the thin serif.

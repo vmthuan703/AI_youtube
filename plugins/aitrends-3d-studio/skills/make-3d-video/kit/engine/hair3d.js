@@ -106,13 +106,13 @@ function softKind(kind, hr, dark) {
 
 // c: { head, hr, MAT, add, hull, olM, olW, color, shade, dark, ghost }. Everything is added to c.head.
 export function buildHair(kind, c) {
-  const { head, hr, MAT, add, hull, olM, olW = 0.012, color, shade, dark, ghost } = c;
+  const { head, hr, MAT, add, hull, olM, olW = 0.012, color, shade, dark, ghost, hi: hiK = 0.85 } = c;   // 3.3: hi = how far the anime tips lighten toward white (outfit.hairHi; low keeps black hair black)
   const lineM = olM ? new THREE.MeshBasicMaterial({ color: olM.color, side: THREE.FrontSide, fog: true }) : null;
   const put = (geo, m, key) => { const mesh = add(new THREE.Mesh(geo, m), head); if (olM) { const h = new THREE.Mesh(cached(key + '/hull' + olW, () => pushOut(geo, olW * 0.92)), olM); h.castShadow = false; h.receiveShadow = false; head.add(h); } return mesh; };
   const under = (geo) => { if (!lineM) return; const l = new THREE.Mesh(geo, lineM); l.castShadow = false; l.receiveShadow = false; head.add(l); };
 
   if (ANIME[kind]) {
-    const V = ANIME[kind], main = new THREE.Color(color), hi = main.clone().lerp(new THREE.Color('#ffffff'), 0.85), low = shade ? new THREE.Color(shade) : main.clone().multiplyScalar(0.58).lerp(new THREE.Color('#5a64b0'), 0.3), tones = [hi, main, low], tag = `${kind}/${color}/${shade || ''}/${hr}`;
+    const V = ANIME[kind], main = new THREE.Color(color), hi = main.clone().lerp(new THREE.Color('#ffffff'), hiK), low = shade ? new THREE.Color(shade) : main.clone().multiplyScalar(0.58).lerp(new THREE.Color('#5a64b0'), 0.3), tones = [hi, main, low], tag = `${kind}/${color}/${shade || ''}/${hr}/${hiK}`;
     const m = MAT('#ffffff', { rough: 0.55, rim: 0.45, limit: 0.985, clearcoat: 0.35, clearcoatRough: 0.4, sheen: 0, emissive: main.clone().multiplyScalar(0.16), side: THREE.DoubleSide }); if (m !== ghost) { m.vertexColors = true; m.needsUpdate = true; }
     under(cached(tag + '/line', () => animeVolume(hr, V, tones, { grow: 1.7, top: 1.11, edge: 1.012, bulge: 0.04 })));
     put(cached(tag + '/vol', () => animeVolume(hr, V, tones)), m, tag + '/vol');

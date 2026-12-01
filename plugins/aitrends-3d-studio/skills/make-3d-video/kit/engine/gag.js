@@ -12,7 +12,7 @@ export async function prepareGag(t3, mk) {
   cfg = E.cfg.subscribeGag; if (!cfg || !cfg.enabled || E.vertical) { cfg = null; return; }
   make = mk; three = t3 || await import('./kit3d.js');
   try { outfit = (await import('/channel/cast.js')).HERO; } catch { outfit = null; }
-  outfit = outfit || { top: 'puffer', color: '#b4f02e', color2: '#6fae1e', hair: 'anime', hairColor: '#e8ecf6', hairShade: '#6f7fb8' };
+  outfit = outfit || { top: 'tshirt', color: '#e3eaf4', collar: '#d8322e', tie: '#d8322e', sleeves: '#b4f02e', legs: '#25304c', hair: 'anime', hairColor: '#17141c', hairShade: '#2c3566', hairHi: 0.22, head: 'headband', headColor: '#b4f02e' };   // fallback = the channel hero (cast.js)
 }
 
 function setup() {

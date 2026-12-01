@@ -3,21 +3,17 @@
 // `speaker` is the name used in the script: speech bubbles and lip-sync find the character by it.
 // `pose` is the role's resting pose (T.character uses it when no pose is given); shots still pose every frame.
 
-// The hero: quilted lime puffer and platinum anime hair. This look is the channel's signature. Nobody else gets near-white hair, and the plain outfits around it stay calmer.
-// 1.0.2 (2026-11-12, chosen by the user): waist-length puffer with fat quilted rows, charcoal edges (collar, cuffs, hem, zip) and a
-// charcoal hood folded behind the neck; charcoal joggers with ribbed cuffs; white sneakers with a grey toe cap, a lime side stripe,
-// a charcoal collar and laces (HERO_BASE). HERO_CLASSIC is the old look (no trousers, round feet) for re-rendering old videos unchanged.
-export const HERO_CLASSIC = { top: 'puffer', color: '#b4f02e', color2: '#6fae1e', hair: 'anime', hairColor: '#e8ecf6', hairShade: '#6f7fb8', legs: null, shoes: null };
-export const HERO_BASE = { ...HERO_CLASSIC, crop: true, quilt: 'puff', edge: '#2b2f3a', hood: '#2b2f3a', legs: '#33363f', legCuff: '#23252c',
-  shoes: '#f4f4f2', shoeSole: '#ffffff', shoeToe: '#8a90a0', shoeStripe: '#b4f02e', shoeCollar: '#2b2f3a', laces: true };
-// Fall (Sep–Nov, chosen 2026-11-12): heather-grey hoodie hood under the puffer, mustard scarf, olive-brown joggers.
-export const HERO_FALL = { ...HERO_BASE, hood: '#9a9ea8', scarf: '#d9a441', legs: '#4a4636', legCuff: '#38352a' };
-// The default hero follows the season the channel is publishing in; set it back to HERO_BASE (or a later HERO_WINTER) when it changes.
-export const HERO = HERO_FALL;
+// The hero (2026-12-01, chosen by the user as "V3"; replaces the lime-puffer / platinum-hair hero, which was deleted on request):
+// a Vietnamese student who reads as the hero at a glance among uniformed classmates. Big black anime hair (hairHi 0.22 keeps the
+// tips dark; nobody else gets anime hair), white school shirt + red scarf knot, navy trousers, lime short sleeves, lime headband,
+// lime cross-body bag, white sneakers with a lime stripe, a little self-lit (pop). Lime belongs to the hero only.
+export const HERO = { top: 'tshirt', color: '#e3eaf4', collar: '#d8322e', tie: '#d8322e', buttons: '#9aa6ba', sleeves: '#b4f02e', legs: '#25304c', legCuff: null,
+  shoes: '#f4f4f2', shoeSole: '#ffffff', shoeToe: '#8a90a0', shoeStripe: '#b4f02e', shoeCollar: '#2b2f3a', laces: true,
+  hair: 'anime', hairColor: '#17141c', hairShade: '#2c3566', hairHi: 0.22, head: 'headband', headColor: '#b4f02e', bag: '#b4f02e', pop: 0.12 };
 
 // ---------------------------------------------------------------- supporting cast by role
 // Rules (style-bible.md → Characters): the costume tells the job at a glance; colours stay deep and muted; whites are dimmed
-// (#d2d3da, never pure white); the only loud colour and the only near-white hair belong to the hero. Older people get ash-grey
+// (#d2d3da, never pure white); lime and anime hair belong to the hero only; classmates in uniform wear dimmed white (#d2d3da). Older people get ash-grey
 // hair (#8e8a94, mid value), balding, grey brows, glasses, a cane or a stoop, never white hair.
 const GREY = '#8e8a94';
 

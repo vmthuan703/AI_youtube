@@ -1,8 +1,11 @@
 # aiTrends 3D Studio
 
 Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D hoàn chỉnh** theo phong cách "What if…":
-nhân vật người que 3D đầu tròn to, hero áo phao chanh tóc bạch kim anime, bối cảnh đơn giản mà điện ảnh, ánh sáng hoàng hôn phấn,
+nhân vật người que 3D đầu tròn to, hero V3 (học sinh Việt tóc đen kiểu anime, băng đô chanh, áo sơ mi trắng nơ đỏ, tay áo và túi chanh), bối cảnh đơn giản mà điện ảnh, ánh sáng hoàng hôn phấn,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
+
+## Mới trong 3.3.1 — hero V3 thành hero của kênh
+- **Hero V3** (người dùng chọn 01/12/2026, thay hero áo phao chanh tóc bạch kim, hero cũ đã bỏ): học sinh Việt Nam tóc đen kiểu anime (chỉ hero có tóc anime), áo sơ mi trắng có nơ đỏ, tay áo ngắn màu chanh, băng đô chanh, túi đeo chéo chanh, quần xanh than, giày trắng sọc chanh; màu chanh chỉ dành cho hero. Bạn cùng lớp mặc đồng phục trắng ngả xám (#d2d3da). Nằm trong `channel/cast.js` (cài mới) và `engine/rig3d.js`, `hair3d.js`, `gag.js` (tay áo, nơ, túi, băng đô, tay có hình khối; `print: 'floral'` bản nháp).
 
 ## Mới trong 3.3.0 — bối cảnh Việt Nam cuối thập niên 90, bỏ quy tắc mở đầu
 - **5 bối cảnh mới (`engine/vn90.js`):** `T.W.classroom90` (lớp học 1998: bảng đen, bục giảng, bàn gỗ dài liền ghế, quạt trần, cửa chớp), `T.W.schoolYard90` (sân trường: dãy lớp 2 tầng, cây phượng, nhà để xe đạp), `T.W.alley90` (phố cũ: nhà ống, chuồng cọp, dây điện, gánh xôi), `T.W.home90` (nhà bà: tivi CRT, bàn ghế gỗ, ấm chén, phích, giường màn, gạch hoa), `T.W.clinic90` (trạm xá: giường sắt, truyền dịch).
@@ -171,7 +174,7 @@ Có 5 điểm dừng để bạn duyệt: soát kịch bản, nghe thử giọng
 | Tâm trạng mới | `beach`, `sunrise`, `snow`, `arctic`, `underwater`: cảnh sáng ban ngày, không chỉ đêm và trong nhà |
 | Ánh sáng từ đồ vật | `FX3.fire` / `T.W.campfire` (lửa lập lòe chiếu mặt), `FX3.blade` (lưỡi sáng chiếu tay, mặt, tường), `FX3.torch` (đèn pin có tia), `FX3.glowLight` (ánh điện thoại trong bóng tối); ánh sáng đi theo đồ vật |
 | HUD kiểu game | `userData.hud` trên nhân vật: bảng kính tên, cấp, thanh máu, chỉ số, tự thu nhỏ theo khoảng cách · `counters` trong shots.json: bộ đếm ở góc chạy xuyên các cảnh (DAY 15, 39/50, YOU 15 – 4 THEM) |
-| Góc nhìn thứ nhất | `T.pov` + `T.povArms`: nhìn qua mắt hero, thấy tay áo phao chanh và bàn tay tròn đang cầm đồ |
+| Góc nhìn thứ nhất | `T.pov` + `T.povArms`: nhìn qua mắt hero, thấy tay áo chanh của hero và bàn tay tròn đang cầm đồ |
 | Sơ đồ | 47 icon (`D.icon`, `D.iconRow`, mọi pill/tag/HUD dùng chung tên) · `D.versus` (NGƯỜI THƯỜNG vs BẠN) |
 | Vật thể vỡ, cháy, bắn nước | `FX3.slice` (cắt đôi, mặt cắt đỏ rực rồi nguội), `sparks` (tia lửa), `smoke` (khói), `debris` (mảnh vỡ văng rồi nằm yên), `splash` (bắn nước, vòng sóng) |
 | Thú đồ chơi | `T.W.cow`, `sheep`, `pig`, `dog`, `cat`, `bird`, `crab`, `bee`, `fish`: mắt chấm như nhân vật, đi, vẫy đuôi, vỗ cánh, chớp mắt |

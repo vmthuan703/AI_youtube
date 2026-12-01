@@ -5,7 +5,7 @@ Part of the engine reference (`../engine-api.md`). Grep it for the call you need
 Outfit (put them in `scenes/cast.js`, one per recurring character, never change them mid-video). The channel hero lives in `/channel/cast.js`; add the script's name for them:
 ```js
 import { HERO as CHANNEL_HERO } from '/channel/cast.js';
-export const HERO = { ...CHANNEL_HERO, speaker: 'JAY' };                                   // quilted lime puffer, platinum anime hair; 'speaker' = name in the script
+export const HERO = { ...CHANNEL_HERO, speaker: 'JAY' };                                   // the V3 hero (black anime hair, lime headband/sleeves/bag, white shirt, red tie); 'speaker' = name in the script
 export const NOAH = { ...RIVAL, speaker: 'NOAH' };                                         // import { HERO as CHANNEL_HERO, RIVAL, NURSE } from '/channel/cast.js'
 export const PATEL = { ...NURSE, speaker: 'NURSE PATEL' };                                 // a role from the roster: the costume already says the job
 export const MAYA = { top: 'hoodie', color: '#8d4a6b', hair: 'fringe', hairColor: '#34262c', scarf: '#9c7a3a', lashes: true };   // a new character: own hair, one detail, a deep muted colour

@@ -1,6 +1,6 @@
 ---
 name: make-3d-video
-description: "Use when the user wants a narrated 3D animated story video (aiTrends 3D style: toy-like 3D stick characters, lime-puffer hero, film-look sets) from a script or a bare idea, e.g. \"make a 3D video from this script\", \"tạo video 3D từ kịch bản\", \"làm video what if 3D\", or \"/make-3d-video tiếp <slug>\" to continue one. Runs script gate, voiceover, breakdown, 3D shots, render, sound and the final MP4."
+description: "Use when the user wants a narrated 3D animated story video (aiTrends 3D style: toy-like 3D stick characters, the V3 hero (black anime hair, lime headband and sleeves, white shirt with a red tie), film-look sets) from a script or a bare idea, e.g. \"make a 3D video from this script\", \"tạo video 3D từ kịch bản\", \"làm video what if 3D\", or \"/make-3d-video tiếp <slug>\" to continue one. Runs script gate, voiceover, breakdown, 3D shots, render, sound and the final MP4."
 metadata:
   version: "3.2.0"
   author: aiTrends

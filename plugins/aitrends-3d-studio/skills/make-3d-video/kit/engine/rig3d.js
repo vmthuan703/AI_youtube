@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import { buildHair } from './hair3d.js';
 import { S, clamp, lerp, mixVal, ease, prog, noise, shade, hash01, talkShape } from './core.js';
-import { mat, LEGACY } from './kit3d.js';
+import { mat, LEGACY, canvasTex } from './kit3d.js';
 import { dressUp } from './costume3d.js';
 
 const D2R = Math.PI / 180;
@@ -442,6 +442,25 @@ function drawOpen(g, x, y, w, h, curve, pal, round = false) {
 }
 const lum = (c) => { const k = new THREE.Color(c); return 0.2126 * k.r + 0.7152 * k.g + 0.0722 * k.b; };
 
+// 3.3 (draft): outfit.print 'floral' = an aloha-shirt print (big pale hibiscus flowers and feathery palm leaves on the top colour).
+// printA: flower colour, printB: leaf colour. The texture tiles seamlessly; the shirt colour comes from the texture (material is white).
+const PRINTS = new Map();
+function printTex(kind, bg, a, b, rep) {
+  const key = [kind, bg, a, b, rep].join('|'); if (PRINTS.has(key)) return PRINTS.get(key);
+  const t = canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    const wrap = (fn, x, y) => { for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) fn(x + dx, y + dy); };
+    const leaf = (x, y, ang, len) => { g.save(); g.translate(x, y); g.rotate(ang); g.strokeStyle = b; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(len * 0.5, -len * 0.08, len, 0); g.stroke();
+      g.fillStyle = b; for (let i = 1; i < 13; i++) { const k = i / 13, px = len * k, py = -len * 0.04 * Math.sin(Math.PI * k), fl = len * 0.26 * Math.sin(Math.PI * (0.15 + 0.85 * k));
+        for (const sd of [-1, 1]) { g.save(); g.translate(px, py); g.rotate(sd * 1.0); g.beginPath(); g.ellipse(fl * 0.5, 0, fl * 0.5, fl * 0.09, 0, 0, Math.PI * 2); g.fill(); g.restore(); } } g.restore(); };
+    const flower = (x, y, r, rot) => { g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = a; for (let i = 0; i < 5; i++) { g.save(); g.rotate(i * Math.PI * 0.4); g.beginPath(); g.ellipse(0, -r * 0.55, r * 0.42, r * 0.6, 0, 0, Math.PI * 2); g.fill(); g.restore(); }
+      g.fillStyle = shade(a, -0.25); g.beginPath(); g.arc(0, 0, r * 0.18, 0, Math.PI * 2); g.fill(); g.strokeStyle = shade(a, -0.35); g.lineWidth = 3; g.beginPath(); g.moveTo(0, 0); g.lineTo(r * 0.5, -r * 0.55); g.stroke(); g.restore(); };
+    for (const [x, y, ang, len] of [[40, 120, -0.5, 230], [300, 60, 0.9, 210], [200, 330, -1.9, 240], [420, 300, 2.6, 200], [90, 430, 0.3, 190]]) wrap((X, Y) => leaf(X, Y, ang, len), x, y);
+    for (const [x, y, r, rot] of [[150, 90, 62, 0.2], [390, 190, 70, 1.1], [90, 300, 55, 2.0], [300, 430, 66, 0.6], [470, 470, 40, 1.7], [250, 230, 34, 0.9]]) wrap((X, Y) => flower(X, Y, r, rot), x, y);
+  }, rep);
+  PRINTS.set(key, t); return t;
+}
+
 // ---------------------------------------------------------------- character builder
 // outfit: { skin: 'pale' | 'ink' | '#hex' (head, neck, bare limbs, hands), eyes: 'dot' | 'big', outline: '#hex' | false,
 //           top: 'hoodie'|'tshirt'|'jacket'|'suit'|'dress'|'labcoat'|'vest'|'scrubs'|'aodai'|'none', color, color2 (trim), shirt,
@@ -502,6 +521,8 @@ export function character(outfit = {}, opts = {}) {
   // labcoat: muted off-white by default so a doctor never outshines the hero (outfit.color overrides); aodai: a long tunic in topC
   const coatC = top === 'labcoat' ? (outfit.color || '#d2d3da') : topC, coat = top === 'labcoat' || top === 'aodai';
   const topM = top === 'none' ? skinM : clothM(coat ? coatC : topC, popK ? { emissive: new THREE.Color(topC).multiplyScalar(popK) } : {});
+  const printK = outfit.print === 'floral' && !ghost && top !== 'none', printA = outfit.printA || '#e9fbf2', printB = outfit.printB || '#2b3fc0';
+  if (printK) { topM.color.set('#ffffff'); topM.map = printTex('floral', topC, printA, printB, [3, 1.6]); if (topM.sheenColor) topM.sheenColor.set(new THREE.Color(topC).lerp(new THREE.Color('#ffffff'), 0.55)); topM.needsUpdate = true; }
   const trimM = clothM(trim, { rim: 0.4 });
   // 1.0.2 puffer options: crop (waist length, the trousers show), quilt: 'puff' (fat quilted rows instead of thin seams),
   // edge (collar, cuffs, hem band and zip in one contrast colour), yoke (shoulders + upper sleeves), hood (a hood folded behind the neck)
@@ -587,7 +608,7 @@ export function character(outfit = {}, opts = {}) {
   if (outfit.head === 'crown') { const cr = add(new THREE.Mesh(new THREE.CylinderGeometry(hr * 0.7, hr * 0.6, hr * 0.45, 8, 1, true), MAT('#f2c21a', { metal: 0.6, rough: 0.35, rim: 0.4, side: THREE.DoubleSide })), head); cr.position.y = hr * 1.05; }
   head.children.slice(nHead).forEach(m => { m.castShadow = false; });
   const hairG = new THREE.Group(); head.add(hairG);
-  if (outfit.hair && outfit.hair !== 'balding') buildHair(outfit.hair === 'lowBun' ? 'slick' : outfit.hair, { head: hairG, hr, MAT, add, hull, olM, olW, color: hairC, shade: outfit.hairShade, dark, ghost });
+  if (outfit.hair && outfit.hair !== 'balding') buildHair(outfit.hair === 'lowBun' ? 'slick' : outfit.hair, { head: hairG, hr, MAT, add, hull, olM, olW, color: hairC, shade: outfit.hairShade, hi: outfit.hairHi, dark, ghost });
   if (outfit.bow) { const bowM = MAT(outfit.bow, { rim: 0.4 }); const bow = new THREE.Group(); for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.08, 4), bowM); b.rotation.z = sx * Math.PI / 2; b.position.x = sx * 0.04; bow.add(b); } bow.add(new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), bowM)); bow.position.set(hr * 0.42, hr * 0.86, hr * 0.2); bow.rotation.z = -0.4; add(bow, head); }
   if (outfit.face === 'glasses' || outfit.face === 'sunglasses') {
     const fm = MAT(outfit.face === 'sunglasses' ? '#111111' : '#2a2a2a', { rough: 0.3, rim: 0.2 });
@@ -601,15 +622,25 @@ export function character(outfit = {}, opts = {}) {
   const seg = (r, m, capEnd = true, k = 1) => { const geo = k === 1 ? unitCyl : new THREE.CylinderGeometry(k, 1, 1, 18, 1, true); const c = add(new THREE.Mesh(geo, m), body); const j = capEnd ? add(new THREE.Mesh(unitSph, m), body) : null; const s = { r, c, j, k }; if (olM) { s.oc = new THREE.Mesh(geo, olM); s.oj = capEnd ? new THREE.Mesh(unitSph, olM) : null; body.add(s.oc); if (s.oj) body.add(s.oj); } segs.push(s); return s; };
   const pantsC = outfit.legs ?? (top === 'scrubs' ? topC : null), shorts = typeof pantsC === 'string' && /^shorts:/.test(pantsC), bareLegs = !pantsC;
   const pantsM = bareLegs ? skinM : MAT(shorts ? pantsC.slice(7) : pantsC, { rough: 0.85, rim: 0.55 });
-  const sleeveM = top === 'none' || top === 'vest' ? skinM : outfit.sleeves ? clothM(outfit.sleeves) : topM;
+  let sleeveM = top === 'none' || top === 'vest' ? skinM : outfit.sleeves ? clothM(outfit.sleeves) : topM;
+  if (printK && sleeveM === topM) { sleeveM = topM.clone(); sleeveM.map = printTex('floral', topC, printA, printB, [1.3, 0.55]); }   // 3.3: a sleeve is thin, so its print repeats less
   const limbR = dark ? B.limbR : B.limbR * 0.85;
   const armR = sleeveLong ? (top === 'puffer' ? 0.078 : chunky ? 0.068 : 0.058) : limbR;
   const armSeams = top === 'puffer' ? (puff ? topM : clothM(outfit.color2 || shade(topC, -0.3), { rim: 0.2 })) : null, seamGeo = armSeams ? new THREE.TorusGeometry(1, puff ? 0.3 : 0.11, puff ? 10 : 8, 24) : null;
   const sleeveRings = { L: [], R: [] };
   const L = {};
+  // 3.3 (draft, default since 2026-12-01; outfit.armShape 'classic' = the old ball-shoulder stick arms): shaped arms: a fuller upper arm tapering to the elbow, a forearm tapering to the wrist, no shoulder
+  // ball (only a cap the size of the arm), and a short sleeve covers the top half of the upper arm instead of the whole arm.
+  const realArms = outfit.armShape !== 'classic', RA = sleeveLong ? { up: armR * 1.04, upK: 0.86, lo: armR * 0.92, loK: 0.8 } : { up: 0.04, upK: 0.8, lo: 0.033, loK: 0.68, sv: 0.05 };
   for (const side of ['L', 'R']) {
+    if (realArms) {
+      L['up' + side] = seg(RA.up, sleeveLong ? sleeveM : skinM, true, RA.upK);
+      L['lo' + side] = seg(RA.lo, sleeveLong ? sleeveM : skinM, false, RA.loK);
+      L['sv' + side] = sleeveShort ? seg(RA.sv, sleeveM, false, 0.94) : null;
+    } else {
     L['up' + side] = seg(sleeveLong || sleeveShort ? armR : limbR, sleeveLong || sleeveShort ? sleeveM : skinM);
     L['lo' + side] = seg(sleeveLong ? armR * 0.93 : limbR, sleeveLong ? sleeveM : skinM);
+    }
     L['cuff' + side] = sleeveLong ? seg(armR * (puff ? 1.08 : 1.02), edgeM || (top === 'hoodie' || top === 'puffer' ? trimM : sleeveM), false) : null;
     if (armSeams) for (let i = 0; i < 4; i++) { const m = add(new THREE.Mesh(seamGeo, puff && yokeM && i === 0 ? yokeM : armSeams)); m.castShadow = false; m.scale.setScalar(armR * (puff ? 0.86 : 1.0)); sleeveRings[side].push(m); }
     L['th' + side] = V2 ? seg(bareLegs ? limbR * 1.25 : 0.074, pantsM, true, bareLegs ? 0.8 : 0.76) : seg(bareLegs ? limbR : 0.062, pantsM);
@@ -617,7 +648,8 @@ export function character(outfit = {}, opts = {}) {
     L['lc' + side] = outfit.legCuff && !bareLegs && !shorts ? seg(0.062, clothM(outfit.legCuff === true ? shade(pantsC, -0.25) : outfit.legCuff, { rim: 0.3 }), false) : null;   // 1.0.2 jogger cuff
   }
   if (crop && !bareLegs) { const seat = add(new THREE.Mesh(unitSph, pantsM), pelvis); seat.scale.set(V2 ? 0.19 : 0.165, 0.085, V2 ? 0.12 : 0.115); seat.position.y = -0.03; hull(seat, 1 + olW / 0.1); }   // 1.0.2: hips under a short jacket
-  const shoulderBall = []; if (sleeveLong || sleeveShort) for (let i = 0; i < 2; i++) { const s = add(new THREE.Mesh(unitSph, yokeM && sleeveLong ? yokeM : sleeveM), body); s.scale.setScalar(sleeveLong ? armR * 1.15 : 0.065); shoulderBall.push(s); hull(s, 1 + olW / (armR * 1.15)); }
+  const shoulderBall = []; if (realArms) for (let i = 0; i < 2; i++) { const r = sleeveShort ? RA.sv : RA.up, s = add(new THREE.Mesh(unitSph, sleeveLong || sleeveShort ? (yokeM && sleeveLong ? yokeM : sleeveM) : skinM), body); s.scale.setScalar(r); shoulderBall.push(s); hull(s, 1 + olW / r); }
+  else if (sleeveLong || sleeveShort) for (let i = 0; i < 2; i++) { const s = add(new THREE.Mesh(unitSph, yokeM && sleeveLong ? yokeM : sleeveM), body); s.scale.setScalar(sleeveLong ? armR * 1.15 : 0.065); shoulderBall.push(s); hull(s, 1 + olW / (armR * 1.15)); }
   // hands: balls (mittens) in the skin colour unless gloves are given
   const handR = dark ? 0.055 : 0.074;   // ball hands are big in the pale look
   const gloveM = outfit.gloves ? MAT(outfit.gloves, { rough: 0.55, rim: 0.9 }) : skinM;
@@ -801,6 +833,7 @@ export function character(outfit = {}, opts = {}) {
       else { const T = new THREE.Vector3(...a.to); el = ik(sh, T, B.upperArm, B.foreArm, a.pole ? new THREE.Vector3(...a.pole) : sh.clone().add(new THREE.Vector3(s * 0.4, -0.3, -0.5))); wr = el.clone().add(T.clone().sub(el).setLength(B.foreArm)); d2 = wr.clone().sub(el).normalize(); }
       if (outfit.rest !== false && !p.noRest) { const r = restHand(el, wr, sh); if (r) { [el, wr] = r; d2 = wr.clone().sub(el).normalize(); } }   // 1.0.3
       place(L['up' + side], sh, el, L['up' + side].r); place(L['lo' + side], el, wr, L['lo' + side].r);
+      if (L['sv' + side]) place(L['sv' + side], sh, sh.clone().lerp(el, 0.5), L['sv' + side].r);
       if (sleeveRings[side].length) { const [a, b, c, d] = sleeveRings[side], setRing = (m, A, Bp, k) => { m.position.lerpVectors(A, Bp, k); tmp.copy(Bp).sub(A).normalize(); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tmp); }; setRing(a, sh, el, 0.38); setRing(b, sh, el, 0.76); setRing(c, el, wr, 0.3); setRing(d, el, wr, 0.66); }
       if (L['cuff' + side]) { const c0 = wr.clone().addScaledVector(d2, puff ? -0.025 : -0.05); place(L['cuff' + side], c0, wr.clone().addScaledVector(d2, puff ? 0.02 : -0.005), L['cuff' + side].r); }
       if (shoulderBall.length) shoulderBall[side === 'L' ? 0 : 1].position.copy(sh);

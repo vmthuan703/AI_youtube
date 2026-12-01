@@ -20,7 +20,7 @@ never copy a reference's devices, gags or wording.
   the hair, keep close-ups on a blurred background.
 
 ## The channel's identity (does not change between videos)
-- **Hero:** quilted lime puffer and platinum anime hair (`channel/cast.js`). The rest of the cast is calmer, so the eye always finds the hero. Near-white, silver or pale blond hair belongs to the hero only: give everyone else a clearly darker or warmer colour, so the hero is recognisable from the hair alone.
+- **Hero (V3, 2026-12-01):** a Vietnamese student — black anime hair, lime headband, white shirt with a red tie knot, lime short sleeves, lime cross-body bag, navy trousers, white sneakers with a lime stripe (`channel/cast.js`). Anime hair and lime belong to the hero only. The rest of the cast is calmer, so the eye always finds the hero. Near-white, silver or pale blond hair belongs to the hero only: give everyone else a clearly darker or warmer colour, so the hero is recognisable from the hair alone.
 - **Voice:** the emotional `am_puck` narrator through Chatterbox.
 - **Picture:** a 2:1 frame with black bars (`bars: "cine"`), soft contrast, lifted shadows (`pearl`).
 - **Purple stage:** muted aubergine with a faint grid and warm gold labels, the same in every palette.

@@ -1,6 +1,6 @@
 {
  "title": "catalog",
- "duration": 138,
+ "duration": 194,
  "shots": [
   {
    "id": "city",
@@ -482,6 +482,202 @@
    "id": "phoneClose",
    "start": 136,
    "end": 138,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "desert",
+   "start": 138,
+   "end": 140,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "jungle",
+   "start": 140,
+   "end": 142,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "cave",
+   "start": 142,
+   "end": 144,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "volcano",
+   "start": 144,
+   "end": 146,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "arctic",
+   "start": 146,
+   "end": 148,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "canyon",
+   "start": 148,
+   "end": 150,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "egyptTemple",
+   "start": 150,
+   "end": 152,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "castleHall",
+   "start": 152,
+   "end": 154,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "medievalVillage",
+   "start": 154,
+   "end": 156,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "wildWest",
+   "start": 156,
+   "end": 158,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "romanForum",
+   "start": 158,
+   "end": 160,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "trench",
+   "start": 160,
+   "end": 162,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "office",
+   "start": 162,
+   "end": 164,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "courtroom",
+   "start": 164,
+   "end": 166,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "airplaneCabin",
+   "start": 166,
+   "end": 168,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "carInterior",
+   "start": 168,
+   "end": 170,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "subwayCar",
+   "start": 170,
+   "end": 172,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "prisonCell",
+   "start": 172,
+   "end": 174,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "operatingRoom",
+   "start": 174,
+   "end": 176,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "spaceStation",
+   "start": 176,
+   "end": 178,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "bloodVessel",
+   "start": 178,
+   "end": 180,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "hauntedHouse",
+   "start": 180,
+   "end": 182,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "ruinedCity",
+   "start": 182,
+   "end": 184,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "classroom90",
+   "start": 184,
+   "end": 186,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "schoolYard90",
+   "start": 186,
+   "end": 188,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "alley90",
+   "start": 188,
+   "end": 190,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "home90",
+   "start": 190,
+   "end": 192,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "clinic90",
+   "start": 192,
+   "end": 194,
    "line": "",
    "camera": "manual"
   }

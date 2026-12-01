@@ -93,7 +93,12 @@
   {"id": "spaceStation", "names": [], "call": "T.topic.spaceStation", "file": "topics30.js", "vi": "trạm vũ trụ", "aliases": ["alien", "astronaut", "mars", "moon", "người ngoài hành tinh", "phi hành gia", "sao hỏa", "space", "space station", "vũ trụ", "trạm vũ trụ"], "tags": ["topic", "3.0"], "since": "3.0.0", "demo": {"stage": {"mood": "interiorCool"}, "cam": [[0, 1.8, 3.2], [0, 1.4, -4], 40, [0, 0]]}},
   {"id": "bloodVessel", "names": [], "call": "T.topic.bloodVessel", "file": "topics30.js", "vi": "trong mạch máu", "aliases": ["blood", "cell", "immune", "inside your body", "máu", "trong cơ thể", "tế bào", "virus", "trong mạch máu"], "tags": ["topic", "3.0"], "since": "3.0.0", "demo": {"stage": {"mood": "night"}, "cam": [[0, 2.2, 3.6], [0, 2, -6], 40, [0, 0]]}},
   {"id": "hauntedHouse", "names": [], "call": "T.topic.hauntedHouse", "file": "topics30.js", "vi": "nhà ma", "aliases": ["con ma", "curse", "ghost", "haunted", "ma ám", "monster", "quái vật", "xác sống", "zombie", "nhà ma"], "tags": ["topic", "3.0"], "since": "3.0.0", "demo": {"stage": {"mood": "night"}, "cam": [[2.5, 2, 4], [-1, 1, -3], 40, [0, 0]]}},
-  {"id": "ruinedCity", "names": [], "call": "T.topic.ruinedCity", "file": "topics30.js", "vi": "thành phố đổ nát", "aliases": ["apocalypse", "chiến tranh", "con ma", "curse", "dung nham", "end of the world", "eruption", "ghost", "haunted", "last person", "lava", "ma ám", "thành phố đổ nát"], "tags": ["topic", "3.0"], "since": "3.0.0", "demo": {"stage": {"mood": "day"}, "cam": [[0, 2.6, 9], [0, 1.4, -4], 40, [0, 0]]}}
+  {"id": "ruinedCity", "names": [], "call": "T.topic.ruinedCity", "file": "topics30.js", "vi": "thành phố đổ nát", "aliases": ["apocalypse", "chiến tranh", "con ma", "curse", "dung nham", "end of the world", "eruption", "ghost", "haunted", "last person", "lava", "ma ám", "thành phố đổ nát"], "tags": ["topic", "3.0"], "since": "3.0.0", "demo": {"stage": {"mood": "day"}, "cam": [[0, 2.6, 9], [0, 1.4, -4], 40, [0, 0]]}},
+  {"id": "classroom90", "call": "T.W.classroom90", "file": "vn90.js", "vi": "lớp học 1998", "aliases": ["lớp học thập niên 90", "lớp học 1998", "lớp 12A", "bảng đen", "bục giảng", "bàn gỗ dài", "vietnam classroom 1990s"], "tags": ["indoor", "school", "vn90"], "anchors": ["seat(row, col, side)", "teacher", "board", "fans"], "since": "3.3.0", "demo": {"stage": {"mood": "interiorWarm"}, "cam": [[-2.9, 1.75, 4.1], [0.6, 1.25, -3.6], 58, [2.9, 2.6]]}},
+  {"id": "schoolYard90", "call": "T.W.schoolYard90", "file": "vn90.js", "vi": "sân trường 1998", "aliases": ["sân trường thập niên 90", "cây phượng", "nhà để xe đạp", "dãy lớp học", "vietnam schoolyard 1990s"], "tags": ["outdoor", "school", "vn90"], "anchors": ["trees[i]", "shed", "gate", "corridor"], "since": "3.3.0", "demo": {"stage": {"mood": "golden"}, "cam": [[3, 2.0, 12], [1.5, 2.8, -4], 52, [0.8, 5.5]]}},
+  {"id": "alley90", "call": "T.W.alley90", "file": "vn90.js", "vi": "phố cũ rạng sáng 1998", "aliases": ["phố cũ", "ngõ", "nhà ống", "chuồng cọp", "cột điện", "gánh xôi", "phố thập niên 90", "hanoi street 1990s"], "tags": ["outdoor", "city", "home", "vn90"], "anchors": ["vendor", "stools[i]", "walk", "pavement", "doors[i]"], "since": "3.3.0", "demo": {"stage": {"mood": "sunrise"}, "cam": [[0.5, 1.9, 7.5], [-0.5, 2.4, -3], 55, [-1.2, -0.6]]}},
+  {"id": "home90", "call": "T.W.home90", "file": "vn90.js", "vi": "nhà bà 1998", "aliases": ["nhà thập niên 90", "phòng khách 1998", "tivi CRT", "bàn ghế gỗ", "giường màn", "nhà bà ngoại", "vietnam home 1990s"], "tags": ["indoor", "home", "vn90"], "anchors": ["sofa(i)", "bed", "tv", "table", "fan"], "since": "3.3.0", "demo": {"stage": {"mood": "interiorWarm"}, "cam": [[2.9, 1.7, 2.6], [-0.6, 1.0, -1.8], 64, [-1.6, 0.9]]}},
+  {"id": "clinic90", "call": "T.W.clinic90", "file": "vn90.js", "vi": "trạm xá 1998", "aliases": ["trạm xá", "trạm y tế", "bệnh viện huyện", "giường sắt", "truyền dịch", "vietnam clinic 1990s"], "tags": ["indoor", "hospital", "vn90"], "anchors": ["bed(i)", "side(i)", "bench(i)", "fan", "iv"], "since": "3.3.0", "demo": {"stage": {"mood": "night"}, "cam": [[0.8, 1.7, 3.0], [-0.6, 1.0, -3], 62, [0.3, 0.4]]}}
  ],
  "props": [
   {"id": "house", "vi": "ngôi nhà (bên ngoài)", "aliases": ["house", "front of the house", "ngôi nhà", "trước nhà"]},
@@ -220,7 +225,22 @@
   {"id": "meta.question", "call": "T.meta.question", "vi": "dấu hỏi", "aliases": ["question", "dấu hỏi"], "since": "3.0.0"},
   {"id": "meta.sizeLine", "call": "T.meta.sizeLine", "vi": "so sánh kích thước", "aliases": ["compare size", "so sánh"], "since": "3.0.0"},
   {"id": "meta.timeline", "call": "T.meta.timeline", "vi": "dòng thời gian", "aliases": ["timeline", "dòng thời gian"], "since": "3.0.0"},
-  {"id": "meta.bigNumber", "call": "T.meta.bigNumber", "vi": "con số lớn 3D", "aliases": ["number", "con số"], "since": "3.0.0"}
+  {"id": "meta.bigNumber", "call": "T.meta.bigNumber", "vi": "con số lớn 3D", "aliases": ["number", "con số"], "since": "3.0.0"},
+  {"id": "bicycle90", "vi": "xe đạp cũ", "aliases": ["xe đạp", "xe đạp cũ", "bicycle"], "since": "3.3.0"},
+  {"id": "cub90", "vi": "xe Cub", "aliases": ["xe Cub", "xe máy cũ", "cub"], "since": "3.3.0"},
+  {"id": "crtTV", "vi": "tivi CRT", "aliases": ["tivi cũ", "tivi đen", "crt tv"], "since": "3.3.0"},
+  {"id": "ceilingFan", "vi": "quạt trần", "aliases": ["quạt trần", "ceiling fan"], "since": "3.3.0"},
+  {"id": "standFan", "vi": "quạt cây", "aliases": ["quạt cây", "quạt đứng", "stand fan"], "since": "3.3.0"},
+  {"id": "thermos", "vi": "phích nước", "aliases": ["phích", "phích nước", "thermos"], "since": "3.3.0"},
+  {"id": "teaSet", "vi": "ấm chén", "aliases": ["ấm chén", "bộ ấm trà", "tea set"], "since": "3.3.0"},
+  {"id": "longDesk", "vi": "bàn học dài liền ghế", "aliases": ["bàn học gỗ", "bàn liền ghế"], "since": "3.3.0"},
+  {"id": "plasticStool", "vi": "ghế nhựa", "aliases": ["ghế nhựa", "ghế đẩu nhựa", "plastic stool"], "since": "3.3.0"},
+  {"id": "nonLa", "vi": "nón lá", "aliases": ["nón lá", "conical hat"], "since": "3.3.0"},
+  {"id": "xoiBaskets", "vi": "gánh xôi", "aliases": ["gánh xôi", "thúng xôi", "gánh hàng rong"], "since": "3.3.0"},
+  {"id": "phuongTree", "vi": "cây phượng", "aliases": ["cây phượng", "hoa phượng", "flame tree"], "since": "3.3.0"},
+  {"id": "tubeHouse", "vi": "nhà ống", "aliases": ["nhà ống", "nhà phố", "tube house"], "since": "3.3.0"},
+  {"id": "ironBed", "vi": "giường sắt", "aliases": ["giường sắt", "giường bệnh cũ", "giường màn"], "since": "3.3.0"},
+  {"id": "wire", "vi": "dây điện võng", "aliases": ["dây điện", "dây phơi"], "since": "3.3.0"}
  ],
  "actions": [
   {"id": "walkTo", "call": "T.walkTo", "vi": "đi bộ", "aliases": ["walk", "walks", "đi bộ", "bước tới"]},

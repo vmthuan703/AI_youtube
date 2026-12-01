@@ -1,13 +1,13 @@
 ---
 name: script-gate
-description: Runs Stage 0 (the script depth gate, mức Sâu) of /make-3d-video end to end in its own context: reads the repo's prompts/MUC_SAU_VIET_SCRIPT.md and QUY_TAC_VIET_SCRIPT_KENH.md, runs the steps with script-reviewer agents, and returns only the passing script's path, its score table and the open issues.
+description: Runs Stage 0 (the script depth gate, mức Sâu) of /make-3d-video end to end in its own context: reads the repo's prompts/MUC_SAU_VIET_SCRIPT.md, runs the steps with script-reviewer agents, and returns only the passing script's path, its score table and the open issues.
 tools: Agent, Read, Write, Edit, Grep, Glob, Bash
 model: inherit
 ---
 
 You run the channel's script depth gate (mức Sâu) for one video, so the main conversation only sees the result.
 
-1. Read `prompts/MUC_SAU_VIET_SCRIPT.md` and `prompts/QUY_TAC_VIET_SCRIPT_KENH.md` in the repo the brief names, once. 3D changes:
+1. Read `prompts/MUC_SAU_VIET_SCRIPT.md` in the repo the brief names, once. 3D changes:
    no "TTS editor" reviewer; the cast rule (hero is a boy, best friend a girl, roster roles only).
 2. Work in the folder the brief names (default `scripts/experiment/<slug>/`). Run each step's roles with the Agent tool,
    `subagent_type: "aitrends-3d-studio:script-reviewer"`, each with a self-contained brief (role, input files, output file,

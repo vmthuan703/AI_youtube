@@ -27,7 +27,7 @@ export const CATS = {
   face:   { vi: 'Mặt, miệng, khẩu hình', tip: 'Gọi face({ gt: info.globalT }) cho người đang nói; biểu cảm đổi theo nhịp bằng expr: [[t, tên], …].', kw: /mặt|miệng|mắt|khẩu hình|biểu cảm|face|mouth|lip/i },
   cloth:  { vi: 'Trang phục', tip: 'Lấy trang phục từ channel/cast.js (HERO theo mùa); không tự chế màu cho nhân vật chính.', kw: /áo|quần|giày|khăn|váy|mũ|trang phục|outfit/i },
   set:    { vi: 'Bối cảnh, ánh sáng', tip: 'Chọn bối cảnh Mỹ có sẵn (school10, fall11) và schoolTime(); cảnh tối thì tăng lamp hoặc dùng mood sáng hơn.', kw: /bối cảnh|cảnh nền|ánh sáng|tối quá|sáng quá|set|light/i },
-  story:  { vi: 'Kịch bản, nhịp kể', tip: 'Đọc prompts/QUY_TAC_VIET_SCRIPT_KENH.md và SCRIPT_CHECKLIST.md trước khi viết; mỗi cảnh một ý.', kw: /kịch bản|script|thoại|nhịp|cốt truyện|story/i },
+  story:  { vi: 'Kịch bản, nhịp kể', tip: 'Đọc SCRIPT_CHECKLIST.md trước khi viết; mỗi cảnh một ý.', kw: /kịch bản|script|thoại|nhịp|cốt truyện|story/i },
   sound:  { vi: 'Âm thanh, nhạc, giọng', tip: 'Chạy /3d-video-sound sau khi duyệt hình; nghe lại chỗ nhạc đè giọng.', kw: /nhạc|âm thanh|giọng|tiếng|sound|music|voice/i },
   render: { vi: 'Lỗi render / thiếu cảnh', tip: 'Xem lỗi "shot error" trong log; dựng đủ mọi cảnh trong shots.json trước khi render bản cuối.', kw: /lỗi render|thiếu cảnh|crash|error|missing/i },
 };

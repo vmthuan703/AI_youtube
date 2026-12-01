@@ -4,6 +4,11 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật người que 3D đầu tròn to, hero áo phao chanh tóc bạch kim anime, bối cảnh đơn giản mà điện ảnh, ánh sáng hoàng hôn phấn,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## Mới trong 3.3.0 — bối cảnh Việt Nam cuối thập niên 90, bỏ quy tắc mở đầu
+- **5 bối cảnh mới (`engine/vn90.js`):** `T.W.classroom90` (lớp học 1998: bảng đen, bục giảng, bàn gỗ dài liền ghế, quạt trần, cửa chớp), `T.W.schoolYard90` (sân trường: dãy lớp 2 tầng, cây phượng, nhà để xe đạp), `T.W.alley90` (phố cũ: nhà ống, chuồng cọp, dây điện, gánh xôi), `T.W.home90` (nhà bà: tivi CRT, bàn ghế gỗ, ấm chén, phích, giường màn, gạch hoa), `T.W.clinic90` (trạm xá: giường sắt, truyền dịch).
+- **15 đạo cụ:** xe đạp cũ, xe Cub, tivi CRT, quạt trần, quạt cây, phích, ấm chén, bàn học liền ghế, ghế nhựa, nón lá, gánh xôi, cây phượng, nhà ống, giường sắt, dây điện võng. Tất cả đã có trong `catalog.json` (`node render.mjs --catalog classroom90,...`).
+- **Bỏ quy tắc mở đầu 30 giây:** `script_check.py` không còn kiểm "Rule stated early" và "Name, age and flash-forward are short"; câu hỏi logic số 10 cũng bỏ. Không còn đọc `prompts/QUY_TAC_VIET_SCRIPT_KENH.md` (file đã xoá).
+
 ## Mới trong 3.2.0 — video tiếng Việt
 - **Giọng tiếng Việt `tools/tts_vieneu.py`:** VieNeu-TTS v3 Turbo (Apache-2.0, chạy CPU nên GPU rảnh để render), nhân bản giọng kể của kênh (`channel/voices/narrator_vi_ref.wav`), nhân vật khác dùng 25 giọng có sẵn (`preset:Ngọc Linh`…). Cùng đầu ra như Chatterbox (words.json, lines.json…), Whisper tiếng Việt kiểm tra từng đoạn, tự đọc số/%/đô la/"10x"/IQ bằng tiếng Việt.
 - **Project `lang: vi`:** `new_project.py --lang vi`, `pipeline.py voice|project --lang vi` (hoặc `brand.json` "lang": "vi").

@@ -20,11 +20,14 @@ and its bible rows, loops sheet → `--qc` 0 red → sheet once, stops at 60 too
 
 **6b+. Line check (3.3.0):** `python tools/line_check.py --project projects/<slug>` lists every verb and prop the narration names that no shot shows ("cất vào ngăn tủ", "xoa tay", "que kem", "vết sẹo"...). Fix each with a `do` action, a prop, or a hand-made shot; after looking at the still, a shot may carry `"shows": ["<word>"]`. Then open every shot's still at full size next to its line: does the picture show the verb and the prop? Template share must stay ≤ 60%.
 
-**6b++. Look at every shot (3.3.0, the self-check loop):** `python tools/audit_prep.py --project projects/<slug>` renders one still per
-shot at its key moment and writes `build/audit/index.md`; run one `aitrends-3d-studio:shot-auditor` agent on it (brief: the project
-folder). It judges each picture against its line and beat (action visible, props readable, Vietnamese place and light, nobody
+**6b++. Look at the shots (3.3.2, the lean self-check loop):** `python tools/audit_prep.py --project projects/<slug>` picks the risky shots
+(hand actions, props, inserts, hand-made, first shot per place, line_check/QC flags) plus one in four of the rest, renders their
+key moments, packs four per image (2x2 tiles) and six tiles per chunk (`build/audit/index.md`). Run one `aitrends-3d-studio:shot-auditor`
+agent per chunk, all in ONE message (parallel; it runs on Sonnet; brief: project folder + chunk file), then
+`python tools/audit_prep.py --project projects/<slug> --merge` prints one RESULT line. About 0.2M tokens for a 10-minute video
+(one auditor reading 168 full stills in turns: ~5.8M). `--all` audits every shot. It judges each picture against its line and beat (action visible, props readable, Vietnamese place and light, nobody
 floating, framing, main roles distinct, text) and writes `story/audit.json` with a concrete fix per failing shot. Apply the fixes,
-re-run `audit_prep.py --only <failed ids>` and the auditor on them, until every shot passes. The QC adds the physical checks on
+re-run `audit_prep.py --only <failed ids>` (full-size stills, one chunk) and one auditor on it, until every shot passes. The QC adds the physical checks on
 every frame: `support` (sitting/lying on nothing, feet off the floor), `action` (hands out of frame during a `do`), `prop` (the
 prop a shot is about off screen or hidden).
 

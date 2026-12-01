@@ -118,7 +118,10 @@ export function makeTemplates(cfg = {}) {
     for (const cs of s.specs) {
       const ch = s.c[cs.id]; ch.updateMatrixWorld(true);
       let p = cs.bed ? cfg.bed.pose(T, t, { arms: 'side' }) : Array.isArray(cs.pose) ? T.posesAt3(t, cs.pose) : (cs.pose || 'stand');
-      if (cs.do) { p = actPose(T, t, cs.do, typeof p === 'string' ? p : null) || p; if (s.wake && s.wake[cs.id]) actWake(ch, t, cs.do, s.wake[cs.id].lie, s.wake[cs.id].sit); actProp(t, cs.do, s.hold && s.hold[cs.id]); }
+      if (cs.do) { const base = p, act = actPose(T, t, cs.do, typeof p === 'string' ? p : null) || p;
+        // 3.3.2: a hand action only drives the upper body; the legs keep the base posture (seated stays seated, kneeling stays kneeling)
+        if ((cs.sit || cs.bed) && cs.do.name !== 'wakeUp') { const B0 = typeof base === 'string' ? T.POSES3[base === 'stand' ? 'sit' : base] || T.POSES3.sit : base, A0 = typeof act === 'string' ? T.POSES3[act] : act;
+          p = A0 && B0 ? { ...B0, spine: A0.spine ?? B0.spine, head: A0.head ?? B0.head, armL: A0.armL, armR: A0.armR, handL: A0.handL, handR: A0.handR } : act; } else p = act; if (s.wake && s.wake[cs.id]) actWake(ch, t, cs.do, s.wake[cs.id].lie, s.wake[cs.id].sit); actProp(t, cs.do, s.hold && s.hold[cs.id]); }
       if (!cs.still) p = T.idle3(p, t, { seed: s.specs.indexOf(cs) + 2, k: cs.id === HERO ? 0.6 : 1 });
       // speak3: keep the nods, drop its free-hand beat (it toggles 22° in one frame when the arm crosses 70° → QC 'arm snaps')
       const spk = who(cs.id).speaker; if (spk && cs.talk !== false) { const base = typeof p === 'string' ? T.POSES3[p] : p, q = T.speak3(p, spk, gt);

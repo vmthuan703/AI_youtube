@@ -4,6 +4,14 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật người que 3D đầu tròn to, hero V3 (học sinh Việt tóc đen kiểu anime, băng đô chanh, áo sơ mi trắng nơ đỏ, tay áo và túi chanh), bối cảnh đơn giản mà điện ảnh, ánh sáng hoàng hôn phấn,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## Mới trong 3.3.2 — vòng tự kiểm bằng mắt rẻ hơn khoảng 30 lần
+- **Ảnh ghép 2×2:** `audit_prep.py` ghép 4 cảnh vào một ảnh, 6 ảnh một lô; mỗi lô một agent `shot-auditor` chạy song song, gộp bằng `--merge` (một dòng kết quả).
+- **Chỉ kiểm cảnh rủi ro:** hành động tay, đạo cụ, cận đồ vật, cảnh làm tay, cảnh đầu mỗi bối cảnh, cảnh bị `line_check`/QC cảnh báo; cảnh thường lấy mẫu 1/4 (`--all` để kiểm hết).
+- **Agent kiểm định chạy Sonnet;** kiểm lại cảnh đã sửa bằng ảnh cỡ lớn (`--only`).
+- **`line_check` in gọn:** 15 dòng đầu, bảng đầy đủ ở `build/line_check.md`.
+- **Hành động tay khi đang ngồi** chỉ đổi thân trên, chân giữ tư thế ngồi.
+- Ước tính: khoảng 5,8 triệu → 0,2 triệu token cho video 10 phút.
+
 ## Mới trong 3.3.1 — hero V3 thành hero của kênh
 - **Hero V3** (người dùng chọn 01/12/2026, thay hero áo phao chanh tóc bạch kim, hero cũ đã bỏ): học sinh Việt Nam tóc đen kiểu anime (chỉ hero có tóc anime), áo sơ mi trắng có nơ đỏ, tay áo ngắn màu chanh, băng đô chanh, túi đeo chéo chanh, quần xanh than, giày trắng sọc chanh; màu chanh chỉ dành cho hero. Bạn cùng lớp mặc đồng phục trắng ngả xám (#d2d3da). Nằm trong `channel/cast.js` (cài mới) và `engine/rig3d.js`, `hair3d.js`, `gag.js` (tay áo, nơ, túi, băng đô, tay có hình khối; `print: 'floral'` bản nháp).
 

@@ -13,12 +13,21 @@ let main, mg, bufA, bufB, glCanvas, accA, grainTiles = [], three = null;
 const errors = (window.ERRORS = []);
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
-async function loadFonts() {
-  const F = [['Fredoka', '600', 'fredoka/files/fredoka-latin-600-normal.woff2'], ['Fredoka', '700', 'fredoka/files/fredoka-latin-700-normal.woff2'],
-    ['Nunito', '800', 'nunito/files/nunito-latin-800-normal.woff2'], ['Nunito', '900', 'nunito/files/nunito-latin-900-normal.woff2'],
-    ['Playfair Display', '900', 'playfair-display/files/playfair-display-latin-900-italic.woff2', 'italic'],
-    ['Playfair Display', '700', 'playfair-display/files/playfair-display-latin-700-normal.woff2'], ['Playfair Display', '900', 'playfair-display/files/playfair-display-latin-900-normal.woff2']];
-  for (const [fam, w, file, style] of F) { try { const ff = new FontFace(fam, `url(/node_modules/@fontsource/${file})`, { weight: w, style: style || 'normal' }); await ff.load(); document.fonts.add(ff); } catch (e) { console.log('font missing', fam, w); } }
+// 3.2: every font loads its latin, latin-ext and vietnamese subsets (unicode-range), so Vietnamese text keeps one typeface.
+// Fredoka has no Vietnamese subset: on a "lang": "vi" project the family name 'Fredoka' is served by Nunito (same rounded feel).
+const UR = { latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD',
+  'latin-ext': 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF',
+  vietnamese: 'U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB' };
+async function loadFonts(cfg = {}) {
+  const vi = cfg.lang === 'vi';
+  const F = [vi ? ['Fredoka', '600', 'nunito', '800'] : ['Fredoka', '600', 'fredoka'], vi ? ['Fredoka', '700', 'nunito', '900'] : ['Fredoka', '700', 'fredoka'],
+    ['Nunito', '800', 'nunito'], ['Nunito', '900', 'nunito'], ['Playfair Display', '900', 'playfair-display', '900', 'italic'],
+    ['Playfair Display', '700', 'playfair-display'], ['Playfair Display', '900', 'playfair-display']];
+  for (const [fam, w, pkg, fw, style] of F) for (const sub of ['latin', 'latin-ext', 'vietnamese']) {
+    const file = `${pkg}/files/${pkg}-${sub}-${fw || w}-${style || 'normal'}.woff2`;
+    try { const ff = new FontFace(fam, `url(/node_modules/@fontsource/${file})`, { weight: w, style: style || 'normal', unicodeRange: UR[sub] }); await ff.load(); document.fonts.add(ff); }
+    catch (e) { if (sub === 'latin') console.log('font missing', fam, w); }   // not every font has every subset
+  }
 }
 async function boot() {
   const cfg = await (await fetch(`${PROJ}/config.json`)).json();
@@ -32,7 +41,7 @@ async function boot() {
   Object.assign(E, { vertical, W: vertical ? 1080 : 1920, H: vertical ? 1920 : 1080, fps: +(q.get('fps') || cfg.fps || 24), cfg, words: words.words || words, lines: Array.isArray(lines) ? lines : [], shots: story.shots, story, outW, outH });
   E.PX = outW / E.W; E.quality = q.get('quality') || cfg.quality || 'high';
   setStyle(q.get('style') || cfg.style || 'pearl', q.get('palette') || cfg.palette || null);
-  await loadFonts();
+  await loadFonts(cfg);
   main = document.getElementById('main'); main.width = outW; main.height = outH; mg = main.getContext('2d', { willReadFrequently: true });
   LUT = buildLUT(E.style.grade || {});
   bufA = mk(outW, outH); bufB = mk(outW, outH);

@@ -6,17 +6,18 @@ Every run appends one line to story/STATE.md → "## Log" when the project exist
 
   python tools/pipeline.py check   --slug S --script F --title "T"           # Stage 1 + 1b: lessons, script check, retention, readiness
   python tools/pipeline.py match   --slug S --script F                       # Stage 1b: set match + cast match (needs story/needs.json)
-  python tools/pipeline.py voice   --slug S --script F --voices "NARRATOR=am_puck+1.5" [--lexicon L] [--preview 6] [--accept]
+  python tools/pipeline.py voice   --slug S --script F [--voices "MAI=preset:Ngọc Linh"] [--lang vi] [--lexicon L] [--preview 6] [--accept]
   python tools/pipeline.py project --slug S --script F --title "T"           # Stage 3.3–3.5: new_project, timeline, beats
   python tools/pipeline.py qc      --slug S                                  # Stage 6c: whole-video motion QC
   python tools/pipeline.py final   --slug S                                  # Stage 8: render → mix → scorecard → lessons → promote list
   add --dry to print the commands only.  Long stages (voice, final): start in the background and wait for the notification.
 """
-import argparse, datetime, os, subprocess, sys, time
+import argparse, datetime, json, os, subprocess, sys, time
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.getcwd()
 PY = sys.executable
+BRAND_LANG = (lambda f: json.load(open(f, encoding="utf-8")).get("lang", "en") if os.path.exists(f) else "en")(os.path.join(ROOT, "channel", "brand.json"))
 CB = next((p for p in [os.path.join(ROOT, ".venvs", "chatterbox", "Scripts", "python.exe"), os.path.join(ROOT, ".venvs", "chatterbox", "bin", "python")] if os.path.exists(p)), PY)
 
 
@@ -31,13 +32,15 @@ def steps(a):
         return [("set_match", [PY, "tools/set_match.py", "--project", P, "--script", a.script], True),
                 ("cast_match", [PY, "tools/cast_match.py", "--project", P], True)]
     if a.stage == "voice":
-        cmd = [CB, "tools/tts_chatterbox.py", "--script", a.script, "--out-dir", V, "--voices", a.voices]
+        VN = next((p for p in [os.path.join(ROOT, ".venvs", "vieneu", "Scripts", "python.exe"), os.path.join(ROOT, ".venvs", "vieneu", "bin", "python")] if os.path.exists(p)), PY)
+        cmd = [VN, "tools/tts_vieneu.py"] if a.lang == "vi" else [CB, "tools/tts_chatterbox.py"]
+        cmd += ["--script", a.script, "--out-dir", V] + (["--voices", a.voices] if a.voices else [])
         if a.lexicon: cmd += ["--lexicon", a.lexicon]
         if a.preview: cmd += ["--preview", str(a.preview)]
         if a.accept: cmd += ["--accept-script-check"]
         return [("voiceover", cmd, True)]
     if a.stage == "project":
-        return [("new_project", [PY, "tools/new_project.py", "--name", s, "--voice", f"{V}/voiceover.mp3", "--lines", f"{V}/lines.json", "--script", a.script, "--title", a.title or s], True),
+        return [("new_project", [PY, "tools/new_project.py", "--name", s, "--voice", f"{V}/voiceover.mp3", "--lines", f"{V}/lines.json", "--script", a.script, "--title", a.title or s, "--lang", a.lang], True),
                 ("timeline", [PY, "tools/parse_script.py", "--project", P, "--script", f"{V}/words.json"], True),
                 ("beats", [PY, "tools/beats.py", "--project", P], True)]
     if a.stage == "qc":
@@ -61,7 +64,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["check", "match", "voice", "project", "qc", "final"])
     ap.add_argument("--slug", required=True)
-    ap.add_argument("--script"); ap.add_argument("--title"); ap.add_argument("--voices", default="NARRATOR=am_puck+1.5")
+    ap.add_argument("--script"); ap.add_argument("--title"); ap.add_argument("--voices", help="speaker=voice list; default: the channel narrator (Chatterbox am_puck / VieNeu channel clone)")
+    ap.add_argument("--lang", default=BRAND_LANG, choices=["en", "vi"], help="vi: VieNeu voice, Vietnamese project")
     ap.add_argument("--lexicon"); ap.add_argument("--preview", type=int); ap.add_argument("--accept", action="store_true")
     ap.add_argument("--retries", type=int, default=1); ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()

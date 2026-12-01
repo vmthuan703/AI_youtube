@@ -35,6 +35,7 @@ ap.add_argument("--fps", type=int, default=EX.get("fps", 30), choices=[24, 25, 3
 ap.add_argument("--quality", default=EX.get("quality", "high"), choices=["draft", "standard", "high", "max"])
 ap.add_argument("--upscale", default=EX.get("upscale"), choices=["1440p", "2160p", "none"], help="upscale the final MP4 for YouTube (sharper VP9/AV1 encodes)")
 ap.add_argument("--title", default="")
+ap.add_argument("--lang", default=BRAND.get("lang", "en"), choices=["en", "vi"], help="3.2: video language (vi: Vietnamese fonts, captions, voice)")
 ap.add_argument("--captions", action="store_true", default=bool(EX.get("captions")), help="burn word-by-word captions (recommended for 9:16)")
 ap.add_argument("--no-gag", action="store_true", help="no mid-video subscribe gag in this video")
 ap.add_argument("--no-bubbles", action="store_true", help="no automatic speech bubbles in this video")
@@ -59,7 +60,7 @@ if a.no_gag or vertical or dur < float(gag.get("at", 90)) + float(gag.get("dur",
 upscale = None if a.upscale in (None, "none") else a.upscale
 cfg = {"title": a.title or a.name, "aspect": a.aspect, "resolution": "2160p" if a.resolution == "4k" else a.resolution, "fps": a.fps, "quality": a.quality,
        "style": a.style, "palette": a.palette, "voiceover": voice_dst.replace("\\", "/"), "script": script_dst.replace("\\", "/") if script_dst else None,
-       "duration": round(dur, 3), "captions": bool(a.captions) or vertical, "bars": None if vertical or a.bars == "none" else a.bars, "fadeIn": 0.5, "fadeOut": 0.8,
+       "lang": a.lang, "duration": round(dur, 3), "captions": bool(a.captions) or vertical, "bars": None if vertical or a.bars == "none" else a.bars, "fadeIn": 0.5, "fadeOut": 0.8,
        "speechBubbles": False if a.no_bubbles else bool(BRAND.get("speechBubbles", True)), "subscribeGag": gag,
        "music": {"enabled": True, "gainDb": -15, "duckDb": -6, "releaseS": 0.16}, "sfx": {"enabled": True, "gainDb": -6}, "loudness": -14,
        "export": {"upscale": upscale} if upscale else {}}

@@ -2,13 +2,13 @@
 name: make-3d-video
 description: "Use when the user wants a narrated 3D animated story video (aiTrends 3D style: toy-like 3D stick characters, lime-puffer hero, film-look sets) from a script or a bare idea, e.g. \"make a 3D video from this script\", \"tạo video 3D từ kịch bản\", \"làm video what if 3D\", or \"/make-3d-video tiếp <slug>\" to continue one. Runs script gate, voiceover, breakdown, 3D shots, render, sound and the final MP4."
 metadata:
-  version: "3.1.0"
+  version: "3.2.0"
   author: aiTrends
 ---
 
 # aiTrends 3D Studio: script → finished 3D video (router)
 
-Every frame is built by code (Three.js, rendered frame by frame, ffmpeg); voice is local (Chatterbox). Invent the pictures fresh
+Every frame is built by code (Three.js, rendered frame by frame, ffmpeg); voice is local (Chatterbox; Vietnamese videos: VieNeu-TTS, `lang: vi`). Invent the pictures fresh
 for every script; the style and the channel hero stay fixed. This file is only the map: **read the phase file for the step you
 are on, nothing else up front.** History: the plugin's `README.md`.
 

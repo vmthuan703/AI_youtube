@@ -1,5 +1,5 @@
 // engine/ui2d.js — on-screen graphics: titles, data cards, counters, callouts, blueprint diagrams, end screen, captions.
-import { E, S, V, clamp, lerp, prog, ease, alpha, shade, mix, seg, circle, ring, rr, poly, text, measure, glow, linGrad, FONTS } from './core.js';
+import { E, L, S, V, clamp, lerp, prog, ease, alpha, shade, mix, seg, circle, ring, rr, poly, text, measure, glow, linGrad, FONTS } from './core.js';
 import { drawFigure, POSES } from './rig2d.js';
 import { drawGlyph } from './icons2d.js';
 
@@ -184,10 +184,10 @@ export function chatPanel(g, o = {}) {
 }
 // end screen row: thumbs-up circle + SUBSCRIBED pill + "MORE WHAT IFS" heading (put the 3D cast below it)
 export function subscribeRow(g, o = {}) {
-  const { y = V(E.H * 0.3, E.H * 0.3), t = 0, label = 'MORE WHAT IFS', done = false } = o; const k = ease.outBack(prog(t, 0.2, 0.6));
+  const { y = V(E.H * 0.3, E.H * 0.3), t = 0, label = L('MORE WHAT IFS', 'XEM THÊM NẾU NHƯ'), done = false } = o; const k = ease.outBack(prog(t, 0.2, 0.6));
   g.save(); g.translate(E.W / 2 - V(190, 150), y); g.scale(k * 1.4, k * 1.4); circle(g, 0, 0, V(46, 52), '#2f6fe0'); g.fillStyle = '#fff'; rr(g, -18, -6, 14, 32, 4); g.fill(); rr(g, -2, -22, 26, 48, 8); g.fill(); g.restore();
-  if (done) pill(g, { str: 'SUBSCRIBED', icon: 'check', x: E.W / 2 + V(150, 120), y, size: V(42, 48), t, start: 0.35, bg: 'rgba(120,120,140,.85)', line: 'rgba(255,255,255,.5)' });
-  else pill(g, { str: 'SUBSCRIBE', x: E.W / 2 + V(150, 120), y, size: V(46, 52), t, start: 0.35, bg: '#e0303a', line: 'rgba(255,255,255,.6)', color: '#ffffff' });
+  if (done) pill(g, { str: L('SUBSCRIBED', 'ĐÃ ĐĂNG KÝ'), icon: 'check', x: E.W / 2 + V(150, 120), y, size: V(42, 48), t, start: 0.35, bg: 'rgba(120,120,140,.85)', line: 'rgba(255,255,255,.5)' });
+  else pill(g, { str: L('SUBSCRIBE', 'ĐĂNG KÝ'), x: E.W / 2 + V(150, 120), y, size: V(46, 52), t, start: 0.35, bg: '#e0303a', line: 'rgba(255,255,255,.6)', color: '#ffffff' });
   heading(g, { str: label, y: y + V(150, 170), t, start: 0.6, size: V(40, 46) });
 }
 

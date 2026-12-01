@@ -8,6 +8,13 @@ Follow `install.md`: copy `kit/` to `aitrends-3d-studio/` (skip if present), ins
 `node render.mjs --catalog` in the background. Report what was installed, the GPU line and the time estimate in a short list.
 
 ## Stage 3: Voiceover + timeline
+**Vietnamese video (3.2):** project language `vi` (`brand.json` "lang": "vi", or `--lang vi` on `pipeline.py voice` and
+`project`). The voice is VieNeu-TTS (`tools/tts_vieneu.py`, CPU, GPU stays free): NARRATOR = `channel` (the channel narrator
+clone), other speakers `preset:<name>` (`--list-voices`: e.g. `preset:Ngọc Linh` girl, `preset:Hải Đăng` young man) or a clip.
+Same outputs and same steps 3–5 below; pace is counted in syllables/min (target 190–240); numbers, %, $, "10x", IQ are spelled
+out in Vietnamese. The project's on-screen text switches to fonts with Vietnamese marks and the subscribe words to "ĐĂNG KÝ".
+`script_check.py` and `retention.py` are English-only: for a Vietnamese script, check the story logic by reading it.
+
 Follow `voiceover.md`. **Keep the GPU free while Chatterbox runs.** Measure the pace on a full sentence before quoting a time.
 1. Preview: `.venvs/chatterbox/Scripts/python tools/tts_chatterbox.py --script <file> --out-dir build_voice/<slug> --voices
    "NARRATOR=am_puck+1.5,JAKE=am_liam+3" --lexicon <file> --preview 6`; send the MP3 and ask if voices and pace are OK.

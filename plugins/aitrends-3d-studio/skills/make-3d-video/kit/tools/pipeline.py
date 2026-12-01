@@ -44,7 +44,7 @@ def steps(a):
                 ("timeline", [PY, "tools/parse_script.py", "--project", P, "--script", f"{V}/words.json"], True),
                 ("beats", [PY, "tools/beats.py", "--project", P], True)]
     if a.stage == "audit":   # 3.3.0: stills per shot for the shot-auditor agent
-        return [("audit stills", [PY, "tools/audit_prep.py", "--project", P] + (["--only", a.only] if getattr(a, "only", None) else []), True)]
+        return [("audit stills", [PY, "tools/audit_prep.py", "--project", P] + (["--only", a.only] if getattr(a, "only", None) else []) + (["--all"] if getattr(a, "all", False) else []) + (["--merge"] if getattr(a, "merge", False) else []), True)]
     if a.stage == "qc":
         return [("qc", ["node", "render.mjs", "--project", P, "--qc"], True), ("line check", [PY, "tools/line_check.py", "--project", P], True)]   # 3.3.0
     if a.stage == "final":
@@ -65,7 +65,7 @@ def summary(name, out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["check", "match", "voice", "project", "qc", "audit", "final"])
-    ap.add_argument("--only", help="audit: shot ids to re-check")
+    ap.add_argument("--only", help="audit: shot ids to re-check"); ap.add_argument("--all", action="store_true", help="audit: every shot"); ap.add_argument("--merge", action="store_true", help="audit: merge the chunk verdicts")
     ap.add_argument("--slug", required=True)
     ap.add_argument("--script"); ap.add_argument("--title"); ap.add_argument("--voices", help="speaker=voice list; default: the channel narrator (Chatterbox am_puck / VieNeu channel clone)")
     ap.add_argument("--lang", default=BRAND_LANG, choices=["en", "vi"], help="vi: VieNeu voice, Vietnamese project")

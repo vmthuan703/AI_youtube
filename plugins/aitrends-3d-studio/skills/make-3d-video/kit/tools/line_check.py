@@ -100,9 +100,10 @@ def main():
     if unchecked: problems.append(f'{len(unchecked)} qcIgnore shot(s) without "qcChecked": {" ".join(unchecked[:12])}')
     if a.json:
         print(json.dumps({'misses': miss, 'share': share, 'qcIgnore': ign, 'problems': problems}, ensure_ascii=False, indent=1)); return
-    if miss:
-        print('| shot | kind | word in the line | show it with |\n|---|---|---|---|')
-        for m in miss: print(f'| {m[0]} | {m[1]} | {m[2]} | {m[3]} (or a manual shot, or "shows") |')
+    if miss:   # 3.3.2: the full table goes to a file; the console shows 15 rows (token-lean)
+        rows = ['| shot | kind | word in the line | show it with |', '|---|---|---|---|'] + [f'| {m[0]} | {m[1]} | {m[2]} | {m[3]} (or a manual shot, or "shows") |' for m in miss]
+        os.makedirs(os.path.join(P, 'build'), exist_ok=True); open(os.path.join(P, 'build', 'line_check.md'), 'w', encoding='utf-8').write('\n'.join(rows) + '\n')
+        print('\n'.join(rows[:17]) + (f'\n… {len(miss) - 15} more in build/line_check.md' if len(miss) > 15 else ''))
     for p in problems: print('PROBLEM ' + p)
     ok = not miss and not problems
     print(f'RESULT {"ok" if ok else "fail"} line check: {len(miss)} word(s) not shown, template share {share:.0f}%, qcIgnore {len(ign)}' + ('' if ok else ' -> fix before the preview'))

@@ -45,6 +45,14 @@ if (args.roles && args.project) { ROLES_SRC = path.resolve(args.project); const 
   Object.assign(cfg, { title: 'new roles', duration: ids.length * 2, style: 'cine' }); fs.writeFileSync(path.join(pv, 'config.json'), JSON.stringify(cfg, null, 1));
   fs.writeFileSync(path.join(pv, 'story', 'shots.json'), JSON.stringify({ title: 'roles', duration: ids.length * 2, shots: ids.map((id, i) => ({ id, start: i * 2, end: i * 2 + 2, line: '', camera: 'manual' })) }, null, 1));
   args.project = pv; args.sheet = true; }
+// 3.4.0: --ages renders the age design sheet (tools/age_sheet_shot.js) for the three body ages -> <project>/build/ages_preview/build/sheets
+if (args.ages && args.project) { const pv = path.join(path.resolve(args.project), 'build', 'ages_preview'); fs.rmSync(pv, { recursive: true, force: true });
+  fs.mkdirSync(path.join(pv, 'scenes', 'shots'), { recursive: true }); fs.mkdirSync(path.join(pv, 'story'), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, 'tools', 'age_sheet_shot.js'), path.join(pv, 'scenes', 'shots', 'ages.js'));
+  const ids = ['ages_stand', 'ages_reach', 'ages_head', 'ages_floor', 'ages_crouch'];
+  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'examples', 'catalog', 'config.json'), 'utf8')); Object.assign(cfg, { title: 'age sheet', duration: ids.length * 2, style: 'cine' }); fs.writeFileSync(path.join(pv, 'config.json'), JSON.stringify(cfg, null, 1));
+  fs.writeFileSync(path.join(pv, 'story', 'shots.json'), JSON.stringify({ title: 'ages', duration: ids.length * 2, shots: ids.map((id, i) => ({ id, start: i * 2, end: i * 2 + 2, line: '', camera: 'manual' })) }, null, 1));
+  args.project = pv; args.sheet = true; }
 if (!args.project) { console.error('usage: node render.mjs --project projects/<name> [options]'); process.exit(1); }
 const PROJECT = path.resolve(args.project);
 const BUILD = path.join(PROJECT, 'build'); fs.mkdirSync(BUILD, { recursive: true });

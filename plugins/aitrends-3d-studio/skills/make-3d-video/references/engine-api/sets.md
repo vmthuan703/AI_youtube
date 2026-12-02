@@ -138,3 +138,21 @@ and raise their arms in waves; `cheer` 0–1 (or a function of t) sets how many 
 - Project sets: write `scenes/sets/<name>.js` exporting `function build(T, st, o)` that composes these, so every shot in
   a location uses the same geometry. Invent new props from boxes/cylinders/rounded boxes when the script needs them.
 
+## 3.4.0: Vietnamese apartment block (engine/chungcu.js) and data-described props (engine/props_vn.js)
+Sets (also `T.W.*`): `duongPho(st, { front, bikes, seed })` street with shophouses, wires, phượng, motorbikes · `sanChungCu(st, { night, lit })`
+courtyard and facade · `sanhChungCu(st)` lobby with lifts, mailboxes, guard desk · `hanhLang(st, { dark })` corridor; `doors[i].rotation.y`
+opens or slams a door · `banCong(st, { y, z })` balcony over `duongPho(st, { front: false })` · `quangTruong(st)` square with a fountain ·
+`xeDo(st, x, z, yaw)` a motorbike lying on its side.
+
+Props are data (a list of shapes plus anchor points), not hand-written meshes:
+```js
+import { prop, give, anchor, PROPS_VN } from '/engine/props_vn.js';
+const cart = prop('xeKeo'); st.add(cart);                 // xe kéo hàng: grips.handle, seats.s0..s5
+const seat = anchor(cart, 's0');                          // world point: put a hip or a hand there, solved from the prop
+give(ch, prop('keys'), 'R');                              // held with the spec's own offset
+```
+`PROPS_VN` lists them (diaper, bottle, teddy, xeKeo, thungKem, kemQue, thungHang, helmet, clock, ginger, waterJug, dishRack, iceTray, keys,
+guitar, drum, mic, suitcase, paperHat, numberBib, landline, milkTea, fireHose, waterBalloon, stickyNote, reportCard, crib, potty,
+trafficLight, cityBus, blanket, …). A new one is one entry: `size` ('hand' | 'body' | 'big', checked at build against head and hand
+size), `parts` [shape, dims, colour, position, rotation°, material], `grips`, `seats`, `hold`.
+

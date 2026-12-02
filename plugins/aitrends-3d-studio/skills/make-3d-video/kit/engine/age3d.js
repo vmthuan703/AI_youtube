@@ -42,10 +42,10 @@ export function agePoses(P) {
   return {
     babySit: P({ y: -0.56, spine: [8, 0, 0], head: [-8, 0, 0], legL: [86, 14, 6, 0], legR: [86, 14, 6, 0], armL: [100, 32, 28, 0], armR: [100, 32, 28, 0], handL: 'open', handR: 'open' }),
     toddle: P({ y: -0.02, spine: [6, 0, 0], head: [-4, 0, 0], armL: [115, 40, 70, 0], armR: [115, 40, 70, 0], handL: 'open', handR: 'open', legL: [10, 14, 10, 0], legR: [-8, 14, 14, 0] }),
-    babyCrawl: P({ y: -0.26, hips: [66, 0, 0], head: [-48, 0, 0], armL: { to: [0.14, 0.04, 0.3] }, armR: { to: [-0.14, 0.04, 0.3] }, legL: [-30, 6, 100, 0], legR: [-30, 6, 100, 0], handL: 'open', handR: 'open' }),
+    babyCrawl: P({ y: -0.24, hips: [52, 0, 0], spine: [-12, 0, 0], head: [-72, 0, 0], armL: { to: [0.14, 0.04, 0.3] }, armR: { to: [-0.14, 0.04, 0.3] }, legL: [54, 10, 96, 0], legR: [54, 10, 96, 0], handL: 'open', handR: 'open' }),
     heldSit: P({ y: 0, spine: [-4, 0, 0], head: [-6, 0, 0], legL: [78, 14, 24, 0], legR: [78, 14, 24, 0], armL: [150, 22, 60, 0], armR: [150, 22, 60, 0], handL: 'open', handR: 'open' }),
-    carryChest: rel({ spine: [-4, 0, 0], armL: { to: [0.17, 1.02, 0.34], pole: [0.6, 0.7, -0.2] }, armR: { to: [-0.17, 0.9, 0.34], pole: [-0.6, 0.6, -0.2] }, handL: 'open', handR: 'open' }),
-    carryHip: rel({ spine: [-3, 0, -8], hips: [0, 0, 6], armL: { to: [0.34, 0.86, 0.2], pole: [0.8, 0.6, -0.1] }, armR: { to: [0.2, 0.78, 0.26], pole: [0.2, 0.5, -0.4] }, handL: 'open', handR: 'open' }),
+    carryChest: P(rel({ spine: [-4, 0, 0], armL: { to: [0.17, 1.02, 0.34], pole: [0.6, 0.7, -0.2] }, armR: { to: [-0.17, 0.9, 0.34], pole: [-0.6, 0.6, -0.2] }, handL: 'open', handR: 'open' })),
+    carryHip: P(rel({ spine: [-3, 0, -8], hips: [0, 0, 6], armL: { to: [0.34, 0.86, 0.2], pole: [0.8, 0.6, -0.1] }, armR: { to: [0.2, 0.78, 0.26], pole: [0.2, 0.5, -0.4] }, handL: 'open', handR: 'open' })),
   };
 }
 

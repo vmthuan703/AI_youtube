@@ -14,6 +14,7 @@ import { buildHair } from './hair3d.js';
 import { S, clamp, lerp, mixVal, ease, prog, noise, shade, hash01, talkShape } from './core.js';
 import { mat, LEGACY, canvasTex } from './kit3d.js';
 import { dressUp } from './costume3d.js';
+import { ageSpec, agePoses } from './age3d.js';
 
 const D2R = Math.PI / 180;
 // body proportions (metres). Head is big on purpose (cartoon stick figure).
@@ -154,6 +155,7 @@ export const POSES3 = {
 };
 
 for (const [n, p] of Object.entries(POSES3)) for (const k of ['armL', 'armR']) if (p[k] && p[k].to && !['atPodium', 'dialLocker'].includes(n)) p[k].rel = 1;   // 2.0.1
+Object.assign(POSES3, agePoses(P));   // 3.4.0: baby, toddler, carry poses
 
 // ---------------------------------------------------------------- cycles
 // walkPose3(phase, {run, sprint, swing}) — one stride per 2π. Move the character at ~1.3 m/s (walk), 4 m/s (run), 9 m/s (sprint)
@@ -484,7 +486,8 @@ export function character(outfit = {}, opts = {}) {
   if (outfit.lashes) pal.lashes = true;
   const olC = outfit.outline ?? st.outline ?? (dark ? false : '#1b1430'), olW = st.outlineW ?? 0.012;
   const root = new THREE.Group(); root.name = 'character'; { const who = opts.speaker || outfit.speaker; if (who) root.userData.speaker = String(who).toUpperCase(); }
-  const scale = (outfit.scale || 1) * (outfit.kid ? 0.74 : 1) * (opts.s || 1);
+  const AG = outfit.age != null ? ageSpec(outfit.age) : null;   // 3.4.0: outfit.age (years) sets height, proportions and girth
+  const scale = (outfit.scale || 1) * (AG ? AG.scale : outfit.kid ? 0.74 : 1) * (opts.s || 1);
   const body = new THREE.Group(); body.scale.setScalar(scale); root.add(body);
   // soft contact shadow on the floor under the feet (outfit.contact: false to drop it; style.contact = opacity)
   const contact = outfit.contact === false || opts.ghost ? null : new THREE.Mesh(new THREE.PlaneGeometry(0.78 * scale, 0.62 * scale), new THREE.MeshBasicMaterial({ map: contactTex(), color: 0x000000, transparent: true, opacity: S().contact ?? 0.42, depthWrite: false, fog: true }));
@@ -498,7 +501,7 @@ export function character(outfit = {}, opts = {}) {
   const olM = olC && !ghost ? new THREE.MeshBasicMaterial({ color: new THREE.Color(olC), side: THREE.BackSide, fog: true }) : null;
   const V2 = build2(outfit), B0 = V2 ? BODY2 : BODY;   // 2.0.1
   const AK = outfit.arms ?? S().arms ?? (LEGACY ? 1 : V2 ? 1.2 : 1.25);   // 1.0.2: arm length factor (1.25 = a raised hand clears the big head)
-  const B = { ...(AK === 1 ? B0 : { ...B0, upperArm: B0.upperArm * AK, foreArm: B0.foreArm * AK }), ...(outfit.body || {}) };   // 3.0: outfit.body overrides proportions (ages, builds)
+  const B = { ...(AK === 1 ? B0 : { ...B0, upperArm: B0.upperArm * AK, foreArm: B0.foreArm * AK }), ...(AG ? AG.body : {}), ...(outfit.body || {}) };   // 3.0: outfit.body overrides proportions (ages, builds)
   root.userData.build = V2 ? 2 : 1; root.userData.bodyScale = scale;
   // 2.0.1 waist: every top narrows toward the hem and fills out at the chest (x and z scaled by height); hem bands and rows follow
   const waist = (y) => V2 ? 0.9 + 0.15 * smooth((y + 0.08) / 0.46) : 1;
@@ -535,7 +538,7 @@ export function character(outfit = {}, opts = {}) {
     : crop ? [[0.001, -0.06], [0.185, -0.06], [0.2, -0.035], [0.205, 0.05], [0.205, 0.28], [0.205, 0.38], [0.18, 0.45], [0.11, 0.5], [0.06, 0.52], [0.001, 0.52]]
     : chunky ? [[0.001, -0.17], [0.19, -0.17], [0.205, -0.13], [0.2, 0.05], [0.205, 0.28], [0.205, 0.38], [0.18, 0.45], [0.11, 0.5], [0.06, 0.52], [0.001, 0.52]]
     : [[0.001, -0.07], [0.16, -0.07], [0.172, -0.03], [0.165, 0.12], [0.172, 0.28], [0.178, 0.37], [0.15, 0.44], [0.09, 0.49], [0.055, 0.51], [0.001, 0.51]];
-  const torsoGeo = warp(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 32)); { const g = outfit.girth || 1; torsoGeo.scale(g, 1, (top === 'none' ? 1 : 0.7) * g); }   // 3.0 girth
+  const torsoGeo = warp(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 32)); { const g = outfit.girth || (AG ? AG.girth : 1); torsoGeo.scale(g, 1, (top === 'none' ? 1 : 0.7) * g); }   // 3.0 girth
   // 1.0: a "seated" morph of the torso: the hem below the hips gathers up to the hip line and bunches out a little, so a
   // jacket or hoodie rests on the seat instead of passing through it (driven by the sit amount in pose()).
   { const pos = torsoGeo.attributes.position, sitP = new Float32Array(pos.array.length), lowY = prof[0][1];

@@ -16,7 +16,7 @@ starts from it. engine/vn_book.json is the shipped part of the same book.
 
 verdicts.json: {"<item name>": {"verdict": "use|redo|new", "id": "<catalogue id or ROLE; use / redo only>", "why": "<one sentence>",
   "vn": "yes|neutral", "era": "2004", "seen": "<still looked at>",        use: places (and any asset whose country is not Vietnam)
-  "details": ["..."], "refs": ["https://..."]}}                          redo / new places: 5+ concrete details, a source
+  "details": ["..."], "refs": ["https://..."]}}                          redo / new places: 5+ concrete details, a source IN VIETNAM
 A place in another country: "where": "Ai Cập" in needs.json lifts the Vietnam rule for that item. Period: "era" per item or for the file.
 """
 import argparse, json, os, sys
@@ -31,6 +31,18 @@ QUESTIONS = """Trả lời cho từng món trước khi ghi verdict:
  3 thời kỳ: đồ vật, biển chữ, trang phục có đúng năm của câu chuyện không?   4 đẹp: có thua bối cảnh Blender không?
  5 diễn: đủ chỗ đứng, ngồi, đặt máy quay, đồ để tay cầm không?
  Sai 1, 2 hoặc 3 → không dùng (new). Chỉ sai 4 hoặc 5 → redo. Bối cảnh Việt mới: tìm mẫu thật trên mạng, ghi 5+ chi tiết và nguồn."""
+
+
+# Vietnamese pages that do not end in .vn
+VN_HOSTS = ("vnexpress.net", "dantri.com", "zingnews", "znews", "baomoi.com", "kenh14", "vietnamnet", "vietcetera.com/vn", "vietbao", "24h.com", "redsvn.net", "flickr.com/photos/13476480@N07")
+
+
+def foreign_ref(x):
+    """A sample has to be a thing in Vietnam: a Vietnamese page, or "url | where in Vietnam, year" read from its own caption."""
+    u, _, proof = str(x).partition("|"); host = u.split("//")[-1].split("/")[0].lower()
+    if host.endswith(".vn") or any(h in u for h in VN_HOSTS): return False
+    p = f" {SM.norm(proof)} "
+    return not any(f" {w} " in p for w in ("viet nam", "vietnam", "ha noi", "hanoi", "sai gon", "saigon", "tp hcm", "tphcm", "ho chi minh", "hue", "da nang", "hai phong", "can tho"))
 
 
 def book():
@@ -103,7 +115,11 @@ def problems(it, v, cat, P):
         else:
             bk = book().get(it["book"] or "", {})
             if len(v.get("details") or bk.get("details", [])) < 5: bad.append("cần 5 chi tiết Việt Nam trở lên (details)")
-            if not any(str(r).startswith("http") for r in (v.get("refs") or bk.get("refs", []))): bad.append("cần nguồn mẫu thật (refs)")
+            rs = v.get("refs") or bk.get("refs", [])
+            if not any(str(r).startswith("http") for r in rs): bad.append("cần nguồn mẫu thật (refs)")
+    if it["vn"]:
+        out = [str(r) for r in v.get("refs", []) if foreign_ref(r)]
+        if out: bad.append("mẫu không phải ở Việt Nam: " + ", ".join(out) + " (trang Việt, hoặc ghi 'url | nơi chụp ở Việt Nam, năm' theo chú thích của trang)")
     if it["vn"] and kind in ("places", "costumes") and not (v.get("era") or it["era"]): bad.append("chưa ghi thời kỳ (era)")
     if kind == "characters" and vd == "use" and not v.get("id"): bad.append("thiếu vai (id)")
     return bad

@@ -70,3 +70,10 @@ def test_assess_refuses_foreign_assets(tmp_path):
     assert r.returncode == 1 and "SAI  quán net" in r.stdout and "quanNet2000" in r.stdout
     assert run(["tools/assess.py", "--project", str(p), "--built"], KIT).returncode == 2
     assert json.loads((p / "story" / "cast_match.json").read_text(encoding="utf-8"))["MẸ"].get("base") == "MOM"
+
+
+def test_assess_wants_samples_from_vietnam():
+    code = ("import sys; sys.argv=['x']; sys.path.insert(0,'tools'); import assess as a; "
+            "assert a.foreign_ref('https://www.pcbang.co.kr/a'); assert a.foreign_ref('https://upload.wikimedia.org/a.jpg | Seoul, 2004'); "
+            "assert not a.foreign_ref('https://danviet.vn/a'); assert not a.foreign_ref('https://commons.wikimedia.org/a.jpg | Hà Nội, 2004')")
+    r = run(["-c", code], KIT); assert r.returncode == 0, r.stderr

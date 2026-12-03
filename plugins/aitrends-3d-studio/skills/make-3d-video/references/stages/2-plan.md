@@ -20,6 +20,9 @@ viewer recognise it at once; any foreign detail?), **period** (objects, signs, c
 - A place marked `use` needs `seen`: open its still (`node render.mjs --catalog <id>`) once. Other assets: look only when in doubt.
 - A `new` / `redo` Vietnamese place: first the book (`assess.py --book "quán net"`); if it is not there, search the web for real photos or
   memories of it (Vietnamese words, newspaper sites), write 5+ concrete details with the sources, copy no brand or logo.
+  **The sample itself must be in Vietnam**: a Vietnamese page about a Vietnamese place, or a photo whose caption says where in Vietnam and when
+  (`"url | TP.HCM, 2004"`). Never take a Chinese, Korean, Thai, Western or AI-made picture and call it Vietnamese; a detail no Vietnamese source
+  shows is left out, or marked "tự dựng" in `details`. No Vietnamese sample found: say so to the user.
 - Expressions and costumes too: a `new` face or outfit is built with the role.
 - `story/assets.md` is the table for the user: send it with the voice/plan report; no stop.
 - The user says something is not Vietnamese: `assess.py --reject "<name>=<id>" --why "<their words>"`; it is never offered again.

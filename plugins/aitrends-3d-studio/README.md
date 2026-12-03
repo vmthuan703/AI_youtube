@@ -4,6 +4,12 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật người que 3D đầu tròn to, hero V3 (học sinh Việt tóc đen kiểu anime, băng đô chanh, áo sơ mi trắng nơ đỏ, tay áo và túi chanh), bối cảnh đơn giản mà điện ảnh, ánh sáng hoàng hôn phấn,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## Mới trong 3.5.0 — bối cảnh dựng bằng Blender, đồ vật Việt Nam, phòng sáng hơn
+- **`T.W.lopHoc90`**: lớp học Việt Nam dựng trong Blender, ánh sáng nướng sẵn cho ba buổi (`day`, `dusk`, `night`). Engine vẫn là Three.js: không render bằng Blender.
+- **`kit/blender/`**: hơn 50 đồ vật Việt Nam (`props_vn.py`), bộ vân tường, gạch, gỗ (`tex.py`), công cụ dựng một lệnh (`build_set.py`). Cần Blender 4.2 trở lên chỉ khi dựng bối cảnh mới.
+- **Sửa ánh sáng phòng cũ**: `interiorWarm`, `interiorCool` trước đây tối gấp đôi video mẫu; độ sáng trung vị nay tăng khoảng gấp đôi.
+- **QC chuyển động** thấy được bàn, tường, tủ của bối cảnh Blender nhờ các khối ẩn.
+
 ## Mới trong 3.3.2 — vòng tự kiểm bằng mắt rẻ hơn khoảng 30 lần
 - **Ảnh ghép 2×2:** `audit_prep.py` ghép 4 cảnh vào một ảnh, 6 ảnh một lô; mỗi lô một agent `shot-auditor` chạy song song, gộp bằng `--merge` (một dòng kết quả).
 - **Chỉ kiểm cảnh rủi ro:** hành động tay, đạo cụ, cận đồ vật, cảnh làm tay, cảnh đầu mỗi bối cảnh, cảnh bị `line_check`/QC cảnh báo; cảnh thường lấy mẫu 1/4 (`--all` để kiểm hết).

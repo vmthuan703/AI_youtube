@@ -156,3 +156,8 @@ guitar, drum, mic, suitcase, paperHat, numberBib, landline, milkTea, fireHose, w
 trafficLight, cityBus, blanket, …). A new one is one entry: `size` ('hand' | 'body' | 'big', checked at build against head and hand
 size), `parts` [shape, dims, colour, position, rotation°, material], `grips`, `seats`, `hold`.
 
+## 3.5.0: sets built in Blender (engine/baked35.js)
+`const r = T.W.lopHoc90(st, { state, board, banner, notice, gain, shadow, motes, tubes })` — `state` `'day' | 'dusk' | 'night'` (default from the
+stage mood), texts in Vietnamese (`board` = array of lines). Returns `seat(row 0-3, col 0|1, side 0|1)` → [x, z, yaw, seatY], `seats`,
+`teacher`, `board`, `fans`. It sets the stage lights itself: use a plain `T.stage({ mood: 'interiorWarm', fov })`. Nothing may move
+inside the baked model; anything that moves is a normal Three.js prop. How to add one: `references/blender-sets.md`.

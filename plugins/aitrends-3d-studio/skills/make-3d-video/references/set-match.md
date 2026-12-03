@@ -35,6 +35,8 @@ wishlist) · `--list sets|props|actions|fx` · `--verify-catalog` (verify_kit ru
 - `python tools/set_match.py --verify-catalog`, `node render.mjs --catalog <id>`; open that still yourself, fix, send it.
 - Document it in `references/engine-api.md`; add the file to `tools/verify_kit.py`.
 
+**Preferred for a Vietnamese place since 3.5.0: build it in Blender** (baked light, textures, shared props) — `references/blender-sets.md`.
+
 ## After the video: promote (2.2)
 `python tools/promote.py --project projects/<slug>` proposes everything the video built for itself (roles, sets, props, effects),
 with uses, the past videos that needed the same, advice and stills. Only the items the user says yes to are recorded (`--accept`)

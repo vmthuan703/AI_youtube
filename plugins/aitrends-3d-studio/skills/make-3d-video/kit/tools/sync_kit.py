@@ -10,7 +10,7 @@ channel/ (cast, brand, lessons, wishlist), projects/, build_voice/ or node_modul
 import argparse, hashlib, os, shutil, subprocess, sys
 
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIRS = ["engine", "tools", "audio", "examples"]
+DIRS = ["engine", "tools", "audio", "examples", "blender", "sets3d"]
 FILES = ["render.mjs", "player.html", "package.json"]
 SKIP = {"build", "node_modules", "__pycache__", "out"}
 KEEP = {"engine/styles.js"}   # the studio may customise its styles; copied only with --styles

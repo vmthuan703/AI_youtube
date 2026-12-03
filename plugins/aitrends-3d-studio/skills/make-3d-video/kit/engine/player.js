@@ -225,7 +225,12 @@ const BARS = () => ({ none: 0, cine: V(68, 0), wide: V(60, 0), scope: V(138, 170
 const barVal = (s) => (typeof (s?.bars ?? E.cfg.bars) === 'number' ? (s.bars ?? E.cfg.bars) : BARS()[s?.bars ?? E.cfg.bars ?? 'none'] ?? 0);
 
 const PROF = (window.PROF = {});
+// 3.5.0: a shot whose Blender set is still loading is drawn again when it has arrived (its state was built without the model)
 window.renderFrame = function (f) {
+  paintFrame(f); const B = three?.baked; if (!B?.pending()) return;
+  return B.ready().then(() => { for (const v of cache3D.values()) { v.dispose?.(); (v.stage || v.st)?.dispose?.(); } cache3D.clear(); backdrops.clear(); return window.renderFrame(f); });
+};
+function paintFrame(f) {
   const T0 = performance.now();
   const t = f / E.fps, i = shotIndexAt(t), shot = E.shots[i], lt = t - shot.start;
   drawShot(bufA, shot, lt);
@@ -264,16 +269,16 @@ window.renderFrame = function (f) {
   if (fade > 0) { mg.fillStyle = `rgba(0,0,0,${clamp(fade)})`; mg.fillRect(0, 0, E.W, E.H); }
   if (q.has('debug')) { mg.fillStyle = 'rgba(0,0,0,.6)'; mg.fillRect(0, E.H - 54, E.W, 54); text(mg, `${shot.id}  ${t.toFixed(2)}s  (${lt.toFixed(2)}/${(shot.end - shot.start).toFixed(2)})  ${(shot.line || '').slice(0, 70)}`, 20, E.H - 27, { size: 26, color: '#fff', font: FONTS.ui, weight: 800, align: 'left' }); }
   mg.setTransform(1, 0, 0, 1, 0, 0);
-};
+}
 boot().catch(e => { window.BOOT_ERROR = e.message + '\n' + e.stack; console.log('BOOT ERROR', e.message); });
 
 // 1.0.2 motion QC (engine/qc3d.js): window.qcFrame(f) renders frame f and returns the probe (issues + a joint snapshot)
 import('./qc3d.js').then(Q => {
-  window.qcFrame = (f) => { window.CUR3D = null; window.renderFrame(f); const c = window.CUR3D; if (!c) return { issues: [], snap: {}, shot: null };
+  window.qcFrame = (f) => { window.CUR3D = null; const w8 = window.renderFrame(f); if (w8) return w8.then(() => window.qcFrame(f)); const c = window.CUR3D; if (!c) return { issues: [], snap: {}, shot: null };
     const subject = c.shot.qcSubject ?? c.def.qcSubject ?? 'YOU'; const r = Q.probe(c.stg, { subject }); const ign = new Set([...(c.shot.qcIgnore || []), ...(c.def.qcIgnore || [])]);
     return { issues: r.issues.filter(i => !ign.has(i.kind)), snap: r.snap, shot: c.shot.id, lt: c.lt, ignore: [...ign] }; };
   // one sample: frames f-1, f, f+1 of the same shot → geometry issues at f + motion issues across the three
-  window.qcSample = (f) => { const a = window.qcFrame(Math.max(0, f - 1)), c0 = window.qcFrame(f + 1), b = window.qcFrame(f);
+  window.qcSample = (f) => { const w8 = window.renderFrame(f); if (w8) return w8.then(() => window.qcSample(f)); const n8 = window.renderFrame(f + 1) || window.renderFrame(Math.max(0, f - 1)); if (n8) return n8.then(() => window.qcSample(f)); const a = window.qcFrame(Math.max(0, f - 1)), c0 = window.qcFrame(f + 1), b = window.qcFrame(f);
     const mo = a.shot === b.shot && c0.shot === b.shot ? Q.motion(a.snap, b.snap, c0.snap, 1 / E.fps).filter(i => !(b.ignore || []).includes(i.kind)) : [];
     return { shot: b.shot, t: +(f / E.fps).toFixed(2), lt: +(b.lt ?? 0).toFixed(2), issues: [...b.issues, ...mo] }; };
 });

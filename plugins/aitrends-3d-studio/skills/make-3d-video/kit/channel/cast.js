@@ -98,3 +98,7 @@ export const STRANGER = SHADY;
 export const BABY_VN = { top: 'tshirt', color: '#f6e7a8', legs: null, shoes: null, hair: 'messy', hairColor: '#17141c', blush: true, age: 1 };
 export const KID_VN = { top: 'tshirt', color: '#f4f6fa', collar: '#d8322e', tie: '#d8322e', legs: '#25304c', shoes: '#f4f4f2', hair: 'short', hairColor: '#17141c', blush: true, age: 10 };   // white shirt, red scarf (khăn quàng đỏ)
 export const DAD_VN = { top: 'tshirt', color: '#dfe6ef', collar: '#c9d3e2', legs: '#3a3a46', shoes: '#2e2a2a', hair: 'short', hairColor: '#17141c', face: 'glasses', age: 40 };
+
+// 3.7.0 — flat inked people (config "people": "ink"): every role's Vietnamese clothes, kept in engine/ink37_people.js (VN). The 3D look ignores this.
+for (const [name, role] of Object.entries({ HERO, BESTIE, BRO, RIVAL, CLASSMATE, CLASSMATE_2, CLASSMATE_3, BRO_2, RIVAL_2, LITTLE_SIB, MOM, DAD, GRANDPA, GRANDMA, TEACHER_F, TEACHER_M, TEACHER_VN, PRINCIPAL, COACH, DOCTOR, NURSE, PARAMEDIC, POLICE, FIREFIGHTER, GUARD, CHEF, CASHIER, SCIENTIST, WORKER, REPORTER, SHADY, PARENT, TEACHER, BABY_VN, KID_VN, DAD_VN })) role.ink = name;
+STUDENTS.forEach((role, i) => { if (![BRO_2, RIVAL_2].includes(role)) role.ink = 'STUDENT_' + i; });

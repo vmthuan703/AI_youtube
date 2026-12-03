@@ -28,6 +28,8 @@ never copy a reference's devices, gags or wording.
   The script's power decides it; it recurs all video and is what people remember.
 
 ## The look in one paragraph
+> With `"people": "ink"` (3.7.0, the channel default) the people follow `ink-people.md`; this section describes the 3D figures.
+
 Toy-like 3D stick characters with **huge round heads** (pearly ivory with soft lavender shading, or
 pure black with big white eyes in the `ink` style) on a thin neck, **chunky saturated tops** (hoodies with a bunched hood and
 white drawstrings, the hero's puffer), thick sleeves ending in **ball hands**, and **bare thin stick legs with round feet**. Faces are minimal and drawn: two dot

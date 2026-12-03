@@ -109,7 +109,7 @@ export function dressUp(o, c) {
   }
 
   // ---------------------------------------------------------------- props: cane stands on the floor (pose 'hunchCane'), the rest go in a hand
-  if (o.prop === 'cane') { const g = new THREE.Group(); body.add(g); g.position.set(-0.27, 0, 0.14); const m = M('#4a3226'); mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.66, 8), m, g, [0, 0.33, 0]); mesh(new THREE.TorusGeometry(0.035, 0.013, 8, 16, Math.PI), m, g, [0.035, 0.66, 0]); return null; }
+  if (o.prop === 'cane') { const g = new THREE.Group(); g.name = 'prop'; body.add(g); g.position.set(-0.27, 0, 0.14); const m = M('#4a3226'); mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.66, 8), m, g, [0, 0.33, 0]); mesh(new THREE.TorusGeometry(0.035, 0.013, 8, 16, Math.PI), m, g, [0.035, 0.66, 0]); return null; }
   if (o.prop) {
     const g = new THREE.Group(); let pos = [0, -0.13, 0.03], rot = [0, 0, 0];
     if (o.prop === 'book') add(new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.22, 0.04), M(o.propColor || '#6e2c30')), g);

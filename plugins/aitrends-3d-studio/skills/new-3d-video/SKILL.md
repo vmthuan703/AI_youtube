@@ -2,7 +2,7 @@
 name: new-3d-video
 description: "Use for /new-3d-video or \"start / set up a new 3D video\", \"make the voiceover\", \"plan the shots\" in aiTrends 3D Studio: from a finished script to the studio check, voiceover with timings, project and shot plan (phases 1–2)."
 metadata:
-  version: "3.6.0"
+  version: "3.7.0"
   author: aiTrends
 ---
 

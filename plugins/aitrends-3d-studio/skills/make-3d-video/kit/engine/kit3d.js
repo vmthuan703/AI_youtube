@@ -15,6 +15,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { E, S, V, mood, shade, rng, key, smoothKey, ease, clamp, lerp, noise } from './core.js';
 import * as CINE from './cine20.js';
+import * as INK from './ink37.js';
 import * as WX20 from './weather20.js';
 import * as W3 from './world3d.js';
 export { THREE };
@@ -180,6 +181,7 @@ export function stage(o = {}) {
   camera.userData.stage = api;
   // 2.0: the film picture. On for the `cine` style (the channel default) or when a look is named; o.cine: false or --legacy keeps the old picture.
   if (!LEGACY && R && o.cine !== false && !QS.has('nocine') && (o.look || E.curShot?.look || st.cine)) CINE.apply({ wx: WX20, W: W3 }, api, o);
+  INK.watch(api);
   return api;
 }
 

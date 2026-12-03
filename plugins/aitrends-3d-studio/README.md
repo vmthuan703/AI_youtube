@@ -4,6 +4,12 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật người que 3D đầu tròn to, hero V3 (học sinh Việt tóc đen kiểu anime, băng đô chanh, áo sơ mi trắng nơ đỏ, tay áo và túi chanh), bối cảnh đơn giản mà điện ảnh, ánh sáng hoàng hôn phấn,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## Mới trong 3.7.0 — nhân vật nét mực, trang phục Việt Nam
+- **`"people": "ink"`** (mặc định của kênh, `channel/brand.json`): người vẽ phẳng viền mực trong bối cảnh 3D; `--people 3d` để dùng người 3D cũ. Video cũ không đổi.
+- **40 vai mặc đồ Việt Nam** (`engine/ink37_people.js`), tự nhận theo vai; thêm XE_OM, XICH_LO, GANH_HANG, NONG_DAN.
+- **Tay ống tròn, bàn tay nhỏ** đổi dáng mượt (chỉ, xoè, giơ ngón cái, hai ngón, đếm). Tư thế, đi lại, ngồi, QC dùng chung với người 3D.
+- Hướng dẫn và điểm yếu đã biết: `references/ink-people.md`.
+
 ## Mới trong 3.6.0 — bắt đầu từ kịch bản đã duyệt, 4 pha rõ ràng
 - **Bỏ phần kịch bản:** mức Sâu, `script_check.py`, `retention.py`, agent `script-gate` / `script-reviewer`, pha A1. Plugin không chấm, không sửa kịch bản.
 - **4 pha:** giọng → kế hoạch cảnh → dựng và kiểm → xuất bản (`references/stages/1-voice.md` … `4-deliver.md`). Ngữ cảnh quá 200k thì sang phiên mới (`token_report.py --now`).

@@ -15,6 +15,7 @@ import { S, clamp, lerp, mixVal, ease, prog, noise, shade, hash01, talkShape } f
 import { mat, LEGACY, canvasTex } from './kit3d.js';
 import { dressUp } from './costume3d.js';
 import { ageSpec, agePoses } from './age3d.js';
+import * as INK from './ink37.js';
 
 const D2R = Math.PI / 180;
 // body proportions (metres). Head is big on purpose (cartoon stick figure).
@@ -236,7 +237,7 @@ export function posesAt3(t, keys, blend = 0.3, o = {}) {
   const lv = o.lively ?? 1;
   if (!lv) return { ...poseAt3(t, keys, blend, ease.inOut), _prev: poseAt3(t - 0.1, keys, blend, ease.inOut) };
   const fn = ease.backK(0.9 * lv);
-  const at = (tt) => { const out = { ...poseAt3(tt, keys, blend, fn) }; for (const [j, lag] of Object.entries(LAG3)) { const p = poseAt3(tt - lag * lv, keys, blend, fn); if (p[j] !== undefined) out[j] = p[j]; } return out; };
+  const at = (tt) => { const out = { ...poseAt3(tt, keys, blend, fn) }; for (const [j, lag] of Object.entries(LAG3)) { const p = poseAt3(tt - lag * lv, keys, blend, fn); if (p[j] !== undefined) out[j] = p[j]; if (j[0] === 'h' && j !== 'head') out.inkHand = { ...(out.inkHand || {}), [j]: p.inkHand?.[j] }; } return out; };
   return { ...at(t), _prev: at(t - 0.1) };
 }
 function poseAt3(t, keys, blend, fn = ease.inOut) {
@@ -266,7 +267,7 @@ export function flow3(t, keys, o = {}) {
     const herm = (a, b, ma, mb) => Array.isArray(a) ? a.map((x, m) => h00 * x + h10 * h * (ma ? ma[m] : 0) + h01 * b[m] + h11 * h * (mb ? mb[m] : 0)) : h00 * a + h10 * h * (ma ?? 0) + h01 * b + h11 * h * (mb ?? 0);
     const out = {};
     for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
-      if (k === '_prev') continue; const a = val(A, k) ?? val(B, k), b = val(B, k) ?? a;
+      if (k === '_prev' || k === 'inkHand') continue; const a = val(A, k) ?? val(B, k), b = val(B, k) ?? a;
       const num = (x) => typeof x === 'number' || Array.isArray(x);
       if (num(a) && num(b) && (typeof a === 'number') === (typeof b === 'number') && (!Array.isArray(a) || a.length === b.length)) {
         const g = (P, kk) => { const v = P[kk]; return num(v) && (typeof v === typeof a) ? v : null; };
@@ -275,7 +276,7 @@ export function flow3(t, keys, o = {}) {
         const g = (P, kk) => (P[kk] && P[kk].to ? P[kk].to : null), gp = (P, kk) => (P[kk] && P[kk].pole ? P[kk].pole : null);
         const to = herm(a.to, b.to, tan(i, k, g), tan(i + 1, k, g)), pole = a.pole && b.pole ? herm(a.pole, b.pole, tan(i, k, gp), tan(i + 1, k, gp)) : b.pole || a.pole;
         out[k] = pole ? { to, pole } : { to }; if (a.rel || b.rel) out[k].rel = 1; }
-      else { const e = u * u * (3 - 2 * u); out[k] = blendPose3({ [k]: a }, { [k]: b }, e)[k]; }
+      else { const e = u * u * (3 - 2 * u); out[k] = blendPose3({ [k]: a }, { [k]: b }, e)[k]; if ((k === 'handL' || k === 'handR') && a !== b) out.inkHand = { ...(out.inkHand || {}), [k]: [a, b, e] }; }
     }
     return out;
   };
@@ -318,6 +319,7 @@ export function blendPose3(a, b, k) {
   a = typeof a === 'string' ? POSES3[a] : a; b = typeof b === 'string' ? POSES3[b] : b; const o = {};
   for (const kk of new Set([...Object.keys(a), ...Object.keys(b)])) {
     const va = a[kk] ?? b[kk], vb = b[kk] ?? a[kk];
+    if (kk === 'inkHand') continue; if (kk === 'handL' || kk === 'handR') { if (va !== vb) (o.inkHand ??= {})[kk] = [va, vb, Math.min(1, Math.max(0, k))]; }
     if (typeof va === 'number' || (Array.isArray(va) && Array.isArray(vb))) o[kk] = mixVal(va, vb, k);
     else if (va && vb && va.to && vb.to) o[kk] = { ...vb, to: mixVal(va.to, vb.to, k), pole: va.pole && vb.pole ? mixVal(va.pole, vb.pole, k) : vb.pole };
     else if (/^(arm|leg)[LR]$/.test(kk) && va && vb) o[kk] = k <= 0 ? va : k >= 1 ? vb : { mix: [va, vb], k };   // 1.0.1: angle <-> IK limbs blend smoothly
@@ -475,6 +477,7 @@ function printTex(kind, bg, a, b, rep) {
 //           mustache, beard, brows, lanyard, card, whistle, stethoscope, badge, nameTag, patch, epaulettes, belt, radio, bands,
 //           hiVis, apron, buttons, buttonRows, vee, goggles, belly, skirtLen, prop: 'cane'|'book'|'clipboard'|'mic'|'torch'|'medbag', propHand }
 export function character(outfit = {}, opts = {}) {
+  outfit = INK.fit(outfit, opts);   // 3.7.0 flat inked people (config "people": "ink")
   const st = S();
   const skinKey = outfit.skin || st.skin || 'pale';
   const skin = skinKey === 'pale' ? (st.paleSkin || '#efe8f4') : skinKey === 'ink' ? (st.ink || '#0c0a10') : skinKey;
@@ -840,6 +843,7 @@ export function character(outfit = {}, opts = {}) {
       if (sleeveRings[side].length) { const [a, b, c, d] = sleeveRings[side], setRing = (m, A, Bp, k) => { m.position.lerpVectors(A, Bp, k); tmp.copy(Bp).sub(A).normalize(); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tmp); }; setRing(a, sh, el, 0.38); setRing(b, sh, el, 0.76); setRing(c, el, wr, 0.3); setRing(d, el, wr, 0.66); }
       if (L['cuff' + side]) { const c0 = wr.clone().addScaledVector(d2, puff ? -0.025 : -0.05); place(L['cuff' + side], c0, wr.clone().addScaledVector(d2, puff ? 0.02 : -0.005), L['cuff' + side].r); }
       if (shoulderBall.length) shoulderBall[side === 'L' ? 0 : 1].position.copy(sh);
+      if (outfit.inkOn) { const hk = 'hand' + side, m = p.inkHand?.[hk], now = p[hk] || 'relaxed'; (root.userData.hand ??= {})[side] = m && (m[2] < 0.5 ? m[0] : m[1]) === now ? m : [now, now, 0]; }   // 3.7.0: the pen grows fingers with the blend
       setHand(hands[side], p['hand' + side] || 'relaxed', el, wr, s);
       const hp = toBody(pelvis, new THREE.Vector3(s * B.hipX, 0, 0)); const lg = p['leg' + side] || [0, 3, 2, 0]; let kn, an, ld2;
       if (lg && lg.mix) { [kn, an] = limbMix(lg, hp, s, legPts, B.thigh, B.shin); ld2 = an.clone().sub(kn).normalize(); }
@@ -913,6 +917,7 @@ export function character(outfit = {}, opts = {}) {
   root.hold = (obj, side = 'L', o = {}) => { const h = hands[side].g; h.add(obj); obj.position.set(...(o.pos || [0, -0.1, 0.04])); obj.rotation.set(...(o.rot || [0, 0, 0])); return obj; };
   root.setOpacity = (a) => { root.traverse(m => { if (m === contact) { m.userData.fade = a; m.material.opacity = (S().contact ?? 0.42) * a; return; } if (m.material) [].concat(m.material).forEach(mm => { mm.transparent = a < 1; mm.opacity = a; }); }); };   // the contact shadow stays see-through
   root.outfit = outfit; root.look = { skin, eyeStyle, dark };
+  if (outfit.inkOn) INK.attach(root, outfit, talkShape);
   if (prop) root.hold(prop.obj, prop.side, { pos: prop.pos, rot: prop.rot });
   root.pose(opts.pose || outfit.pose || 'stand'); root.face({ expr: opts.expr || 'neutral' });
   return root;

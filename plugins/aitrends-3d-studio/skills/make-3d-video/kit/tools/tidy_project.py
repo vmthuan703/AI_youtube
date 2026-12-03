@@ -43,6 +43,8 @@ def main():
         for i in items:
             print("  ", i)
         return
+    from keep_library import keep   # 3.6.0: scenes, story and helpers stay in library/<slug>/
+    print(f"Library: {keep(P)} file(s) kept in library/{slug}")
     os.makedirs(dest, exist_ok=True)
     for i in items:
         target = os.path.join(dest, os.path.basename(i))

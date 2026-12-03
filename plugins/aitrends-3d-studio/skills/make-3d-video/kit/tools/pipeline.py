@@ -4,10 +4,11 @@ Run from the studio root. Each step's full output goes to projects/<slug>/build/
 before the project exists); a failed step is retried once (--retries), then the run stops and prints the step and its last lines.
 Every run appends one line to story/STATE.md → "## Log" when the project exists, and ends with:  RESULT ok|fail <stage> ...
 
-  python tools/pipeline.py check   --slug S --script F --title "T"           # Stage 1 + 1b: lessons, script check, retention, readiness
-  python tools/pipeline.py match   --slug S --script F                       # Stage 1b: set match + cast match (needs story/needs.json)
-  python tools/pipeline.py voice   --slug S --script F [--voices "MAI=preset:Ngọc Linh"] [--lang vi] [--lexicon L] [--preview 6] [--accept]
+  python tools/pipeline.py start   --slug S --script F                       # step 1.2–1.4: lessons, kit check, words the voice may misread
+  python tools/pipeline.py match   --slug S --script F                       # step 2.2: set match + cast match (needs story/needs.json)
+  python tools/pipeline.py voice   --slug S --script F [--voices "MAI=preset:Ngọc Linh"] [--lang vi] [--lexicon L] [--preview 6]
   python tools/pipeline.py project --slug S --script F --title "T"           # Stage 3.3–3.5: new_project, timeline, beats
+  python tools/pipeline.py plan    --slug S                                  # step 2.4–2.5: story/plan.txt -> shots.json, beats, tiers
   python tools/pipeline.py qc      --slug S                                  # Stage 6c: whole-video motion QC
   python tools/pipeline.py final   --slug S                                  # Stage 8: render → mix → scorecard → lessons → promote list
   add --dry to print the commands only.  Long stages (voice, final): start in the background and wait for the notification.
@@ -23,13 +24,15 @@ CB = next((p for p in [os.path.join(ROOT, ".venvs", "chatterbox", "Scripts", "py
 
 def steps(a):
     s, P, V = a.slug, f"projects/{a.slug}", f"build_voice/{a.slug}"
-    if a.stage == "check":
+    if a.stage == "start":
         return [("lessons", ["node", "tools/retro.mjs", "--next"], False),
-                ("script_check", [PY, "tools/script_check.py", "--script", a.script, "--title", a.title or s, "--out", f"{V}/script_check.md"], True),
-                ("retention", [PY, "tools/retention.py", "--script", a.script, "--out", f"{V}/retention.md"], True),
-                ("readiness", [PY, "tools/readiness.py", "--script", a.script, "--json", f"{V}/readiness.json"], True)]
+                ("kit", [PY, "tools/verify_kit.py"], False),
+                ("say", [PY, "tools/say_check.py", "--script", a.script, "--lexicon", a.lexicon or f"{V}/lexicon.txt"], False)]
+    if a.stage == "plan":   # 3.6.0: story/plan.txt -> shots.json + visual_beats.json
+        return [("plan", [PY, "tools/plan_shots.py", "--project", P], True)]
     if a.stage == "match":
-        return [("set_match", [PY, "tools/set_match.py", "--project", P, "--script", a.script], True),
+        return [("readiness", [PY, "tools/readiness.py", "--script", a.script, "--json", f"{V}/readiness.json"], False),
+                ("set_match", [PY, "tools/set_match.py", "--project", P, "--script", a.script], True),
                 ("cast_match", [PY, "tools/cast_match.py", "--project", P], True)]
     if a.stage == "voice":
         VN = next((p for p in [os.path.join(ROOT, ".venvs", "vieneu", "Scripts", "python.exe"), os.path.join(ROOT, ".venvs", "vieneu", "bin", "python")] if os.path.exists(p)), PY)
@@ -37,7 +40,6 @@ def steps(a):
         cmd += ["--script", a.script, "--out-dir", V] + (["--voices", a.voices] if a.voices else [])
         if a.lexicon: cmd += ["--lexicon", a.lexicon]
         if a.preview: cmd += ["--preview", str(a.preview)]
-        if a.accept: cmd += ["--accept-script-check"]
         return [("voiceover", cmd, True)]
     if a.stage == "project":
         return [("new_project", [PY, "tools/new_project.py", "--name", s, "--voice", f"{V}/voiceover.mp3", "--lines", f"{V}/lines.json", "--script", a.script, "--title", a.title or s, "--lang", a.lang], True),
@@ -52,7 +54,9 @@ def steps(a):
                 ("mix", [PY, "audio/mix.py", "--project", P], True),
                 ("scorecard", [PY, "tools/qc_metrics.py", "--project", P], False),
                 ("lessons", ["node", "tools/retro.mjs", "--project", P], False),
-                ("promote", [PY, "tools/promote.py", "--project", P], False)]
+                ("promote", [PY, "tools/promote.py", "--project", P], False),
+                ("library", [PY, "tools/keep_library.py", "--project", P], False),
+                ("tokens", [PY, "tools/token_report.py", "--slug", s], False)]
     raise SystemExit("unknown stage")
 
 
@@ -64,15 +68,15 @@ def summary(name, out):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["check", "match", "voice", "project", "qc", "audit", "final"])
+    ap.add_argument("stage", choices=["start", "match", "voice", "project", "plan", "qc", "audit", "final"])
     ap.add_argument("--only", help="audit: shot ids to re-check"); ap.add_argument("--all", action="store_true", help="audit: every shot"); ap.add_argument("--merge", action="store_true", help="audit: merge the chunk verdicts")
     ap.add_argument("--slug", required=True)
     ap.add_argument("--script"); ap.add_argument("--title"); ap.add_argument("--voices", help="speaker=voice list; default: the channel narrator (Chatterbox am_puck / VieNeu channel clone)")
     ap.add_argument("--lang", default=BRAND_LANG, choices=["en", "vi"], help="vi: VieNeu voice, Vietnamese project")
-    ap.add_argument("--lexicon"); ap.add_argument("--preview", type=int); ap.add_argument("--accept", action="store_true")
+    ap.add_argument("--lexicon"); ap.add_argument("--preview", type=int)
     ap.add_argument("--retries", type=int, default=1); ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
-    if a.stage in ("check", "match", "voice", "project") and not a.script:
+    if a.stage in ("start", "match", "voice", "project") and not a.script:
         ap.error("--script is needed for " + a.stage)
     proj = os.path.join(ROOT, "projects", a.slug)
     logdir = os.path.join(proj, "build") if os.path.isdir(proj) else os.path.join(ROOT, "build_voice", a.slug)

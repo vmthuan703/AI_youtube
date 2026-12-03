@@ -87,7 +87,7 @@ từ **nghiên cứu ngách** → **viết kịch bản** → **giọng đọc**
 ```
 1. Nghiên cứu        niche_finder.py, audience_research.py
         ↓            → chọn ngách và tệp khán giả (báo cáo trong reports/)
-2. Kịch bản          prompts/T4_script_prompt.md
+2. Kịch bản          người dùng viết và duyệt
         ↓            → kịch bản tiếng Anh trong scripts/
 3. Giọng đọc         tools/tts/kokoro_tts.py (Kokoro-82M, chạy CPU, mã nguồn mở)
         ↓            → voiceover + mốc thời gian từng từ

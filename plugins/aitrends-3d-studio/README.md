@@ -4,6 +4,13 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật người que 3D đầu tròn to, hero V3 (học sinh Việt tóc đen kiểu anime, băng đô chanh, áo sơ mi trắng nơ đỏ, tay áo và túi chanh), bối cảnh đơn giản mà điện ảnh, ánh sáng hoàng hôn phấn,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## Mới trong 3.6.0 — bắt đầu từ kịch bản đã duyệt, 4 pha rõ ràng
+- **Bỏ phần kịch bản:** mức Sâu, `script_check.py`, `retention.py`, agent `script-gate` / `script-reviewer`, pha A1. Plugin không chấm, không sửa kịch bản.
+- **4 pha:** giọng → kế hoạch cảnh → dựng và kiểm → xuất bản (`references/stages/1-voice.md` … `4-deliver.md`). Ngữ cảnh quá 200k thì sang phiên mới (`token_report.py --now`).
+- **`story/plan.txt` + `tools/plan_shots.py`:** mỗi cảnh một dòng, neo vào từ trong lời; sinh `shots.json` và `visual_beats.json`. Nhãn K (hook, cao trào), A (làm tay), B (mẫu, tối đa 60%).
+- **Lô `k..`** cho cảnh K, dựng bằng Opus. **`say_check.py`:** từ giọng đọc dễ sai. **`keep_library.py`:** giữ mã của video trước khi dọn. **`token_report.py`:** đo token.
+- Mặc định tiếng Việt, 1440p → 4K. Các mục cũ bên dưới nhắc tới mức Sâu hay `script_check.py` chỉ còn là lịch sử.
+
 ## Mới trong 3.5.0 — bối cảnh dựng bằng Blender, đồ vật Việt Nam, phòng sáng hơn
 - **`T.W.lopHoc90`**: lớp học Việt Nam dựng trong Blender, ánh sáng nướng sẵn cho ba buổi (`day`, `dusk`, `night`). Engine vẫn là Three.js: không render bằng Blender.
 - **`kit/blender/`**: hơn 50 đồ vật Việt Nam (`props_vn.py`), bộ vân tường, gạch, gỗ (`tex.py`), công cụ dựng một lệnh (`build_set.py`). Cần Blender 4.2 trở lên chỉ khi dựng bối cảnh mới.
@@ -170,7 +177,7 @@ giữ nguyên dáng suốt video và chữ luôn nét. Giọng đọc mặc đ�
 | `/3d-video-sound` | nhạc theo cảm xúc, hiệu ứng âm thanh, mix và ghép |
 
 ## Quy trình
-1. **Thiết lập kênh và soát kịch bản:** đọc `channel/brand.json` nên không hỏi lại; `tools/script_check.py` chỉ gợi ý, không tự sửa lời.
+1. **Thiết lập kênh:** đọc `channel/brand.json` nên không hỏi lại; kịch bản nhận vào là bản đã duyệt, không chấm lại.
 2. **Cài studio** vào thư mục làm việc (`aitrends-3d-studio/`): ffmpeg, Node, Chromium, numpy/scipy, Kokoro, Chatterbox.
 3. **Giọng đọc:** nghe thử → đọc toàn bộ → báo tốc độ từ/phút (mục tiêu 160–175) → mốc thời gian từng từ có tên người nói.
 4. **Phân cảnh:** `story/bible.md` (bảng màu và thiết bị đặc trưng riêng của video), trang phục, `story/shots.json`.

@@ -125,7 +125,6 @@ def main(argv=None):
     p.add_argument("--lines")
     p.add_argument("--no-mp3", action="store_true")
     p.add_argument("--no-watermark", action="store_true", help="VieNeu adds an inaudible watermark by default; keep it")
-    p.add_argument("--accept-script-check", action="store_true", help="accepted for pipeline compatibility (the English script check is skipped for Vietnamese)")
     p.add_argument("--list-voices", action="store_true")
     a = p.parse_args(argv)
 

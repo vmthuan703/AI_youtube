@@ -56,8 +56,9 @@ def batches(shots, story, size):
     shots around it (neighbours_auto) so a batch can match their spots, faces and screen direction."""
     order = [s['id'] for s in shots]; idx = {k: i for i, k in enumerate(order)}; auto = {s['id'] for s in shots if s.get('auto')}
     place = lambda s: s.get('place') or s.get('set')
-    man = [s for s in shots if not s.get('auto')]
-    if not man: return []
+    key = [s for s in shots if not s.get('auto') and s.get('tier') == 'K']   # 3.6.0: key shots get their own batch(es), k01..., built by the strongest model
+    man = [s for s in shots if not s.get('auto') and s.get('tier') != 'K']
+    if not man and not key: return []
     k = max(1, round(len(man) / size)); cuts = [0]
     for i in range(1, k):
         c0 = round(i * len(man) / k); best = c0
@@ -65,20 +66,20 @@ def batches(shots, story, size):
             j = c0 + d
             if 0 < j < len(man) and place(man[j]) != place(man[j - 1]): best = j; break
         cuts.append(best)
-    cuts.append(len(man)); out = [man[a:b] for a, b in zip(cuts, cuts[1:]) if b > a]
+    cuts.append(len(man)); out = [man[a:b] for a, b in zip(cuts, cuts[1:]) if b > a]; nk = -(-len(key) // 10); out += [key[j * 10:(j + 1) * 10] for j in range(nk)]
     sl = os.path.join(story, 'slices'); os.makedirs(sl, exist_ok=True)
     for f in os.listdir(sl):
         if f.endswith('.json'): os.remove(os.path.join(sl, f))
     B = []
     for i, L in enumerate(out, 1):
-        bid = f'm{i:02d}'; ids = [s['id'] for s in L]; nb = set()
+        bid = f'm{i:02d}' if i <= len(out) - nk else f'k{i - len(out) + nk:02d}'; ids = [s['id'] for s in L]; nb = set()
         for sid in ids:
             for d in (-1, 1):
                 j = idx[sid] + d
                 while 0 <= j < len(order) and order[j] not in auto and order[j] in ids: j += d
                 if 0 <= j < len(order) and order[j] in auto: nb.add(order[j])
         places = list(OrderedDict.fromkeys(place(s) for s in L))
-        B.append({'id': bid, 'shots': ids, 'places': places, 'file': f'scenes/shots/{bid}_{places[0]}.js', 'slice': f'story/slices/{bid}.json', 'neighbours': sorted(nb)})
+        B.append({'id': bid, 'key': bid[0] == 'k', 'shots': ids, 'places': places, 'file': f'scenes/shots/{bid}_{places[0]}.js', 'slice': f'story/slices/{bid}.json', 'neighbours': sorted(nb)})
         with open(os.path.join(sl, f'{bid}.json'), 'w', encoding='utf-8') as fh:
             json.dump({'batch': bid, 'places': places, 'neighbours_auto': [s for s in shots if s['id'] in nb], 'shots': L}, fh, ensure_ascii=False, indent=1)
     with open(os.path.join(story, 'batches.json'), 'w', encoding='utf-8') as fh:
@@ -110,10 +111,12 @@ def main():
     if bad: print('RESULT fail SPEC has unknown kinds: ' + '; '.join(bad[:8])); sys.exit(1)
     if ghost: print('WARNING ids in tpl_spec.py that are not in shots.json: ' + ' '.join(ghost[:20]))
     unknown = [s['id'] for s in shots if s['id'] not in SPEC and s['id'] not in MANUAL]
+    flip = [s['id'] for s in shots if s['id'] in SPEC and s.get('tier', 'B') != 'B']
+    if flip: print('IGNORED in SPEC (plan.txt marks them A or K, hand-made): ' + ' '.join(flip))
     if unknown: print('UNCLASSIFIED (manual by default): ' + ' '.join(unknown))
     for s in shots:
         s.pop('tpl', None); s.pop('manual', None)
-        if s['id'] in SPEC and s['id'] not in MANUAL: s['auto'] = True; s['tpl'] = tpl_for(s, SPEC[s['id']])
+        if s['id'] in SPEC and s['id'] not in MANUAL and s.get('tier', 'B') == 'B': s['auto'] = True; s['tpl'] = tpl_for(s, SPEC[s['id']])
         else: s['auto'] = False; s['manual'] = MANUAL.get(s['id'], 'unclassified')
     auto = [s for s in shots if s['auto']]
     by = emit_js(auto, os.path.join(P, 'scenes', 'shots'))

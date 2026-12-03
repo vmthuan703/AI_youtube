@@ -27,6 +27,9 @@ other shot files, `_places.js` / `_kit.js` bodies or example folders. Run severa
   hands and feet in contact, `draw()` pure in `t` (no `+=`, no Math.random / Date.now), ≤ 5 real lights, `dof` only on close-ups,
   numbers the narrator says on screen via `wordTime()`, explainers as moving diagrams (diagrams2d), never text on an empty stage.
 
+A `k..` batch holds the hook, the climax or an emotional peak: after 0 red, check every shot with `--gif <ids>` and fix timing, weight and
+eye lines before you report.
+
 ## Loop (keep turns and context small)
 1. `node render.mjs --project P --sheet --scale 0.4 --only <ids>`: fix every RESULT problem (MISSING, shot errors).
 2. `node render.mjs --project P --qc --only <ids>`: fix until **0 red**. A batch with any red is not done.

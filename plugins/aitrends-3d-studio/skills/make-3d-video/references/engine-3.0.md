@@ -3,7 +3,7 @@
 Everything is on `T` inside `init`/`draw`. Helpers are pure functions of `t` (shot-local seconds) and place the character
 themselves; two-person helpers return `[poseA, poseB]`. Demo of every item: `examples/v3-action` (sheet: `--sheet --scale 0.4`).
 
-## Topic readiness (Stage 1b, before set_match)
+## Topic readiness (step 2.2)
 `python tools/readiness.py --script <file>` → the matching topic packs (`packs/topics.json`, 23 topics), % ready, the sets,
 costumes, creatures, metaphors, actions, cameras, look, music mood, palette and shot recipes to use. Use those before inventing.
 

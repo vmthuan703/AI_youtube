@@ -1,0 +1,15 @@
+# Phase 1: prepare and voice (steps 1.1–1.7)
+The script arrives finished and approved. **Never score, check or rewrite it**; a line that cannot be drawn is reported to the user, not changed.
+
+| Step | Do | Passes when |
+|---|---|---|
+| 1.1 | Save the script as `build_voice/<slug>/script.txt`; title and slug from the user | same words as received |
+| 1.2–1.4 | `python tools/pipeline.py start --slug <slug> --script <file>`: lessons, kit check, risky words. Tell the user nothing yet; put the top 3 lessons in STATE.md | RESULT ok; a kit MISMATCH is only a file this studio customised on purpose |
+| 1.4b | Settle the listed words in `build_voice/<slug>/lexicon.txt` (`word=how to say it`) | nothing unclear left |
+| 1.5 | `pipeline.py voice … --lexicon <file> --preview 6`; send the MP3 | **the user approves the voice** |
+| 1.6 | the same without `--preview`, in the background | 190–240 syllables/min; listen again to chunks with a low match in `tts_report.json` |
+| 1.7 | `pipeline.py project --slug <slug> --script <file> --title "<title>"` | `timeline/transcript.txt` ends near the voice length |
+
+- No studio yet: `install.md`. Vietnamese voice: VieNeu-TTS on the CPU (NARRATOR = `channel`; others `preset:<name>`, `--list-voices`);
+  English: Chatterbox, keep the GPU free. Details, or a voiceover the user made: `voiceover.md`.
+- Create `story/STATE.md` after 1.7 ("next: phase 2") and hand over.

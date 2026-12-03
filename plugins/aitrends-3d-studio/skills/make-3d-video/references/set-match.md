@@ -1,6 +1,6 @@
 # Cast and set match (1.0.5, 2.2)
 
-SKILL.md Stage 1b holds the steps. Read this file only for the needs.json schema or when adding a set to the plugin.
+`stages/2-plan.md` (2.1–2.2) holds the steps. Read this file only for the needs.json schema or when adding a set to the plugin.
 
 ## needs.json
 ```json

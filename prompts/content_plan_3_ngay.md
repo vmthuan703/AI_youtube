@@ -21,7 +21,6 @@ kênh đối thủ**. Mẫu đã duyệt: `ke-hoach/2026-11-05.md`. Viết đún
   `title_features.csv`, `titles.csv`, `SO_LIEU.md`.
 - `data/*/discovery.csv` và `data/*/videos.csv`: toàn bộ tiêu đề thị trường để **kiểm trùng góc**.
 - Các kế hoạch cũ trong `ke-hoach/` trên `main`: không lặp góc đã dùng.
-- `prompts/T4_script_prompt.md`: khung prompt viết script.
 
 ## Bước kiểm tra YouTube (bắt buộc, trước khi chốt tiêu đề)
 

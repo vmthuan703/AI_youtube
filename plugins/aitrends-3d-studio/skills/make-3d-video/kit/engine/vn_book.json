@@ -1,0 +1,70 @@
+{
+ "quán net": {
+  "aliases": [
+   "tiệm net",
+   "net cỏ",
+   "quán internet",
+   "quán game",
+   "phòng net",
+   "phòng máy",
+   "đi net",
+   "cyber"
+  ],
+  "use": "quanNet2000",
+  "era": "2002-2008",
+  "reject": {
+   "dinerUS": "quán ăn kiểu Mỹ, không có máy tính",
+   "diner": "quán ăn kiểu Mỹ, không có máy tính",
+   "cafe": "quán cà phê, không phải quán net",
+   "streetFood": "quán vỉa hè, không phải quán net"
+  },
+  "details": [
+   "nhà ống sâu trong ngõ, phòng hẹp, biển hiệu vẽ sơn sặc sỡ bám bụi",
+   "cửa có rèm vải cũ",
+   "hai dãy bàn dài kê máy, màn hình CRT mặt lồi, thùng to màu kem ngả vàng",
+   "màn hình Windows XP, cửa sổ chat Yahoo, game Võ Lâm",
+   "bàn phím trắng, chuột bi, tai nghe, dây điện rối",
+   "bàn chủ quán: sổ tay ghi giờ, mẩu giấy tài khoản, mật khẩu",
+   "giá 2.000–3.000 đồng một giờ, bảng nội quy treo tường",
+   "bát mì tôm úp, thùng mì, phích nước",
+   "ghế nhựa, quạt treo tường, đèn tuýp (tự dựng, chưa có nguồn)"
+  ],
+  "refs": [
+   "https://danviet.vn/ky-uc-ha-noi-nho-thoi-tuoi-tre-go-phim-duoi-can-ham-net-co-d1440582.html",
+   "https://znews.vn/anh-de-doi-ve-viet-nam-thoi-moi-phat-trien-internet-post1632491.html",
+   "https://vnexpress.net/nhung-dich-vu-internet-ngay-xua-3673599.html"
+  ],
+  "kind": "places"
+ },
+ "tiền": {
+  "aliases": [
+   "tờ tiền",
+   "tiền giấy",
+   "tiền mặt",
+   "tờ 50.000",
+   "xấp tiền"
+  ],
+  "reject": {
+   "money": "xấp đô la xanh, không phải tiền Việt",
+   "meta.moneyStack": "xấp đô la xanh, không phải tiền Việt"
+  },
+  "details": [
+   "tiền Việt cách điệu, mệnh giá ghi bằng chữ số, không in lại hoa văn tiền thật",
+   "màu theo mệnh giá: 10.000 vàng xanh, 20.000 xanh dương, 50.000 hồng, 100.000 xanh lá, 500.000 xanh lơ"
+  ],
+  "kind": "props"
+ },
+ "quán ăn": {
+  "aliases": [
+   "quán phở",
+   "quán cơm",
+   "quán bún",
+   "tiệm ăn"
+  ],
+  "reject": {
+   "dinerUS": "quán ăn kiểu Mỹ",
+   "diner": "quán ăn kiểu Mỹ"
+  },
+  "kind": "places"
+ }
+}

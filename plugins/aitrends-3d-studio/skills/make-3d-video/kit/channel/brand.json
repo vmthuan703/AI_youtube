@@ -34,10 +34,10 @@
   "bars": "cine",
   "aspect": "16:9",
   "export": {
-    "resolution": "1080p",
+    "resolution": "1440p",
     "fps": 60,
     "quality": "high",
-    "upscale": "1440p",
+    "upscale": "2160p",
     "captions": false
   },
   "speechBubbles": true,
@@ -45,12 +45,12 @@
     "enabled": true,
     "at": 90,
     "dur": 5,
-    "label": "SUBSCRIBE",
-    "done": "SUBSCRIBED"
+    "label": "ĐĂNG KÝ",
+    "done": "ĐÃ ĐĂNG KÝ"
   },
   "cleanup": {
     "enabled": true,
     "folder": "_xoa_duoc"
   },
-  "lang": "en"
+  "lang": "vi"
 }

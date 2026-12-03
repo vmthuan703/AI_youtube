@@ -31,7 +31,7 @@ export const CATS = {
   roles: { vi: 'Vai chính không nổi bật', tip: 'Mỗi vai chính có một điểm nhận diện riêng mà vai phụ không có; lần đầu xuất hiện là cận mặt kèm nhãn tên.', kw: /nổi bật|không phân biệt|giống nhau/i },
   text: { vi: 'Chữ trên màn hình khó đọc', tip: 'Project tiếng Việt: chữ Nunito đậm, to hơn 25% (tự động từ 3.3.0); kiểm dấu tiếng Việt trên ảnh tĩnh.', kw: /phông|font|chữ khó|khó đọc/i },
   set:    { vi: 'Bối cảnh, ánh sáng', tip: 'Bối cảnh phải đúng nước của video: project tiếng Việt dùng bộ vn90 (classroom90, schoolYard90, alley90, home90, clinic90, bedroom26vn, ruralRoad90) và lớp Việt hoá; project tiếng Anh dùng school10, fall11, usa20. Cảnh tối thì tăng lamp hoặc dùng mood sáng hơn. Chạy shot-auditor: nó bắt bối cảnh sai nước.', kw: /bối cảnh|cảnh nền|ánh sáng|tối quá|sáng quá|set|light/i },
-  story:  { vi: 'Kịch bản, nhịp kể', tip: 'Đọc SCRIPT_CHECKLIST.md trước khi viết; mỗi cảnh một ý.', kw: /kịch bản|script|thoại|nhịp|cốt truyện|story/i },
+  story:  { vi: 'Kịch bản, nhịp kể', tip: 'Lời giữ nguyên; mỗi cảnh một ý, hình theo kịp lời (story/plan.txt).', kw: /kịch bản|script|thoại|nhịp|cốt truyện|story/i },
   sound:  { vi: 'Âm thanh, nhạc, giọng', tip: 'Chạy /3d-video-sound sau khi duyệt hình; nghe lại chỗ nhạc đè giọng.', kw: /nhạc|âm thanh|giọng|tiếng|sound|music|voice/i },
   render: { vi: 'Lỗi render / thiếu cảnh', tip: 'Xem lỗi "shot error" trong log; dựng đủ mọi cảnh trong shots.json trước khi render bản cuối.', kw: /lỗi render|thiếu cảnh|crash|error|missing/i },
 };

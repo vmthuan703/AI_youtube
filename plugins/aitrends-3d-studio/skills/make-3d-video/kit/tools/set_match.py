@@ -49,6 +49,42 @@ def norm(s):
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 
+def low(s):
+    """Lower case, accents kept ("đập" is not "đạp")."""
+    return re.sub(r"[^\w]+", " ", unicodedata.normalize("NFC", str(s)).lower()).strip()
+
+
+# words that name no place by themselves: "quán net" and "quán cà phê" share only "quán"
+GENERIC = set("quan tiem phong nha cua hang truong khu cho duong san xe do nguoi to room shop house place street".split())
+
+
+def raw_tokens(s):
+    return {w for w in low(s).split() if norm(w) not in STOP and len(w) > 1}
+
+
+def country(e):
+    """vn | us | any (nature, space, stages, history topics) | other: 3.6.0, what a Vietnamese video may use without looking."""
+    if e is None: return "other"
+    if e.get("country"): return e["country"]
+    tags = e.get("tags", [])
+    if "vn90" in tags: return "vn"
+    if "usa" in tags: return "us"
+    if e.get("_kind") in ("actions", "fx"): return "any"
+    if e.get("_kind") == "sets": return "any" if {"3.0", "stage", "explainer", "nature", "space", "insert"} & set(tags) else "other"
+    return "any"
+
+
+def home_place(need):
+    """False when the script itself puts this thing outside Vietnam ("where": "Mỹ")."""
+    w = norm(need.get("where", ""))
+    return not w or "viet nam" in w or w in ("vn", "vietnam")
+
+
+def vn_project(P):
+    c = load_json(os.path.join(P, "config.json"), None) or load_json(os.path.join(ROOT, "channel", "brand.json"), {})
+    return c.get("lang", "en") == "vi"
+
+
 def camel_words(s):
     return re.sub(r"([a-z])([A-Z])", r"\1 \2", s).replace(".", " ").replace("_", " ")
 
@@ -86,6 +122,8 @@ def catalog():
             # _scan: phrases looked for in the script (4+ letters); _aliases adds the short names past videos gave their sets
             e["_scan"] = sorted({norm(a) for a in e.get("aliases", []) + [e.get("vi", "")] if len(norm(a)) >= 4}, key=len, reverse=True)
             e["_aliases"] = sorted({norm(a) for a in e.get("aliases", []) + e.get("names", []) + [e.get("vi", ""), camel_words(e["id"])] if norm(a)}, key=len, reverse=True)
+            e["_rawal"] = [low(a) for a in e.get("aliases", []) + [e.get("vi", "")] if low(a)]
+            e["_raw"] = set().union(*(raw_tokens(a) for a in e["_rawal"]), set())
             e["_tokens"] = set().union(*(tokens(a) for a in e["_aliases"])) | tokens(" ".join(e.get("tags", [])))
     return c
 
@@ -133,14 +171,26 @@ def scan_script(text, cat):
     return hits
 
 
-def match_need(need, kind, cat):
+def match_need(need, kind, cat, vn=False, reject=()):
     """have: an alias of one entry is in the need's name; near: most of its words belong to one entry; else missing."""
     name = need.get("name", "")
     nn = " " + norm(name) + " "
     want = tokens(name) or tokens(need.get("desc", ""))
+    pool = [e for e in cat[kind] if e["id"] not in reject and not (vn and country(e) == "us")]
+    if vn and kind == "sets":   # 3.6.0: the Vietnamese sets answer first
+        home = [e for e in pool if country(e) == "vn"]
+        if len(home) < len(pool) and home:
+            st, e, alts = match_need(need, kind, {kind: home}, reject=reject)
+            if e is not None: return st, e, alts
+    rawname = low(name); accents = rawname != norm(name)
     best = None   # the longest alias found inside the name wins ("football game" beats "game")
-    for e in cat[kind]:
+    for e in pool:
+        if accents:   # Vietnamese need: an accented alias has to match with its accents, and may be short ("ôm")
+            for a in e["_rawal"]:
+                if f" {a} " in f" {rawname} " and (best is None or len(norm(a)) > len(best[0])):
+                    best = (norm(a), e)
         for a in e["_aliases"]:
+            if accents and a in {norm(x) for x in e["_rawal"] if x != norm(x)}: continue
             if len(a) >= 3 and re.search(r" " + re.escape(a) + r"(?:s|es)? ", nn) and (best is None or len(a) > len(best[0])):
                 best = (a, e)
             if best and best[1] is e:
@@ -149,22 +199,25 @@ def match_need(need, kind, cat):
         a, e = best
         cover = len(tokens(a) & want) / max(1, len(want))
         return ("have" if cover >= 0.6 else "near"), e, []
-    want = tokens(name) or tokens(need.get("desc", ""))
+    def keep(ws): return {w for w in ws if norm(w) not in GENERIC}
+    want = keep(raw_tokens(name)) if accents else keep(tokens(name) or tokens(need.get("desc", "")))
     ranked = []
-    for e in cat[kind]:
-        ov = want & e["_tokens"]
+    for e in pool:
+        ov = want & (e["_raw"] if accents else e["_tokens"])
         if ov:
             ranked.append((len(ov) / max(1, len(want)), e))
     ranked.sort(key=lambda x: -x[0])
     if ranked and ranked[0][0] >= 0.5:
         return "near", ranked[0][1], [e for _, e in ranked[1:3]]
     # substitutes for a missing place: the closest sets by description words, or nothing
-    desc_t = tokens(need.get("desc", "")) | want
-    subs = sorted(((len(desc_t & e["_tokens"]), e) for e in cat[kind]), key=lambda x: -x[0])
+    if accents: return "missing", None, [e for s, e in ranked[:2] if s >= 0.34]
+    desc_t = keep(tokens(need.get("desc", ""))) | want
+    subs = sorted(((len(desc_t & e["_tokens"]), e) for e in pool), key=lambda x: -x[0])
     return "missing", None, [e for s, e in subs[:3] if s > 0]
 
 
 def build_report(P, script, needs_path, cat):
+    import assess
     text = open(script, encoding="utf-8").read() if script else ""
     hits = scan_script(text, cat) if text else {}
     needs = load_json(needs_path, {}) if needs_path else {}
@@ -173,12 +226,15 @@ def build_report(P, script, needs_path, cat):
     items = []
     for key, kind in KINDS.items():
         for need in needs.get(key, []):
-            status, e, alts = match_need(need, kind, cat)
+            vn = VI_PROJECT[0] and home_place(need)
+            rej = assess.book_for(need.get("name", ""), kind=key)[1].get("reject", {}) if vn else {}
+            known = find(cat, assess.book_for(need.get("name", ""), kind=key)[1].get("use")) if vn else None   # 3.6.0: the answer past videos found
+            status, e, alts = ("have", known, []) if known is not None and known["_kind"] == kind else match_need(need, kind, cat, vn, rej)
             pref = None
             if e is not None and e.get("prefer"):
                 pref = next((x for x in cat["sets"] if x["id"] == e["prefer"]), None)
             # 3.3.0: a Vietnamese project prefers the Vietnam sets (tag vn90) when one of the alternatives is one
-            if kind == "sets" and VI_PROJECT[0] and e is not None and "vn90" not in (pref or e).get("tags", []):
+            if kind == "sets" and vn and e is not None and "vn90" not in (pref or e).get("tags", []):
                 vn = next((x for x in alts if "vn90" in x.get("tags", [])), None)
                 if vn is not None: pref = vn
             items.append({"kind": kind, "name": need.get("name", ""), "quote": need.get("quote", ""), "desc": need.get("desc", ""), "status": status,
@@ -191,6 +247,7 @@ def build_report(P, script, needs_path, cat):
                     it["decision"], it["auto"] = "project", True
                     wish_add(it["name"], it["desc"], os.path.basename(os.path.normpath(P)), "wanted", "set_match")
                 elif status == "near" and it["use"]:
+                    if vn: continue   # 3.6.0: a near match is judged (tools/assess.py), never taken by itself
                     it["decision"], it["auto"] = "use:" + it["use"], True
     covered = {i["use"] for i in items if i["use"]}
     found = [{"kind": h["entry"]["_kind"], "id": k, "alias": h["alias"], "quote": h["quote"], "count": h["count"], "new": k not in covered}
@@ -248,7 +305,7 @@ def write_md(P, res, cat):
     if any(i["status"] == "missing" and not i.get("decision") for i in rest):
         L += ["", "Chọn cho mỗi ❌: **thêm vào plugin** · **dựng riêng trong video** · **dùng bối cảnh có sẵn** (tên)."]
     elif any(i.get("auto") for i in rest):
-        L += ["", "2.2: ❌ được dựng riêng trong video, 🟡 dùng mục gần nhất; cuối video tools/promote.py đề xuất đưa vào plugin."]
+        L += ["", "❌ dựng riêng; mọi món (kể cả ✅, 🟡) chờ kết luận của tools/assess.py; cuối video tools/promote.py đề xuất đưa vào plugin."]
     hot = [w for w in load_json(WISH_PATH, {"items": []})["items"] if w.get("status") == "wanted" and len(w.get("videos", [])) >= 2]
     if hot:
         L += ["", "Hàng chờ (≥ 2 video, nên đưa vào plugin): " + "; ".join(f"{w['name']} ({len(w['videos'])})" for w in hot)]
@@ -484,8 +541,7 @@ def main():
     if not a.project:
         ap.error("--project is required")
     P = os.path.abspath(a.project)
-    try: VI_PROJECT[0] = json.load(open(os.path.join(P, 'config.json'), encoding='utf-8')).get('lang') == 'vi'
-    except Exception: pass
+    VI_PROJECT[0] = vn_project(P)
     if a.decide:
         decide(P, a.decide, cat)
     if a.added:

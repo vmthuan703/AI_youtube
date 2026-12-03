@@ -1,12 +1,14 @@
-# Phase C: sound, render, deliver, lessons, promote (Stages 7–8)
+# Phase 4: sound, render, deliver, keep (steps 4.1–4.7)
 
-`python tools/pipeline.py final --slug <slug>` (background) runs final render → mix → scorecard → lessons → promote list and prints one RESULT line.
+Steps: 4.1 sound · 4.2 three preview windows (**the user approves**) · 4.3 final 1440p → mix → 4K · 4.4 file check (**the user gets the MP4**) · 4.5 lessons in their words · 4.6 keep + promote · 4.7 clean up + tokens.
 
-## Stage 7: Sound
-Read `sound-design.md`. Fill `story/shots.json` → `music` (contiguous mood sections), per-shot `sfx` cues and `amb` beds. Mixing
+`python tools/pipeline.py final --slug <slug>` (background) runs final render → mix → scorecard → lessons → promote list → learn (`channel/vn_book.json`) → library → token report and prints one RESULT line.
+
+## 4.1 Sound
+Read `sound-design.md`. Music, `sfx` and `amb` come from `story/plan.txt` (phase 2); finish them there and run `pipeline.py plan` again. Mixing
 runs after the final render (or `python audio/mix.py --project projects/<slug>` now to audition `build/mix.wav`).
 
-## Stage 8: Render and deliver
+## 4.2–4.7 Render and deliver
 Read `render-qc.md`.
 1. Preview (3.3.0: three windows, not only the opening): the hook `--from 0 --to 30`, the busiest action stretch and the climax, each `--scale 0.5`, then `python tools/qc_metrics.py --project
    projects/<slug>`. Send the preview (or sheets), the scorecard and the render-time estimate: the last checkpoint before the long
@@ -26,5 +28,8 @@ Read `render-qc.md`.
    `--apply-role <ID> --to <studio>/channel/cast.js` and again `--to <plugin kit>/channel/cast.js` (with `--words`); sets follow
    `set-match.md` → "Adding a set", then `set_match.py --added`. Then one release: version branch, commit, push, PR and merge with
    the user's OK, update the installed plugin, `promote.py --released` and `set_match.py --released`. Nothing chosen: skip.
-7. Clean up once the user has the file: `python tools/tidy_project.py --project projects/<slug>` (keeps `out/`,
-   moves the rest to a folder for the user to delete; deletes nothing).
+   An accepted Vietnamese asset also moves its `channel/vn_book.json` entry into the kit's `engine/vn_book.json`, with `"use": "<id>"`.
+7. Keep, then clean up once the user has the file: `python tools/keep_library.py --project projects/<slug>` (scenes, plan and helpers stay
+   in `library/<slug>/`, `tidy_project.py` also does it), then `python tools/tidy_project.py --project projects/<slug>` (keeps `out/`,
+   moves the rest to a folder for the user to delete; deletes nothing). `python tools/token_report.py --slug <slug>`: give the total
+   per session, as an upper bound.

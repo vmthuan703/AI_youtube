@@ -1,6 +1,6 @@
 # Cast and set match (1.0.5, 2.2)
 
-SKILL.md Stage 1b holds the steps. Read this file only for the needs.json schema or when adding a set to the plugin.
+`stages/2-plan.md` (2.1–2.2) holds the steps. Read this file only for the needs.json schema or when adding a set to the plugin.
 
 ## needs.json
 ```json
@@ -12,13 +12,15 @@ SKILL.md Stage 1b holds the steps. Read this file only for the needs.json schema
 ```
 - `characters` (2.2): every person the script names or shows, extras included; `sex` m|f, `age` kid|teen|adult|old. Read by
   `tools/cast_match.py`, which marks ✅ (a roster role), 🟡/❌ (a new role in `scenes/roles_new.js` from the suggested base).
+- 3.6.0: `"era"` on the file or an item, `"uses"` (shots), `"where": "Mỹ"` when the script itself is abroad, and `costumes`, `faces` lists.
 - One entry per distinct place (a school kitchen and a home kitchen are two), named in plain English.
 - Props the narration names or the story turns on; actions beyond walk / talk / stand; `desc` = what makes it readable on screen.
 
 ## Marks
 ✅ an alias covers most of the name (use it) · 🟡 one entry covers part of it (use it and adjust, or `use:` an alt) · ❌ nothing
 close. 2.2: ❌ defaults to `project` (built in this video) and 🟡 to `use:<nearest>`, without asking; `--ask` keeps them open for
-the user. The tool matches words: a ✅ can still be wrong for the story. Decisions are kept by name across re-runs.
+the user. The tool matches words: a ✅ can still be wrong for the story, so `tools/assess.py` wants a verdict for every item (`stages/2-plan.md` 2.2b) and
+in a Vietnamese video a 🟡 is never taken by itself. `country` in the catalogue: us (refused), vn, any, other (look first). Decisions are kept by name across re-runs.
 
 ## Commands
 `--decide "<name>=plugin|project|use:<id>"` · `--added "<name>=<id>"` (set is in the studio) · `--check` / `--shots` (render.mjs

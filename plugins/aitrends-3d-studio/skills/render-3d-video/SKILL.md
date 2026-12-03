@@ -14,7 +14,7 @@ Work inside `aitrends-3d-studio/` on the active project (ask if several exist). 
 batches in the plugin's agents, long runs in the background, every `render.mjs` run ends with one `RESULT` line to read.
 
 ## 1. Build or repair shots (2.3: templates + special-shot batches)
-- **Building a whole video:** follow `../make-3d-video/references/stages/b-shots.md`: one `aitrends-3d-studio:kit-builder` agent for the
+- **Building a whole video:** follow `../make-3d-video/references/stages/3-shots.md`: one `aitrends-3d-studio:kit-builder` agent for the
   kit and the template shots (`tools/gen_shots.py`, `references/templates.md`), then one `aitrends-3d-studio:shot-builder` agent
   per batch in `story/batches.json`, each to 0 red. A repair of a few shots goes to one `shot-builder` with the shot ids.
 - Template shots (`scenes/shots/auto_*.js`) are fixed in `scenes/_places.js` or `story/tpl_spec.py` and regenerated with

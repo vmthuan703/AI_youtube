@@ -138,3 +138,26 @@ and raise their arms in waves; `cheer` 0–1 (or a function of t) sets how many 
 - Project sets: write `scenes/sets/<name>.js` exporting `function build(T, st, o)` that composes these, so every shot in
   a location uses the same geometry. Invent new props from boxes/cylinders/rounded boxes when the script needs them.
 
+## 3.4.0: Vietnamese apartment block (engine/chungcu.js) and data-described props (engine/props_vn.js)
+Sets (also `T.W.*`): `duongPho(st, { front, bikes, seed })` street with shophouses, wires, phượng, motorbikes · `sanChungCu(st, { night, lit })`
+courtyard and facade · `sanhChungCu(st)` lobby with lifts, mailboxes, guard desk · `hanhLang(st, { dark })` corridor; `doors[i].rotation.y`
+opens or slams a door · `banCong(st, { y, z })` balcony over `duongPho(st, { front: false })` · `quangTruong(st)` square with a fountain ·
+`xeDo(st, x, z, yaw)` a motorbike lying on its side.
+
+Props are data (a list of shapes plus anchor points), not hand-written meshes:
+```js
+import { prop, give, anchor, PROPS_VN } from '/engine/props_vn.js';
+const cart = prop('xeKeo'); st.add(cart);                 // xe kéo hàng: grips.handle, seats.s0..s5
+const seat = anchor(cart, 's0');                          // world point: put a hip or a hand there, solved from the prop
+give(ch, prop('keys'), 'R');                              // held with the spec's own offset
+```
+`PROPS_VN` lists them (diaper, bottle, teddy, xeKeo, thungKem, kemQue, thungHang, helmet, clock, ginger, waterJug, dishRack, iceTray, keys,
+guitar, drum, mic, suitcase, paperHat, numberBib, landline, milkTea, fireHose, waterBalloon, stickyNote, reportCard, crib, potty,
+trafficLight, cityBus, blanket, …). A new one is one entry: `size` ('hand' | 'body' | 'big', checked at build against head and hand
+size), `parts` [shape, dims, colour, position, rotation°, material], `grips`, `seats`, `hold`.
+
+## 3.5.0: sets built in Blender (engine/baked35.js)
+`const r = T.W.lopHoc90(st, { state, board, banner, notice, gain, shadow, motes, tubes })` — `state` `'day' | 'dusk' | 'night'` (default from the
+stage mood), texts in Vietnamese (`board` = array of lines). Returns `seat(row 0-3, col 0|1, side 0|1)` → [x, z, yaw, seatY], `seats`,
+`teacher`, `board`, `fans`. It sets the stage lights itself: use a plain `T.stage({ mood: 'interiorWarm', fov })`. Nothing may move
+inside the baked model; anything that moves is a normal Three.js prop. How to add one: `references/blender-sets.md`.

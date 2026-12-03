@@ -311,7 +311,7 @@ export function optimize(st, keep = []) {
   st.scene.traverse(m => {
     if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || keepSet.has(m) || Array.isArray(m.material)) return;
     for (let p = m; p; p = p.parent) if (p.userData?.dynamic || p.name === 'character') return;
-    const mt = m.material; if (mt.transparent || mt.isShaderMaterial || !m.geometry.attributes.position) return;
+    const mt = m.material; if (mt.transparent || mt.isShaderMaterial || mt.lightMap || !m.geometry.attributes.position) return;
     const k = matKey(mt) + '|' + m.castShadow + m.receiveShadow; if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(m);
   });
   let before = 0, after = 0;
@@ -351,4 +351,5 @@ export * as topic from './topics30.js';  // T.topic.desert(st) ... 23 topic sets
 export * as meta from './metaphor30.js'; // T.meta.hourglass() ... visual metaphors with .set(k)
 export * as phys from './phys30.js';     // await T.phys.ready(); T.phys.bake / debris (Rapier, baked in init)
 export * as mocap from './mocap30.js';   // await T.mocap.load(url); T.mocap.apply(ch, clip, t, o)
+export * as baked from './baked35.js';   // 3.5.0: Blender sets (T.W.lopHoc90 ...); T.baked.place / list
 export * as assets from './assets30.js'; // await T.assets.load(name, url); T.assets.place(name, { height, palette })

@@ -48,9 +48,9 @@ export const LOOKS = {
     exposure: 0.95, bloom: 0.4, bloomT: 0.97, stars: 0, grade: { shadow: '#1c3a70', high: '#fff4e4', split: 0.16, contrast: 1.06, sat: 1.06, ca: 0.0012 } },
   // interiors keep the set's own lamps and windows; the film pass adds contact shadows and the lens
   interiorWarm: { mood: 'interiorWarm', interior: true, sun: [-0.5, 0.5, 0.5], sunCol: '#ffd0a0', fog: [0, 0.1, 0], fogCol: '#000000', fogSun: '#000000', rays: 0, ao: 0.95, aoTint: '#2a1420', aoRadius: 0.4,
-    grade: { shadow: '#2a2444', high: '#ffe4c0', split: 0.16, contrast: 1.03, sat: 1.08, ca: 0.0012 } },
+    lift: 1.35, liftHemi: 3.2, liftFill: 1.2, grade: { shadow: '#2a2444', high: '#ffe4c0', split: 0.12, contrast: 1.0, sat: 1.06, ca: 0.0012 } },
   interiorCool: { mood: 'interiorCool', interior: true, sun: [-0.5, 0.5, 0.5], sunCol: '#d0e0ff', fog: [0, 0.1, 0], fogCol: '#000000', fogSun: '#000000', rays: 0, ao: 0.95, aoTint: '#141a34', aoRadius: 0.4,
-    grade: { shadow: '#1c2c50', high: '#fff0dc', split: 0.16, contrast: 1.03, sat: 1.06, ca: 0.0012 } },
+    lift: 1.3, liftHemi: 2.8, liftFill: 1.2, grade: { shadow: '#1c2c50', high: '#fff0dc', split: 0.12, contrast: 1.0, sat: 1.05, ca: 0.0012 } },
   plain: { mood: 'void', interior: true, sun: [0, 1, 0], sunCol: '#ffffff', fog: [0, 0.1, 0], fogCol: '#000000', fogSun: '#000000', rays: 0, ao: 0.7, aoTint: '#101020', aoRadius: 0.4,
     grade: { shadow: '#202040', high: '#ffffff', split: 0.08, contrast: 1.04, sat: 1.04, ca: 0.001 } },
   fogMorning: { mood: 'sunrise', sun: [0.6, 0.14, -0.78], sunCol: '#ffd0a0', key: '#ffd8b0', keyI: 2.6, zen: '#6a86c0', hor: '#f4d4c0', gnd: '#7a7470', amb: '#c0c8e8', ambGnd: '#8a8070', ambI: 1.1,
@@ -233,7 +233,8 @@ export function apply(T, st, o = {}) {
   st.composer.insertPass(cp, 1); st.composer.insertPass(lp, st.composer.passes.findIndex(p => p.isOutputPass || p.constructor.name === 'OutputPass') + 1);
   // a lens that can blur: off until a close framing (T.camShot closeup / xcu / ots / insert) or st.focusOn() turns it on
   if (!st.bokeh && o.autoDof !== false) { const bk = new BokehPass(st.scene, st.camera, { focus: 5, aperture: 0.001, maxblur: 0.008 }); bk.enabled = false; st.composer.insertPass(bk, 2); st.bokeh = bk; st.autoDof = true; }
-  st.cine = cp; st.lens = lp; if (L.interior) st.exp = 1.1;
+  st.cine = cp; st.lens = lp; if (L.interior) { st.exp = 1.1 * (L.lift ?? 1);   // 3.5.0: rooms were far darker than the reference films (median 20-70 of 255, references 94-165)
+    if (L.liftHemi) { st.hemi.intensity *= L.liftHemi; st.hemi.groundColor.lerp(st.hemi.color, 0.45); } if (L.liftFill) st.fill.intensity *= L.liftFill; }
   // weather named in shots.json (or o.weather) falls round the action: o.wxAt = [x, z] centre, o.wxSize = half width
   if (weather && T.wx && !/interior/.test(st.moodName) && o.weatherFx !== false) { const [cx, cz] = o.wxAt || [0, 0], r = o.wxSize || 16, area = [cx - r, cx + r, 0, 11, cz - r * 0.8, cz + r * 0.8];
     if (weather === 'rain' || weather === 'storm') st.wx = T.wx.rain(st, { area, n: weather === 'storm' ? 4200 : 3000, wind: weather === 'storm' ? [4.5, 0, 1] : [2.2, 0, 0.5], len: 0.5, size: 0.014, opacity: 0.3 });

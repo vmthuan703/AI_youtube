@@ -92,3 +92,9 @@ export const GIRL2 = BESTIE;
 export const PARENT = { top: 'dress', color: '#3f6a58', scarf: '#9c7a3a', hair: 'bun', hairColor: '#4a3226', scale: 1.08 };
 export const TEACHER = { top: 'suit', color: '#5f6a2e', shirt: '#d8d0bc', tie: '#6e2c30', hair: 'sidePart', hairColor: '#5c5660', face: 'glasses', scale: 1.08 };
 export const STRANGER = SHADY;
+
+// 3.4.0 — Vietnamese family on the age bodies (engine/age3d.js). One line per age: { ...DAD_VN, age: 13 }.
+// The same face, glasses and hair colour carry the identity from baby to adult; only height, proportions and girth change.
+export const BABY_VN = { top: 'tshirt', color: '#f6e7a8', legs: null, shoes: null, hair: 'messy', hairColor: '#17141c', blush: true, age: 1 };
+export const KID_VN = { top: 'tshirt', color: '#f4f6fa', collar: '#d8322e', tie: '#d8322e', legs: '#25304c', shoes: '#f4f4f2', hair: 'short', hairColor: '#17141c', blush: true, age: 10 };   // white shirt, red scarf (khăn quàng đỏ)
+export const DAD_VN = { top: 'tshirt', color: '#dfe6ef', collar: '#c9d3e2', legs: '#3a3a46', shoes: '#2e2a2a', hair: 'short', hairColor: '#17141c', face: 'glasses', age: 40 };

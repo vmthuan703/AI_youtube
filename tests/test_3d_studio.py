@@ -55,3 +55,18 @@ def test_new_project_and_parse_script_keep_quality_and_speakers(tmp_path):
     assert r.returncode == 0, r.stderr
     got = json.load(open(ws / "projects" / "t" / "timeline" / "words.json"))["words"]
     assert [w.get("speaker") for w in got] == ["NARRATOR", "JAKE"]
+
+
+def test_assess_refuses_foreign_assets(tmp_path):
+    import json
+    p = tmp_path / "v"; (p / "story").mkdir(parents=True)
+    (p / "config.json").write_text('{"lang": "vi"}', encoding="utf-8")
+    (p / "story" / "needs.json").write_text(json.dumps({"era": "2004", "places": [{"name": "quán net"}], "actions": [{"name": "ôm mẹ khóc"}],
+        "characters": [{"name": "MẸ", "sex": "f", "age": 35}]}), encoding="utf-8")
+    (p / "story" / "verdicts.json").write_text(json.dumps({"quán net": {"verdict": "use", "id": "dinerUS", "why": "thử một món nước ngoài", "vn": "yes"},
+        "ôm mẹ khóc": {"verdict": "redo", "id": "hug", "why": "thiếu phần khóc nấc", "vn": "neutral"}}), encoding="utf-8")
+    assert run(["tools/cast_match.py", "--project", str(p)], KIT).returncode == 0
+    r = run(["tools/assess.py", "--project", str(p), "--from"], KIT)
+    assert r.returncode == 1 and "SAI  quán net" in r.stdout and "quanNet2000" in r.stdout
+    assert run(["tools/assess.py", "--project", str(p), "--built"], KIT).returncode == 2
+    assert json.loads((p / "story" / "cast_match.json").read_text(encoding="utf-8"))["MẸ"].get("base") == "MOM"

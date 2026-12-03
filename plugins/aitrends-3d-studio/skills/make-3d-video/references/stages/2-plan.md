@@ -1,14 +1,28 @@
 # Phase 2: plan every shot (steps 2.1–2.6)
+(+ 2.2b, the asset judgement)
 Read the script once, then work from your own files. Read `story-breakdown.md` once; from `style-bible.md` only what you grep for.
 
 | Step | Do | Passes when |
 |---|---|---|
-| 2.1 | From one reading write `story/needs.json` (places, props, actions, fx, `characters`; schema in `set-match.md`) | every sentence has a picture |
-| 2.2 | `pipeline.py match --slug <slug> --script <file>`; its output is the whole report. Wrong match: `--decide "<name>=use:<id>"` (cast: `=use:<ROLE>` / `=new:<BASE>`). Grep `library/INDEX.md` for what past videos built | nothing undecided |
+| 2.1 | From one reading write `story/needs.json` (places, props, actions, fx, `characters`, `costumes`, `faces`; `era` and `uses` = how many shots; schema in `set-match.md`) | every sentence has a picture |
+| 2.2 | `pipeline.py match --slug <slug> --script <file>`; its output is the whole report. It only compares words. Grep `library/INDEX.md` for what past videos built | the table to judge is printed |
+| 2.2b | **Judge every asset** (below): write `story/verdicts.json`, `python tools/assess.py --project P --from` | `assess.py --check` ok |
 | 2.3 | `story/bible.md`, one page: logline, palette, places with light, cast rows, signature device; `scenes/cast.js` from `/channel/cast.js`; `cast_check.py` passes | about one page |
 | 2.4 | `story/plan.txt`, one line per shot anchored to the words (format: header of `tools/plan_shots.py`; `--show 12` prints the words from 12 s) | RESULT ok |
 | 2.5 | Tier in the same line: **K** hook, climax, emotional peaks · **A** acting, hands on props, effects, reveals · **B** routine (arrivals, plain dialogue, links) | B ≤ 60%, no B in the first 10 s |
-| 2.6 | List what is missing under `## Build` in STATE.md: a place used in many shots → Blender (`blender-sets.md`, its own session); hand props and one-off places → Three.js | all of it Vietnamese |
+| 2.6 | Build list = the 🆕 / 🔧 rows of `story/assets.md`, most used first, copied under `## Build` in STATE.md: a place used in many shots → Blender (`blender-sets.md`, its own session); hand props and one-off places → Three.js | all of it Vietnamese |
+
+## 2.2b Judge the assets: are they right, and are they Vietnamese?
+Answer per item, in your own head, never by the match mark: **meaning** (is it the thing the line says?), **Vietnam** (would a Vietnamese
+viewer recognise it at once; any foreign detail?), **period** (objects, signs, clothes of that year?), **look** (worse than a Blender set?),
+**acting** (room to stand, sit, film, hold?). Wrong meaning, country or period → `new`. Only look or acting → `redo`. Else `use`.
+- A foreign place is never "adjusted" into a Vietnamese one: an internet café is not a diner with computers. The tool refuses US assets.
+- A place marked `use` needs `seen`: open its still (`node render.mjs --catalog <id>`) once. Other assets: look only when in doubt.
+- A `new` / `redo` Vietnamese place: first the book (`assess.py --book "quán net"`); if it is not there, search the web for real photos or
+  memories of it (Vietnamese words, newspaper sites), write 5+ concrete details with the sources, copy no brand or logo.
+- Expressions and costumes too: a `new` face or outfit is built with the role.
+- `story/assets.md` is the table for the user: send it with the voice/plan report; no stop.
+- The user says something is not Vietnamese: `assess.py --reject "<name>=<id>" --why "<their words>"`; it is never offered again.
 
 `python tools/pipeline.py plan --slug <slug>` writes `shots.json` (times, lines, looks, music, sfx) and `visual_beats.json` together.
 Never edit `shots.json` by hand: change `plan.txt` and run it again (`qcIgnore`, `shows` are kept).

@@ -3,7 +3,7 @@ Shot rules: `render-qc.md` → "Shot non-negotiables". One batch at a time (they
 
 | Step | Who | Do | Passes when |
 |---|---|---|---|
-| 3.1 | `kit-builder` agent | missing props, roles, small sets, `_places.js`, `_kit.js`, `CHEATSHEET.md`; one still per new thing | 0 red |
+| 3.1 | `kit-builder` agent | every 🆕 / 🔧 row of `story/assets.md` (props, roles, faces, small sets; big Vietnamese places in Blender), checked against its details list, `_places.js`, `_kit.js`, `CHEATSHEET.md`; one still per new thing (actions: 3–4 frames), opened, then `assess.py --done "<name>=<still>" --by <id>` | 0 red, `assess.py --built` ok |
 | 3.2 | same agent, same run | `tpl_spec.py` for every B shot, `gen_shots.py --batches` | B shots 0 red, ≤ 60% |
 | 3.3 | `shot-builder` (Sonnet), one per `m..` batch | hand-made A shots (about 18 per batch) | batch 0 red |
 | 3.4 | `shot-builder` with `model: opus`, one per `k..` batch | K shots; look at them **moving** (`--gif <ids>`), not only stills | 0 red and the motion reads |

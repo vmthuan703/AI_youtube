@@ -5,7 +5,7 @@ before the project exists); a failed step is retried once (--retries), then the 
 Every run appends one line to story/STATE.md → "## Log" when the project exists, and ends with:  RESULT ok|fail <stage> ...
 
   python tools/pipeline.py start   --slug S --script F                       # step 1.2–1.4: lessons, kit check, words the voice may misread
-  python tools/pipeline.py match   --slug S --script F                       # step 2.2: set match + cast match (needs story/needs.json)
+  python tools/pipeline.py match   --slug S --script F                       # step 2.2: set match + cast match + table to judge (needs story/needs.json)
   python tools/pipeline.py voice   --slug S --script F [--voices "MAI=preset:Ngọc Linh"] [--lang vi] [--lexicon L] [--preview 6]
   python tools/pipeline.py project --slug S --script F --title "T"           # Stage 3.3–3.5: new_project, timeline, beats
   python tools/pipeline.py plan    --slug S                                  # step 2.4–2.5: story/plan.txt -> shots.json, beats, tiers
@@ -29,11 +29,13 @@ def steps(a):
                 ("kit", [PY, "tools/verify_kit.py"], False),
                 ("say", [PY, "tools/say_check.py", "--script", a.script, "--lexicon", a.lexicon or f"{V}/lexicon.txt"], False)]
     if a.stage == "plan":   # 3.6.0: story/plan.txt -> shots.json + visual_beats.json
-        return [("plan", [PY, "tools/plan_shots.py", "--project", P], True)]
+        return [("assess", [PY, "tools/assess.py", "--project", P, "--check"], True),
+                ("plan", [PY, "tools/plan_shots.py", "--project", P], True)]
     if a.stage == "match":
         return [("readiness", [PY, "tools/readiness.py", "--script", a.script, "--json", f"{V}/readiness.json"], False),
                 ("set_match", [PY, "tools/set_match.py", "--project", P, "--script", a.script], True),
-                ("cast_match", [PY, "tools/cast_match.py", "--project", P], True)]
+                ("cast_match", [PY, "tools/cast_match.py", "--project", P], True),
+                ("assess", [PY, "tools/assess.py", "--project", P] + (["--from"] if os.path.exists(f"{P}/story/verdicts.json") else []), False)]
     if a.stage == "voice":
         VN = next((p for p in [os.path.join(ROOT, ".venvs", "vieneu", "Scripts", "python.exe"), os.path.join(ROOT, ".venvs", "vieneu", "bin", "python")] if os.path.exists(p)), PY)
         cmd = [VN, "tools/tts_vieneu.py"] if a.lang == "vi" else [CB, "tools/tts_chatterbox.py"]
@@ -46,15 +48,18 @@ def steps(a):
                 ("timeline", [PY, "tools/parse_script.py", "--project", P, "--script", f"{V}/words.json"], True),
                 ("beats", [PY, "tools/beats.py", "--project", P], True)]
     if a.stage == "audit":   # 3.3.0: stills per shot for the shot-auditor agent
-        return [("audit stills", [PY, "tools/audit_prep.py", "--project", P] + (["--only", a.only] if getattr(a, "only", None) else []) + (["--all"] if getattr(a, "all", False) else []) + (["--merge"] if getattr(a, "merge", False) else []), True)]
+        return [("assess", [PY, "tools/assess.py", "--project", P, "--built"], True),
+                ("audit stills", [PY, "tools/audit_prep.py", "--project", P] + (["--only", a.only] if getattr(a, "only", None) else []) + (["--all"] if getattr(a, "all", False) else []) + (["--merge"] if getattr(a, "merge", False) else []), True)]
     if a.stage == "qc":
-        return [("qc", ["node", "render.mjs", "--project", P, "--qc"], True), ("line check", [PY, "tools/line_check.py", "--project", P], True)]   # 3.3.0
+        return [("assess", [PY, "tools/assess.py", "--project", P, "--built"], True),
+                ("qc", ["node", "render.mjs", "--project", P, "--qc"], True), ("line check", [PY, "tools/line_check.py", "--project", P], True)]   # 3.3.0
     if a.stage == "final":
         return [("render", ["node", "render.mjs", "--project", P], True),
                 ("mix", [PY, "audio/mix.py", "--project", P], True),
                 ("scorecard", [PY, "tools/qc_metrics.py", "--project", P], False),
                 ("lessons", ["node", "tools/retro.mjs", "--project", P], False),
                 ("promote", [PY, "tools/promote.py", "--project", P], False),
+                ("learn", [PY, "tools/assess.py", "--project", P, "--learn"], False),
                 ("library", [PY, "tools/keep_library.py", "--project", P], False),
                 ("tokens", [PY, "tools/token_report.py", "--slug", s], False)]
     raise SystemExit("unknown stage")

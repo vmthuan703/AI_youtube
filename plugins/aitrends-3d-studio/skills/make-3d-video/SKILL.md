@@ -20,6 +20,8 @@ LESSONS.md) is never overwritten. References (by need only): `references/stages/
 ## Golden rules
 1. **Keep the script's words**: never rewrite, add, drop or reorder spoken words. Every shot shows the words said over it.
 2. **Same style, new pictures**; examples only teach the API. **Show what is said** literally (metaphor, insert, diagram, reaction).
+   In a Vietnamese video every place, prop and outfit is Vietnamese and of its period: judged by `tools/assess.py` (2.2b), built new when
+   the kit has no right one, remembered in `vn_book.json` for the next video.
 3. **Channel identity is fixed** (hero from `channel/cast.js`, the voice, the purple stage); change only on request, in `channel/`.
 4. **Checkpoints:** the voice preview, the video preview + scorecard, the final file (then the promote proposal). The script is the user's
    own and already checked: never score it, gate it or propose rewrites. User away:
@@ -45,7 +47,7 @@ LESSONS.md) is never overwritten. References (by need only): `references/stages/
 | Phase | Steps | Read | Mechanical calls | Ends with |
 |---|---|---|---|---|
 | 1 | prepare, voice, timeline | `stages/1-voice.md` | `pipeline.py start`, `voice`, `project` | approved voice, word timings |
-| 2 | needs, match, bible, plan with tiers A/B/K | `stages/2-plan.md` | `pipeline.py match`, `plan` | shots.json + visual_beats.json, build list |
+| 2 | needs, match, asset verdicts, bible, plan with tiers A/B/K | `stages/2-plan.md` | `pipeline.py match`, `plan` | shots.json + visual_beats.json, build list |
 | 3 | kit + templates, batches, key shots, line check, audit, QC | `stages/3-shots.md` | `pipeline.py audit`, `qc` | every audited shot passes, 0 red |
 | 4 | sound, preview, final, lessons, keep, clean up | `stages/4-deliver.md` | `pipeline.py final` (background) | the 4K MP4, library, token report |
 

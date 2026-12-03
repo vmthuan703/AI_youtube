@@ -9,6 +9,10 @@ khung hình 2:1, sơ đồ giải thích hoạt hình.
 - **4 pha:** giọng → kế hoạch cảnh → dựng và kiểm → xuất bản (`references/stages/1-voice.md` … `4-deliver.md`). Ngữ cảnh quá 200k thì sang phiên mới (`token_report.py --now`).
 - **`story/plan.txt` + `tools/plan_shots.py`:** mỗi cảnh một dòng, neo vào từ trong lời; sinh `shots.json` và `visual_beats.json`. Nhãn K (hook, cao trào), A (làm tay), B (mẫu, tối đa 60%).
 - **Lô `k..`** cho cảnh K, dựng bằng Opus. **`say_check.py`:** từ giọng đọc dễ sai. **`keep_library.py`:** giữ mã của video trước khi dọn. **`token_report.py`:** đo token.
+- **Đánh giá tài nguyên (`tools/assess.py`, bước 2.2b):** mỗi bối cảnh, đạo cụ, động tác, nhân vật, trang phục, biểu cảm có kết luận dùng / làm lại / làm mới kèm lý do; video Việt tự loại đồ kiểu Mỹ. Món mới phải có ảnh đạt mới được kiểm cảnh.
+- **Sổ Việt Nam (`engine/vn_book.json` + `channel/vn_book.json`):** nhớ món đã loại, chi tiết và nguồn đã tìm, món đã dựng; video sau tự dùng lại.
+- **`T.W.quanNet2000`:** quán net Việt Nam 2002–2008 dựng bằng Blender (ngày, đêm).
+- **Khớp từ giữ dấu tiếng Việt** ("đạp" khác "đập", "mẹ" khác "me"), tuổi nhân vật ghi bằng số được.
 - Mặc định tiếng Việt, 1440p → 4K. Các mục cũ bên dưới nhắc tới mức Sâu hay `script_check.py` chỉ còn là lịch sử.
 
 ## Mới trong 3.5.0 — bối cảnh dựng bằng Blender, đồ vật Việt Nam, phòng sáng hơn

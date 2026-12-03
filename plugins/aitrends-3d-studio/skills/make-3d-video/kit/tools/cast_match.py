@@ -44,7 +44,8 @@ def roster():
 
 def match(ch, roles):
     text = norm(ch.get("name", "") + " " + ch.get("desc", ""))
-    if norm(ch.get("name", "")).strip() in HERO_WORDS:
+    raw = unicodedata.normalize("NFC", str(ch.get("name", ""))).lower().strip()
+    if raw in HERO_WORDS | {"bạn", "người kể", "nhân vật chính"}:   # accents kept: "mẹ" is not "me"
         return "have", "HERO"
     best = None
     for role, kws in roles.items():
@@ -54,7 +55,9 @@ def match(ch, roles):
     if best:
         return "have", best[0]
     sex = (ch.get("sex") or "").lower()[:1]
-    age = (ch.get("age") or "").lower()
+    age = str(ch.get("age") or "").lower()
+    if re.match(r"\d+", age):   # 3.6.0: a number of years
+        y = int(re.match(r"\d+", age).group()); age = "kid" if y < 13 else "teen" if y < 18 else "adult" if y < 60 else "old"
     if not sex:
         sex = "f" if re.search(r" (girl|woman|lady|she|her|mom|mother|queen|co|ba|chi) ", text) else "m"
     if age not in ("kid", "teen", "adult", "old"):

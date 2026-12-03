@@ -16,7 +16,9 @@ shots. Work inside the studio folder the brief names; `P` is `projects/<slug>`.
   read only the matching lines. Never read engine source or example folders whole. Several greps/reads in ONE turn.
 
 ## Build, in this order
-1. Project sets the set match marked `project` (`scenes/sets/<place>.js`, builders that return anchors) and new roles in
+1. Everything `story/assets.md` marks 🆕 or 🔧, following its `details` in `story/assets.json` (Vietnamese, of that period; no brands); after
+   opening each still: `python tools/assess.py --project P --done "<name>=<still>" --by <id>`. A still that misses the details is rebuilt.
+   That is: project sets the set match marked `project` (`scenes/sets/<place>.js`, builders that return anchors) and new roles in
    `scenes/roles_new.js` (`--roles` sheet once).
 2. `scenes/_places.js`: one `makeTemplates({...})` config: every place of the video with `y`/`yAt`, `focus`, stand `spots`,
    interiors with `est` camera points, `cast` ids, `props`, project `fx`, `glow`/`bed` hooks when the story needs them, `hero`.

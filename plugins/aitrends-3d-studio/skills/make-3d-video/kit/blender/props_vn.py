@@ -327,5 +327,59 @@ def nha_ong(w=4., tang=3, c='wall_ochre', d=3.):
         with at(-w * .38, .6, 0, y + .07): chau_nho()
 
 
-PROPS = [ban_hoc, ban_giao_vien, ghe_go, tu_go, ke_sach, cua_go, cua_cuon, giuong, tu_dau_giuong, ban_lam_viec, ban_tra, sa_lon_go, sofa, ke_tivi, tivi_crt, tu_lanh, bep, ban_an,
+# ---- quán net 2000s (3.6.0)
+def KEM(): return col('#d9cfae')
+def man_hinh_crt():
+    # thùng to phía sau; mặt kính là panel 'screen' của engine (tâm cao .228, z .225)
+    cyl(.13, .1, .03, KEM(), 0, .015, .02); cyl(.05, .05, .06, KEM(), 0, .05, .02)
+    box(.43, .36, .1, KEM(), 0, .22, .165, bev=.025, solid=True); box(.36, .29, .02, col('#2b2a2c'), 0, .228, .208, bev=.004, solid=False)
+    box(.36, .3, .2, KEM(), 0, .22, .03, bev=.04, solid=False); box(.24, .2, .14, KEM(), 0, .21, -.12, bev=.04, solid=False)
+    for k in range(5): box(.2, .006, .1, col('#8f866c'), 0, .372, -.02 + k * .022, bev=0, solid=False)
+    box(.02, .012, .01, col('#5fd06a'), .17, .062, .217, bev=0, solid=False)
+
+
+def ban_phim():
+    box(.44, .022, .16, KEM(), 0, .011, 0, bev=.006, solid=False)
+    for r in range(4): box(.4, .012, .026, col('#f0ead6'), 0, .026, -.055 + r * .034, bev=.003, solid=False)
+    for k in range(13): box(.004, .014, .13, col('#b8ae90'), -.18 + k * .03, .027, -.004, bev=0, solid=False)
+
+
+def chuot(): box(.18, .006, .2, col('#2f6fb3'), 0, .003, 0, bev=0, solid=False); ball(.045, KEM(), 0, .012, 0, .55); rod((0, .015, -.04), (-.05, .015, -.24), .005, col('#8f866c'), 5)
+def thung_may():
+    box(.19, .42, .44, KEM(), 0, .22, 0, bev=.015, solid=True)
+    for k in range(2): box(.15, .04, .01, col('#b8ae90'), 0, .36 - k * .06, .222, bev=0, solid=False)
+    cyl(.015, .015, .02, col('#5fd06a'), 0, .18, .225, 10, rx=PI / 2)
+
+
+def tai_nghe(): ring(.075, .01, col('#26262c'), 0, .08, 0); ball(.035, col('#33333a'), -.075, .05, 0); ball(.035, col('#33333a'), .075, .05, 0)
+def mi_tom(): cyl(.05, .08, .07, col('#e2604a'), 0, .035, 0); cyl(.072, .072, .006, col('#f2c86a'), 0, .071, 0); rod((-.05, .075, .02), (.09, .11, -.03), .004, W(), 5); rod((-.05, .075, .035), (.09, .11, -.012), .004, W(), 5)
+def ly_nuoc(): cyl(.028, .036, .12, col('#c98a4a'), 0, .06, 0); rod((0, .06, 0), (.03, .17, 0), .005, col('#e2604a'), 5)
+def ghe_nhua_tua(c='#c8413a'):
+    box(.42, .035, .42, col(c), 0, .435, 0, bev=.015, solid=True); box(.42, .4, .03, col(c), 0, .68, -.2, bev=.014, rx=-.1, solid=False)
+    for s in (-1, 1):
+        for q in (-1, 1): rod((s * .18, .43, q * .18), (s * .21, 0, q * .21), .022, col(c), 8)
+        box(.03, .03, .34, col(c), s * .21, .62, -.02, bev=.01, solid=False); rod((s * .21, .62, .13), (s * .2, .43, .17), .016, col(c), 6)
+
+
+def quat_treo():
+    box(.12, .18, .06, WH(), 0, 0, .03, solid=False); rod((0, 0, .05), (0, .06, .2), .02, WH()); ring(.2, .008, col('#9aa4ac'), 0, .06, .27); ring(.13, .005, col('#9aa4ac'), 0, .06, .28); cyl(.05, .05, .06, WH(), 0, .06, .26, rx=PI / 2)
+    for k in range(3):
+        a = k * 2.094; box(.15, .07, .008, col('#7fb0d8'), math.cos(a) * .1, .06 + math.sin(a) * .1, .26, bev=0, solid=False)
+    for k in range(12): a = k * .5236; rod((0, .06, .29), (math.cos(a) * .2, .06 + math.sin(a) * .2, .27), .003, col('#9aa4ac'), 4)
+
+
+def thung_mi(): box(.42, .26, .32, col('#e0a33c'), 0, .13, 0, bev=.005, solid=True); box(.43, .07, .33, col('#c8413a'), 0, .14, 0, bev=0, solid=False); box(.42, .24, .32, col('#e0a33c'), .03, .38, 0, .1, bev=.005, solid=False)
+def quay_chu_quan():
+    box(1.5, .05, .62, W(), 0, .76, 0, solid=True); box(1.46, .74, .04, D(), 0, .38, .28, solid=True)
+    for s in (-1, 1): box(.04, .74, .56, D(), s * .72, .37, 0, solid=True)
+    with at(-.4, 0, PI, .785): man_hinh_crt()
+    with at(-.4, -.2, PI, .785): ban_phim()
+    with at(.2, -.05, 0, .79): vo(c='#2b3f86')
+    box(.07, .003, .1, WH(), .42, .79, .05, .3, bev=0, solid=False); box(.07, .003, .1, WH(), .5, .79, -.03, -.2, bev=0, solid=False)
+    cyl(.045, .05, .1, col('#5f8fc0'), .6, .835, -.12)
+    for k in range(3): rod((.6, .84, -.12), (.6 + (k - 1) * .03, .97, -.12), .005, col(['#2b3f86', '#c8413a', '#26262c'][k]), 5)
+    with at(.45, .12, .3, .787): mi_tom()
+
+
+PROPS = [ban_hoc, ban_giao_vien, ghe_go, tu_go, ke_sach, cua_go, cua_cuon, giuong, tu_dau_giuong, ban_lam_viec, ban_tra, sa_lon_go, sofa, ke_tivi, tivi_crt, man_hinh_crt, ban_phim, thung_may, ghe_nhua_tua, quat_treo, thung_mi, quay_chu_quan, mi_tom, tu_lanh, bep, ban_an,
          quat_cay, phich_nuoc, mac_ao, tham, rem, ghe_nhua, ban_nhua, xe_day, xe_dap, xe_may, cot_dien, den_duong, thung_rac, chau_cay, chau_nho, lo_hoa, cay, choi, xo, thau, den_ngu, noi_com, bep_ga, am_chen, mam_com, nha_ong]

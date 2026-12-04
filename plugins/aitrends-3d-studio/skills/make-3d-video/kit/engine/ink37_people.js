@@ -253,9 +253,9 @@ const VN = {
 };
 // what stays from the role's own outfit: body, name, voice
 const bareOf = (o) => ({ age: o.age, kid: o.kid, scale: o.scale, girth: o.girth, belly: o.belly, speaker: o.speaker });
-// specOf(outfit): null when the pen cannot draw this figure (creatures, ghosts, ink-bodied figures keep their 3D look)
+// specOf(outfit): what the pen draws
 export function specOf(o = {}) {
-  if (o.kit || o.skin === 'ink' || o.ink === false) return null;
+  if (o.skin) { const { skin, ...r } = o; return { ...specOf(r), skin: skin === 'ink' ? '#4a4468' : hexOk(skin, null) }; }   // creatures and shadow figures: the same pen, their own skin
   if (typeof o.ink === 'string' && VN[o.ink]) { const w = typeof VN[o.ink] === 'function' ? VN[o.ink](o) : VN[o.ink]; return w ? specOf({ ...bareOf(o), ...w, ink: w.ink || {} }) : specOf({ ...o, ink: {} }); }
   const own = typeof o.ink === 'string' ? DESIGNS[o.ink] : o.hair === 'anime' && o.ink == null ? MINH : null, over = o.ink && typeof o.ink === 'object' ? o.ink : {};
   if (own) return own;

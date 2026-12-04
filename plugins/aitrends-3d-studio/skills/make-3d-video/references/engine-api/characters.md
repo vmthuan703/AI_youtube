@@ -1,11 +1,13 @@
 # Characters — `T.character(outfit, {pose, expr, seed})` (engine/rig3d.js)
 
+**4.0.0: people are drawn by the pen (`../ink-people.md`, read it first).** The outfit keys below that the pen does not use (modelled hair shapes, outline, pop, strings, 3D hats) have no effect.
+
 Part of the engine reference (`../engine-api.md`). Grep it for the call you need instead of reading it all.
 
 Outfit (put them in `scenes/cast.js`, one per recurring character, never change them mid-video). The channel hero lives in `/channel/cast.js`; add the script's name for them:
 ```js
 import { HERO as CHANNEL_HERO } from '/channel/cast.js';
-export const HERO = { ...CHANNEL_HERO, speaker: 'JAY' };                                   // the V3 hero (black anime hair, lime headband/sleeves/bag, white shirt, red tie); 'speaker' = name in the script
+export const HERO = { ...CHANNEL_HERO, speaker: 'JAY' };                                   // the hero (school uniform); 'speaker' = name in the script
 export const NOAH = { ...RIVAL, speaker: 'NOAH' };                                         // import { HERO as CHANNEL_HERO, RIVAL, NURSE } from '/channel/cast.js'
 export const PATEL = { ...NURSE, speaker: 'NURSE PATEL' };                                 // a role from the roster: the costume already says the job
 export const MAYA = { top: 'hoodie', color: '#8d4a6b', hair: 'fringe', hairColor: '#34262c', scarf: '#9c7a3a', lashes: true };   // a new character: own hair, one detail, a deep muted colour
@@ -15,7 +17,7 @@ export const BOSS = { top: 'suit', color: '#22222a', tie: '#5e2230', face: 'sung
 dress | labcoat | vest | puffer | none · `color`, `color2` (trim, quilting seams), `shirt`, `tie`, `strings` · `pop` 0–1 self-lit cloth, keeps a loud outfit loud in dim sets (puffer default 0.35) · `speaker` name in the script (bubbles) · `legs` pants colour | 'shorts:#hex' |
 null (bare stick legs) · `shoes` colour | null (round feet), `shoeSole` · `gloves` colour (default: ball hands in skin) ·
 `head` cap | capBack | beanie | hood | headband | tophat | crown, `headColor` · `hair` anime (tall crown, the hero's) | animeLow (same look, lower) | short | messy | spiky | curls | quiff | sidePart | slick | bob | fringe | long | sidePony |
-ponytail | pigtails | bun (soft hairlines, `engine/hair3d.js`), `hairColor`, `hairShade` (anime only: the shadow between locks), `bow` (colour) · `skirt` (colour, any top) · one-detail accents, each a colour: `sleeves`, `stripe`, `scarf`, `collar`, `bag` · `blush`
+ponytail | pigtails | bun, `hairColor`, `hairShade` (anime only: the shadow between locks), `bow` (colour) · `skirt` (colour, any top) · one-detail accents, each a colour: `sleeves`, `stripe`, `scarf`, `collar`, `bag` · `blush`
 (true | colour) · `lashes: true` · `face` glasses | sunglasses · `kid: true` (74% size) · `scale` · `outline` (colour | false) · `pose` (the resting pose when none is given).
 
 **Role roster** (`/channel/cast.js`, all in muted colours next to the hero): friends and family `BESTIE` (the hero's best friend, a girl), `BRO` (1.0: girl friend, long black hair, pink dress, slightly self-lit), `RIVAL`, `CLASSMATE`,
@@ -26,7 +28,7 @@ More teens: `CLASSMATE_2` (navy, bob, scarf), `CLASSMATE_3` (olive, bun, glasses
 **Every character, named or not, is a roster role**: `{ ...ROLE, speaker }`, changing a colour or the hair only when two of them share a scene and look alike.
 Never write an outfit from scratch; `python tools/cast_check.py --project P` fails on one.
 
-**Role details** (engine/costume3d.js; colours unless noted): `top` scrubs (V-neck, matching pants) | aodai (long tunic, mandarin collar, over `legs`) ·
+**Role details** (colours unless noted; the role's own ink design wins): `top` scrubs (V-neck, matching pants) | aodai (long tunic, mandarin collar, over `legs`) ·
 `labcoat` is muted off-white `#d2d3da` (set `color` to change) · `head` nurseCap | policeCap | chefHat | hardhat | fireHelmet (all hats, caps included, cast no shadow on the face) ·
 `hair` balding (a grey ring in `hairColor`) | lowBun · `mustache`, `beard`, `brows` (3D brows that stay on: older faces) · `lanyard` + `card`, `whistle`, `stethoscope: true`,
 `badge` (gold shield), `nameTag`, `patch` ('SECURITY', 'EMS': text on the chest), `epaulettes`, `belt` + `radio: true`, `bands` (two reflective torso bands), `hiVis` (vest),
@@ -114,7 +116,7 @@ Then `node render.mjs --project projects/<slug> --roles` (one still per new role
 - head: `hair` anime | animeLow | spiky | messy | short | curls | quiff | sidePart | slick | bob | fringe | long | sidePony | ponytail |
   pigtails | bun | lowBun | balding · `hairColor`, `hairShade`, `head` cap | capBack | beanie | headband | hood | tophat | crown | nurseCap |
   policeCap | chefHat | hardhat | fireHelmet · `headColor`, `face` glasses | sunglasses, `goggles`, `mustache`, `beard`, `brows`, `lashes`, `blush`, `eyes`, `skin`
-- role details (engine/costume3d.js): `apron`, `badge`, `bands`, `belt` + `radio`, `buttons`, `buttonRows`, `buttonsTop`, `capBadge`, `capCross`,
+- role details: `apron`, `badge`, `bands`, `belt` + `radio`, `buttons`, `buttonRows`, `buttonsTop`, `capBadge`, `capCross`,
   `lanyard` + `card`, `epaulettes`, `hiVis` + `hiVisBand`, `nameTag`, `patch` (chest text) + `patchBg` / `patchColor`, `stethoscope`, `whistle`
 - in the hand: `prop` book | cane | clipboard | medbag | mic | torch · `propColor`, `propHand`; `pose` (a default pose), `pop` (a little self-lit)
 Something no key gives (a space helmet, a cape): build it as a mesh in the shot and attach it to `ch.parts.head` / `ch.parts.chest`, and

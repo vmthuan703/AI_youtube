@@ -1,20 +1,19 @@
-// engine/ink37.js — 3.7.0 flat inked people (config "people": "ink"). Every role keeps its 3D rig as a hidden puppet: poses, seats, walking,
+// engine/ink37.js — 3.7.0 flat inked people. Every role keeps its 3D rig as a hidden puppet: poses, seats, walking,
 // props in the hand, shadows and the motion QC work as before. What the viewer sees is drawn with a pen each frame: one card per body part
 // (back hair, legs, torso, head, two arms), each standing at its own depth in the 3D room, so tables and doors cover it correctly.
-// Nothing to call: T.character and T.stage do it. outfit.ink picks a hand-made design (ink37_people.js); outfit.ink = false keeps a 3D figure.
+// Nothing to call: T.character and T.stage do it. outfit.ink picks a hand-made design (ink37_people.js);
 // Size: people are 1.12x so shoulders and seats fit real furniture (a big head eats the height); props keep their real size.
 import * as THREE from 'three';
 import { E } from './core.js';
 import { specOf } from './ink37_people.js';
 import { ageSpec } from './age3d.js';
 export const INK_SCALE = 1.12;
-export const on = () => E.cfg?.people === 'ink';
 // rig3d asks before it builds a person: size (adults differ less than in the 3D look) and shorter arms
 export function fit(outfit, opts = {}) {
-  const sp = on() && !opts.ghost ? specOf(outfit) : null; if (!sp) return outfit; const ab = outfit.age != null ? ageSpec(outfit.age).body : null, arm = ab ? [ab.upperArm * 0.8, ab.foreArm * 0.8] : outfit.kid ? null : sp.arm;
-  return { ...outfit, scale: (outfit.scale ? 1 + (outfit.scale - 1) * 0.7 : 1) * INK_SCALE, inkOn: true, ...(arm ? { body: { upperArm: arm[0], foreArm: arm[1], ...(outfit.body || {}) } } : {}) };
+  const sp = specOf(outfit), ab = outfit.age != null ? ageSpec(outfit.age).body : null, arm = ab ? [ab.upperArm * 0.8, ab.foreArm * 0.8] : outfit.kid ? null : sp.arm;
+  return { ...outfit, scale: (outfit.scale ? 1 + (outfit.scale - 1) * 0.7 : 1) * INK_SCALE, ...(arm ? { body: { upperArm: arm[0], foreArm: arm[1], ...(outfit.body || {}) } } : {}) };
 }
-const INK = '#070b3e', FACE = '#1c0b38', SKIN = '#f6eee0', SKIN2 = '#ddd2cc';
+const INK = '#070b3e', FACE = '#1c0b38', SKIN0 = '#f6eee0', SKIN20 = '#ddd2cc';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), D = Math.PI / 180, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k;
 const mixc = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
 const dark = (c) => { const h = {}; const k = new THREE.Color(c); k.getHSL(h); return '#' + new THREE.Color().setHSL(h.h, Math.min(1, h.s * 1.12 + 0.03), h.l * 0.72).getHexString(); };
@@ -32,7 +31,7 @@ Object.assign(EXPR, { joy: { e: 'happy', b: [0.07, 0.05], m: 'grin', blush: 1 },
   awe: { e: 'dot', b: [0.09, 0.07], m: 'o', blush: 1 }, evil: { e: 'half', b: [-0.07, 0.06], m: 'grin' }, dead: { e: 'squeeze', b: [0, 0], m: 'flat' }, deadpan: { e: 'half', b: [-0.01, -0.01], m: 'flat' }, unimpressed: { e: 'half', b: [-0.03, 0.02], m: 'frown' } });
 
 function inkify(st, ch, spec) {
-  const k0 = spec, layers = {}, R0 = (ch.parts.skull?.geometry?.parameters?.radius ?? 0.27) * (ch.parts.skull?.scale?.x ?? 1);
+  const k0 = spec, SKIN = k0.skin || SKIN0, SKIN2 = k0.skin ? dark(k0.skin) : SKIN20, layers = {}, R0 = (ch.parts.skull?.geometry?.parameters?.radius ?? 0.27) * (ch.parts.skull?.scale?.x ?? 1);
   const F = { expr: 'neutral', talk: 0, t: 0, look: [0, 0], blink: 0 };
   // keys: expr / look may be a list [[t, value], …]; blink, hair sway and the little head pop on a new face come from t alone (any frame can be drawn first)
   ch.ink = (o) => { Object.assign(F, o); const t = F.t, sd = spec.seed || (ch.id % 11) + 1; const K = (a) => { let i = 0; while (i + 1 < a.length && t >= a[i + 1][0]) i++; return i; };
@@ -50,7 +49,8 @@ function inkify(st, ch, spec) {
     const cam = st.camera; cam.updateMatrixWorld(); ch.updateMatrixWorld(true);
     const VM = cam.matrixWorldInverse, H = E.H * E.PX, W = E.W * E.PX, f = (H / 2) / Math.tan(cam.fov * D / 2), cx = W / 2, cy = H / 2;
     const P3 = (w) => { const v = w.clone().applyMatrix4(VM); const z = Math.max(0.05, -v.z); return { x: cx + f * v.x / z, y: cy - f * v.y / z, z, s: f / z }; };
-    const J = ch.joints(), k = J.k, pe = P3(J.pelvis), root = P3(ch.getWorldPosition(V())); const px = pe.s * k;   // pixels per metre at the body
+    const J = ch.joints(), k = J.k, pe = P3(J.pelvis), root = P3(ch.getWorldPosition(V())); const eyes = !ch.parts.head.visible, px = eyes ? Math.max(1, (P3(J.L.wr).s + P3(J.R.wr).s) / 2) * k * 0.8 : pe.s * k;   // eyes: T.pov, seen through this person: only the two arms are drawn
+      // pixels per metre at the body
     const iw = Math.max(1.6 * H / 1080, 0.0118 * px), thin = iw * 0.62;
     const head = ch.parts.head, hm = head.matrixWorld.clone().premultiply(VM), hq = new THREE.Quaternion(), hp = V(), hs = V(); hm.decompose(hp, hq, hs); const hc = P3(J.head), headUp = V(0, 1, 0).applyQuaternion(hq);
     const R = R0 * hs.y * hc.s, HC = { x: hc.x + headUp.x * 0 , y: hc.y };
@@ -114,7 +114,7 @@ function inkify(st, ch, spec) {
       g.save(); g.beginPath(); g.arc(x, y, r - iw / 2, 0, 7); g.clip(); g.beginPath(); g.arc(x - r * 0.2, y - r * 0.16, r * 0.98, 0, 7); g.rect(x + 2 * r, y - 2 * r, -4 * r, 4 * r); g.globalAlpha = 0.75; g.fillStyle = SKIN2; g.fill('evenodd'); g.restore();
       const ta = 1 - Math.max(w.fan, w.two); if (ta > 0.05) { g.globalAlpha = ta; const ux = Math.cos(a0), uy = Math.sin(a0); for (const q of [-0.28, 0.28]) { const a = { x: x + ux * r * 0.93 - uy * r * q, y: y + uy * r * 0.93 + ux * r * q }; line(g, [a, { x: a.x - ux * r * 0.42, y: a.y - uy * r * 0.42 }], thin, INK); } g.globalAlpha = 1; } };
     order.forEach((j, i) => { const n = i ? 'armB' : 'armA', behind = (j.wr.z + j.el.z) / 2 > pe.z + 0.16 * k || (Math.abs(cR.z) > 0.55 && j.sh.z > n3.z + 0.05); armZ[n] = behind ? 'behind' : 'front';
-      const inx = { x: lerp(j.sh.x, n3.x, 0.1), y: j.sh.y + 0.03 * px }, mid = { x: (n3.x + pe.x) / 2, y: (n3.y + pe.y) / 2 }; let el = { x: j.el.x, y: j.el.y };
+      const inx = { x: lerp(j.sh.x, n3.x, 0.1), y: j.sh.y + 0.03 * px }, mid = { x: (n3.x + pe.x) / 2, y: (n3.y + pe.y) / 2 }; let el = { x: j.el.x, y: j.el.y }; if (eyes) { inx.x = lerp(cx, j.wr.x, 2.1); inx.y = H * 1.25; el = { x: lerp(inx.x, j.wr.x, 0.55), y: lerp(inx.y, j.wr.y, 0.45) }; }
       { const vx = j.wr.x - inx.x, vy = j.wr.y - inx.y, vl = Math.hypot(vx, vy) || 1, nx0 = -vy / vl, ny0 = vx / vl, dd = nx0 * (el.x - mid.x) + ny0 * (el.y - mid.y), s = clamp(dd / (0.05 * px), -1, 1), bend = ((el.x - inx.x) * nx0 + (el.y - inx.y) * ny0) * Math.sign(s), add = clamp(0.032 * px - bend, 0, 0.032 * px) * clamp(vl / (0.3 * px)) * clamp((bend + 0.03 * px) / (0.02 * px)); el = { x: el.x + nx0 * s * add, y: el.y + ny0 * s * add }; }   // nobody's arm hangs like a ruler
       const dx = j.wr.x - el.x, dy = j.wr.y - el.y, dl = Math.hypot(dx, dy) || 1, ux = dx / dl, uy = dy / dl, hr = 0.063 * px * (k0.handW || 1), hand = { x: j.wr.x + ux * hr * 0.75, y: j.wr.y + uy * hr * 0.75 }, short = k0.sleeve === 'short', pts = soft([inx, el, j.wr]), ua = Math.hypot(el.x - inx.x, el.y - inx.y) / (pts[pts.length - 1].s || 1), sc = k0.sleeveC || k0.top;
       const want = -uy * ((mid.x - j.wr.x) / px + cF.x * 0.9) + ux * ((mid.y - j.wr.y) / px - cF.y * 0.9), far = clamp(dl / (0.1 * px)), [ha, hb, hk] = ch.userData.hand?.[j.s] || ['relaxed', 'relaxed', 0], lift = clamp((el.y - j.wr.y) / (0.1 * px)), wOf = (m) => { const q = HANDS[m] || {}; return { fan: (q.fan || 0) * (q.all ? 1 : lift * far), pt: (q.pt || 0) * lerp(0.4, 1, far), up: q.up || 0, two: q.two || 0 }; }, wa = wOf(ha), wb = wOf(hb), w = Object.fromEntries(Object.keys(wa).map(q => [q, lerp(wa[q], wb[q], hk)])); w.n = HANDS[hk < 0.5 ? ha : hb]?.n;
@@ -186,7 +186,7 @@ function inkify(st, ch, spec) {
     for (const n of ['armA', 'armB']) if (armZ[n] === 'front' && !handHi(n)) depth[n] = Math.max(depth[n], depth.head + 0.004); else if (armZ[n] === 'front') depth[n] = Math.min(depth[n], depth.head - 0.01);
     if (handHi('armA') === false && handHi('armB') === false) { /* the head stays on top, like a pen drawing */ depth.head = Math.min(depth.head, depth.armA - 0.004, depth.armB - 0.004); }
     const tint = st.inkTint || lightTint(st);
-    for (const n of names) { const L = layers[n]; if (!jobs[n]) { L.mesh.visible = false; continue; } let [x0, y0, x1, y1] = bb[n]; x0 = Math.floor(Math.max(x0, -8)); y0 = Math.floor(Math.max(y0, -8)); x1 = Math.ceil(Math.min(x1, W + 8)); y1 = Math.ceil(Math.min(y1, H + 8)); if (x1 - x0 < 2 || y1 - y0 < 2) { L.mesh.visible = false; continue; } L.mesh.visible = true;
+    for (const n of names) { const L = layers[n]; if (!jobs[n] || (eyes && !n.startsWith('arm'))) { L.mesh.visible = false; continue; } if (eyes) depth[n] = Math.max(0.12, order[n === 'armA' ? 0 : 1].wr.z - 0.06); let [x0, y0, x1, y1] = bb[n]; x0 = Math.floor(Math.max(x0, -8)); y0 = Math.floor(Math.max(y0, -8)); x1 = Math.ceil(Math.min(x1, W + 8)); y1 = Math.ceil(Math.min(y1, H + 8)); if (x1 - x0 < 2 || y1 - y0 < 2) { L.mesh.visible = false; continue; } L.mesh.visible = true;
       const SS = 2, cw = Math.min(4096, (x1 - x0) * SS), chh = Math.min(4096, (y1 - y0) * SS); if (L.cv.width !== cw || L.cv.height !== chh) { L.cv.width = cw; L.cv.height = chh; L.tex.dispose(); } const g = L.cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, chh); g.setTransform(cw / (x1 - x0), 0, 0, chh / (y1 - y0), -x0 * cw / (x1 - x0), -y0 * chh / (y1 - y0)); for (const fn of jobs[n]) fn(g); L.tex.needsUpdate = true;
       const d = depth[n], mx = ((x0 + x1) / 2 - cx) / f * d, my = -((y0 + y1) / 2 - cy) / f * d; L.mesh.position.set(mx, my, -d).applyMatrix4(cam.matrixWorld); L.mesh.quaternion.setFromRotationMatrix(cam.matrixWorld); L.mesh.scale.set((x1 - x0) / f * d, (y1 - y0) / f * d, 1); L.mesh.renderOrder = 10 - d * 0.1; L.mesh.material.color.copy(tint); L.mesh.material.opacity = ch.userData.inkA ?? 1; L.mesh.updateMatrixWorld(); }
   }
@@ -225,7 +225,7 @@ function glance(t, id) {
 }
 // kit3d, once per stage: every inked person found in the scene is drawn before each picture
 export function watch(st) {
-  if (!on()) return; const pens = new Map(), r0 = st.render;
+  const pens = new Map(), r0 = st.render;
   st.render = (...args) => {
     st.scene.traverse(o => { if (o.userData.inkSpec && !pens.has(o)) pens.set(o, null); });
     for (const [o, p] of pens) { let q = o; while (q.parent) q = q.parent; if (q !== st.scene) { p?.gone(); pens.delete(o); continue; } let pen = p; if (!pen) pens.set(o, pen = inkify(st, o, o.userData.inkSpec)); o.ink(o.userData.inkFace); pen.draw(); }

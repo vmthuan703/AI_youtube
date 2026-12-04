@@ -15,12 +15,12 @@ never copy a reference's devices, gags or wording.
 - **Weather is part of the story.** Every scene has a time of day and a weather the viewer can name at once: golden autumn afternoon
   with falling leaves, rainy night with reflections, snowy dusk with lit windows, foggy morning. Change it when the story turns.
 - **Light motivates feeling:** hope and beginnings in golden hour, doubt in overcast or rain, the lowest point at night in the rain, the
-  payoff in clear light or first snow. The hero's lime jacket stays the loudest colour in every look.
+  payoff in clear light or first snow. The hero stays the easiest person to find in every look.
 - **Characters keep their design.** They get better light, not new shapes: turn faces toward the sun's side, let the rim light sit on
   the hair, keep close-ups on a blurred background.
 
 ## The channel's identity (does not change between videos)
-- **Hero (V3, 2026-12-01):** a Vietnamese student — black anime hair, lime headband, white shirt with a red tie knot, lime short sleeves, lime cross-body bag, navy trousers, white sneakers with a lime stripe (`channel/cast.js`). Anime hair and lime belong to the hero only. The rest of the cast is calmer, so the eye always finds the hero. Near-white, silver or pale blond hair belongs to the hero only: give everyone else a clearly darker or warmer colour, so the hero is recognisable from the hair alone.
+- **Hero:** a Vietnamese student in the white school shirt with a red tie and navy trousers, black hair, white face, drawn in ink (`channel/cast.js`). Every other role wears its own Vietnamese clothes (`ink-people.md`).
 - **Voice:** the emotional `am_puck` narrator through Chatterbox.
 - **Picture:** a 2:1 frame with black bars (`bars: "cine"`), soft contrast, lifted shadows (`pearl`).
 - **Purple stage:** muted aubergine with a faint grid and warm gold labels, the same in every palette.
@@ -28,34 +28,19 @@ never copy a reference's devices, gags or wording.
   The script's power decides it; it recurs all video and is what people remember.
 
 ## The look in one paragraph
-> With `"people": "ink"` (3.7.0, the channel default) the people follow `ink-people.md`; this section describes the 3D figures.
-
-Toy-like 3D stick characters with **huge round heads** (pearly ivory with soft lavender shading, or
-pure black with big white eyes in the `ink` style) on a thin neck, **chunky saturated tops** (hoodies with a bunched hood and
-white drawstrings, the hero's puffer), thick sleeves ending in **ball hands**, and **bare thin stick legs with round feet**. Faces are minimal and drawn: two dot
-eyes with a tiny highlight, short brows only when angry or worried, a small mouth. They act inside **simple, solid 3D
-sets** (school hallways with lockers, bedrooms, night streets, classrooms, offices, stores) built from clean shapes and
-flat-coloured surfaces, lit like a film: a **pastel dusk or a colour world picked for this story** (`config.palette`), **warm practical lights** (lit windows,
-street lamps, screens, ceiling lamps) and a warm rim on the heads. Shadows stay lifted: mostly mid values, almost no pure black inside the picture. Low and wide camera angles, constant slow camera
-motion, shallow depth of field on close-ups, light bloom and grain. The tone is "a cartoon shot by a cinematographer":
+Flat **ink-drawn people** (white face, black hair, dark outline, Vietnamese clothes, round-tube arms, small ball hands) act inside **solid 3D sets**,
+baked in Blender where one exists, lit like a film: a **colour world picked for this story** (`config.palette`), **warm practical lights**. Shadows stay
+lifted, almost no pure black inside the picture. Low and wide camera angles, constant slow camera motion, shallow depth of field on close-ups,
+light bloom and grain. The tone is "a cartoon shot by a cinematographer":
 simple characters, real staging, real light.
 
 ## Characters
-- **Proportions** are fixed by the rig (`T.character`), in thirds like the references: head ≈ ⅓ of the height
-  (0.54 m wide on a 1.75 m figure), boxy hoodie ≈ ⅓ (shoulders to upper thigh), bare stick legs ≈ ⅓, a thin visible
-  neck, big ball hands hanging just below the hem. Kids: `kid: true`. Big/bully characters: `scale: 1.15–1.3`.
-- **Skin**: the style decides (`pearl`, `cinematic`, `soft`, `toon`, `golden`, `neon`, `noir` → pale ivory/lavender + dot eyes;
-  `cinematic` adds a thin dark outline like the "crush" video, `soft` has none like the "luck" video; `ink` → black +
-  big white eyes + lavender rim). Pale heads glow faintly so they never go muddy, even back-lit. Don't mix skins
-  inside one video unless the story needs it (a ghost, an alien, the "real you" vs a clone).
-- **Girls and variety** (as in the references): soft bob, `fringe`, long, ponytail or `sidePony` hair (`hair`, `hairColor`), a bow,
-  `lashes`, a `skirt` under a tee or hoodie, or a `dress`. Boys: `curls`, `quiff`, `sidePart`, `slick`, short hair, caps (`cap`/`capBack`), beanies.
-  Adults: `suit` + `tie`, `vest` (dealer, waiter), `labcoat`, `scale` 1.1–1.2. `blush` only on a character the story calls for, not by default.
+- **Read `ink-people.md` first.** Proportions, skin and line come from the pen: do not restyle them per video. Kids: `kid: true`. Big characters: `scale: 1.15`.
+- White skin and black hair for everybody; only creatures, ghosts and shadow figures differ.
 - **Roles read at a glance.** A nurse wears scrubs and a nurse cap, a doctor a stethoscope, a teacher a lanyard, police a cap and badge, a coach a whistle:
   take them from the roster in `channel/cast.js` (engine-api/characters.md → Role roster). Age shows in the body, not in white hair: older people get ash-grey hair `#8e8a94`
   (mid value, never near-white), balding, grey `brows`, glasses, a stoop (`hunch`) or a cane. Whites stay dimmed (`#d2d3da` lab coats, `#bdb8b0` chef jackets) and
   hats never throw a shadow band across the face. A role's detail is small; the hero is still the loudest thing in every frame.
-- **Legs:** bare stick legs and round feet by default, hero included. Add `legs` or `shoes` only when the story needs them (a suit, a uniform, sports).
 - **Identity = own hair + one outfit detail.** Each recurring character has a hair shape nobody else has and one outfit detail (`bag`, `sleeves`, `collar`, `stripe`, `scarf`, `tie`, glasses),
   identical all video. Every character starts from a role in `channel/cast.js` (extras: `CLASSMATE_2/3`, `BRO_2`, `RIVAL_2`, `STUDENTS`), never from scratch. Colours stay deep and muted: brick `#7a3a34`, navy `#2c3e6e`, plum `#8d4a6b`, teal `#2f6f6a`, forest `#3f6a58`, olive `#5f6a2e`, charcoal `#33313f`.
   Only the hero wears a loud, bright colour. Background people: `T.W.crowd` or plain characters in muted colours.
@@ -82,7 +67,7 @@ simple characters, real staging, real light.
   big night windows with a city skyline, a moon. Sets extend beyond the frame so camera moves never reveal edges.
 - **Sets look built, not blank:** walls fall off toward the floor and have baseboards and mouldings; furniture sits on soft contact
   shadows; a location says what it is through 4–8 props (`kind: 'hospital'` comes with bed rails, a heart monitor, a drip stand and a curtain).
-  The `pearl` style keeps sets 16% less saturated than the cast (`setSat`), so the hero's lime is always the loudest colour; pass
+  The `pearl` style keeps sets 16% less saturated than the cast (`setSat`), so the cast stays in front; pass
   `keepSat: true` to `T.mat` for a prop that must stay vivid (a red alarm, a brand colour).
 - **Night is dark, faces are not:** night and storm stages light faces from the camera; still put a practical lamp near the faces in
   night close-ups. The scorecard flags videos with too many frames too dark to read.
@@ -142,7 +127,7 @@ heads almost touching** for comedy. Recipes in engine-api.md.
 10. **Data card / UI** (as needed): any number the narrator says appears on screen (2D overlay, `wordTime()`).
 11. **Title card**: big glowing title over a cinematic wide, **silent: the narrator does not read it**, between about 0:30 and 1:15, after the cold open.
 12b. **Macro insert** (5–10%): under a second, an object or body part filling the frame, cut on the word.
-12c. **First person** (2–5%): through the hero's eyes (`T.pov` + `T.povArms`): his lime sleeves and ball hands holding the thing that matters (a gift,
+12c. **First person** (2–5%): through the hero's eyes (`T.pov` + `T.povArms`): their two arms and ball hands holding the thing that matters (a gift,
     a wheel, a phone, a cube), the other character reacting in front. One beat, not a sequence.
 12. **End screen**: the question, a comment bubble, a subscribe pill, the cast lined up in 3D.
 

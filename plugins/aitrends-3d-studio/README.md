@@ -1,8 +1,18 @@
 # aiTrends 3D Studio
 
 Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D hoàn chỉnh** theo phong cách "What if…":
-nhân vật người que 3D đầu tròn to, hero V3 (học sinh Việt tóc đen kiểu anime, băng đô chanh, áo sơ mi trắng nơ đỏ, tay áo và túi chanh), bối cảnh đơn giản mà điện ảnh, ánh sáng hoàng hôn phấn,
+nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
+
+## Mới trong 4.0.0 — chỉ còn nhân vật nét mực, phố Việt Nam hiện đại bằng Blender
+- **Xóa hẳn người 3D cũ**: thân que, tóc và quần áo dựng khối, kiểu Ink Stickman, `--people`. Đám đông nền cũng vẽ bằng nét mực. Dựng lại video cũ sẽ ra người mới.
+- **`duongPho` = phố hiện đại** (`phoHienDai`): nhà ống, biển hiệu, xe máy, dây điện, xe bánh mì; ba buổi ngày, chiều, đêm.
+- Góc nhìn thứ nhất (`T.pov`) vẽ hai cánh tay nét mực. `bl_kit.py` dựng nhanh hơn nhiều (bmesh).
+
+## Mới trong 3.7.0 — nhân vật nét mực, trang phục Việt Nam
+- **40 vai mặc đồ Việt Nam** (`engine/ink37_people.js`), tự nhận theo vai; thêm XE_OM, XICH_LO, GANH_HANG, NONG_DAN.
+- **Tay ống tròn, bàn tay nhỏ** đổi dáng mượt (chỉ, xoè, giơ ngón cái, hai ngón, đếm). Tư thế, đi lại, ngồi, QC dùng chung với người 3D.
+- Hướng dẫn và điểm yếu đã biết: `references/ink-people.md`.
 
 ## Mới trong 3.6.0 — bắt đầu từ kịch bản đã duyệt, 4 pha rõ ràng
 - **Bỏ phần kịch bản:** mức Sâu, `script_check.py`, `retention.py`, agent `script-gate` / `script-reviewer`, pha A1. Plugin không chấm, không sửa kịch bản.

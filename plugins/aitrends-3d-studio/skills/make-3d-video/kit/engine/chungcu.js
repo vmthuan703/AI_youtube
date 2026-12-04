@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { mat, glowMat, box, rbox, cyl, sphere, plane, group, ground, tiles, asphalt, canvasTex, lamp, contactShadow } from './kit3d.js';
 import { tubeHouse, phuongTree, cub90, ceilingFan, plasticStool, wire } from './vn90.js';
+import { phoHienDai } from './baked35.js';
 import { textPlane } from './props_vn.js';
 import { rng } from './core.js';
 
@@ -15,19 +16,8 @@ function bikeRow(st, n, x0, z, dx, yaw, seed = 3) { const r = rng(seed), out = [
 // a motorbike lying on its side
 export function xeDo(st, x, z, yaw = 0, color = '#7a2a2a', y = 0) { const b = cub90({ color }); const g = group(b); b.rotation.x = R2 * 0.92; b.position.y = 0.2; put(st, g, x, y, z, yaw); return g; }
 
-export function duongPho(st, o = {}) {
-  const r = rng(o.seed || 4), W = o.w || 60;
-  st.add(ground(W, 8, '#4a4852', asphalt('#4a4852', [14, 2]), { y: 0.002 }));
-  for (const s of [-1, 1]) { const walk = ground(W, 3, '#b8a898', tiles('#b8a898', 8, [W / 3, 1], 'rgba(0,0,0,.18)'), { y: 0.004 }); walk.position.z = s * 5.5; st.add(walk); st.add(box(W, 0.1, 0.16, mat('#d8d0c0'), 0, 0.05, s * 4.05)); }
-  for (let x = -W / 2 + 1; x < W / 2; x += 3.2) st.add(box(1.4, 0.005, 0.14, mat('#e8e4d8'), x, 0.008, 0));
-  if (o.crosswalk !== false) for (let i = 0; i < 9; i++) st.add(box(2.2, 0.006, 0.4, mat('#f0ece0'), o.crossX ?? -6, 0.009, -3.4 + i * 0.85));
-  const shops = ['TẠP HOÁ', 'PHỞ BÒ', 'TRÀ SỮA', 'SỬA XE', 'NHÀ THUỐC', 'CƠM TẤM', 'VĂN PHÒNG PHẨM', 'CẮT TÓC'];
-  for (const s of [-1, 1]) { if (s > 0 && o.front === false) continue; let x = -W / 2, i = 0; while (x < W / 2) { const w = 3.2 + r() * 1.2; const h = tubeHouse({ w, floors: 2 + ((r() * 3) | 0), shop: shops[(i + (s > 0 ? 3 : 0)) % shops.length], seed: i * 7 + s + 9 }); put(st, h, x + w / 2, 0, s * 11, s > 0 ? Math.PI : 0); x += w + 0.06; i++; } }
-  for (let x = -22; x <= 22; x += 9) { put(st, phuongTree({ s: 1.1, seed: x + 40, bloom: 0.1, leaf: '#4f7a3e' }), x + 2.5, 0, -5.8); }
-  for (let k = 0; k < 6; k++) st.add(wire({ from: [-30, 5.6 + r(), -4.6], to: [30, 5.6 + r(), -4.4 + r()], sag: 0.9 + r(), n: 24 }));
-  if (o.bikes !== false) bikeRow(st, 7, -12, -6.3, 1.1, 0, 5);
-  return { road: 0, sidewalk: 0.004, far: -5.5, near: 5.5 };
-}
+// 4.0: the street is the Blender one (modern Vietnam, 2020s); same call, same anchors
+export function duongPho(st, o = {}) { const r = phoHienDai(st, o); return { ...r, road: 0, sidewalk: 0.14, far: -7.4, near: 7.4 }; }
 
 export function sanChungCu(st, o = {}) {
   st.add(ground(70, 50, '#b0a8a0', tiles('#b0a8a0', 8, [18, 12], 'rgba(0,0,0,.2)'), { rough: 0.85 }));

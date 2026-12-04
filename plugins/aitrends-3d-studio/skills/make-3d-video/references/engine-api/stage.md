@@ -38,7 +38,7 @@ Part of the engine reference (`../engine-api.md`). Grep it for the call you need
   `T.handheld(camera, t, amount, seed)` (the player already adds `config.handheld`), `T.rackFocus(st, t, [[0, mia], [1.6, leo]], 0.45)`
   (focus moves from one subject to the next; needs `dof`).
 - **First person** (0.2.7): `T.pov(camera, ch, t, { look, ahead, drop, fov: 64, walk, bob, roll })` puts the camera at the character's eyes and hides
-  their head and hair; pose the arms forward with `T.povArms({ reach: 0.5, height: 1.12, spread: 0.36, hands, base })` so the hero's own lime sleeves and
+  their head and hair; pose the arms forward with `T.povArms({ reach: 0.5, height: 1.12, spread: 0.36, hands, base })` so the hero's own arms and
   ball hands come into frame (holding a gift, a wheel, a phone). `walk: true` adds a step bob. Hold props at about y 1.1, 0.5 m in front.
 - `T.headTag(ch, camera, { lift, ref })` → `{ x, y, s, on }`: where a tag over a head goes on screen and how big (s = 1 at `ref` 4.5 m).
 - Utils: `T.THREE`, `T.v3`, `T.worldPos(obj)`, `T.rng(seed)`, `T.key`, `T.smoothKey` (key() as one smooth curve), `T.ease` (adds

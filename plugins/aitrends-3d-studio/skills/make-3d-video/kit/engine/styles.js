@@ -24,7 +24,7 @@ export const BASE_MOODS = {
 const UI = { card: 'rgba(16,14,36,.92)', cardLine: 'rgba(170,150,255,.28)', text: '#c4b8ff', sub: '#8a80b8', accent: '#ff5a6a', gold: '#ffd23a', cream: '#fff4e2', blueprint: '#8fb8ff', bpBg: '#0b0f24', good: '#5fd39a' };
 
 // light: multipliers for the 3D stage (ambient hemisphere, key sun, fill/back light, fresnel rim, practical lamps, exposure)
-// skin: default character skin ('pale' ivory heads + dot eyes + outline, or 'ink' black stick figures + big white eyes)
+// skin / outline / paleSkin: kept for props and creatures; people are always drawn by the pen (ink37.js)
 // toon: shading ramp for every material (null = soft PBR); outline/outlineW: character outline colour and width (m)
 export const STYLES = {
   pearl: {
@@ -58,13 +58,6 @@ export const STYLES = {
     light: { ambient: 1.0, key: 0.95, fill: 1.0, rim: 1.05, practical: 0.9, exposure: 0.98 },
     grade: { contrast: 0.97, sat: 1.05, lift: [0.035, 0.015, 0.06], gamma: [1.0, 0.98, 1.04], gain: [1.02, 0.99, 1.03], vignette: 0.55, grain: 0.045, bloom: 0.7, bloomThreshold: 0.97 },
     moods: { night: { rim: '#ffd6b0', ambient: '#4a3a7a' }, dusk: { rim: '#ffd0a8' }, interiorCool: { rim: '#ffe0c0' }, interiorWarm: { rim: '#ffe0c0' } },
-  },
-  ink: {
-    name: 'Ink Stickman', desc: 'Black stick figures with big white eyes and a lavender rim light, glossy soft shading, purple night city (thumbnail look).',
-    ink: '#0b0a10', inkFar: '#2b2333', feature: '#f6f2ea', skin: 'ink', outline: false, toon: null, ui: UI,
-    light: { ambient: 1.0, key: 1.0, fill: 1.0, rim: 1.0, practical: 1.0, exposure: 1.05 },
-    grade: { contrast: 1.04, sat: 1.08, lift: [0.01, 0.0, 0.035], gamma: [1, 1, 1.02], gain: [1.02, 1.0, 1.02], vignette: 0.45, grain: 0.04, bloom: 0.65 },
-    moods: {},
   },
   toon: {
     name: 'Bright Toon', desc: 'Daylight cel-shaded cartoon: hard colour bands, punchy saturation, bright shadows, clean image. Family-friendly.',
@@ -101,7 +94,7 @@ STYLES.cine = { ...STYLES.pearl, name: 'Cine 2.0', desc: 'Film picture: real sky
   grade: { contrast: 1.0, sat: 1.0, vignette: 0.42, grain: 0.05, bloom: 0.5, bloomThreshold: 0.92 } };
 // alias so 2D-studio habits still work
 STYLES.dusk = STYLES.cinematic;
-export const STYLE_IDS = ['cine', 'pearl', 'cinematic', 'soft', 'ink', 'toon', 'golden', 'neon', 'noir'];
+export const STYLE_IDS = ['cine', 'pearl', 'cinematic', 'soft', 'toon', 'golden', 'neon', 'noir'];
 
 // A PALETTE gives one video its own colour world on top of the style (config.json "palette"). The purple explainer stage
 // stays the same in every palette: it is what the whole series has in common.

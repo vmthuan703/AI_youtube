@@ -9,6 +9,12 @@ costs nothing at render time. Characters are lit by the stage, matched to the ba
 3. `engine/baked35.js`: `export const <id> = (st, o) => place(st, '<id>', o);` and add the name to the export line in `world3d.js`.
 4. Catalogue entry (tag `blender`), `tools/verify_kit.py`, `node render.mjs --catalog <id>`, then QC on a shot with people in it (0 red).
 
+## Outdoor sets (4.0.0)
+- `phoHienDai` is the model: `SPEC['outdoor'] = True` keeps the engine's sky; sun along the street (across it, one side is black); `towers` fill the far end;
+  `near` + `front: false` lets a high camera look over the near row. Street textures: `tex_pho.py` (`p_*.jpg`).
+- `bl_kit.py` builds with bmesh: thousands of boxes take seconds. Never call `bpy.ops` in a loop, the cost grows with the square of the objects.
+- Hang signs below awnings and slabs, and view them from eye height before the full bake.
+
 ## Rules
 - Reuse `props_vn.py` (`--props` draws them all); add a missing Vietnamese prop there, not inside a set.
 - `SPEC['sun']` must be the direction that `lights()` bakes, or the characters' shadows disagree with the room.

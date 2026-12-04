@@ -1,0 +1,31 @@
+# Inked people (4.0.0: the only figures)
+
+Flat ink-drawn figures standing in the 3D sets. The old 3D figures (stick body, modelled hair and clothes) were removed in 4.0.0; there is no
+switch. A hidden puppet (`rig3d.js`) keeps the joints, so `T.character`, `pose`, `flow3`, `walkTo`, `T.act.*`, seats, `face` and `--qc` are called
+as before. Nothing to import. Background crowds (`T.W.crowd`, `formation`, bleachers) are drawn by the same pen.
+A project made before 4.0.0 renders with the new people if it is rendered again.
+
+## Cast
+- Every roster role carries `ink: '<ROLE>'`: its Vietnamese clothes come from `VN` in `engine/ink37_people.js`. The hero wears the school uniform.
+- Extra street people: `{ ...WORKER, ink: 'XE_OM' }`, also `'XICH_LO'`, `'GANH_HANG'` (nón lá, áo bà ba; the carrying pole is a prop to add), `'NONG_DAN'`.
+- **Changing clothes:** `{ ...MOM, color: '#4a7' }` changes nothing, the role's design wins. Use `{ ...MOM, ink: null, top: 'dobo', color: '#4a7' }`
+  (drawn from the outfit fields) or another role's design (`ink: 'TEACHER_F'`). `top`: shirt, baba, dobo, aodai, open, jacket2 and the usual ones;
+  `pat` + `patC` pattern, `sandal`, `legs: 'shorts:#hex'`, `head`: nonLa, kepi, muCoi, taiBeo, baoHiem, khanVan, bangDo.
+- `ink: null` draws the figure from its outfit fields; any other `ink` value falls back to the same. Creatures and shadow figures: `skin: 'ink'` or a hex.
+- Ghosts: `ghost: 0..1` fades the drawing.
+- Skin is white and hair black on purpose. People are 1.12x so shoulders and seats fit; don't scale them again.
+
+## Posing
+- Hands: `handL` / `handR`: `point`, `open`, `thumbsUp`, `peace`, `count1`..`count4`, `fist`, `relaxed`; they blend through `flow3`.
+- Arms are round tubes: a clear silhouette reads best (arms out to the side, not toward the lens).
+
+## Known weak points (frame around them)
+- Pointing straight at the lens is hard to read; "count 3" sticks together in a wide shot: frame closer.
+- `holdFront` with nothing in the hands looks odd: put a prop there. After `T.act.trip` the face is down: cut to a reaction or a face close-up.
+- Hugs and other body contact are not tested: look at a still first. Two people on one line of sight flatten into each other: leave space between.
+- There is no `morning` mood: an unknown name falls back to night; use `day`, `sunrise` or `golden`.
+- First person (`T.pov` + `T.povArms`) draws only the two arms, rising from the bottom of the frame. Look a little down (the default) or they are out of frame.
+
+## Street
+`T.W.duongPho(st, { state: 'day' | 'dusk' | 'night' })` is the modern Vietnamese street (`phoHienDai`, baked in Blender): road along x, crosswalk at x = -1.5.
+`front: false` drops the near row of houses for a high or far camera. It sets its own light: do not touch `st.sun` or `st.hemi`.

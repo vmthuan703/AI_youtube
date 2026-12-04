@@ -54,7 +54,7 @@ export function probe(stg, opts = {}) {
   const meshes = solids(scene), people = chars(scene);
   // camera inside something
   if (inside(cam.position.clone(), meshes)) out.issues.push({ kind: 'camera', sev: 'red', msg: 'camera inside a solid prop or wall' });
-  for (const ch of people) { const c = capsules(ch); if (segDist(cam.position, c.a, c.b) < c.r || cam.position.distanceTo(c.head) < c.hr) out.issues.push({ kind: 'camera', sev: 'red', msg: `camera inside ${ch.userData.label || 'a character'}` }); }
+  for (const ch of people) { if (!ch.parts?.head?.visible) continue; /* T.pov: the lens is in this head on purpose */ const c = capsules(ch); if (segDist(cam.position, c.a, c.b) < c.r || cam.position.distanceTo(c.head) < c.hr) out.issues.push({ kind: 'camera', sev: 'red', msg: `camera inside ${ch.userData.label || 'a character'}` }); }
   // clipping: limb points inside solids or inside another body
   for (const ch of people) {
     const J = ch.joints(), who = ch.userData.label || ch.userData.speaker || 'character';

@@ -1,0 +1,273 @@
+// engine/ink37_people.js — 3.7.0 what each flat inked person wears. specOf(outfit) reads the outfit every role already has (cast.js,
+// roles_new.js, people30), so the whole roster can be drawn with the pen. outfit.ink = 'MINH' | 'ME' picks a hand-made design,
+// outfit.ink = { ... } overrides single values. Hair = one hairline (longitude -> latitude on the head) plus a back mass, tails or a swept front.
+const zig = (knots) => (a) => { const x = ((a + 540) % 360) - 180; for (let i = 0; i < knots.length - 1; i++) { const [a0, l0] = knots[i], [a1, l1] = knots[i + 1]; if (x >= a0 && x <= a1) return l0 + (l1 - l0) * (x - a0) / ((a1 - a0) || 1); } return -50; };
+const smooth = (knots) => { const z = zig(knots); return (a) => (z(a - 4) + z(a) * 2 + z(a + 4)) / 4; };
+const MINH = {
+  arm: [0.235, 0.215], top: '#f4f3ee', sleeveC: '#f4f3ee', legs: '#39456b', shoe: '#f2f0ea', sole: '#b4402e', hem: 0.05, browW: 1.9,
+  hair: { c: '#332e3c', d: '#211d2a', s: '#5f586e', h: '#7d758c',
+    // kiểu tóc học sinh rẽ ngôi lệch, vuốt chéo: the parting is on the character's left, the fringe sweeps down to the other temple
+    line: smooth([[-180, -58], [-130, -50], [-100, -28], [-86, -14], [-80, -12], [-73, -8], [-68, 4], [-62, 11], [-50, 14], [-34, 21], [-16, 30], [4, 40], [22, 50], [32, 57], [37, 54], [44, 42], [54, 28], [64, 15], [70, 2], [76, -8], [84, -13], [100, -28], [130, -50], [180, -58]]),
+    front: (g, { hpt, blob, iw, thin, line }) => { // the swept front: one soft volume from the parting to the other temple, its tip just past the hairline
+      const P = (a, b, r) => hpt(a, b, r), p0 = P(33, 60, 1.05), c1 = P(12, 72, 1.24), c2 = P(-42, 58, 1.22), tip = P(-70, 6, 1.1), c3 = P(-48, 24, 1.06), c4 = P(4, 44, 1.06); if (P(-8, 40, 1).n < 0.25) return;
+      g.beginPath(); g.moveTo(p0.x, p0.y); g.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, tip.x, tip.y); g.bezierCurveTo(c3.x, c3.y, c4.x, c4.y, p0.x, p0.y); blob(g, '#3b3646', iw);
+      for (const k of [0.3, 0.62]) { const m = (u, v) => ({ x: u.x + (v.x - u.x) * k, y: u.y + (v.y - u.y) * k }), a = m(c4, c1), b = m(c3, c2); g.beginPath(); g.moveTo(p0.x + (a.x - p0.x) * 0.3, p0.y + (a.y - p0.y) * 0.3); g.bezierCurveTo(a.x, a.y, b.x, b.y, tip.x + (b.x - tip.x) * 0.45, tip.y + (b.y - tip.y) * 0.45); g.strokeStyle = '#6a6378'; g.lineWidth = thin; g.stroke(); } },
+    strands: [[[33, 84], [36, 70], [33, 58]], [[20, 78], [-30, 72], [-62, 48], [-74, 22]], [[44, 64], [56, 48], [66, 28]], [[180, 50], [178, 20], [180, -14]], [[140, 40], [146, 10], [152, -16]], [[-140, 40], [-146, 10], [-152, -16]]] },
+  cloth: ({ g, px, seam, patch, thin, INK, dark }) => { // school uniform: placket, pocket with badge, belt line
+    seam(g, [[-0.04, 0.1], [-0.04, 0.4], [-0.04, 0.7], [-0.04, 1.12]]); seam(g, [[0.07, 0.1], [0.07, 0.4], [0.07, 0.7], [0.07, 1.12]], thin * 0.6, '#8a90c0');
+    patch(g, [[0.3, 0.42], [0.62, 0.42], [0.62, 0.66], [0.46, 0.71], [0.3, 0.66]], '#fbfaf6', thin); patch(g, [[0.34, 0.3], [0.58, 0.3], [0.58, 0.37], [0.34, 0.37]], '#3f6fd0', thin * 0.7);
+    for (const t of [0.5, 0.75, 1]) seam(g, [[0.015, t], [0.03, t + 0.005]], thin * 1.8, '#7a80b0'); },
+  collar: ({ g, cloth, line, blob, thin, px }) => { // red scarf of the Pioneers + shirt collar
+    const c = (u, t) => cloth(u, t); if (c(0, 0.1).n < -0.1) { const a = c(1, 0.04), b = c(-1, 0.04), m = c(2, 0.36); g.beginPath(); g.moveTo(a.x, a.y); g.quadraticCurveTo(m.x, m.y - 0.02 * px, m.x, m.y); g.quadraticCurveTo(m.x, m.y - 0.02 * px, b.x, b.y); g.closePath(); blob(g, '#e02f2a', thin * 1.2); return; }
+    const L = [[-0.75, 0.02], [-0.5, 0.2], [-0.1, 0.16], [0, 0.06]], R = L.map(([a, b]) => [-a, b]); for (const s of [L, R]) { const q = s.map(p => c(...p)); g.beginPath(); q.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.closePath(); blob(g, '#ffffff', thin * 1.2); }
+    const T = (pts, col) => { const q = pts.map(p => c(...p)); g.beginPath(); q.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.closePath(); blob(g, col, thin * 1.2); };
+    T([[-0.6, 0.02], [-0.42, 0.06], [0.02, 0.17], [-0.06, 0.27]], '#e8362f'); T([[0.6, 0.02], [0.42, 0.06], [-0.02, 0.17], [0.06, 0.27]], '#e8362f'); T([[-0.04, 0.24], [-0.26, 0.6], [-0.08, 0.64], [0.04, 0.27]], '#c9241f'); T([[0.0, 0.25], [0.1, 0.66], [0.27, 0.58], [0.07, 0.23]], '#e8362f'); T([[-0.1, 0.16], [0.1, 0.16], [0.08, 0.28], [-0.08, 0.28]], '#f04a40'); },
+};
+const ME = {
+  arm: [0.235, 0.215], sleevePat: ['flowers', '#fbe9ee'], top: '#d98aa0', sleeveC: '#d98aa0', sleeve: 'short', legs: '#2c2a3c', shoe: '#8a5a3a', sole: '#4a2c20', hem: 0.13, hemW: 1.06, lashes: true, legW: 1.06, armW: 0.95, browW: 1.15,
+  hair: { c: '#3b2a3c', d: '#291c2c', s: '#6a5268', h: '#7c647a',
+    line: smooth([[-180, -66], [-110, -52], [-84, -12], [-70, 4], [-52, 26], [-28, 44], [-6, 55], [0, 58], [6, 55], [28, 44], [52, 26], [70, 4], [84, -12], [110, -52], [180, -66]]),
+    strands: [[[-2, 88], [0, 74], [0, 58]], [[-40, 72], [-56, 52], [-74, 24]], [[40, 72], [56, 52], [74, 24]], [[-78, 60], [-88, 34], [-98, 0]], [[78, 60], [88, 34], [98, 0]], [[180, 70], [180, 30], [180, -10]], [[150, 50], [160, 10], [172, -20]], [[-150, 50], [-160, 10], [-172, -20]]], hi: [[-40, 62], [-52, 52], [-62, 40]],
+    under: (g, { hpt, blob, iw, R, line, thin }) => { const b = hpt(180, -14, 1.3); if (b.n < 0) bun(g, b, R, blob, iw, line, thin); },
+    front: (g, { hpt, blob, iw, R, line, thin }) => { const b = hpt(180, -14, 1.3); if (b.n >= 0) bun(g, b, R, blob, iw, line, thin);
+      for (const s of [-1, 1]) { const a = hpt(s * 66, 10, 1.03), m = hpt(s * 73, -14, 1.07), e = hpt(s * 66, -34, 1.1), c = hpt(s * 80, -4, 1.05); if (a.n < 0.02) continue; g.beginPath(); g.moveTo(a.x, a.y); g.quadraticCurveTo(m.x, m.y, e.x, e.y); g.quadraticCurveTo(m.x + (c.x - m.x) * 1.5, m.y, c.x, c.y); g.closePath(); blob(g, '#3b2a3c', iw * 0.75); } } },
+  cloth: ({ g, px, seam, patch, thin, cloth, INK }) => { // áo sơ mi hoa nhí: small flowers, placket, side tucks
+    for (let i = 0; i < 60; i++) { const u = ((i * 0.5698403) % 1) * 4 - 2, t = 0.14 + ((i * 0.7548777 + 0.31) % 1) * 1.05, p = cloth(u, t); if (p.n < 0.12) continue; const r = 0.011 * px; g.fillStyle = '#fbe9ee'; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(p.x + Math.cos(k * 1.571 + i) * r * 0.9 * Math.max(0.4, p.n), p.y + Math.sin(k * 1.571 + i) * r * 0.9, r * 0.75, 0, 7); g.fill(); } g.fillStyle = '#e8b23c'; g.beginPath(); g.arc(p.x, p.y, r * 0.55, 0, 7); g.fill(); }
+    seam(g, [[-0.05, 0.1], [-0.05, 0.5], [-0.05, 0.9], [-0.05, 1.22]]); for (const t of [0.34, 0.56, 0.78, 1]) seam(g, [[0.02, t], [0.035, t + 0.004]], thin * 2, '#ffffff'); },
+  collar: ({ g, cloth, blob, thin }) => { if (cloth(0, 0.1).n < -0.05) return; for (const s of [-1, 1]) { const q = [[0, 0.1], [0.1, 0.2], [0.34, 0.24], [0.6, 0.16], [0.72, 0.0]].map(([u, t]) => cloth(s * u, t)); g.beginPath(); g.moveTo(q[0].x, q[0].y); g.quadraticCurveTo(q[1].x, q[1].y, q[2].x, q[2].y); g.quadraticCurveTo(q[3].x, q[3].y, q[4].x, q[4].y); g.closePath(); blob(g, '#fff6f4', thin * 1.2); } },
+};
+function bun(g, b, R, blob, iw, line, thin) { g.beginPath(); g.ellipse(b.x, b.y, R * 0.36, R * 0.32, 0, 0, 7); blob(g, '#3b2a3c', iw); line(g, [{ x: b.x - R * 0.16, y: b.y - R * 0.12 }, { x: b.x + R * 0.04, y: b.y - R * 0.02 }, { x: b.x + R * 0.17, y: b.y + R * 0.12 }], thin, '#6a5268'); }
+
+const tone = (c, f) => { const n = parseInt(String(c).slice(1), 16), k = (v) => Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f))); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => k(v).toString(16).padStart(2, '0')).join(''); };
+const lum = (c) => { const n = parseInt(String(c).slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; };
+const hexOk = (c, d) => (/^#[0-9a-f]{6}$/i.test(c) ? c : d);
+// ------------------------------------------------------------ hair
+const curve = (g, q) => { g.beginPath(); g.moveTo(q[0].x, q[0].y); for (let i = 1; i < q.length - 1; i++) g.quadraticCurveTo(q[i].x, q[i].y, (q[i].x + q[i + 1].x) / 2, (q[i].y + q[i + 1].y) / 2); const e = q[q.length - 1]; g.lineTo(e.x, e.y); };
+const LINES = {
+  boy: smooth([[-180, -56], [-125, -48], [-98, -24], [-84, -12], [-72, 0], [-62, 20], [-44, 30], [-20, 26], [0, 31], [22, 25], [44, 30], [62, 20], [72, 0], [84, -12], [98, -24], [125, -48], [180, -56]]),
+  messy: zig([[-180, -58], [-110, -44], [-86, -14], [-72, 0], [-60, 20], [-46, 13], [-34, 32], [-16, 15], [-4, 34], [14, 17], [28, 36], [44, 16], [60, 22], [72, 0], [86, -14], [110, -44], [180, -58]]),
+  bangs: smooth([[-180, -60], [-110, -50], [-84, -30], [-72, -16], [-64, 8], [-54, 17], [-30, 22], [0, 23], [30, 22], [54, 17], [64, 8], [72, -16], [84, -30], [110, -50], [180, -60]]),
+  girl: smooth([[-180, -66], [-110, -52], [-84, -14], [-70, 4], [-52, 26], [-28, 44], [-6, 55], [0, 58], [6, 55], [28, 44], [52, 26], [70, 4], [84, -14], [110, -52], [180, -66]]),
+  balding: smooth([[-180, -54], [-110, -44], [-86, -8], [-74, 24], [-60, 70], [60, 70], [74, 24], [86, -8], [110, -44], [180, -54]]),
+};
+const strandsBack = [[[180, 60], [180, 25], [180, -14]], [[145, 48], [150, 12], [156, -18]], [[-145, 48], [-150, 12], [-156, -18]]];
+// hair falling behind, `len` head radii long: drawn behind the body, or over it when the person faces away
+const mass = (len, w, c) => (g, x, over) => {
+  const { HC, R, iw, blob, thin, line } = x, d = { x: -x.up.x, y: x.up.y }, s = x.sway, P = (u, v) => ({ x: HC.x + x.rt.x * u * R + d.x * v * R + s * R * 0.04 * Math.max(0, v), y: HC.y + x.rt.y * u * R + d.y * v * R });
+  curve(g, [P(-w, -0.1), P(-w * 1.06, len * 0.55), P(-w * 0.94, len * 0.96), P(-w * 0.5, len), P(0, len * 0.97), P(w * 0.5, len), P(w * 0.94, len * 0.96), P(w * 1.06, len * 0.55), P(w, -0.1)]); blob(g, over ? c : tone(c, -0.18), iw);
+  for (const u of [-0.5, 0, 0.5]) line(g, [P(u * w, over ? -0.2 : 0.5), P(u * w * 1.05, len * 0.86)], thin, tone(c, 0.2));
+};
+const tail = (lon, lat, len, w, c) => (g, x) => {
+  const { hpt, R, iw, blob, line, thin, sway } = x, a = hpt(lon, lat, 1.02), o = hpt(lon, lat, 1.34), ox = o.x - a.x, dn = { x: o.x + ox * 0.5 + sway * R * 0.12, y: o.y + R * len }, W = w * R;
+  g.beginPath(); g.moveTo(a.x - W * 0.5, a.y); g.bezierCurveTo(o.x - W * 1.1, o.y, o.x - W * 1.1, dn.y - R * 0.35, dn.x, dn.y); g.bezierCurveTo(o.x + W * 1.2, dn.y - R * 0.35, o.x + W * 1.2, o.y - W * 0.3, a.x + W * 0.5, a.y - W * 0.2); g.closePath(); blob(g, c, iw);
+  line(g, [{ x: o.x, y: o.y + R * 0.1 }, { x: o.x + ox * 0.2, y: o.y + R * len * 0.5 }, { x: dn.x, y: dn.y - R * 0.2 }], thin, tone(c, 0.22));
+};
+const knot = (lon, lat, r, size, c) => (g, x) => { const b = x.hpt(lon, lat, r), k = x.R * size; g.beginPath(); g.ellipse(b.x, b.y, k, k * 0.9, 0, 0, 7); x.blob(g, c, x.iw); x.line(g, [{ x: b.x - k * 0.45, y: b.y - k * 0.35 }, { x: b.x + k * 0.1, y: b.y }, { x: b.x + k * 0.45, y: b.y + k * 0.35 }], x.thin, tone(c, 0.22)); };
+// a piece at (lon, lat): behind the skull when that spot faces away, in front when it faces the lens
+const parts = (list) => ({ under: (g, x) => list.forEach(([lon, lat, f]) => { if (x.hpt(lon, lat).n < 0) f(g, x); }), front: (g, x) => list.forEach(([lon, lat, f]) => { if (x.hpt(lon, lat).n >= 0) f(g, x); }) });
+const swoop = (c, lift = 1) => (g, x) => {
+  const { hpt: P, blob, iw, thin } = x, p0 = P(33, 60, 1.05), c1 = P(12, 72, 1 + 0.24 * lift), c2 = P(-42, 58, 1 + 0.22 * lift), tip = P(-70, 6, 1.1), c3 = P(-48, 24, 1.06), c4 = P(4, 44, 1.06); if (P(-8, 40, 1).n < 0.25) return;
+  g.beginPath(); g.moveTo(p0.x, p0.y); g.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, tip.x, tip.y); g.bezierCurveTo(c3.x, c3.y, c4.x, c4.y, p0.x, p0.y); blob(g, tone(c, 0.06), iw);
+  for (const k of [0.3, 0.62]) { const m = (u, v) => ({ x: u.x + (v.x - u.x) * k, y: u.y + (v.y - u.y) * k }), a = m(c4, c1), b = m(c3, c2); g.beginPath(); g.moveTo(p0.x + (a.x - p0.x) * 0.3, p0.y + (a.y - p0.y) * 0.3); g.bezierCurveTo(a.x, a.y, b.x, b.y, tip.x + (b.x - tip.x) * 0.45, tip.y + (b.y - tip.y) * 0.45); g.strokeStyle = tone(c, 0.24); g.lineWidth = thin; g.stroke(); }
+};
+const bowAt = (g, x, lon, lat, r, c, size) => { const p = x.hpt(lon, lat, r), k = x.R * size; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(p.x, p.y); g.quadraticCurveTo(p.x + s * k * 0.7, p.y - k * 0.9, p.x + s * k * 1.15, p.y - k * 0.45); g.quadraticCurveTo(p.x + s * k * 1.2, p.y + k * 0.5, p.x, p.y); g.closePath(); x.blob(g, c, x.thin * 1.2); } g.beginPath(); g.arc(p.x, p.y, k * 0.26, 0, 7); x.blob(g, tone(c, -0.12), x.thin); };
+// a plait over the shoulder: four knots getting smaller, a ribbon, a tuft
+const braid = (lon, c, bow) => (g, x) => { const a = x.hpt(lon, -22, 1.06), s = Math.sign(a.x - x.HC.x) || 1, R = x.R; for (let i = 4; i >= 0; i--) { const k = R * (0.15 - i * 0.008); g.beginPath(); g.ellipse(a.x + s * R * 0.02 * i + x.sway * R * 0.02 * i, a.y + R * (0.06 + i * 0.17), k, R * 0.125, s * (i % 2 ? 0.45 : -0.45), 0, 7); x.blob(g, i % 2 ? tone(c, 0.06) : c, x.iw * 0.8); } const e = { x: a.x + s * R * 0.1 + x.sway * R * 0.1, y: a.y + R * 0.95 }; g.beginPath(); g.ellipse(e.x, e.y + R * 0.12, R * 0.09, R * 0.15, 0, 0, 7); x.blob(g, c, x.iw * 0.8); g.beginPath(); g.ellipse(e.x, e.y - R * 0.02, R * 0.13, R * 0.06, 0, 0, 7); x.blob(g, bow, x.thin * 1.2); };
+function hairOf(o) {
+  const kind = o.hair && o.hair !== 'none' ? o.hair : o.head ? 'short' : 'none';   // nobody is bald under a hat
+  if (kind === 'none') return { none: true, c: '#000000', d: '#000000', s: '#000000', line: () => 90 };
+  let c = hexOk(o.hairColor, '#2a2420'); { const n = parseInt(c.slice(1), 16), q = [n >> 16, (n >> 8) & 255, n & 255]; if (lum(c) < 0.42 || Math.max(...q) - Math.min(...q) > 40) c = o.lashes ? '#2b2430' : '#26242e'; }   // black hair; grey stays grey
+   const base = { c, d: tone(c, -0.35), s: tone(c, 0.22) }, top = [[[-34, 70], [-28, 56], [-22, 42]], [[18, 70], [20, 58], [22, 44]]];
+  const mk = (line, st, extra = {}) => ({ ...base, line: LINES[line], strands: [...st, ...strandsBack], ...extra });
+  switch (kind) {
+    case 'sidePart': case 'slick': case 'anime': case 'animeLow': return { ...base, line: MINH.hair.line, strands: MINH.hair.strands, front: swoop(c) };
+    case 'quiff': return { ...base, line: MINH.hair.line, strands: MINH.hair.strands, front: swoop(c, 1.5) };
+    case 'messy': case 'spiky': case 'curls': return mk('messy', top);
+    case 'balding': return mk('balding', [], { bald: true });
+    case 'fringe': return mk('bangs', top, { back: mass(1.25, 1.0, c) });
+    case 'long': return mk('bangs', top, { back: mass(2.0, 1.02, c) });
+    case 'bob': return mk('bangs', top, { back: mass(0.98, 1.08, c) });
+    case 'ponytail': return mk('girl', [], parts([[180, 28, tail(180, 28, 1.2, 0.36, c)]]));
+    case 'sidePony': return mk('girl', [], parts([[118, -2, tail(118, -2, 0.85, 0.24, c)]]));
+    case 'pigtails': return mk('bangs', top, parts([[104, -4, tail(104, -4, 0.75, 0.2, c)], [-104, -4, tail(-104, -4, 0.75, 0.2, c)]]));
+    case 'bun': return mk('girl', [], parts([[180, 52, knot(180, 52, 1.28, 0.36, c)]]));
+    case 'lowTail': return mk(o.bangs ? 'bangs' : 'girl', o.bangs ? top : [], parts([[180, -20, (g, x) => { tail(180, -20, 1.5, 0.34, c)(g, x); bowAt(g, x, 180, -22, 1.16, o.hairBow || '#f4f2ea', 0.26); }]]));
+    case 'braids': return mk(o.bangs ? 'bangs' : 'girl', o.bangs ? top : [], parts([100, -100].map(a => [a, -22, braid(a, c, o.hairBow || '#d8322e')])));
+    case 'lowBun': return mk('girl', [], parts([[180, -14, knot(180, -14, 1.3, 0.36, c)]]));
+    default: return mk('boy', top);
+  }
+}
+// ------------------------------------------------------------ hats: a dome above a latitude, a strip, a brim
+const ringPts = (x, lat, r) => { const q = []; for (let a = -180; a < 180; a += 6) q.push(x.hpt(a, lat, r)); return q; };
+const trace = (g, q) => { g.beginPath(); q.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); };
+const strip = (g, x, lo, hi, c, r = 1.1) => {
+  const v = []; for (let a = 0; a < 360; a += 5) v.push([x.hpt(a, lo, r), x.hpt(a, hi, r)]);
+  let s = v.findIndex(([p]) => p.n <= -0.02), run = []; if (s < 0) s = 0;
+  const put = () => { if (run.length > 2) { trace(g, [...run.map(q => q[0]), ...run.map(q => q[1]).reverse()]); g.closePath(); x.blob(g, c, x.iw); } run = []; };
+  for (let i = 0; i < v.length; i++) { const q = v[(s + i) % v.length]; if (q[0].n > -0.02) run.push(q); else put(); } put();
+};
+const disc = (g, x, lat, r, c) => { trace(g, ringPts(x, lat, r)); g.closePath(); x.blob(g, c, x.iw); };
+const dome = (lat) => (g, x, c) => x.cover(g, () => lat, 1.13, c, tone(c, -0.25));
+const visor = (g, x, c, lat = 22, at = 0) => { if (x.hpt(at, 0).n < -0.35) return; const q = []; for (let a = -58; a <= 58; a += 6) q.push(x.hpt(a + at, lat - 3 - 15 * Math.cos(a / 58 * 1.5708), 1.12 + 0.36 * Math.cos(a / 58 * 1.5708))); const m = x.hpt(at, lat + 6, 1.1); trace(g, q); g.quadraticCurveTo(m.x, m.y, q[0].x, q[0].y); g.closePath(); x.blob(g, c, x.iw); };
+const HATS = {
+  headband: (c) => (g, x) => strip(g, x, 26, 38, c, 1.1),
+  cap: (c) => (g, x) => { dome(24)(g, x, c); visor(g, x, tone(c, -0.2)); },
+  capBack: (c) => (g, x) => { visor(g, x, tone(c, -0.2), 22, 180); dome(24)(g, x, c); },
+  beanie: (c) => (g, x) => { dome(22)(g, x, c); strip(g, x, 18, 34, tone(c, -0.15), 1.17); },
+  policeCap: (c) => (g, x) => { dome(26)(g, x, c); strip(g, x, 24, 34, tone(c, -0.35), 1.16); visor(g, x, '#16161c', 24); const p = x.hpt(0, 46, 1.14); if (p.n > 0.1) { g.beginPath(); g.arc(p.x, p.y, x.R * 0.09, 0, 7); x.blob(g, '#e2b84a', x.thin); } },
+  hardhat: (c) => (g, x) => { disc(g, x, 22, 1.34, tone(c, -0.12)); dome(22)(g, x, c); strip(g, x, 16, 24, tone(c, -0.1), 1.2); },
+  fireHelmet: (c) => (g, x) => { disc(g, x, 20, 1.4, tone(c, -0.2)); dome(20)(g, x, c); strip(g, x, 13, 22, tone(c, -0.2), 1.24); },
+  tophat: (c) => (g, x) => { disc(g, x, 30, 1.35, c); dome(30)(g, x, c); },
+  chefHat: () => (g, x) => { const a = x.hpt(0, 90, 1.28); for (const k of [-0.5, 0.5, 0]) { g.beginPath(); g.arc(a.x + x.rt.x * k * x.R, a.y + x.rt.y * k * x.R, x.R * 0.55, 0, 7); x.blob(g, '#f6f4ee', x.iw); } dome(24)(g, x, '#f6f4ee'); },
+  nurseCap: () => (g, x) => strip(g, x, 52, 72, '#f8f6f2', 1.14),
+  crown: () => (g, x) => strip(g, x, 40, 58, '#f2c21a', 1.16),
+  kepi: (c) => (g, x) => { const P = (u, v) => ({ x: x.HC.x + (x.rt.x * u + x.up.x * v) * x.R, y: x.HC.y + (x.rt.y * u - x.up.y * v) * x.R }), q = [P(-1.02, 0.42), P(-1.2, 0.9), P(-1.05, 1.14), P(0, 1.36), P(1.05, 1.14), P(1.2, 0.9), P(1.02, 0.42)];
+    g.beginPath(); g.moveTo(q[0].x, q[0].y); g.lineTo(q[1].x, q[1].y); g.quadraticCurveTo(q[2].x, q[2].y, q[3].x, q[3].y); g.quadraticCurveTo(q[4].x, q[4].y, q[5].x, q[5].y); g.lineTo(q[6].x, q[6].y); g.closePath(); x.blob(g, c, x.iw); g.beginPath(); g.moveTo(q[1].x, q[1].y); const m = P(0, 0.84); g.quadraticCurveTo(m.x, m.y, q[5].x, q[5].y); g.strokeStyle = x.INK; g.lineWidth = x.thin; g.stroke();
+    strip(g, x, 26, 40, '#c5302a', 1.12); visor(g, x, '#8a6a48', 24); const p = x.hpt(0, 46, 1.2); if (p.n > 0.1) { g.beginPath(); g.arc(p.x, p.y, x.R * 0.13, 0, 7); x.blob(g, '#e2b84a', x.thin); g.beginPath(); g.arc(p.x, p.y, x.R * 0.065, 0, 7); g.fillStyle = '#c5302a'; g.fill(); } },
+  muCoi: (c) => (g, x) => { disc(g, x, 22, 1.42, tone(c, -0.14)); dome(24)(g, x, c); strip(g, x, 24, 32, tone(c, -0.2), 1.17); },
+  taiBeo: (c) => (g, x) => { disc(g, x, 22, 1.5, tone(c, -0.12)); dome(26)(g, x, c); strip(g, x, 26, 33, tone(c, -0.22), 1.16); },
+  baoHiem: (c) => (g, x) => { dome(20)(g, x, c); strip(g, x, 20, 27, tone(c, -0.25), 1.14); visor(g, x, '#3a3a48', 28); },
+  // khăn vấn: a velvet roll round the head
+  khanVan: (c) => (g, x) => { strip(g, x, 30, 50, c, 1.08); for (const a of [-70, -40, -10, 20, 50, 80]) { const p = x.hpt(a, 33, 1.12), q = x.hpt(a + 14, 48, 1.12); if (p.n > 0.15 && q.n > 0.1) x.line(g, [p, q], x.thin, tone(c, 0.25)); } },
+  khanLau: (c) => (g, x) => { dome(30)(g, x, c); strip(g, x, 26, 36, tone(c, -0.08), 1.14); },
+  bangDo: (c) => (g, x) => strip(g, x, 38, 48, c, 1.1),
+  // nón lá: a straw cone
+  nonLa: () => (g, x) => {
+    const q = ringPts(x, 17, 1.56), t = x.hpt(0, 90, 1.5); if (t.n > 0.75) { disc(g, x, 17, 1.56, '#ecd9a4'); return; }
+    let l = q[0], r = q[0]; const at = (p) => p.x * x.rt.x + p.y * x.rt.y; for (const p of q) { if (at(p) < at(l)) l = p; if (at(p) > at(r)) r = p; }
+    trace(g, q); g.closePath(); x.blob(g, '#c9b070', x.iw); g.beginPath(); g.moveTo(l.x, l.y); g.lineTo(t.x, t.y); g.lineTo(r.x, r.y); g.quadraticCurveTo((l.x + r.x) / 2, (l.y + r.y) / 2 + x.R * 0.12, l.x, l.y); g.closePath(); x.blob(g, '#ecd9a4', x.iw);
+    for (const k of [0.35, 0.65]) x.line(g, [{ x: l.x + (t.x - l.x) * k, y: l.y + (t.y - l.y) * k }, { x: r.x + (t.x - r.x) * k, y: r.y + (t.y - r.y) * k }], x.thin, '#b89c5c');
+  },
+};
+// ------------------------------------------------------------ clothes, drawn on the curved front of the body: u -1..1 side to side, t 0 neck .. 1 hem
+const poly = (x, pts, c, w) => { const { g, cloth, blob, thin } = x, q = pts.map(p => cloth(...p)); if (q.filter(p => p.n > 0).length < q.length * 0.6) return; trace(g, q); g.closePath(); blob(g, c, w ?? thin * 1.2); };
+const both = (x, pts, c) => { for (const s of [-1, 1]) poly(x, pts.map(([u, t]) => [u * s, t]), c); };
+const ringSeam = (x, t, w, c) => x.seam(x.g, Array.from({ length: 25 }, (_, i) => [-2 + i / 6, t]), w, c);
+const shirtCollar = (x, c) => both(x, [[0.75, 0.02], [0.5, 0.2], [0.1, 0.16], [0, 0.06]], c);
+const neckTie = (x, c) => { poly(x, [[-0.07, 0.12], [0.07, 0.12], [0.05, 0.2], [-0.05, 0.2]], tone(c, 0.1)); poly(x, [[-0.05, 0.2], [0.05, 0.2], [0.1, 0.6], [0, 0.7], [-0.1, 0.6]], c); };
+const placket = (x, n) => { x.seam(x.g, [[-0.04, 0.12], [-0.04, 0.5], [-0.04, n > 2 ? 1.12 : 0.55]]); for (let i = 0; i < n; i++) x.seam(x.g, [[0.02, 0.3 + i * 0.2], [0.035, 0.305 + i * 0.2]], x.thin * 1.9, '#8a90a8'); };
+const PAT = {
+  flowers: (x, c, n = 60, u2 = 2) => { const { g, cloth, px } = x; for (let i = 0; i < n; i++) { const u = ((i * 0.5698403) % 1) * 4 - u2, t = 0.1 + ((i * 0.7548777 + 0.31) % 1) * 1.08, p = cloth(u, t); if (p.n < 0.12) continue; flower(g, p.x, p.y, 0.0125 * px, Math.max(0.4, p.n), c, i); } },
+  dots: (x, c) => { const { g, cloth, px } = x; for (let j = 0; j < 9; j++) for (let i = 0; i < 18; i++) { const p = cloth(-2 + (i + (j % 2) / 2) * 0.22, 0.12 + j * 0.125); if (p.n < 0.1) continue; g.beginPath(); g.ellipse(p.x, p.y, 0.011 * px * Math.max(0.4, p.n), 0.011 * px, 0, 0, 7); g.fillStyle = c; g.fill(); } },
+  checks: (x, c) => { for (let t = 0.1; t < 1.2; t += 0.15) ringSeam(x, t, 0.018 * x.px, c); for (let u = -1.9; u < 2; u += 0.24) x.seam(x.g, [[u, 0.05], [u, 0.4], [u, 0.8], [u, 1.2]], 0.014 * x.px, c); },
+  lines: (x, c) => { for (let u = -1.95; u < 2; u += 0.17) x.seam(x.g, [[u, 0.05], [u, 0.4], [u, 0.8], [u, 1.2]], x.thin * 0.9, c); },
+};
+const flower = (g, X, Y, r, sq, c, i) => { g.fillStyle = c; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(X + Math.cos(k * 1.257 + i) * r * sq, Y + Math.sin(k * 1.257 + i) * r, r * 0.72, 0, 7); g.fill(); } g.fillStyle = '#e8b23c'; g.beginPath(); g.arc(X, Y, r * 0.5, 0, 7); g.fill(); };
+function clothOf(o, top) {
+  const c = hexOk(o.color, '#6a7088'), sh = hexOk(o.shirt, '#e8e4dc'), uniform = top === 'tshirt' && o.tie && o.collar && lum(c) > 0.7;
+  const cloth = (x) => {
+    const { g, seam, patch, thin, px } = x; if (hexOk(o.stripe)) for (const t of [0.42, 0.62]) ringSeam(x, t, 0.035 * px, o.stripe);
+    if (o.pat) PAT[o.pat](x, hexOk(o.patC, '#fbe9ee'));
+    if (uniform) { MINH.cloth(x); return; }
+    if (top === 'shirt') { placket(x, 4); patch(g, [[0.32, 0.36], [0.66, 0.36], [0.66, 0.58], [0.49, 0.62], [0.32, 0.58]], c, thin); if (o.pen) seam(g, [[0.56, 0.31], [0.56, 0.44]], thin * 2.4, '#2c4fb0'); }
+    if (top === 'baba' || top === 'dobo') { x.seam(g, [[0, 0.08], [0, 0.5], [0, 1], [0, 1.25]]); for (const q of [0.26, 0.46, 0.66, 0.86]) seam(g, [[0.03, q], [0.045, q + 0.004]], thin * 2, tone(c, lum(c) > 0.5 ? -0.4 : 0.5)); for (const s of [-1, 1]) { patch(g, [[0.26 * s, 0.84], [0.66 * s, 0.84], [0.66 * s, 1.04], [0.26 * s, 1.04]], tone(c, -0.05), thin); if (o.pat && top === 'dobo') { const p = x.cloth(0.46 * s, 0.94); if (p.n > 0.1) flower(g, p.x, p.y, 0.014 * px, 1, hexOk(o.patC, '#fbe9ee'), 2); } } for (const s of [-1, 1]) seam(g, [[0.98 * s, 1.0], [0.98 * s, 1.25]], thin * 1.4); }
+    if (top === 'open') { poly(x, [[-0.3, 0.02], [0.3, 0.02], [0.24, 0.5], [0.24, 1.3], [-0.24, 1.3], [-0.24, 0.5]], sh); }
+    if (o.side) for (const s of [-1, 1]) seam(g, [[s * 1.0, 0.1], [s * 1.0, 0.6], [s * 1.0, 1.2]], 0.03 * px, o.side);
+    if (o.zip) { seam(g, [[0, 0.08], [0, 0.5], [0, 1.2]], thin * 1.6, '#d8d4c8'); }
+    if (o.epaulettes) for (const s of [-1, 1]) patch(g, [[0.46 * s, 0.04], [0.84 * s, 0.06], [0.86 * s, 0.15], [0.5 * s, 0.13]], hexOk(o.epaulettes, '#b8302a'), thin);
+    if (o.yem) poly(x, [[-0.62, 0.3], [0, 0.04], [0.62, 0.3], [0.5, 0.9], [0, 1.08], [-0.5, 0.9]], o.yem);
+    if (top === 'tshirt' && (o.collar || o.buttons)) placket(x, o.buttons ? 4 : 2);
+    else if (top === 'hoodie') { patch(g, [[-0.5, 0.66], [0.5, 0.66], [0.66, 0.98], [-0.66, 0.98]], tone(c, -0.1), thin); for (const s of [-0.13, 0.13]) seam(g, [[s, 0.12], [s, 0.3], [s * 1.1, 0.46]], thin * 2.4, hexOk(o.strings, '#f2ece0')); }
+    else if (['suit', 'jacket', 'labcoat', 'vest'].includes(top)) {
+      const w = top === 'suit' ? 0.2 : 0.26; poly(x, [[-w, 0.02], [w, 0.02], [w * 0.8, 0.5], [w * 0.8, 1.3], [-w * 0.8, 1.3], [-w * 0.8, 0.5]], sh);
+      if (top === 'suit') { both(x, [[0.2, 0.02], [0.62, 0.04], [0.5, 0.3], [0.06, 0.6]], tone(c, 0.08)); for (const t of [0.74, 0.92]) seam(g, [[0.02, t], [0.035, t]], thin * 2.2, '#16161c'); }
+      else for (const s of [-1, 1]) patch(g, [[0.42 * s, 0.76], [0.78 * s, 0.74], [0.78 * s, 0.96], [0.42 * s, 0.98]], tone(top === 'labcoat' ? '#eeecea' : c, -0.06), thin);
+    } else if (top === 'scrubs') { poly(x, [[-0.24, 0.02], [0.24, 0.02], [0, 0.3]], '#f6eee0'); patch(g, [[0.28, 0.4], [0.6, 0.4], [0.6, 0.62], [0.28, 0.62]], c, thin); }
+    else if (top === 'aodai') { seam(g, [[0.04, 0.08], [0.4, 0.2], [0.86, 0.3], [1.0, 0.36]]); for (const q of [[0.4, 0.2], [0.8, 0.29]]) seam(g, [q, [q[0] + 0.03, q[1] + 0.006]], thin * 2.2); }
+    else if (top === 'dress' && !o.scarf) seam(g, [[0, 0.16], [0, 0.4], [0, 0.6]]);
+    if (o.bands) for (const t of [0.5, 0.9]) ringSeam(x, t, 0.03 * px, hexOk(o.bands, '#c8c49a'));
+    if (o.hiVis) for (const s of [-0.45, 0.45]) seam(g, [[s, 0.05], [s, 0.5], [s, 1]], 0.03 * px, '#f2e24a');
+    if (o.apron) { poly(x, [[-0.5, 0.3], [0.5, 0.3], [0.72, 0.66], [0.72, 1.25], [-0.72, 1.25], [-0.72, 0.66]], hexOk(o.apron, '#3f6a58')); seam(g, [[-0.5, 0.3], [-0.5, 0.05]]); seam(g, [[0.5, 0.3], [0.5, 0.05]]); }
+    if (o.nameTag || o.badge) patch(g, [[0.36, 0.34], [0.64, 0.34], [0.64, 0.43], [0.36, 0.43]], hexOk(o.badge || o.nameTag, '#d8d4cc'), thin);
+    if (o.belt) ringSeam(x, 0.98, 0.035 * px, hexOk(o.belt, '#1e1e26'));
+  };
+  const collar = (x) => {
+    const { g, seam, cloth: P, thin } = x, sc = hexOk(o.scarf); if (uniform) { MINH.collar(x); return; }
+    if (P(0, 0.1).n < -0.05) { if (sc) both(x, [[1.95, 0.0], [1.2, 0.02], [1.2, 0.14], [1.95, 0.14]], sc); return; }
+    if (top === 'aodai') poly(x, [[-0.5, -0.04], [0.5, -0.04], [0.5, 0.08], [0, 0.13], [-0.5, 0.08]], tone(c, 0.12));
+    else if (top === 'hoodie') both(x, [[0.95, 0.0], [0.6, 0.16], [0.02, 0.2], [0.02, 0.06]], tone(c, 0.1));
+    else if (o.collar) shirtCollar(x, hexOk(o.collar, '#f2f0ea'));
+    else if (['suit', 'jacket', 'labcoat', 'vest'].includes(top)) shirtCollar(x, tone(sh, 0.12));
+    else if (top === 'dress') both(x, [[0.6, 0.02], [0.45, 0.14], [0.1, 0.18], [0, 0.08]], tone(c, 0.25));
+    else if (top === 'tshirt') poly(x, [[-0.4, 0.0], [0.4, 0.0], [0.28, 0.1], [0, 0.14], [-0.28, 0.1]], tone(c, -0.12));
+    if ((top === 'shirt' || top === 'open') && !o.collar) shirtCollar(x, top === 'open' ? tone(c, 0.08) : tone(c, 0.3));
+    if (top === 'baba' || top === 'dobo') { if (o.collarC) both(x, [[0.62, 0.0], [0.5, 0.18], [0.14, 0.2], [0, 0.08]], o.collarC); else poly(x, [[-0.34, 0.0], [0.34, 0.0], [0.2, 0.12], [0, 0.2], [-0.2, 0.12]], '#f6eee0'); }
+    if (hexOk(o.tie)) neckTie(x, o.tie);
+    if (o.towel) { poly(x, [[0.4, 0.0], [0.72, 0.02], [0.7, 0.6], [0.42, 0.58]], o.towel); }
+    if (sc) { both(x, [[0.8, 0.0], [0.5, 0.2], [0, 0.26], [0, 0.04]], sc); poly(x, [[0.02, 0.2], [0.26, 0.22], [0.3, 0.6], [0.1, 0.62]], tone(sc, -0.1)); }
+    if (hexOk(o.bow) && top === 'dress') both(x, [[0, 0.17], [0.24, 0.1], [0.24, 0.28]], o.bow);
+    if (hexOk(o.lanyard)) { for (const s of [-1, 1]) seam(g, [[0.45 * s, 0.03], [0.2 * s, 0.3], [0, 0.52]], thin * 2, o.lanyard); poly(x, [[-0.1, 0.52], [0.1, 0.52], [0.1, 0.66], [-0.1, 0.66]], '#f4f2ec'); }
+    if (o.whistle) { for (const s of [-1, 1]) seam(g, [[0.5 * s, 0.03], [0.26 * s, 0.24], [0, 0.44]], thin * 2, o.whistle); const p = P(0, 0.48), q = 0.03 * x.px; if (p.n > 0) { g.beginPath(); g.arc(p.x, p.y, q, 0, 7); x.blob(g, '#d8d8de', thin); g.beginPath(); g.rect(p.x, p.y - q, q * 1.7, q * 0.9); x.blob(g, '#d8d8de', thin); } }
+    if (o.stethoscope) { seam(g, [[-0.45, 0.03], [-0.36, 0.36], [-0.2, 0.5]], thin * 2, '#3a3a44'); seam(g, [[0.45, 0.03], [0.36, 0.36], [0.3, 0.46]], thin * 2, '#3a3a44'); }
+  };
+  return { cloth, collar };
+}
+export const DESIGNS = { MINH, ME };
+// ------------------------------------------------------------ the roster's wardrobe in Viet Nam (cast.js: ink: '<ROLE>'), after photos taken there:
+// Hà Nội and Sài Gòn streets of the 1990s (white short sleeves tucked in, checks, nón lá, white áo dài, low tied hair), school uniforms, police and guard dress
+const WHITE = '#f1f2f0', NAVY = '#2f3d66', SLACK = '#34343f', RED = '#d8322e';
+const PUPIL = { top: 'tshirt', color: WHITE, collar: '#ffffff', tie: RED, buttons: '#9aa6ba', legs: NAVY, shoes: '#f2f0ea' }, GIRL = { ...PUPIL, lashes: true, legW: 0.98 };
+const AODAI = { top: 'aodai', lashes: true, legs: '#dfe3ea', legW: 1.32, shoes: '#e8e0d4' };
+const VN = {
+  HERO: { ink: 'MINH' }, MOM: { ink: 'ME' },
+  BESTIE: { ...GIRL, hair: 'braids', bangs: true, hairBow: RED },
+  BRO: { ...AODAI, color: '#f4f3f0', hair: 'long', head: 'bangDo', headColor: '#f08aa8', blush: true, bag: '#e88aa6' },
+  RIVAL: { top: 'open', color: '#8a4a3c', pat: 'checks', patC: '#5e2e2a', shirt: '#f0efe8', legs: '#4a5f8c', shoes: '#f0eee8', hair: 'quiff' },
+  CLASSMATE: { ...GIRL, hair: 'fringe', head: 'bangDo', headColor: '#c83a5a' },
+  CLASSMATE_2: { ...GIRL, legs: null, skirt: NAVY, hair: 'bob', sleeve: 'short' },
+  CLASSMATE_3: { ...GIRL, hair: 'lowTail', hairBow: '#5a8ad0', face: 'glasses', sleeve: 'long' },
+  BRO_2: { ...PUPIL, sandal: '#8a5a3a', hair: 'short' },
+  RIVAL_2: { top: 'jacket2', color: '#3560a8', zip: true, side: '#f2f0ea', collar: '#f2f0ea', legs: '#2c4a86', shoes: '#f2f0ea', hair: 'sidePart' },
+  STUDENT_1: { ...GIRL, hair: 'ponytail' }, STUDENT_2: { ...PUPIL, tie: null, top: 'shirt', hair: 'messy', sandal: '#3a3a48' }, STUDENT_3: { ...GIRL, hair: 'lowTail', bangs: true, hairBow: '#f2c24a' }, STUDENT_5: { ...GIRL, legs: null, skirt: NAVY, hair: 'pigtails' },
+  LITTLE_SIB: { top: 'dobo', color: '#f2c84a', pat: 'dots', patC: '#e8663c', legs: '#f2c84a', lashes: true, hair: 'pigtails', sandal: '#e85a7a', blush: true },
+  DAD: { top: 'shirt', color: '#e9ecec', tuck: true, belt: '#5a3a24', legs: SLACK, pen: true, sandal: '#5a3a24', hair: 'sidePart' },
+  GRANDPA: { top: 'baba', color: '#e6dcc6', legs: '#e6dcc6', legW: 1.15, sandal: '#4a3a30', face: 'glasses', hair: 'balding', hairColor: '#8e8a94', brows: '#8e8a94', mustache: '#9a96a0' },
+  GRANDMA: { top: 'baba', color: '#7a4f3c', legs: '#23212b', legW: 1.2, sandal: '#4a3a30', hair: 'lowBun', hairColor: '#8e8a94', brows: '#8e8a94', lashes: true, face: 'glasses', head: 'khanVan', headColor: '#3a2a48', scarf: null },
+  TEACHER_F: { ...AODAI, color: '#4f78b8', pat: 'flowers', patC: '#cfe0f4', hair: 'lowBun', face: 'glasses' },
+  TEACHER_VN: { ...AODAI, color: '#a8446a', hair: 'long' },
+  TEACHER_M: { top: 'shirt', sleeve: 'long', color: '#dfe7f0', tuck: true, belt: '#3a2a24', tie: '#7a2e34', legs: '#3a3d4c', shoes: '#2a2228', hair: 'sidePart', face: 'glasses', lanyard: null },
+  PRINCIPAL: { top: 'suit', color: '#5a5f70', shirt: '#f0efe8', tie: '#b8302a', legs: '#5a5f70', shoes: '#18181e', hair: 'balding', hairColor: '#8e8a94', face: 'glasses', belly: 1.12 },
+  COACH: { top: 'tshirt', color: '#f1f2f0', collar: '#2f5fa8', stripe: '#2f5fa8', sleeveK: 0.6, legs: '#23305c', legSide: '#f1f2f0', shoes: '#f0eee8', hair: 'short', whistle: '#d8322e' },
+  DOCTOR: { top: 'labcoat', shirt: '#a9c8e0', legs: SLACK, shoes: '#2a2228', hair: 'sidePart', face: 'glasses', skirtLen: 0.72, stethoscope: true, nameTag: '#3f6fd0' },
+  NURSE: { top: 'dobo', color: '#f3f3f1', collarC: '#f3f3f1', legs: '#f3f3f1', lashes: true, shoes: '#f2f0ea', hair: 'lowBun', head: 'nurseCap', nameTag: '#d8322e' },
+  PARAMEDIC: { top: 'shirt', color: '#eef0ee', tuck: true, belt: '#2a2a34', legs: '#2f4f86', shoes: '#1e1e24', hair: 'short', badge: '#d8322e', epaulettes: '#2f4f86' },
+  POLICE: { top: 'shirt', color: '#98a552', tuck: true, belt: '#5a3826', legs: '#8a9748', shoes: '#141418', hair: 'short', head: 'kepi', headColor: '#98a552', epaulettes: '#c5302a', badge: '#e2b84a' },
+  FIREFIGHTER: { top: 'jacket2', color: '#2c3c5e', zip: true, bands: '#f0d24a', legs: '#2c3c5e', shoes: '#18181e', head: 'fireHelmet', headColor: '#d23a2e', collar: '#22304e', hair: 'short' },
+  GUARD: { top: 'shirt', color: '#8fb4d8', tuck: true, belt: '#1e1e26', legs: '#26304c', shoes: '#141418', head: 'cap', headColor: '#26304c', hair: 'short', epaulettes: '#26304c', badge: '#e2b84a', mustache: '#2a2630' },
+  CHEF: { top: 'tshirt', color: '#f0efea', legs: '#3a3640', sandal: '#4a3a30', hair: 'short', apron: '#3b5f8c', towel: '#f4e6c8', belly: 1.1 },
+  CASHIER: { top: 'dobo', color: '#8a5aa0', pat: 'flowers', patC: '#f0d8f4', legs: '#8a5aa0', legW: 1.15, lashes: true, hair: 'lowBun', sandal: '#c86a4a', apron: null },
+  SCIENTIST: { top: 'labcoat', shirt: '#d8e0c8', legs: SLACK, shoes: '#2a2228', hair: 'messy', face: 'glasses', skirtLen: 0.72 },
+  WORKER: { top: 'shirt', sleeve: 'long', color: '#3f6296', legs: '#34527e', shoes: '#4a3626', head: 'hardhat', headColor: '#f0c23a', hiVis: '#e8863c', hair: 'short' },
+  REPORTER: { top: 'suit', color: '#c8586a', shirt: '#f4f2ec', legs: SLACK, shoes: '#2a2228', hair: 'bob', lashes: true },
+  SHADY: { top: 'jacket', color: '#2c2a34', shirt: '#b8b4ac', legs: '#2a2a34', shoes: '#141418', hair: 'slick', face: 'sunglasses' },
+  PARENT: { top: 'baba', color: '#b8688a', legs: '#23212b', legW: 1.15, sandal: '#8a5a3a', hair: 'lowBun', lashes: true },
+  TEACHER: { top: 'shirt', color: '#eceee8', tuck: true, belt: '#3a2a24', legs: '#4a4438', shoes: '#2a2228', hair: 'sidePart', hairColor: '#8e8a94', face: 'glasses', pen: true },
+  BABY_VN: { top: 'tshirt', color: '#f6f0dc', legs: null, shoes: null, hair: 'short', blush: true, yem: RED },
+  KID_VN: { ...PUPIL, sleeve: 'short', blush: true, hair: 'sidePart', sandal: '#8a5a3a' },
+  DAD_VN: (o) => (o.age < 6 ? { top: 'tshirt', color: '#f6e7a8', hair: 'short', blush: true, legs: 'shorts:#4a6a9c', sandal: '#8a5a3a' } : o.age < 18 ? { ...PUPIL, sleeve: 'short', hair: 'sidePart', face: 'glasses' } : { top: 'shirt', color: '#e4eaf0', tuck: true, belt: '#4a3020', legs: SLACK, shoes: '#2e2a2a', hair: 'sidePart', hairColor: o.age > 55 ? '#8e8a94' : '#26242e', face: 'glasses', pen: true }),
+  // extra people of a Vietnamese street: { ...WORKER, ink: 'XE_OM' }
+  XE_OM: { top: 'open', color: '#4f6a4a', shirt: '#e8e6dc', legs: '#3a3a46', sandal: '#4a3a30', hair: 'short', head: 'baoHiem', headColor: '#3f7a4a', mustache: '#2a2630' },
+  XICH_LO: { top: 'shirt', color: '#b8a888', legs: 'shorts:#4a4438', sandal: '#4a3a30', hair: 'short', head: 'muCoi', headColor: '#7a7a48' },
+  GANH_HANG: { top: 'baba', color: '#4f8a86', legs: '#23212b', legW: 1.15, sandal: '#8a5a3a', hair: 'lowTail', lashes: true, head: 'nonLa' },
+  NONG_DAN: { top: 'baba', color: '#5a4636', legs: '#23212b', sandal: '#4a3a30', hair: 'short', head: 'nonLa' },
+};
+// what stays from the role's own outfit: body, name, voice
+const bareOf = (o) => ({ age: o.age, kid: o.kid, scale: o.scale, girth: o.girth, belly: o.belly, speaker: o.speaker });
+// specOf(outfit): what the pen draws
+export function specOf(o = {}) {
+  if (o.skin) { const { skin, ...r } = o; return { ...specOf(r), skin: skin === 'ink' ? '#4a4468' : hexOk(skin, null) }; }   // creatures and shadow figures: the same pen, their own skin
+  if (typeof o.ink === 'string' && VN[o.ink]) { const w = typeof VN[o.ink] === 'function' ? VN[o.ink](o) : VN[o.ink]; return w ? specOf({ ...bareOf(o), ...w, ink: w.ink || {} }) : specOf({ ...o, ink: {} }); }
+  const own = typeof o.ink === 'string' ? DESIGNS[o.ink] : o.hair === 'anime' && o.ink == null ? MINH : null, over = o.ink && typeof o.ink === 'object' ? o.ink : {};
+  if (own) return own;
+  const top = o.top || 'tshirt', c = hexOk(o.color, '#6a7088'), body = top === 'labcoat' ? '#f0eeea' : c, legs = o.legs ?? (top === 'scrubs' ? c : o.skirt || top === 'dress' || o.age < 4 || top === 'none' ? null : '#39456b'), shorts = /^shorts:/.test(legs || ''), girl = !!o.lashes;
+  const s = { arm: [0.235, 0.215], top: body, sleeveC: hexOk(o.sleeves, body), sleeve: o.sleeve || (['tshirt', 'scrubs', 'dress', 'vest', 'shirt', 'dobo'].includes(top) ? 'short' : 'long'), armW: girl ? 0.94 : 1,
+    chest: (o.girth || 1) * (o.belly ? (o.belly + 1) / 2 : 1) * (girl ? 0.96 : 1) * (o.age < 5 ? 1.25 : 1), hem: o.tuck ? -0.09 : top === 'suit' || top === 'jacket' || top === 'baba' || top === 'dobo' ? 0.14 : 0.05, legW: o.legW, sandal: hexOk(o.sandal, null), legSide: hexOk(o.legSide, null), sleeveK: o.sleeveK, legPat: top === 'dobo' && o.pat === 'flowers' ? hexOk(o.patC, '#fbe9ee') : null, hemW: o.belly || 1,
+    legs: shorts ? hexOk(legs.slice(7), '#3a4a6a') : hexOk(legs, null), shorts, bare: !legs, shoe: o.sandal ? null : hexOk(o.shoes, o.age < 4 || top === 'none' ? null : '#f0eee8'), lashes: girl, blush: !!o.blush, brow: hexOk(o.brows, null), browW: girl ? 1.15 : 1.7, hair: hairOf(o),
+    glasses: o.face === 'glasses' || o.face === 'sunglasses' ? o.face : null, mustache: hexOk(o.mustache, null), beard: hexOk(o.beard, null), bag: hexOk(o.bag, null), ...clothOf(o, top) };
+  if (top === 'dress') s.skirt = { c, len: o.skirtLen || 1, w: 1.5 }; else if (o.skirt) s.skirt = { c: hexOk(o.skirt, '#3e3048'), len: 0.92 * (o.skirtLen || 1), w: 1.5 }; else if (top === 'labcoat') s.skirt = { c: body, len: 0.8 * (o.skirtLen || 1), w: 1.12, coat: true };
+  if (top === 'aodai') { s.panels = { c, len: 1.7 }; s.waist = 0.86; }
+  if (o.pat) s.sleevePat = [o.pat, hexOk(o.patC, '#fbe9ee')];
+  if (top === 'none') Object.assign(s, { top: '#f6eee0', sleeve: 'long', sleeveC: '#f6eee0', cloth: null, collar: null });
+  if (HATS[o.head]) s.hat = HATS[o.head](hexOk(o.headColor, { hardhat: '#e8b23c', fireHelmet: '#a83028', policeCap: '#2a3a60' }[o.head] || '#3a3a4a'));
+  return { ...s, ...over };
+}

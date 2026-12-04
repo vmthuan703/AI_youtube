@@ -66,5 +66,36 @@
    "diner": "quán ăn kiểu Mỹ"
   },
   "kind": "places"
+ },
+ "phố": {
+  "aliases": [
+   "đường phố",
+   "phố phường",
+   "con phố",
+   "vỉa hè",
+   "mặt phố",
+   "phố hiện đại"
+  ],
+  "use": "duongPho",
+  "era": "2015-nay",
+  "reject": {
+   "mainStreet": "phố chính thị trấn Mỹ",
+   "mapleStreet": "phố nhà vườn Mỹ",
+   "city": "phố đêm kiểu Mỹ"
+  },
+  "details": [
+   "nhà ống 3–5 tầng sát nhau, mỗi căn một màu, mặt tiền hẹp",
+   "tầng trệt là cửa hàng: biển chữ to, mái hiên bạt sọc, cửa cuốn",
+   "ban công có lan can sắt, chậu cây, cục nóng điều hòa, dây phơi",
+   "dây điện chằng chịt, cuộn cáp treo cột",
+   "xe máy dựng trên vỉa hè lát gạch, xe bánh mì, ghế nhựa",
+   "cây xanh trong ô đất, cờ đỏ sao vàng"
+  ],
+  "refs": [
+   "https://vtcnews.vn/nha-ong-la-gi-ar933338.html",
+   "https://vtcnews.vn/sai-gon-tren-tang-bac-thang-ar1042733.html",
+   "https://vnexpress.net/mat-tien-kep-cho-nha-pho-2934971.html"
+  ],
+  "kind": "places"
  }
 }

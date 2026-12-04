@@ -1,8 +1,8 @@
 ---
 name: make-3d-video
-description: "Use when the user wants a narrated 3D animated story video (aiTrends 3D style: toy-like 3D stick characters, the V3 hero (black anime hair, lime headband and sleeves, white shirt with a red tie), film-look sets) from a finished script, e.g. \"make a 3D video from this script\", \"tạo video 3D từ kịch bản\", \"làm video what if 3D\", or \"/make-3d-video tiếp <slug>\" to continue one. Takes a finished script; runs voiceover, shot plan, 3D shots, render, sound and the final MP4."
+description: "Use when the user wants a narrated 3D animated story video (aiTrends 3D style: flat ink-drawn Vietnamese characters in 3D sets, film-look sets) from a finished script, e.g. \"make a 3D video from this script\", \"tạo video 3D từ kịch bản\", \"làm video what if 3D\", or \"/make-3d-video tiếp <slug>\" to continue one. Takes a finished script; runs voiceover, shot plan, 3D shots, render, sound and the final MP4."
 metadata:
-  version: "3.6.0"
+  version: "4.0.0"
   author: aiTrends
 ---
 
@@ -14,7 +14,7 @@ are on, nothing else up front.** History: the plugin's `README.md`.
 
 **Folders.** `kit/` is the studio, installed as `aitrends-3d-studio/` (`references/install.md`); `channel/` (brand.json, cast.js,
 LESSONS.md) is never overwritten. References (by need only): `references/stages/*.md` (the steps), `style-bible.md`,
-`story-breakdown.md`, `set-match.md`, `engine-api.md` (+ `engine-api/*.md` for grep), `engine-3.0.md`, `templates.md`,
+`story-breakdown.md`, `set-match.md`, `engine-api.md` (+ `engine-api/*.md` for grep), `ink-people.md` (read it before casting or posing), `engine-3.0.md`, `templates.md`,
 `cheatsheet-template.md`, `sound-design.md`, `render-qc.md`, `voiceover.md`. In the studio, grep `examples/INDEX.md` for a call.
 
 ## Golden rules

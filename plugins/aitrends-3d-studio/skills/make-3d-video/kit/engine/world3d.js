@@ -170,40 +170,53 @@ export function curtain(o = {}) { const w = o.w || 2.2, h = o.h || 2.2, c = o.co
 // small bedside cabinet with a drawer and a cup
 export function bedsideCabinet(o = {}) { const c = o.color || '#c8c2b8'; const g = group(rbox(0.5, 0.75, 0.45, 0.03, mat(c, { rough: 0.7 }), 0, 0.375, 0), box(0.4, 0.015, 0.01, shade(c, -0.3), 0, 0.6, 0.23)); const cp = cup({}); cp.position.set(0.1, 0.75, 0); g.add(cp); return g; }
 
-// background people: instanced mini characters (round head, hair cap, muted top, arms, stick legs) in the style's skin.
+// background people, drawn with the same pen as the cast (4.0.0): cards that always face the lens, front or back by their yaw, instanced.
 // area [x0, x1, z0, z1]; colors = top palette (muted by default, so the cast and the hero stay in front);
 // rise/riseFrom/y0 lift rows for bleachers (y += (riseFrom - z) * rise). The crowd moves by itself once added with st.add:
-// people bob and sway out of step, and `cheer` (0..1, or a function of t) raises arms in waves. o.still: true freezes it.
+// people bob out of step, and `cheer` (0..1, or a function of t) raises arms in waves. o.still: true freezes it.
+// one sheet per look: columns front | back, rows arms down | arms up. A cell is 1.2 × 2.2 m, feet at the bottom middle.
+const penSheet = (top, hair, v) => cached('crowd_' + top + hair + v, () => { const cw = 168, ch = 308, t = canvasTex(cw * 2, ch * 2, (g) => {
+  const K = 140, INK = '#16131c', pants = ['#2b3350', '#33302f', '#4a4f5c', '#23262e'][v % 4], girl = v % 3 === 1, old = v % 7 === 6, hc = old ? '#b9b6bb' : hair; g.clearRect(0, 0, cw * 2, ch * 2); g.lineCap = g.lineJoin = 'round';
+  for (const up of [0, 1]) for (const back of [0, 1]) { g.save(); g.translate(back * cw + cw / 2, up * ch + ch - 5);
+    const line = (pts, w, c) => { for (const [ww, cc] of [[w + 0.026, INK], [w, c]]) { g.beginPath(); pts.forEach(([x, y], n) => (n ? g.lineTo : g.moveTo).call(g, x * K, -y * K)); g.lineWidth = ww * K; g.strokeStyle = cc; g.stroke(); } };
+    const shape = (f, c, w = 0.015) => { g.beginPath(); f(); g.closePath(); g.fillStyle = c; g.fill(); g.lineWidth = w * K; g.strokeStyle = INK; g.stroke(); };
+    for (const sx of [-1, 1]) { line([[sx * 0.075, 0.6], [sx * 0.085, 0.07]], 0.09, pants); line([[sx * 0.085, 0.035], [sx * 0.13, 0.03]], 0.05, '#e9e6e2'); }
+    const arm = (sx) => { const a = up ? [[sx * 0.15, 1.04], [sx * 0.3, 1.2], [sx * 0.27, 1.5]] : [[sx * 0.15, 1.04], [sx * 0.215, 0.84], [sx * 0.2, 0.62]]; line(a.map(p => p), 0.055, '#fdf6ef'); line([a[0], [lerp(a[0][0], a[1][0], 0.75), lerp(a[0][1], a[1][1], 0.75)]], 0.1, top); };
+    arm(-1); arm(1);
+    const X = (n) => n * K, Y = (n) => -n * K;
+    shape(() => { g.moveTo(X(-0.12), Y(1.12)); g.quadraticCurveTo(X(0), Y(1.17), X(0.12), Y(1.12)); g.quadraticCurveTo(X(0.19), Y(1.08), X(0.175), Y(0.95)); g.lineTo(X(0.165), Y(0.57)); g.lineTo(X(-0.165), Y(0.57)); g.lineTo(X(-0.175), Y(0.95)); g.quadraticCurveTo(X(-0.19), Y(1.08), X(-0.12), Y(1.12)); }, top);
+    const hy = 1.36, R = 0.235;
+    if (girl) shape(() => { g.moveTo(X(-R * 1.02), Y(hy)); g.quadraticCurveTo(X(-R * 1.15), Y(hy - 0.3), X(-R * 0.8), Y(hy - 0.42)); g.lineTo(X(R * 0.8), Y(hy - 0.42)); g.quadraticCurveTo(X(R * 1.15), Y(hy - 0.3), X(R * 1.02), Y(hy)); }, hc);
+    shape(() => g.ellipse(0, Y(hy), X(R), X(R * 0.97), 0, 0, 7), back ? hc : '#fdf6ef');
+    shape(() => { g.ellipse(0, Y(hy + 0.015), X(R * 1.06), X(R * 1.06), 0, Math.PI * 1.02, Math.PI * 1.98); if (!back) { g.lineTo(X(R * 0.6), Y(hy + 0.1)); g.lineTo(X(R * 0.35), Y(hy + 0.03)); g.lineTo(X(0.02), Y(hy + 0.12)); g.lineTo(X(-R * 0.4), Y(hy + 0.04)); g.lineTo(X(-R * 0.7), Y(hy + 0.1)); } else g.quadraticCurveTo(0, Y(hy - 0.3), X(-R), Y(hy)); }, hc);
+    if (girl && back) shape(() => { g.moveTo(X(-R), Y(hy + 0.06)); g.lineTo(X(-R * 0.85), Y(hy - 0.42)); g.lineTo(X(R * 0.85), Y(hy - 0.42)); g.lineTo(X(R), Y(hy + 0.06)); }, hc, 0.004);
+    if (!back) { g.fillStyle = INK; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(X(sx * 0.082), Y(hy - 0.035), X(0.02), X(0.032), 0, 0, 7); g.fill(); }
+      g.lineWidth = X(0.014); g.strokeStyle = INK; g.beginPath(); if (up) { g.fillStyle = '#8a2036'; g.ellipse(0, Y(hy - 0.125), X(0.04), X(0.035), 0, 0, 7); g.fill(); } else g.arc(0, Y(hy - 0.1), X(0.045), 0.35, Math.PI - 0.35); g.stroke(); }
+    g.restore(); } }); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return t; });
 export function crowd(o = {}) {
-  const { area = [-10, 10, -6, -2], seed = 5, s = 1, rise = 0, riseFrom = 0, y0 = 0 } = o, n = o.positions ? o.positions.length : (o.n ?? 40); const r = rng(seed); const g = group();
-  const st = S(), skinC = st.skin === 'ink' ? st.ink : (st.paleSkin || '#e8e0f2');
-  const colors = o.colors || ['#7a3a34', '#2c3e6e', '#3f6a58', '#8d4a6b', '#5f6a2e', '#2f6f6a', '#6a4a36', '#4a4a62', '#9a7a3a'];
-  const hairs = o.hairColors || ['#2a2024', '#4a3226', '#1e1a20', '#6a4a30', '#34262c', '#8a4426'];
-  const skinM = mat(skinC, { rough: 0.5, rim: 1 }), hoodM = mat('#ffffff', { rough: 0.85, rim: 0.5 }), hairM = mat('#ffffff', { rough: 0.9, rim: 0.3 });
-  const bodyG = new THREE.CapsuleGeometry(0.17, 0.3, 4, 10), headG = new THREE.SphereGeometry(0.25, 16, 12), legG = new THREE.CapsuleGeometry(0.03, 0.4, 3, 6);
-  const hairG = new THREE.SphereGeometry(0.262, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.42), armG = new THREE.CapsuleGeometry(0.045, 0.3, 3, 6); armG.translate(0, -0.17, 0);
-  const bodies = new THREE.InstancedMesh(bodyG, hoodM, n), heads = new THREE.InstancedMesh(headG, skinM, n), hairsM = new THREE.InstancedMesh(hairG, hairM, n), legs = new THREE.InstancedMesh(legG, skinM, n * 2), arms = new THREE.InstancedMesh(armG, hoodM, n * 2);
-  const P = [], col = new THREE.Color();
-  for (let i = 0; i < n; i++) { const pp = o.positions?.[i], x = pp ? pp[0] : lerp(area[0], area[1], r()), z = pp ? pp[1] : lerp(area[2], area[3], r()), k = s * (0.85 + r() * 0.25) * (o.same ? 0 : 1) + (o.same ? s : 0), yaw = (o.same ? 0 : (r() - 0.5) * (o.turn ?? 1.2)) + (o.yaw || 0);
-    P.push({ x, z, k, yaw, y: y0 + Math.max(0, riseFrom - z) * rise, ph: r() * 6.28, sp: 0.7 + r() * 0.8, fan: r(), bald: r() < 0.12 });
-    const cc = colors[(r() * colors.length) | 0]; bodies.setColorAt(i, col.set(cc)); for (const a of [0, 1]) arms.setColorAt(i * 2 + a, col.set(cc)); hairsM.setColorAt(i, col.set(hairs[(r() * hairs.length) | 0])); }
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), qa = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), e = new THREE.Euler();
-  const pose = (t) => {
-    const cheerAll = typeof o.cheer === 'function' ? o.cheer(t) : (o.cheer ?? 0.25);
-    P.forEach((c, i) => { const { x, z, k, yaw, y } = c; const bob = o.still ? 0 : Math.abs(Math.sin(t * c.sp * 2.2 + c.ph)) * 0.035 * k, sway = o.still ? 0 : Math.sin(t * c.sp + c.ph) * 0.08;
-      const up = o.still ? 0 : clamp((Math.sin(t * 1.3 + c.x * 0.35 + c.ph * 0.3) * 0.5 + 0.5) * 1.6 - (1.4 - cheerAll * 1.4) - c.fan * 0.4, 0, 1);
-      q.setFromEuler(e.set(0, yaw + sway, 0)); sc.set(k, k, k);
-      m4.compose(p.set(x, y + 0.8 * k + bob, z), q, sc); bodies.setMatrixAt(i, m4);
-      m4.compose(p.set(x, y + 1.42 * k + bob, z), q, sc); heads.setMatrixAt(i, m4);
-      m4.compose(p.set(x, y + 1.42 * k + bob, z), q, c.bald ? sc.set(0, 0, 0) : sc); hairsM.setMatrixAt(i, m4); sc.set(k, k, k);
-      for (const sx of [-1, 1]) { const cx = Math.cos(yaw), sz = Math.sin(yaw);
-        m4.compose(p.set(x + sx * 0.07 * k * cx, y + 0.26 * k, z - sx * 0.07 * k * sz), q, sc); legs.setMatrixAt(i * 2 + (sx > 0 ? 1 : 0), m4);
-        const raise = lerp(0.12, 2.75, up) * sx; qa.setFromEuler(e.set(0, 0, raise)); qa.premultiply(q);
-        m4.compose(p.set(x + sx * 0.2 * k * cx, y + 1.08 * k + bob, z - sx * 0.2 * k * sz), qa, sc); arms.setMatrixAt(i * 2 + (sx > 0 ? 1 : 0), m4); } });
-    [bodies, heads, hairsM, legs, arms].forEach(m => { m.instanceMatrix.needsUpdate = true; });
-  };
-  pose(0); [bodies, heads, hairsM, legs, arms].forEach(m => { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; g.add(m); });
-  g.tick = o.still ? null : pose; return g;
+  const { area = [-10, 10, -6, -2], seed = 5, s = 1, rise = 0, riseFrom = 0, y0 = 0 } = o, n = o.positions ? o.positions.length : (o.n ?? 40), r = rng(seed), g = group();
+  const colors = o.colors || ['#9a4a42', '#3c5488', '#4f8a72', '#b0648c', '#7a8a4a', '#3f8f8a', '#e6e1d8', '#5a5a78', '#c09a4a'];
+  const hairs = o.hairColors || ['#17141a', '#1e1a20', '#2a2024', '#17141a'];
+  const P = [], looks = Math.max(8, Math.min(14, colors.length + 4));
+  for (let i = 0; i < n; i++) { const pp = o.positions?.[i], x = pp ? pp[0] : lerp(area[0], area[1], r()), z = pp ? pp[1] : lerp(area[2], area[3], r()), k = o.same ? s : s * (0.85 + r() * 0.25), yaw = (o.same ? 0 : (r() - 0.5) * (o.turn ?? 1.2)) + (o.yaw || 0);
+    P.push({ x, z, k, yaw, y: y0 + Math.max(0, riseFrom - z) * rise, ph: r() * 6.28, sp: 0.7 + r() * 0.8, fan: r(), look: (r() * looks) | 0 }); }
+  const geo0 = new THREE.PlaneGeometry(1.2, 2.2); geo0.translate(0, 1.08, 0);
+  const sets = [];
+  for (let v = 0; v < looks; v++) { const L = P.filter(c => c.look === v); if (!L.length) continue;
+    const geo = geo0.clone(), up = new THREE.InstancedBufferAttribute(new Float32Array(L.length), 1); geo.setAttribute('aUp', up);
+    const m = new THREE.MeshBasicMaterial({ map: penSheet(colors[v % colors.length], hairs[v % hairs.length], v), alphaTest: 0.35, side: THREE.DoubleSide });
+    m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aUp;')
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvec3 cw = (modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.)).xyz; vec3 cf = (modelMatrix * vec4(instanceMatrix[2].xyz, 0.)).xyz; float cb = dot(cf, cameraPosition - cw) < 0. ? 1. : 0.; vMapUv = vec2((uv.x + cb) * 0.5, (uv.y + 1. - step(0.5, aUp)) * 0.5);')
+      .replace('#include <project_vertex>', 'vec4 mvPosition = viewMatrix * modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.); float ck = length(instanceMatrix[0].xyz) * length(modelMatrix[0].xyz); vec3 upv = (viewMatrix * vec4(0.,1.,0.,0.)).xyz; mvPosition.xyz += vec3(position.x, 0., 0.) * ck + vec3(upv.x, upv.y, upv.z * 0.4) * position.y * ck; gl_Position = projectionMatrix * mvPosition;'); };
+    const mesh = new THREE.InstancedMesh(geo, m, L.length); mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = false; mesh.userData.noDepth = true; mesh.userData.dynamic = true;
+    mesh.onBeforeRender = (rr, scene) => { let h = null; for (const c of scene.children) if (c.isHemisphereLight) { h = c; break; } if (!h) return; const lum = h.color.r * 0.3 + h.color.g * 0.59 + h.color.b * 0.11, k = clamp(0.5 + 0.45 * h.intensity * lum, 0.5, 0.96); m.color.setRGB(1, 1, 1).lerp(h.color, 0.18).multiplyScalar(k); };
+    sets.push({ L, mesh, up }); g.add(mesh); }
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), e = new THREE.Euler();
+  const pose = (t) => { const cheerAll = typeof o.cheer === 'function' ? o.cheer(t) : (o.cheer ?? 0.25);
+    for (const { L, mesh, up } of sets) { L.forEach((c, i) => { const { x, z, k, yaw, y } = c, bob = o.still ? 0 : Math.abs(Math.sin(t * c.sp * 2.2 + c.ph)) * 0.035 * k;
+      up.array[i] = o.still ? 0 : clamp((Math.sin(t * 1.3 + c.x * 0.35 + c.ph * 0.3) * 0.5 + 0.5) * 1.6 - (1.4 - cheerAll * 1.4) - c.fan * 0.4, 0, 1);
+      q.setFromEuler(e.set(0, yaw, 0)); m4.compose(p.set(x, y + bob, z), q, sc.set(k, k, k)); mesh.setMatrixAt(i, m4); }); mesh.instanceMatrix.needsUpdate = true; up.needsUpdate = true; } };
+  pose(0); g.tick = o.still ? null : pose; return g;
 }
 
 // ---------------------------------------------------------------- sets
@@ -489,7 +502,7 @@ export * from './school10.js';   // 1.0.1: American high school sets + props (li
 export * from './season10.js';
 export * from './strength12.js';   // 1.0.4: weight room, climbing gym, breakable light tower, tractor tire, barbell, stream corner, locker row
 export * from './fall11.js';   // 1.0.3: American November (thanksgivingDinner, pumpkinStreet, leafGust, pumpkin, turkey, pie...)   // 1.0.1: school weather, seasons, time of day (fallDay, snowDay, breath, windowRain, powerCut, capToss, ...)
-export { lopHoc90, quanNet2000 } from './baked35.js';   // 3.5.0: sets built in Blender, light baked in
+export { lopHoc90, quanNet2000, phoHienDai } from './baked35.js';   // 3.5.0: sets built in Blender, light baked in
 export * from './vn90.js';    // 3.3.0: Vietnam late 1990s (classroom90, schoolYard90, alley90, home90, clinic90 + bicycle90, cub90, crtTV, ceilingFan, ...)
 export * from './chungcu.js';   // 3.4.0: Vietnamese apartment block (duongPho, sanChungCu, sanhChungCu, hanhLang, banCong, quangTruong, xeDo)
 export * from './home15.js';   // 1.0.5: home sets promoted from past videos (teenBedroom, homeKitchen, livingRoom, phoneClose) + ambulance, fireTruck, ladder, skateboard, cake

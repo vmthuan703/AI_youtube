@@ -18,7 +18,7 @@ face close-up with `dof`, and an action or night-exterior shot. Pick one time ~4
 
 ## 2. Render the grid
 ```bash
-node render.mjs --project projects/<slug> --styles cine,pearl,cinematic --at <t1>,<t2>,<t3> --scale 0.5      # add the others if asked: ink,toon,golden,neon,noir
+node render.mjs --project projects/<slug> --styles cine,pearl,cinematic --at <t1>,<t2>,<t3> --scale 0.5      # add the others if asked: toon,golden,neon,noir
 node render.mjs --project projects/<slug> --style cine --palette tropic --stills <t1>,<t2>,<t3> --scale 0.5   # one palette at a time: dusk, cozy, tropic, alert, school, midnight
 ```
 Open `build/styles/style_grid.png` (one row per style), check it, send it, one line each:
@@ -28,7 +28,6 @@ Open `build/styles/style_grid.png` (one row per style), check it, send it, one l
   night, warm practicals, serif labels (the "crush" reference).
 - **soft — Soft Pastel Glow:** no outline, glossy pastel heads, dreamy purple grade with glow, rounded bold labels (the
   "luck" reference).
-- **ink — Ink Stickman:** black stick figures with big white eyes and a lavender rim light.
 - **toon — Bright Toon:** cel-shaded daylight cartoon, punchy colours, family-friendly.
 - **golden — Golden Hour:** warm orange-and-teal sunset light, nostalgic.
 - **neon — Neon Noir:** deep blacks, magenta and cyan rims, glowing signs.

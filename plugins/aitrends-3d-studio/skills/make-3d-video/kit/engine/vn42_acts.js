@@ -10,9 +10,10 @@
 //   sink(t, { t0 })                                 chìm: buông xuôi, tay dạt lên trên đầu, gối hơi co
 //   crawlOut(ch, t, { from, yaw, speed, t0, t1 })   bò lên bờ: ngực sát đất, tay vươn quờ cỏ, chân lê
 //   chaseRoi(ch, t, { from, yaw, speed })           mẹ chạy đuổi, tay phải giơ roi (cầm roi ở tay R)
+//   flee(ch, t, { from, yaw, speed, look })         chạy trốn: tay quờ, ngoái đầu nhìn lại (look = độ quay đầu)
 //   cower(t, { t0 })                                co ở góc: ôm gối, tay che đầu, run
 //   sip(t)                                          ngồi xếp bằng húp canh: hai tay nâng bát lên miệng (bát ở tay R)
-//   fanLie(t, { stop })                             nằm ngửa, quay mặt sang bên, phe phẩy quạt (tay L); stop = lúc quạt dừng (chậm dần, tay buông)
+//   fanLie(t, { stop })                             nằm ngửa, quay mặt sang bên, phe phẩy quạt (tay L; nằm ngửa yaw 0 thì tay L ở phía −x); stop = lúc quạt dừng (chậm dần, tay buông)
 //   shush(t, { t0 })                                nằm, đưa ngón trỏ lên môi (từ t0)
 //   holdFix(ch, obj, side, { pos, rot })            ch.hold + bù tỉ lệ bàn tay (đạo cụ giữ kích thước thật)
 import * as THREE from 'three';
@@ -39,11 +40,11 @@ const POSES = {
   flailB: P({ y: -0.05, spine: [-8, 0, -6], head: [22, 0, 0], armL: [110, 85, 25, 0], armR: [168, 45, 45, 0], legL: [8, 10, 26, 0], legR: [44, 10, 64, 0], handL: 'open', handR: 'open' }),
   sinkLimp: P({ spine: [6, 0, 0], head: [16, 0, 0], armL: [168, 22, 24, 0], armR: [164, 28, 30, 0], legL: [22, 8, 34, 0], legR: [12, 8, 46, 0], handL: 'open', handR: 'open' }),
   crawlOut: P({ plant: false, y: -0.72, hips: [72, 0, 0], spine: [-14, 0, 0], head: [-46, 0, 0], armL: { to: [0.26, 0.03, 0.62] }, armR: { to: [-0.24, 0.03, 0.34] }, legL: [96, 14, 118, 0], legR: [-6, 6, 14, 0], handL: 'fist', handR: 'open' }),
-  roiUp: P({ spine: [8, 0, 0], head: [-6, 0, 0], armR: [160, 40, 70, 0], armL: [30, 20, 40, 0], handR: 'fist', handL: 'open' }),
+  roiUp: P({ spine: [-4, 0, 0], head: [-6, 0, 0], armR: [168, 18, 22, 0], armL: [8, 12, 18, 0], handR: 'fist', handL: 'open' }),
   cower: P({ y: -0.5, spine: [30, 0, 0], head: [30, 0, 0], legL: [118, 4, 150, 0], legR: [118, 4, 150, 0], armL: [150, 62, 130, 0], armR: [140, 66, 135, 0], handL: 'open', handR: 'open' }),
   sipBowl: P({ y: -0.56, spine: [-4, 0, 0], head: [-16, 0, 0], legL: [86, 34, 150, 0], legR: [86, 34, 150, 0], armR: [70, -12, 128, 0], armL: [66, -26, 122, 0], handL: 'open', handR: 'open' }),
-  lieFan: P({ y: -0.5, hips: [-90, 0, 0], head: [8, 18, 0], armL: [70, 20, 80, 0], armR: [10, 30, 10, 0], legL: [0, 4, 4, 0], legR: [8, 4, 16, 0], handL: 'fist' }),
-  lieRest: P({ y: -0.5, hips: [-90, 0, 0], head: [8, 26, 0], armL: [24, 30, 50, 0], armR: [10, 30, 10, 0], legL: [0, 4, 4, 0], legR: [8, 4, 16, 0], handL: 'fist' }),
+  lieFan: P({ y: -0.5, hips: [-90, 0, 0], head: [8, 24, 0], armL: [80, 24, 95, 0], armR: [10, 30, 10, 0], legL: [0, 4, 4, 0], legR: [8, 4, 16, 0], handL: 'fist' }),
+  lieRest: P({ y: -0.5, hips: [-90, 0, 0], head: [8, 30, 0], armL: [14, 40, 40, 0], armR: [10, 30, 10, 0], legL: [0, 4, 4, 0], legR: [8, 4, 16, 0], handL: 'fist' }),
   shush: P({ y: -0.5, hips: [-90, 0, 0], head: [-4, 0, 0], armR: [58, -26, 150, 0], armL: [10, 30, 10, 0], legL: [0, 4, 4, 0], legR: [0, 4, 4, 0], handR: 'point', handL: 'relaxed' }),
 };
 Object.assign(POSES3, POSES);
@@ -62,11 +63,14 @@ export const A42 = {
     return P({ ...POSES.crawlOut, armL: { to: [0.26, 0.03 + 0.12 * b, 0.62 - 0.2 * b] }, armR: { to: [-0.24, 0.03 + 0.12 * a, 0.34 + 0.25 * a] }, legL: [96 - 50 * a, 14, 118 - 50 * a, 0], legR: [-6 + 90 * a, 6, 14 + 90 * a, 0], head: [-46 + 6 * s, 0, 0] }); },
   chaseRoi(ch, t, o = {}) { const h = home(ch), from = o.from || [h[0], h[1]], yaw = o.yaw ?? h[2], sp = o.speed ?? 2.2;
     put(ch, from, yaw, t * sp, o.y ?? h[3]); const r = walkPose3(t * PI * 2 * 1.35, { run: true }), lash = Math.sin(t * PI * 2 * 0.8);
-    return { ...r, spine: [12, r.spine?.[1] || 0, 0], armR: [150 + 18 * lash, 40, 60 + 30 * lash, 0], handR: 'fist' }; },
+    return { ...r, spine: [12, r.spine?.[1] || 0, 0], armR: [160 + 10 * lash, 22, 20 + 25 * lash, 0], handR: 'fist' }; },
+  flee(ch, t, o = {}) { const h = home(ch), from = o.from || [h[0], h[1]], yaw = o.yaw ?? h[2], sp = o.speed ?? 2.4;
+    put(ch, from, yaw, t * sp, o.y ?? h[3]); const r = walkPose3(t * PI * 2 * 1.5, { run: true });
+    return { ...r, spine: [16, r.spine?.[1] || 0, 0], head: [-6, o.look ?? 55, 0], armL: [120, 60, 40, 0], armR: [110, 70, 30, 0], handL: 'open', handR: 'open' }; },
   cower(t, o = {}) { const t0 = o.t0 ?? 0, j = 1.5 * Math.sin(t * 38) * (t > t0 ? 1 : 0); return P({ ...POSES.cower, spine: [30 + j, j, 0], head: [30, 0, j] }); },
   sip(t) { const k = (Math.sin(t * 1.4) + 1) / 2; return P({ ...POSES.sipBowl, head: [-12 - 8 * k, 0, 0], armR: [70 + 6 * k, -12, 128, 0], armL: [66 + 6 * k, -26, 122, 0] }); },
   fanLie(t, o = {}) { const stop = o.stop ?? 99, amp = t < stop ? 1 : Math.max(0, 1 - (t - stop) / 1.6), drop = clamp((t - stop - 1.2) / 1.2), sw = Math.sin(t * PI * 2 * (0.9 * amp + 0.1)) * amp;
-    return mix(P({ ...POSES.lieFan, armL: [70 + 14 * sw, 20, 80 + 20 * sw, 0] }), POSES.lieRest, drop); },
+    return mix(P({ ...POSES.lieFan, armL: [80 + 14 * sw, 24, 95 + 20 * sw, 0] }), POSES.lieRest, drop); },
   shush(t, o = {}) { const t0 = o.t0 ?? 0; return mix(POSES3.lie, POSES.shush, clamp((t - t0) / 0.9)); },
 };
 

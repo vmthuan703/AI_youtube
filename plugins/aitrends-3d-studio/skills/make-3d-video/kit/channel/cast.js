@@ -86,10 +86,9 @@ export const MOM_QUE_XO = { ink: 'MOM_QUE_XO', speaker: 'MẸ', scale: 1.06 };  
 export const DAD_QUE = { ink: 'DAD_QUE', speaker: 'BỐ', scale: 1.12 };           // áo may ô, quần đùi
 // the pond double: Tèo's clothes and face, a little colder skin, always wet, never blinks, stands too straight (pose 'stiff' in vn42)
 export const DOI_KIA = { ...TEO, speaker: 'ĐỨA KIA', skin: '#e1ebe6', wet: 0.8, noBlink: true, cold: true };
-// ma da, the three looks put to the user (only one will be kept): A = only a hand (engine/vn42_pond.js ghostHand) + the double;
-// B = a dark long-haired shape deep in the water; C = a body of mud and duckweed that has no face yet
-export const MA_DA_B = { ink: null, top: 'dress', color: '#1c2420', skirtLen: 1.7, hair: 'loose', hairColor: '#101414', skin: '#9fb4ac', faceless: true, barefoot: true, wet: 1 };
-export const MA_DA_C = { ink: null, top: 'tshirt', color: '#3e3a26', legs: '#3e3a26', skin: '#5a5236', hair: 'none', faceless: true, barefoot: true, mud: 1, weed: 1, wet: 1, age: 10 };
+// ma da (approved 05/12: look B) is NOT a cast character: it is drawn by engine/vn42_pond.js —
+//   ghostWoman(st, o) the too-tall floating woman, hair over the face, optional one-eye peek; ghostHand(st, o) the white hand.
+// Only under water, far and murky; the closest shot is hair + one eye. Looks A and C were dropped.
 
 export const ROLES = {
   BAN_LON_ROLE: ['bố làm IT', 'người lớn áo sơ mi', 'ban lon', 'dân văn phòng'],

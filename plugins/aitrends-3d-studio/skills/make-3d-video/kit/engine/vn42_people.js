@@ -1,0 +1,62 @@
+// engine/vn42_people.js — 4.2.0 (from the video "Nếu Lời Mẹ Dọa Biến Thành Sự Thật?"): what a village summer leaves on a person.
+// Outfit fields, read by specOf (ink37_people.js) for every role, roster or not:
+//   top: 'tank'            áo ba lỗ / áo may ô: bare shoulders and arms
+//   barefoot: true         chân đất, also under trousers
+//   wet: 0..1              soaked: dark wet patches, hair stuck in points, drops running off the hair, chin and hem (move with t)
+//   mud: 0..1              lấm bùn: splashes on the shins and the lower shirt
+//   marks5: 'L' | 'R'      five pale finger marks round that ankle (bare legs only)
+//   welts: n               lằn roi: n red-pink lines across the calves
+//   weed: 0..1             bèo tấm stuck on the shoulders, head and shins (pond things)
+//   noBlink: true          never blinks (shots that ask for a blink still get none)
+//   cold: true             no blush (the pond double)
+//   faceless: true         no eyes, brows or mouth (a thing that has not grown a face yet)
+const H = (i) => { const x = Math.sin(i * 127.1 + 11.3) * 43758.5453; return x - Math.floor(x); };
+const lerp = (a, b, k) => a + (b - a) * k;
+export const EXTRA_KEYS = ['cold', 'wet', 'mud', 'marks5', 'welts', 'weed', 'noBlink', 'faceless', 'barefoot'];
+
+const splat = (g, x, y, r, c, i) => { g.beginPath(); for (let k = 0; k <= 9; k++) { const a = k / 9 * Math.PI * 2, rr = r * (0.7 + 0.5 * H(i * 7 + k)); k ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.8) : g.moveTo(x + rr, y); } g.closePath(); g.fillStyle = c; g.fill(); };
+const drop = (g, x, y, s, a = 1) => { g.save(); g.globalAlpha = a; g.beginPath(); g.moveTo(x, y - s * 1.3); g.bezierCurveTo(x + s * 0.8, y + s * 0.1, x + s * 0.55, y + s, x, y + s); g.bezierCurveTo(x - s * 0.55, y + s, x - s * 0.8, y + s * 0.1, x, y - s * 1.3); g.fillStyle = '#d6eef6'; g.fill(); g.strokeStyle = '#3c7898'; g.lineWidth = Math.max(1, s * 0.22); g.stroke(); g.restore(); };
+const across = (j, q, alongLeg) => { const a = alongLeg(j, q - 0.02), b = alongLeg(j, q + 0.02), l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { p: alongLeg(j, q), nx: -(b.y - a.y) / l, ny: (b.x - a.x) / l }; };
+
+// tank top: the shirt is cut away round the arms and the neck, skin shows there
+export function tankCloth(x, skin = '#f6eee0') {
+  const { g, cloth, blob, thin } = x, poly = (pts) => { const q = pts.map(p => cloth(...p)); if (q.filter(p => p.n > 0).length < q.length * 0.5) return; g.beginPath(); q.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.closePath(); blob(g, skin, thin * 1.2); };
+  for (const s of [-1, 1]) poly([[0.52 * s, -0.08], [1.3 * s, -0.08], [1.3 * s, 0.46], [0.92 * s, 0.44], [0.7 * s, 0.3], [0.58 * s, 0.1]]);
+  poly([[-0.4, -0.08], [0.4, -0.08], [0.34, 0.08], [0.18, 0.17], [0, 0.2], [-0.18, 0.17], [-0.34, 0.08]]);
+}
+
+export function extrasOf(o) {
+  const out = {}, legs = [], body = [], head = [], arms = [];
+  if (o.top === 'tank') { out.sleeve = 'none'; out.armhole = true; }
+  if (o.barefoot) { out.shoe = null; out.sandal = null; }
+  if (o.noBlink) out.noBlink = true;
+  if (o.faceless) out.faceless = true;
+  if (o.cold) out.blush = false;   // the double: no warm cheeks
+  const mud = +o.mud || 0, wet = +o.wet || 0, weed = +o.weed || 0;
+  if (mud) {
+    legs.push(({ g, j, alongLeg, lw, side }) => { const n = Math.round(4 + mud * 7), s0 = side === 'L' ? 3 : 17; for (let i = 0; i < n; i++) { const q = 1.35 + H(s0 + i) * 0.6, { p, nx, ny } = across(j, q, alongLeg), u = (H(s0 + i + 40) - 0.5) * lw * 0.5; splat(g, p.x + nx * u, p.y + ny * u, lw * (0.1 + 0.14 * H(i + s0 + 9)) * (0.6 + mud * 0.6), 'rgba(96,72,44,.88)', i + s0); } });
+    body.push(({ g, cloth, px }) => { const n = Math.round(3 + mud * 8); for (let i = 0; i < n; i++) { const p = cloth((H(i + 70) - 0.5) * 2.4, 0.7 + H(i + 90) * 0.45); if (p.n < 0.15) continue; splat(g, p.x, p.y, 0.022 * px * (0.6 + H(i + 5)), 'rgba(96,72,44,.8)', i + 30); } });
+  }
+  if (wet) {
+    body.push(({ g, cloth, px, t }) => { g.save(); g.filter = `blur(${Math.max(1, 0.02 * px)}px)`; g.globalAlpha = 0.13 * wet; for (let i = 0; i < 4; i++) { const p = cloth((H(i + 200) - 0.5) * 1.6, 0.25 + H(i + 210) * 0.8); if (p.n < 0.1) continue; g.beginPath(); g.ellipse(p.x, p.y, 0.1 * px * (0.7 + H(i + 220) * 0.6), 0.13 * px, 0, 0, 7); g.fillStyle = '#1d3550'; g.fill(); } g.restore();
+      for (let i = 0; i < 3; i++) { const p = cloth(-0.5 + i * 0.5, 1.1), k = ((t || 0) * 0.9 + H(i + 300)) % 1; if (p.n < 0.1) continue; drop(g, p.x, p.y + k * 0.09 * px, 0.009 * px, wet * (1 - k)); } });
+    head.push((g, c) => { const { hpt, R, t } = c;
+      for (let i = 0; i < 3; i++) { const lon = [-40, 10, 55][i], b = hpt(lon, -28, 1.02), k = (((t || 0) * 1.1) + H(i + 500)) % 1; if (b.n < 0.05) continue; drop(g, b.x, b.y + k * R * 1.3, R * 0.06, wet * (1 - k * 0.8)); } });
+    out.wetK = wet;
+  }
+  if (o.marks5) legs.push(({ g, j, side, alongLeg, lw, iw }) => { if (side !== o.marks5) return; for (let i = 0; i < 5; i++) { const q = 1.7 + i * 0.045, { p, nx, ny } = across(j, q, alongLeg), w = lw * 0.36, sl = (i - 2) * 0.05 * lw; const a = { x: p.x - nx * w, y: p.y - ny * w + sl }, b = { x: p.x + nx * w * 0.8, y: p.y + ny * w * 0.8 - sl };
+    g.lineCap = 'round'; g.strokeStyle = 'rgba(120,150,150,.55)'; g.lineWidth = lw * 0.085 + iw; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.strokeStyle = '#fbfdfb'; g.lineWidth = lw * 0.085; g.stroke(); } });
+  if (o.welts) legs.push(({ g, j, alongLeg, lw, side }) => { const n = +o.welts || 2; for (let i = 0; i < n; i++) { const q = 1.25 + i * (0.4 / n) + (side === 'L' ? 0.05 : 0), { p, nx, ny } = across(j, q, alongLeg), w = lw * 0.34, sl = lw * 0.12; g.lineCap = 'round'; g.strokeStyle = '#d86a64'; g.lineWidth = lw * 0.07; g.beginPath(); g.moveTo(p.x - nx * w, p.y - ny * w - sl); g.lineTo(p.x + nx * w, p.y + ny * w + sl); g.stroke(); g.strokeStyle = 'rgba(255,210,200,.7)'; g.lineWidth = lw * 0.025; g.stroke(); } });
+  if (weed) {
+    const leaf = (g, x, y, r, i) => { g.beginPath(); g.ellipse(x, y, r, r * 0.72, H(i) * 3, 0, 7); g.fillStyle = H(i + 3) > 0.5 ? '#8cbf3e' : '#6fa232'; g.fill(); g.strokeStyle = '#2f4a1c'; g.lineWidth = Math.max(1, r * 0.25); g.stroke(); };
+    body.push(({ g, cloth, px }) => { const n = Math.round(6 + weed * 14); for (let i = 0; i < n; i++) { const p = cloth((H(i + 600) - 0.5) * 2.6, H(i + 620) * 0.6); if (p.n < 0.1) continue; leaf(g, p.x, p.y, 0.012 * px, i + 600); } });
+    head.push((g, c) => { const { hpt, R } = c; for (let i = 0; i < Math.round(4 + weed * 8); i++) { const p = hpt((H(i + 700) - 0.5) * 220, 30 + H(i + 710) * 50, 1.1); if (p.n < 0.1) continue; leaf(g, p.x, p.y, R * 0.07, i + 700); } });
+    legs.push(({ g, j, alongLeg, lw, side }) => { for (let i = 0; i < Math.round(3 + weed * 5); i++) { const s0 = side === 'L' ? 800 : 850, { p, nx, ny } = across(j, 1.3 + H(i + s0) * 0.65, alongLeg), u = (H(i + s0 + 20) - 0.5) * lw * 0.6; leaf(g, p.x + nx * u, p.y + ny * u, lw * 0.09, i + s0); } });
+  }
+  const run = (list) => (list.length ? (...a) => list.forEach(f => f(...a)) : null);
+  const L = run(legs), B = run(body), He = run(head), A = run(arms);
+  if (L) out.legDeco = L; if (B) out.bodyFx = B; if (He) out.headFx = He; if (A) out.armDeco = A;
+  return out;
+}
+// wet cloth reads darker
+export const wetTone = (c, k) => { const n = parseInt(String(c).slice(1), 16); if (Number.isNaN(n)) return c; const f = 1 - 0.18 * k; return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * f).toString(16).padStart(2, '0')).join(''); };

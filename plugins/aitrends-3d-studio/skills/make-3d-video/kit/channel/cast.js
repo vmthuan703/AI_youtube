@@ -76,11 +76,27 @@ export const SHADY = { top: 'suit', color: '#33313f', shirt: '#c8c4cc', tie: '#5
 // Script words → role. The script check and the story breakdown use this to dress a named character for their job.
 export const BAN_LON_ROLE = { ...HERO, ink: null, age: 38, top: 'shirt', color: '#dfe7f0', collar: '#c9d3e0', tie: null, buttons: '#9aa6ba', sleeves: null, bag: null, legs: '#34343f', hair: 'sidePart', head: null };   // 2.2 from video con_tu_tuong_lai: bố làm IT
 
+// 4.2.0 — Vietnamese village summer (video "Nếu Lời Mẹ Dọa Biến Thành Sự Thật?"). Kids are age 10; the hero kid keeps the hero's side part.
+// States are outfit fields (engine/vn42_people.js): { ...TEO, wet: 1, mud: 0.6, marks5: 'L', welts: 3 }.
+export const TEO = { ink: 'TEO', speaker: 'TÈO', age: 10 };                      // áo ba lỗ, quần đùi, chân đất
+export const TEO_DEP = { ink: 'TEO_DEP', speaker: 'TÈO', age: 10 };              // + dép tổ ong
+export const TI = { ink: 'TI', speaker: 'TÍ', age: 10 };                         // đầu đinh, áo phông cũ, dép tổ ong xanh
+export const MOM_QUE = { ink: 'MOM_QUE', speaker: 'MẸ', scale: 1.06 };           // áo cánh, quần lụa đen, tóc búi
+export const MOM_QUE_XO = { ink: 'MOM_QUE_XO', speaker: 'MẸ', scale: 1.06 };     // tóc xổ, chân đất
+export const DAD_QUE = { ink: 'DAD_QUE', speaker: 'BỐ', scale: 1.12 };           // áo may ô, quần đùi
+// the pond double: Tèo's clothes and face, a little colder skin, always wet, never blinks, stands too straight (pose 'stiff' in vn42)
+export const DOI_KIA = { ...TEO, speaker: 'ĐỨA KIA', skin: '#e1ebe6', wet: 0.8, noBlink: true, cold: true };
+// ma da, the three looks put to the user (only one will be kept): A = only a hand (engine/vn42_pond.js ghostHand) + the double;
+// B = a dark long-haired shape deep in the water; C = a body of mud and duckweed that has no face yet
+export const MA_DA_B = { ink: null, top: 'dress', color: '#1c2420', skirtLen: 1.7, hair: 'loose', hairColor: '#101414', skin: '#9fb4ac', faceless: true, barefoot: true, wet: 1 };
+export const MA_DA_C = { ink: null, top: 'tshirt', color: '#3e3a26', legs: '#3e3a26', skin: '#5a5236', hair: 'none', faceless: true, barefoot: true, mud: 1, weed: 1, wet: 1, age: 10 };
+
 export const ROLES = {
   BAN_LON_ROLE: ['bố làm IT', 'người lớn áo sơ mi', 'ban lon', 'dân văn phòng'],
   BESTIE: ['best friend', 'bestie'], BRO: ['buddy', 'bro'], RIVAL: ['rival', 'bully'], CLASSMATE: ['classmate', 'crush', 'popular girl'],
   CLASSMATE_2: ['new girl', 'second girl'], CLASSMATE_3: ['lab partner', 'third girl'], BRO_2: ['second boy', 'teammate'], RIVAL_2: ['third boy'], STUDENTS: ['students', 'kids', 'crowd'],
   MOM: ['mom', 'mum', 'mother'], DAD: ['dad', 'father'], GRANDPA: ['grandpa', 'grandfather', 'old man'], GRANDMA: ['grandma', 'grandmother', 'old woman', 'old lady'],
+  TEO: ['tèo', 'teo'], TI: ['tí', 'thằng tí'], MOM_QUE: ['mẹ ở quê', 'mẹ tèo'], DAD_QUE: ['bố ở quê', 'bố tèo'], DOI_KIA: ['đứa kia', 'bản sao', 'ma ao đội lốt'],
   LITTLE_SIB: ['little sister', 'little brother', 'baby sister', 'baby brother'],
   TEACHER_F: ['teacher', 'miss', 'mrs.', 'ms.'], TEACHER_M: ['teacher', 'mr.', 'sir'], TEACHER_VN: ['cô giáo', 'thầy giáo'], PRINCIPAL: ['principal', 'headmaster'], COACH: ['coach'],
   DOCTOR: ['doctor', 'dr.', 'surgeon'], NURSE: ['nurse'], PARAMEDIC: ['paramedic', 'ambulance', 'emt'], POLICE: ['police', 'cop', 'officer', 'detective'], FIREFIGHTER: ['firefighter', 'fireman'],

@@ -1020,3 +1020,62 @@ def nha_ngang(w=6., d=3.2, h=2.3):
 
 
 PROPS += [chum, cay_rom, rao_tre, chuong_ga, cay_cau, nha_ba_gian, nha_ngang]
+
+
+# ---- 4.2.0 buồng ngủ nhà quê (S4) và đạo cụ câu cá
+def giuong_tre(w=1.5, d=2.0, h=.48):
+    """giường tre: chân và khung ống tre, mặt nan tre ghép, trải chiếu cói hoa; mặt chiếu y = h + .02"""
+    T = col('#b8a660'); Td = col('#8a7a40')
+    for s in (-1, 1):
+        for q in (-1, 1): cyl(.045, .045, h, Td, s * (w / 2 - .05), h / 2, q * (d / 2 - .05), 8, solid=True)
+        rod((s * (w / 2 - .05), h - .03, -d / 2), (s * (w / 2 - .05), h - .03, d / 2), .04, T, 8)
+    for q in (-1, 1): rod((-w / 2, h - .03, q * (d / 2 - .05)), (w / 2, h - .03, q * (d / 2 - .05)), .04, T, 8); rod((-w / 2 + .05, .12, q * (d / 2 - .05)), (w / 2 - .05, .12, q * (d / 2 - .05)), .025, Td, 6)
+    box(w - .06, .025, d - .04, col('#c8b678'), 0, h, 0, bev=0, solid=True)
+    for i in range(12): box(.012, .004, d - .06, col('#9a8a4c'), -w / 2 + .1 + i * (w - .2) / 11, h + .013, 0, bev=0, solid=False)
+    box(w - .14, .012, d - .2, col('#e0c98a'), 0, h + .02, .02, bev=0, solid=False)   # chiếu cói
+    for q in (-1, 1):
+        for k, c in enumerate(('#b8473a', '#4f7f5e', '#b8473a')): box(w - .2, .003, .025, col(c), 0, h + .027, q * (d / 2 - .25 - k * .05), bev=0, solid=False)
+
+
+def cuon_cuoc(seed=1):
+    """cuộn cước xây quấn quanh một que tre, lưỡi câu móc vào, treo trên đinh (gốc ở chỗ đinh)"""
+    rod((0, 0, 0), (0, 0, .06), .006, IR(), 4); rod((0, 0, .04), (0, -.12, .05), .003, col('#e8e8e0'), 3)
+    rod((-.1, -.16, .05), (.1, -.16, .05), .012, col('#b8a660'), 6); cyl(.03, .03, .12, col('#dfe6e2'), 0, -.16, .05, 12, rx=PI / 2, ry=PI / 2)
+    rod((.05, -.17, .07), (.07, -.3, .07), .002, col('#e8e8e0'), 3); rod((.07, -.3, .07), (.075, -.33, .07), .004, IR(), 4)
+
+
+def can_cau_tre(L=3.4):
+    """cần câu ngọn tre cong, dựng nghiêng (gốc ở chân, ngọn ngả về +y/−x), dây cước, phao lông"""
+    T = col('#b0a25a'); pts = [(0, 0, 0)]
+    for k in range(1, 7): t = k / 6; pts.append((-.05 * t - .35 * t ** 2.2, L * .97 * t, .02 * t))
+    for i in range(6): rod(pts[i], pts[i + 1], .022 * (1 - i / 7) + .004, T, 6)
+    tip = pts[-1]; rod(tip, (tip[0] - .05, tip[1] - 1.4, tip[2] + .03), .002, col('#e8e8e0'), 3)
+    cyl(.012, .006, .12, col('#e2604a'), tip[0] - .045, tip[1] - 1.2, tip[2] + .03, 6)
+
+
+def quat_nan(r=.17, c='#c8b070'):
+    """quạt nan tre cầm tay: mặt tròn đan, cán tre (nằm dẹt trên mặt phẳng, cán về +z)"""
+    cyl(r, r, .008, col(c), 0, .004, 0, 20); ring(r, .008, col('#8a7a40'), 0, .008, 0, up=True); box(.025, .015, .2, col('#8a7a40'), 0, .008, r + .08, bev=.004, solid=False)
+    for i in range(7): box(.004, .002, r * 1.8, col('#a8925a'), -r * .75 + i * r * .25, .009, 0, i * .45, bev=0, solid=False)
+
+
+def hom_go(w=.9, d=.5, h=.55):
+    """hòm gỗ (rương) đựng quần áo, nắp hơi khum, khoá đồng"""
+    box(w, h, d, W(), 0, h / 2, 0, bev=.015, solid=True); box(w + .02, .06, d + .02, D(), 0, h + .02, 0, bev=.02, solid=True)
+    box(.07, .09, .02, col('#c9a24a'), 0, h - .06, d / 2 + .01, bev=.005, solid=False)
+
+
+def non_la(r=.24):
+    """nón lá treo tường (gốc ở đỉnh nón, mặt nón quay +z)"""
+    cyl(r, .01, r * .55, col('#e2d29a'), 0, -r * .3, .02, 18, rx=PI / 2 - .25); ring(r * .98, .012, col('#a8925a'), 0, -r * .3 - r * .27 * math.sin(.25), .02 + r * .27, up=False)
+    for k in (.35, .65): ring(r * k, .006, col('#c8b478'), 0, -r * .3 + r * .55 * (k - .5) * .2, .02 + r * .55 * (1 - k) * .5, up=False)
+    rod((0, -r * .2, .1), (0, -r * .75, .14), .004, col('#6a4a8a'), 3)   # quai nón
+
+
+def den_dau(lit=False):
+    """đèn dầu hoa kỳ: đế thuỷ tinh, bầu dầu, bóng thuỷ tinh, ngọn lửa nhỏ"""
+    G = col('#c8d8d0'); cyl(.06, .05, .03, G, 0, .015, 0, 12); ball(.065, G, 0, .09, 0, .8, 2); cyl(.018, .022, .04, col('#b89a4a'), 0, .16, 0, 8)
+    cyl(.035, .03, .16, col('#e8f0ec'), 0, .26, 0, 12); ball(.012, col('#ffd070' if lit else '#6a5a40'), 0, .21, 0, 1.8, 1)
+
+
+PROPS += [giuong_tre, cuon_cuoc, can_cau_tre, quat_nan, hom_go, non_la, den_dau]

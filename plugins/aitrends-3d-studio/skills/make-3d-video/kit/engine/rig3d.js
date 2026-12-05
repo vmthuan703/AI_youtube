@@ -75,6 +75,8 @@ export const POSES3 = {
   facepalm: P({ spine: [12, 0, 0], head: [18, 0, 0], armL: [70, -20, 135, 0], handL: 'open' }),
   think: P({ head: [-6, 10, 6], armL: [45, -25, 140, 0], armR: [25, -40, 95, 0], handL: 'fist' }),
   crossArms: P({ armL: [40, -60, 110, 0], armR: [38, -60, 105, 0] }),
+  stiff: P({ spine: [1, 0, 0], head: [0, 0, 0], armL: [2, 4, 2, 0], armR: [2, 4, 2, 0], legL: [0, 1, 0, 0], legR: [0, 1, 0, 0] }),   // 4.2.0 the pond double: too straight, arms flat to the sides
+  stiffCross: P({ spine: [1, 0, 0], armL: [40, -60, 110, 0], armR: [38, -60, 105, 0], legL: [0, 1, 0, 0], legR: [0, 1, 0, 0] }),   // too straight, arms crossed (khoanh tay xin lỗi)
   shrug: P({ head: [0, 0, 8], armL: [30, 65, 95, 30], armR: [30, 65, 95, 30], handL: 'open', handR: 'open' }),
   scared: P({ y: -0.04, spine: [-6, 0, 0], head: [-6, 0, 0], armL: [60, 25, 110, 0], armR: [60, 25, 110, 0], handL: 'open', handR: 'open', legL: [8, 8, 14, 0], legR: [-4, 8, 14, 0] }),
   shocked: P({ spine: [-10, 0, 0], head: [-8, 0, 0], armL: [35, 50, 40, 0], armR: [35, 50, 40, 0], handL: 'open', handR: 'open' }),

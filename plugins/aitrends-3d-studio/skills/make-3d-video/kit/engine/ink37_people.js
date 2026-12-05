@@ -1,6 +1,7 @@
 // engine/ink37_people.js — 3.7.0 what each flat inked person wears. specOf(outfit) reads the outfit every role already has (cast.js,
 // roles_new.js, people30), so the whole roster can be drawn with the pen. outfit.ink = 'MINH' | 'ME' picks a hand-made design,
 // outfit.ink = { ... } overrides single values. Hair = one hairline (longitude -> latitude on the head) plus a back mass, tails or a swept front.
+import { extrasOf, tankCloth, EXTRA_KEYS, wetTone } from './vn42_people.js';
 const zig = (knots) => (a) => { const x = ((a + 540) % 360) - 180; for (let i = 0; i < knots.length - 1; i++) { const [a0, l0] = knots[i], [a1, l1] = knots[i + 1]; if (x >= a0 && x <= a1) return l0 + (l1 - l0) * (x - a0) / ((a1 - a0) || 1); } return -50; };
 const smooth = (knots) => { const z = zig(knots); return (a) => (z(a - 4) + z(a) * 2 + z(a + 4)) / 4; };
 const MINH = {
@@ -82,10 +83,12 @@ function hairOf(o) {
   switch (kind) {
     case 'sidePart': case 'slick': case 'anime': case 'animeLow': return { ...base, line: MINH.hair.line, strands: MINH.hair.strands, front: swoop(c) };
     case 'quiff': return { ...base, line: MINH.hair.line, strands: MINH.hair.strands, front: swoop(c, 1.5) };
+    case 'buzz': return { ...base, c: '#6e6a78', d: '#56525f', s: '#8a8694', line: smooth([[-180, -30], [-100, -8], [-80, 8], [-60, 28], [-30, 38], [0, 40], [30, 38], [60, 28], [80, 8], [100, -8], [180, -30]]), strands: [] };   // 4.2.0 đầu đinh: shaved close, no front volume
     case 'messy': case 'spiky': case 'curls': return mk('messy', top);
     case 'balding': return mk('balding', [], { bald: true });
     case 'fringe': return mk('bangs', top, { back: mass(1.25, 1.0, c) });
     case 'long': return mk('bangs', top, { back: mass(2.0, 1.02, c) });
+    case 'loose': return mk('girl', [], { back: mass(2.1, 1.12, c) });   // 4.2.0 tóc xổ: let down, no fringe
     case 'bob': return mk('bangs', top, { back: mass(0.98, 1.08, c) });
     case 'ponytail': return mk('girl', [], parts([[180, 28, tail(180, 28, 1.2, 0.36, c)]]));
     case 'sidePony': return mk('girl', [], parts([[118, -2, tail(118, -2, 0.85, 0.24, c)]]));
@@ -246,19 +249,26 @@ const VN = {
   KID_VN: { ...PUPIL, sleeve: 'short', blush: true, hair: 'sidePart', sandal: '#8a5a3a' },
   DAD_VN: (o) => (o.age < 6 ? { top: 'tshirt', color: '#f6e7a8', hair: 'short', blush: true, legs: 'shorts:#4a6a9c', sandal: '#8a5a3a' } : o.age < 18 ? { ...PUPIL, sleeve: 'short', hair: 'sidePart', face: 'glasses' } : { top: 'shirt', color: '#e4eaf0', tuck: true, belt: '#4a3020', legs: SLACK, shoes: '#2e2a2a', hair: 'sidePart', hairColor: o.age > 55 ? '#8e8a94' : '#26242e', face: 'glasses', pen: true }),
   // extra people of a Vietnamese street: { ...WORKER, ink: 'XE_OM' }
+  // 4.2.0 village summer (video "Nếu Lời Mẹ Dọa Biến Thành Sự Thật?"): samples in research/me-doa-thanh-su-that/MAU_VN.md
+  TEO: { top: 'tank', color: '#f2e3a0', rib: '#e2cf80', legs: 'shorts:#3d5a8c', barefoot: true, hair: 'sidePart', blush: true, ink: { hair: MINH.hair } },   // the hero as a kid: áo ba lỗ, quần đùi, chân đất; the hero's side part
+  TEO_DEP: { top: 'tank', color: '#f2e3a0', rib: '#e2cf80', legs: 'shorts:#3d5a8c', sandal: '#d8d2bc', hair: 'sidePart', blush: true, ink: { hair: MINH.hair } },   // + dép tổ ong (cream)
+  TI: { top: 'tshirt', color: '#9fb2b4', legs: 'shorts:#5c5444', sandal: '#4f7fb8', hair: 'buzz', blush: true },   // Tí: đầu đinh, faded old tee, blue dép tổ ong
+  MOM_QUE: { top: 'baba', color: '#d2c0a4', legs: '#22212a', legW: 1.18, sandal: '#5a3a2a', hair: 'lowBun', lashes: true },   // mẹ ở quê: áo cánh nâu nhạt, quần lụa đen, búi thấp
+  MOM_QUE_XO: { top: 'baba', color: '#d2c0a4', legs: '#22212a', legW: 1.18, barefoot: true, hair: 'loose', lashes: true },   // tóc xổ, chân đất (running out to the pond)
+  DAD_QUE: { top: 'tank', color: '#e6e8e2', legs: 'shorts:#4a4a3e', barefoot: true, hair: 'short' },   // bố: áo may ô, quần đùi
   XE_OM: { top: 'open', color: '#4f6a4a', shirt: '#e8e6dc', legs: '#3a3a46', sandal: '#4a3a30', hair: 'short', head: 'baoHiem', headColor: '#3f7a4a', mustache: '#2a2630' },
   XICH_LO: { top: 'shirt', color: '#b8a888', legs: 'shorts:#4a4438', sandal: '#4a3a30', hair: 'short', head: 'muCoi', headColor: '#7a7a48' },
   GANH_HANG: { top: 'baba', color: '#4f8a86', legs: '#23212b', legW: 1.15, sandal: '#8a5a3a', hair: 'lowTail', lashes: true, head: 'nonLa' },
   NONG_DAN: { top: 'baba', color: '#5a4636', legs: '#23212b', sandal: '#4a3a30', hair: 'short', head: 'nonLa' },
 };
 // what stays from the role's own outfit: body, name, voice
-const bareOf = (o) => ({ age: o.age, kid: o.kid, scale: o.scale, girth: o.girth, belly: o.belly, speaker: o.speaker });
+const bareOf = (o) => { const b = { age: o.age, kid: o.kid, scale: o.scale, girth: o.girth, belly: o.belly, speaker: o.speaker }; for (const k of EXTRA_KEYS) if (o[k] != null) b[k] = o[k]; return b; };   // 4.2.0: wet, mud, marks… ride along
 // specOf(outfit): what the pen draws
 export function specOf(o = {}) {
   if (o.skin) { const { skin, ...r } = o; return { ...specOf(r), skin: skin === 'ink' ? '#4a4468' : hexOk(skin, null) }; }   // creatures and shadow figures: the same pen, their own skin
   if (typeof o.ink === 'string' && VN[o.ink]) { const w = typeof VN[o.ink] === 'function' ? VN[o.ink](o) : VN[o.ink]; return w ? specOf({ ...bareOf(o), ...w, ink: w.ink || {} }) : specOf({ ...o, ink: {} }); }
   const own = typeof o.ink === 'string' ? DESIGNS[o.ink] : o.hair === 'anime' && o.ink == null ? MINH : null, over = o.ink && typeof o.ink === 'object' ? o.ink : {};
-  if (own) return own;
+  if (own) { const ex = extrasOf(o); return Object.keys(ex).length ? { ...own, ...ex } : own; }
   const top = o.top || 'tshirt', c = hexOk(o.color, '#6a7088'), body = top === 'labcoat' ? '#f0eeea' : c, legs = o.legs ?? (top === 'scrubs' ? c : o.skirt || top === 'dress' || o.age < 4 || top === 'none' ? null : '#39456b'), shorts = /^shorts:/.test(legs || ''), girl = !!o.lashes;
   const s = { arm: [0.235, 0.215], top: body, sleeveC: hexOk(o.sleeves, body), sleeve: o.sleeve || (['tshirt', 'scrubs', 'dress', 'vest', 'shirt', 'dobo'].includes(top) ? 'short' : 'long'), armW: girl ? 0.94 : 1,
     chest: (o.girth || 1) * (o.belly ? (o.belly + 1) / 2 : 1) * (girl ? 0.96 : 1) * (o.age < 5 ? 1.25 : 1), hem: o.tuck ? -0.09 : top === 'suit' || top === 'jacket' || top === 'baba' || top === 'dobo' ? 0.14 : 0.05, legW: o.legW, sandal: hexOk(o.sandal, null), legSide: hexOk(o.legSide, null), sleeveK: o.sleeveK, legPat: top === 'dobo' && o.pat === 'flowers' ? hexOk(o.patC, '#fbe9ee') : null, hemW: o.belly || 1,
@@ -269,5 +279,8 @@ export function specOf(o = {}) {
   if (o.pat) s.sleevePat = [o.pat, hexOk(o.patC, '#fbe9ee')];
   if (top === 'none') Object.assign(s, { top: '#f6eee0', sleeve: 'long', sleeveC: '#f6eee0', cloth: null, collar: null });
   if (HATS[o.head]) s.hat = HATS[o.head](hexOk(o.headColor, { hardhat: '#e8b23c', fireHelmet: '#a83028', policeCap: '#2a3a60' }[o.head] || '#3a3a4a'));
+  Object.assign(s, extrasOf(o));   // 4.2.0 tank top, barefoot, wet, mud, marks, weed (vn42_people.js)
+  if (top === 'tank') { const c0 = s.cloth, rib = hexOk(o.rib, null); s.cloth = (x) => { c0?.(x); if (rib) for (let u = -1.9; u < 2; u += 0.13) x.seam(x.g, [[u, 0.2], [u, 0.7], [u, 1.2]], x.thin * 0.7, rib); tankCloth(x, hexOk(o.skin, '#f6eee0')); }; }
+  if (s.wetK) { s.top = wetTone(s.top, s.wetK); s.sleeveC = wetTone(s.sleeveC, s.wetK); if (s.legs) s.legs = wetTone(s.legs, s.wetK); }
   return { ...s, ...over };
 }

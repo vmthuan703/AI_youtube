@@ -25,6 +25,7 @@ other shot files, `_places.js` / `_kit.js` bodies or example folders. Run severa
   of `_kit.js` without changing what existing exports do. Never edit `_places.js`, `auto_*.js` or `story/tpl_spec.py`.
 - 4.1.0: **a helper used by more than one shot lives in `_kit.js`, never at the top of a shot file** (an agent rewrote the top of
   a shot file and 7 shots crashed with `bedFix is not defined`). After any edit, QC **every** shot in each file you touched.
+- 4.2.0 village library: `/engine/vn42_acts.js` (A42 motions), `/engine/vn42_props.js`, `/engine/vn42_fx.js` (pond reflection, bank silhouettes, bubbles, heat), `/engine/vn42_pond.js` (pond bottom, half-under-water); sets aoLang, sanQue, buongQue, bepQue. Kids run at ~1.5 m/s at most (faster = sliding feet).
 - 4.1.0 library first (`/engine/vn41_kit.js` as `K`, props `K.PR.*`): lying on a bed `K.namGiuong` + `K.camGiuong` (+ `K.quatDung`
   keeps a fan off the face); bike/motorbike `K.camXe` (eye-level follow, never from above), `K.dapXe`, `K.ngoiSauDung`, `K.laiCub`;
   money `K.PR.tienPoly` / `K.PR.xapTien50` / `K.PR.muaTien` and `K.rutTien` (real 50.000 notes); game gear `K.PR.giapHolo`,

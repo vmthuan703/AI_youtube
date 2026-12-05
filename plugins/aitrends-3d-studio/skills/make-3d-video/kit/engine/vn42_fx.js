@@ -1,6 +1,6 @@
 // engine/vn42_fx.js — 4.2.0 hiệu ứng nước cho tập "mẹ dọa" (Bước 4c).
 //   import { mirrorUnder, bubbles, bankShadow } from '/engine/vn42_fx.js';
-//   mirrorUnder(ch, waterY, { opacity, tint, wob, water })   biến một nhân vật thành CÁI BÓNG dưới mặt ao: lộn ngược dưới mặt nước (quay 180°, ink không nhận scale âm), tối và trong,
+//   mirrorUnder(ch, waterY, { opacity, tint, wob, water, dy })   dy: bù khi dáng có y lệch (bò, ngồi: quay 180° thì độ lệch đảo dấu)   biến một nhân vật thành CÁI BÓNG dưới mặt ao: lộn ngược dưới mặt nước (quay 180°, ink không nhận scale âm), tối và trong,
 //                     vẽ đè lên mặt nước. Bóng là một nhân vật riêng nên tạo dáng riêng (bóng ngồi yên / khoanh tay khi Tèo đứng).
 //                     Gọi .update(t) mỗi khung (rung theo sóng). Đặt x, z, yaw như thường; y do hàm này giữ.
 //   bubbles(st, { at:[x,y,z], n, spread, top, size, rate })   bọt sủi lên từ một điểm (đáy ao / dưới chân), lắc nhẹ, vỡ ở mặt nước.
@@ -8,15 +8,17 @@
 //   bankShadow(st, { y, x, z, h, w, kind, angle })   nhìn từ đáy ao lên: bóng người đứng trên bờ in trên mặt nước, méo theo sóng.
 //                     kind 'mom' (búi tóc) | 'kid'. .update(t).
 //   water: truyền w.water.mesh của aoLang để mặt nước thôi ghi depth (nếu không, nước che mất bóng).
+//   heatHaze(st, { x, z, y, w, h, n, k })   hơi nóng bốc lên mặt ao trưa hè kiểu hoạt hình: vệt gợn sáng/tối mờ uốn lượn bốc lên
+//                     (khúc xạ thật không hiện qua đường dựng cine). .update(t). k = độ đậm (1). Tấm luôn quay về máy.
 import * as THREE from 'three';
 
 export function mirrorUnder(ch, waterY, o = {}) {
   const op = o.opacity ?? 0.6, tint = new THREE.Color(o.tint || '#1c2418'), wob = o.wob ?? 1;
   const qz = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI), qy = new THREE.Quaternion();   // ink cards cannot take a negative scale: turn the figure upside down instead
   // ink cards live in st.scene (not under ch): fade them with inkA; the water must stop writing depth or it hides them (keep nobody standing in the water in these shots)
-  ch.userData.inkA = op; if (o.water) { const wm = o.water.material; wm.depthWrite = false; wm.needsUpdate = true; o.water.renderOrder = 1; }
+  ch.userData.inkA = op; ch.userData.inkOver = o.over ?? true; if (o.water) { const wm = o.water.material; wm.depthWrite = false; wm.needsUpdate = true; o.water.renderOrder = 1; }
   const fix = () => ch.traverse(m => { if (!m.isMesh || !m.material) return; for (const mm of [].concat(m.material)) { if (mm.userData.mir) continue; mm.userData.mir = 1; mm.transparent = true; mm.opacity = op; mm.depthWrite = false; mm.side = THREE.DoubleSide; if (mm.color) mm.color.lerp(tint, 0.55); } m.frustumCulled = false; });
-  ch.update = (t = 0) => { const u = ch.userData; if (u.bx === undefined) u.bx = ch.position.x; if (u.yaw === undefined) u.yaw = ch.rotation.y; ch.position.y = waterY - 0.005; ch.quaternion.copy(qz).multiply(qy.setFromAxisAngle(new THREE.Vector3(0, 1, 0), u.yaw + wob * 0.03 * Math.sin(t * 1.7))); ch.position.x = u.bx + wob * 0.02 * Math.sin(t * 2.3); fix(); return ch; };
+  ch.update = (t = 0) => { const u = ch.userData; if (u.bx === undefined) u.bx = ch.position.x; if (u.yaw === undefined) u.yaw = ch.rotation.y; ch.position.y = waterY - 0.005 + (o.dy || 0); ch.quaternion.copy(qz).multiply(qy.setFromAxisAngle(new THREE.Vector3(0, 1, 0), u.yaw + wob * 0.03 * Math.sin(t * 1.7))); ch.position.x = u.bx + wob * 0.02 * Math.sin(t * 2.3); fix(); return ch; };
   return ch;
 }
 
@@ -59,4 +61,20 @@ export function bankShadow(st, o = {}) {
   m.position.set(o.x || 0, (o.y ?? 2.4) - 0.01, o.z || 0); m.rotation.y = o.angle || 0; m.renderOrder = 3; m.userData.dynamic = true; m.userData.noDepth = true; st.add(m);
   m.update = (t = 0) => { u.t.value = t; return m; };
   return m.update(0);
+}
+
+export function heatHaze(st, o = {}) {
+  // transmission does not show through the cine pipeline: cartoon heat instead — faint wavy bright/dark streaks rising off the water
+  const k = o.k ?? 1, n = o.n || 3, w = o.w || 2.4, h = o.h || 0.9, y = o.y ?? -0.62, grp = new THREE.Group(); grp.userData.dynamic = true; st.add(grp);
+  const u = { t: { value: 0 }, k: { value: k } }, list = [];
+  for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 1, 1), new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
+      vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: `uniform float t, k; varying vec2 vU;
+        void main(){ float x = vU.x * 20.0 + sin(vU.y * 7.0 - t * 2.4) * 0.8 + sin(vU.y * 13.0 - t * 3.7 + vU.x * 4.0) * 0.25;
+          float band = sin(x * 3.14159); float a = smoothstep(0.8, 1.0, abs(band)) * (band > 0.0 ? 1.0 : 0.6);
+          float fade = smoothstep(0.0, 0.25, vU.y) * smoothstep(1.0, 0.45, vU.y) * smoothstep(0.0, 0.2, vU.x) * smoothstep(1.0, 0.8, vU.x);
+          vec3 c = band > 0.0 ? vec3(1.0, 0.96, 0.82) : vec3(0.35, 0.33, 0.22); gl_FragColor = vec4(c, a * fade * 0.12 * k); }` }));
+    m.renderOrder = 15; m.position.set((o.x || 0) + (i - (n - 1) / 2) * w * 0.6, y + h / 2, (o.z || 0) + (i % 2 ? 0.5 : -0.3)); grp.add(m); list.push(m); }
+  grp.update = (t = 0) => { u.t.value = t; for (const m of list) { const c = st.camera.position; m.rotation.y = Math.atan2(c.x - m.position.x, c.z - m.position.z); } return grp; };
+  return grp.update(0);
 }

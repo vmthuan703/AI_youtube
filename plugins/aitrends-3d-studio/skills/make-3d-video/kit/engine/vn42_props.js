@@ -1,5 +1,5 @@
 // engine/vn42_props.js — 4.2.0 hand props for "Nếu Lời Mẹ Dọa Biến Thành Sự Thật?" (mẫu: research MAU_VN.md).
-//   import { caRo, oc, ocNam, batCanhDo, thiaDuong, loDuong, roRau, daoCun, dauChan, canCau, quatNan } from '/engine/vn42_props.js';
+//   import { caRo, oc, ocNam, batCanhDo, thiaDuong, loDuong, roRau, daoCun, dauChan, canCau, quatNan, vatAo } from '/engine/vn42_props.js';
 // Mọi hàm trả một THREE.Group (userData.dynamic = true), đáy món ở y 0, mặt trước +z; món có trạng thái có g.update(...).
 //   caRo({ dead, wet, size, side })   side: nằm nghiêng trên nền. Cá rô đồng dài ~12 cm (thân theo trục x, đầu ở +x). update(t, { flap: 0..1 }) quẫy đuôi, uốn thân.
 //                               dead: ngửa bụng, mắt đục, nhạt màu (cá chết nổi ao).
@@ -165,5 +165,20 @@ export function quatNan(o = {}) {
   const face = cyl(r, r, 0.006, wv, 0, 0.1 + r, 0, 28); face.rotation.x = Math.PI / 2; g.add(face);
   const t = mesh(new THREE.TorusGeometry(r, 0.006, 6, 32), rim, 0, 0.1 + r, 0); g.add(t);
   g.add(box(0.022, 0.24 + r, 0.012, rim, 0, (0.24 + r) / 2 - 0.12, 0.006));
+  return g;
+}
+
+// ---------------------------------------------------------------- vạt áo ba lỗ túm lại đựng ốc (cảnh 84)
+// vatAo({ w, color, rib, n })   túi vải võng (màu áo ba lỗ của Tèo, sọc gân dọc), miệng túi ở y 0 rộng w (khoảng hai tay), đầy ốc.
+// Đặt giữa hai bàn tay sau khi tạo dáng: g.fit(ch) — tự lấy handWorld L/R, xoay theo hướng người, võng xuống.
+export function vatAo(o = {}) {
+  const w = o.w || 0.3, c = o.color || '#f2e3a0', rib = o.rib || '#e2cf80', t = tex(256, 128, (x, W, H) => { x.fillStyle = c; x.fillRect(0, 0, W, H); x.strokeStyle = rib; x.lineWidth = 3; for (let i = 0; i < W; i += 9) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); }
+    x.fillStyle = 'rgba(120,90,40,.18)'; for (let i = 0; i < 9; i++) { x.beginPath(); x.ellipse(Math.random() * W, H * (0.5 + Math.random() * 0.5), 14, 8, 0, 0, 7); x.fill(); } });   // vệt bùn
+  const geo = new THREE.SphereGeometry(0.5, 28, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); geo.scale(w, 1.1 * w, 0.62 * w);
+  const bag = mesh(geo, M('#ffffff', { map: t, roughness: 0.95, side: THREE.DoubleSide })), rim = mesh(new THREE.TorusGeometry(0.5, 0.012, 6, 40), M(rib, { roughness: 0.9 })); rim.scale.set(w, 0.62 * w, 1); rim.rotation.x = Math.PI / 2;
+  const g = grp(bag, rim), pile = ocNam(o.n || 14, { r: w * 0.32, seed: 11 }); pile.position.y = -0.06 * w; pile.scale.setScalar(w / 0.3); g.add(pile);
+  g.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.depthTest = false; m.material.transparent = true; m.renderOrder = 12; } });   // ink cards are flat planes at one depth: drawn over them, or the legs card hides the pouch from above
+  g.fit = (ch, drop = 0.03) => { ch.updateMatrixWorld(true); const L = ch.handWorld('L'), R = ch.handWorld('R'), mid = L.clone().add(R).multiplyScalar(0.5), d = L.distanceTo(R);
+    g.position.set(mid.x, mid.y - drop, mid.z); g.rotation.set(0, Math.atan2(R.x - L.x, R.z - L.z) + Math.PI / 2, 0); g.scale.setScalar(Math.max(1, d / w)); return g; };
   return g;
 }

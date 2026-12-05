@@ -206,3 +206,8 @@ export const phongLamViec = (st, o = {}) => { const state = roomState(st, o, 'ni
     const fit = (a) => { const gap = H.w * (1 - Math.cos(Math.min(1.5, Math.abs(a * H.swing)))), z0 = z1 - gap; [[x0, z0], [x0, z1], [x0 - L, zc + (z1 - zc) * f], [x0 - L, zc + (z0 - zc) * f]].forEach(([x, z], k) => { pos[k * 3] = x; pos[k * 3 + 1] = 0.006; pos[k * 3 + 2] = z; }); g.attributes.position.needsUpdate = true; g.computeBoundingSphere(); card.visible = gap > 0.02; };
     const od = r.openDoor; r.openDoor = (a) => { od(a); fit(a); }; r.openDoor(o.door ?? H.open); }
   return r; };   // phòng làm việc căn hộ tương lai gần (Blender)
+
+// 4.2.0 ao làng giữa trưa (Blender) + the water surface drawn live (engine/vn42_pond.js pondWater): ripples, sun glints, rings.
+// r.pond = { cx, cz, ax, az, y }, r.steps (top / bottom of the brick steps), r.water.ring(x, z) starts a spreading ring (a bubble, a cast line).
+import { pondWater } from './vn42_pond.js';
+export const aoLang = (st, o = {}) => { const r = place(st, 'aoLang', o); r.water = pondWater(st, { ...r.pond, ...(o.water || {}) }); return r; };

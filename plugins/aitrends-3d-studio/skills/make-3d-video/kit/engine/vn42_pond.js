@@ -157,3 +157,31 @@ export function ghostWoman(st, o = {}) {
   };
   return api.update(0);
 }
+
+// pondWater(st, { cx, cz, ax, az, y, p, color, opacity }) — 4.2.0 the pond's surface for the baked set aoLang: murky green-brown,
+// a superellipse the size of the pond, small ripples that move the sun's sheen, a few glints. w.ring(x, z, t0) adds a spreading ring
+// (a bubble coming up, a line cast in); w.still(k) 0..1 calms the ripples (the "mặt ao phẳng lì" beats).
+export function pondWater(st, o = {}) {
+  const { cx = 0, cz = -5.5, ax = 6.2, az = 4.2, y = -0.62, p = 4 } = o, W = ax * 2.2, D = az * 2.2;
+  const geo = new THREE.PlaneGeometry(W, D, 90, 64); geo.rotateX(-Math.PI / 2); geo.translate(cx, y, cz);
+  const mask = document.createElement('canvas'); mask.width = mask.height = 256; { const g = mask.getContext('2d'), im = g.createImageData(256, 256);
+    for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) { const x = ((i + 0.5) / 256 - 0.5) * W, z = ((j + 0.5) / 256 - 0.5) * D, r = Math.pow(Math.pow(Math.abs(x) / ax, p) + Math.pow(Math.abs(z) / az, p), 1 / p), a = r < 1.0 ? 255 : 0, k = (j * 256 + i) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = a; im.data[k + 3] = 255; } g.putImageData(im, 0, 0); }
+  const alphaMap = new THREE.CanvasTexture(mask); alphaMap.flipY = false;
+  const mat = new THREE.MeshStandardMaterial({ color: o.color || '#4a5226', roughness: 0.22, metalness: 0.3, transparent: true, opacity: o.opacity ?? 0.97, alphaMap, depthWrite: true, envMapIntensity: 0.6 });
+  const m = new THREE.Mesh(geo, mat); m.name = 'pondWater'; m.renderOrder = 2; m.receiveShadow = true; m.userData.dynamic = true; m.userData.noDepth = true; st.add(m);
+  const pos = geo.attributes.position, base = Float32Array.from(pos.array), rings = []; let calm = 1;
+  const glints = []; for (let i = 0; i < 26; i++) { const s = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.12), new THREE.MeshBasicMaterial({ color: '#fffbe8', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); const a = i * 2.4, q = Math.sqrt((i + 0.5) / 26) * 0.85; s.position.set(cx + Math.cos(a) * ax * q, y + 0.01, cz + Math.sin(a) * az * q); s.rotation.x = -Math.PI / 2; s.userData.ph = i * 1.7; st.add(s); glints.push(s); }
+  const api = {
+    mesh: m, y,
+    ring(x, z, t0 = 0) { rings.push({ x, z, t0 }); return api; },
+    still(k = 1) { calm = 1 - Math.max(0, Math.min(1, k)); return api; },
+    tick(t) {
+      for (let i = 0; i < pos.count; i++) { const x = base[i * 3], z = base[i * 3 + 2]; let h = calm * (0.008 * Math.sin(x * 2.1 + t * 1.1) + 0.006 * Math.sin(z * 2.7 - t * 0.8) + 0.004 * Math.sin((x - z) * 4.3 + t * 1.9));
+        for (const r of rings) { const dt = t - r.t0; if (dt < 0 || dt > 3) continue; const d = Math.hypot(x - r.x, z - r.z), front = dt * 0.55; h += 0.025 * Math.exp(-((d - front) ** 2) / 0.01) * (1 - dt / 3) * Math.cos((d - front) * 30); }
+        pos.setY(i, y + h); }
+      pos.needsUpdate = true; geo.computeVertexNormals();
+      glints.forEach(s => { s.material.opacity = calm * Math.max(0, Math.sin(t * 2.3 + s.userData.ph)) ** 8 * 0.9; });
+    },
+  };
+  st.onTick?.((t) => api.tick(t)); api.tick(0); return api;
+}

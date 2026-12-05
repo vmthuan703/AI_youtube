@@ -185,3 +185,86 @@ export function pondWater(st, o = {}) {
   };
   st.onTick?.((t) => api.tick(t)); api.tick(0); return api;
 }
+
+// pondBottom(st, o) — 4.2.0 S2, the bottom of the village pond (replaces pondMurk). Not the sea: thick green-brown water you can see
+// 2-3 m into, a soft mud floor with sunken bricks, a branch, rotting leaves and snail shells, dark rong swaying, the bright rippling
+// surface overhead with floating hyacinth seen from below (black rafts, roots hanging down), slanted shafts of noon sun, silt in the water.
+//   const b = pondBottom(st, { depth: 2.4 }); floor y = 0, surface y = b.surfaceY. Use T.stage({ mood: 'underwater' }).
+//   b.ring(x, z, t0) a bright ring on the surface (someone stepping in), b.murk(k) 0..1 thicker water (a struggle stirs the mud).
+// Camera ideas: G1 lie at y 0.3 and look up (lookAt y = depth); wide: y 0.9 looking level; the ghost stands 3-5 m away.
+import { dust } from './fx3d.js';
+export function pondBottom(st, o = {}) {
+  const depth = o.depth ?? 2.4, seed = o.seed ?? 4; let sd = seed * 7919 + 1; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  const fogC = new THREE.Color(o.fog || '#3b4626'), dens = o.density ?? 0.17, scene = st.scene;
+  scene.fog = new THREE.FogExp2(fogC, dens);
+  scene.background = fogC.clone();   // the same as the fog, so no seam shows where the floor and the surface end
+  if (st.hemi) { st.hemi.color.set('#b8c27a'); st.hemi.groundColor?.set('#2a2414'); st.hemi.intensity *= 0.7; }
+  if (st.sun) { st.sun.color.set('#e8e2a0'); st.sun.intensity *= 0.55; }
+  // 1. the mud floor: soft lumps, darker hollows, silt and rotting leaves painted on
+  const mud = document.createElement('canvas'); mud.width = mud.height = 1024; { const g = mud.getContext('2d'); g.fillStyle = '#4b3d27'; g.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 2200; i++) { const x = r() * 1024, y = r() * 1024, rr = 3 + r() * 22, k = r(); g.fillStyle = k < 0.45 ? `rgba(30,24,14,${0.12 + r() * 0.2})` : k < 0.8 ? `rgba(110,96,66,${0.1 + r() * 0.18})` : `rgba(70,80,40,${0.12 + r() * 0.2})`; g.beginPath(); g.ellipse(x, y, rr * 1.7, rr, r() * 3, 0, 7); g.fill(); }
+    for (let i = 0; i < 260; i++) { const x = r() * 1024, y = r() * 1024, s = 8 + r() * 16, a = r() * 6.3; g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.ellipse(0, 0, s, s * 0.42, 0, 0, 7); g.fillStyle = ['#3a2c18', '#5a4626', '#2e3418'][i % 3]; g.globalAlpha = 0.75; g.fill(); g.strokeStyle = 'rgba(20,14,6,.6)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-s, 0); g.lineTo(s, 0); g.stroke(); g.restore(); } }
+  const mt = new THREE.CanvasTexture(mud); mt.wrapS = mt.wrapT = THREE.RepeatWrapping; mt.repeat.set(5, 5); mt.colorSpace = THREE.SRGBColorSpace; mt.anisotropy = 8;
+  const fg = new THREE.PlaneGeometry(90, 90, 180, 180); fg.rotateX(-Math.PI / 2); { const p = fg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, 0.09 * Math.sin(x * 1.3 + z * 0.7) * Math.sin(z * 1.1 - x * 0.5) + 0.05 * Math.sin(x * 3.7 + 1) * Math.sin(z * 3.1) - 0.15 * Math.exp(-((x - 2.5) ** 2 + (z + 3) ** 2) / 6)); } fg.computeVertexNormals(); }
+  const floor = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: mt, roughness: 1, color: '#e6d6b0' })); floor.receiveShadow = true; floor.name = 'pondFloor'; st.add(floor);
+  // 2. things that sank: broken bricks, a branch, snail shells, a cracked clay pot
+  const brick = new THREE.MeshStandardMaterial({ color: '#6e3e2a', roughness: 0.95 }), wood = new THREE.MeshStandardMaterial({ color: '#3a2c1c', roughness: 1 }), shell = new THREE.MeshStandardMaterial({ color: '#6a6250', roughness: 0.8 }), pot = new THREE.MeshStandardMaterial({ color: '#7a5034', roughness: 0.9, side: THREE.DoubleSide });
+  const put = (m, x, y, z, ry = 0, rx = 0, rz = 0) => { m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = m.receiveShadow = true; st.add(m); return m; };
+  for (const [x, z] of (o.bricks || [[-1.6, -1.2], [-1.35, -1.0], [2.2, -2.4], [0.8, -4.2], [-3, -3.6], [3.4, 0.2]])) put(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.065, 0.105), brick), x, 0.02, z, r() * 3, (r() - 0.5) * 0.3, (r() - 0.5) * 0.4);
+  { const b = put(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.06, 2.4, 7), wood), -0.6, 0.06, -2.8, 0.6, 0, Math.PI / 2 - 0.06); for (const [k, a] of [[0.3, 0.8], [-0.5, -0.9], [0.8, 1.6]]) { const tw = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.025, 0.7, 5), wood); tw.position.set(0, k, 0); tw.rotation.set(0, 0, a); tw.translateY(0.3); b.add(tw); } }
+  for (let i = 0; i < 18; i++) { const c = put(new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.055, 7), shell), (r() - 0.5) * 7, 0.02, -r() * 6 + 1.2, r() * 6, Math.PI / 2 + (r() - 0.5), 0); c.scale.setScalar(0.8 + r() * 0.6); }
+  put(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.3, 14, 1, true, 0, 3.6), pot), 2.6, 0.06, -1.5, 1.2, 0.3, 1.35);
+  // 3. rong (pond weed): ribbons in clumps, swaying slowly; o.weeds = count
+  const ribbons = [], rib = (x, z, h, w, col, hang = false, y0 = 0) => {
+    const g = new THREE.PlaneGeometry(w, h, 1, 10); g.translate(0, h / 2, 0); { const q = g.attributes.position; for (let i = 0; i < q.count; i++) { const u = q.getY(i) / h; q.setX(i, q.getX(i) * (1 - 0.8 * u)); q.setZ(i, 0.12 * h * Math.sin(u * 2.4 + x * 3) * u); } } if (hang) g.rotateX(Math.PI);
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: col, roughness: 0.9, side: THREE.DoubleSide, transparent: true, opacity: 0.95 })); m.position.set(x, y0, z); m.rotation.y = r() * 3;
+    m.userData = { base: Float32Array.from(g.attributes.position.array), ph: r() * 9, amp: 0.08 + r() * 0.12, h, hang }; m.userData.dynamic = true; st.add(m); ribbons.push(m); return m; };
+  const clumps = o.clumps || [[-2.4, -2.0], [1.6, -3.2], [-0.8, -5.2], [3.2, -4.6], [-3.6, -0.4], [2.8, -0.6], [-1.4, 0.6], [0.4, -7.5], [-4.6, -6], [4.8, -7]];
+  const nW = o.weeds ?? 90; for (let i = 0; i < nW; i++) { const [cx, cz] = clumps[i % clumps.length]; rib(cx + (r() - 0.5) * 0.9, cz + (r() - 0.5) * 0.9, 0.5 + r() * 1.5, 0.025 + r() * 0.035, ['#2f4a1e', '#3d5524', '#4a5a26', '#25381a'][i % 4]); }
+  // 4. the surface from below: bright, rippling, darker far away (only the window overhead lets the noon through)
+  const sg = new THREE.PlaneGeometry(200, 200, 1, 1); sg.rotateX(Math.PI / 2);
+  const rings = [];
+  const surfU = { t: { value: 0 }, c1: { value: new THREE.Color(o.sky || '#f4f0b8') }, c2: { value: new THREE.Color('#9aa65a') }, fogC: { value: fogC }, dens: { value: dens }, rp: { value: new THREE.Vector4(0, 0, -9, 0) } };
+  const surf = new THREE.Mesh(sg, new THREE.ShaderMaterial({ uniforms: surfU, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: `uniform float t, dens; uniform vec3 c1, c2, fogC; uniform vec4 rp; varying vec3 vW;
+      float wav(vec2 p){ return sin(p.x*3.1+t*1.3)+sin(p.y*2.7-t*1.1)+sin((p.x+p.y)*4.3+t*1.9)*0.7+sin((p.x-p.y)*5.9-t*2.3)*0.5; }
+      void main(){ vec2 p = vW.xz; float w = wav(p); float c = pow(clamp(1.0-abs(w)*0.55,0.0,1.0), 5.0);
+        float d = length(p - rp.xy), age = t - rp.z; if (age > 0.0 && age < 3.0) c += 1.2*exp(-pow(d - age*0.6, 2.0)/0.004)*(1.0-age/3.0);
+        vec3 col = mix(c2, c1, 0.45 + 0.55*c); float dist = length(vW - cameraPosition); float f = 1.0 - exp(-pow(dist*dens*0.8, 2.0));
+        gl_FragColor = vec4(mix(col, fogC, clamp(f,0.0,1.0)), 1.0); }` }));
+  surf.position.y = depth; surf.renderOrder = 1; surf.userData.dynamic = true; surf.userData.noDepth = true; st.add(surf);
+  // 5. hyacinth rafts seen from below: dark leafy shapes on the surface, a beard of black-purple roots under each
+  const rafts = o.rafts || [[-1.8, -2.6, 0.9], [1.2, -1.0, 0.55], [2.4, -5.2, 1.1], [-2.8, -6.4, 0.8], [0.2, -4.0, 0.45]];
+  const lc = document.createElement('canvas'); lc.width = lc.height = 256; { const g = lc.getContext('2d'); g.fillStyle = '#1d2410';
+    for (let i = 0; i < 26; i++) { const a = r() * 6.3, d = r() * 70; g.beginPath(); g.ellipse(128 + Math.cos(a) * d, 128 + Math.sin(a) * d, 26 + r() * 22, 20 + r() * 16, r() * 3, 0, 7); g.fill(); } }
+  const lt = new THREE.CanvasTexture(lc);
+  for (const [x, z, s] of rafts) { const m = new THREE.Mesh(new THREE.PlaneGeometry(s * 2.6, s * 2.6), new THREE.MeshBasicMaterial({ map: lt, transparent: true, alphaTest: 0.1, depthWrite: false, fog: true, side: THREE.DoubleSide, color: '#2a3418' }));
+    m.rotation.x = Math.PI / 2; m.rotation.z = r() * 6; m.position.set(x, depth - 0.01, z); m.renderOrder = 2; st.add(m);
+    for (let k = 0; k < Math.round(s * 80); k++) { const a = r() * 6.3, d = Math.sqrt(r()) * s * 0.85; rib(x + Math.cos(a) * d, z + Math.sin(a) * d, 0.2 + r() * 0.6 * s + 0.12, 0.012 + r() * 0.016, ['#1a1410', '#2a1c24', '#241a12'][k % 3], true, depth - 0.02); } }
+  // 6. shafts of noon light, silt drifting, a few bubbles
+  // soft slanted bands (camera-facing around their own axis): bright under the surface, fading to nothing before the mud
+  const shc = document.createElement('canvas'); shc.width = 64; shc.height = 256; { const g = shc.getContext('2d'), im = g.createImageData(64, 256);
+    for (let j = 0; j < 256; j++) for (let i = 0; i < 64; i++) { const u = (i + 0.5) / 64, v = j / 255, a = Math.sin(Math.PI * u) ** 3 * (1 - v) ** 1.6, k = (j * 64 + i) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = 255; im.data[k + 3] = a * 255; } g.putImageData(im, 0, 0); }
+  const sht = new THREE.CanvasTexture(shc), shafts = [];
+  for (let i = 0; i < (o.shafts ?? 7); i++) { const w = 0.35 + r() * 0.6, h = depth * 1.05, g = new THREE.PlaneGeometry(w, h); g.translate(0, -h / 2, 0);
+    const c = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: sht, color: o.shaft || '#e6e8a0', transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+    const piv = new THREE.Object3D(); piv.position.set(-4 + i * 1.4 + r(), depth, -0.5 - r() * 6); piv.rotation.z = 0.3; piv.add(c); c.userData = { ph: r() * 9 }; piv.userData.dynamic = true; st.add(piv); shafts.push(c); }
+  const silt = dust(st, { n: o.silt ?? 520, area: [-5, 5, 0, depth, -8, 3], c: '#c8c08a', size: 0.022, speed: 0.05, seed: seed + 3, opacity: 0.55, additive: false });
+  const bub = o.bubbles === false ? null : dust(st, { n: 26, area: [-2, 2, 0, depth, -3, 1], c: '#eef6d8', size: 0.035, speed: 0.3, seed: seed + 9, rise: 0.5, opacity: 0.7 });
+  let murkK = 0;
+  st.onTick((t) => {
+    surfU.t.value = t; const last = rings[rings.length - 1]; if (last) surfU.rp.value.set(last.x, last.z, last.t0, 0);
+    for (const m of ribbons) { const p = m.geometry.attributes.position, b = m.userData.base, { ph, amp, h, hang } = m.userData;
+      for (let i = 0; i < p.count; i++) { const y = b[i * 3 + 1], u = Math.abs(y) / h, s = amp * u * u; p.setX(i, b[i * 3] + s * Math.sin(t * 0.8 + ph + u * 2.2)); p.setZ(i, b[i * 3 + 2] + s * 0.7 * Math.sin(t * 0.6 + ph * 1.3 + u * 1.8)); } p.needsUpdate = true; }
+    shafts.forEach(c => { c.material.opacity = (0.17 + 0.05 * Math.sin(t * 0.7 + c.userData.ph)) * (1 - murkK * 0.7); c.parent.rotation.z = 0.3 + 0.03 * Math.sin(t * 0.4 + c.userData.ph);
+      const p = c.parent.position; c.rotation.y = Math.atan2(st.camera.position.x - p.x, st.camera.position.z - p.z); });
+    silt.update(t); bub?.update(t);
+  });
+  const api = {
+    surfaceY: depth, floor, surface: surf,
+    ring(x, z, t0 = 0) { rings.push({ x, z, t0 }); return api; },
+    murk(k = 1) { murkK = Math.max(0, Math.min(1, k)); scene.fog.density = dens * (1 + murkK * 1.6); surfU.dens.value = scene.fog.density; return api; },
+  };
+  return api;
+}

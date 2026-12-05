@@ -20,11 +20,16 @@ shots. Work inside the studio folder the brief names; `P` is `projects/<slug>`.
    opening each still: `python tools/assess.py --project P --done "<name>=<still>" --by <id>`. A still that misses the details is rebuilt.
    That is: project sets the set match marked `project` (`scenes/sets/<place>.js`, builders that return anchors) and new roles in
    `scenes/roles_new.js` (`--roles` sheet once).
+   4.1.0: **a new set starts as ONE layout sketch** (blocking still: walls, doors, big furniture, camera spots), sent to the main
+   session for the user's OK before any detail or Blender bake (con_tu_tuong_lai: 72 tool calls went to rebuilding 6 approved sets).
+   Check the 4.1.0 library first: sets pho2006, ngo2006, phongNgu2006, bep2006, phongTro2014, phongLamViec; `/engine/vn41_kit.js`
+   (bed, bike, money, holo gear, gestures `CU_CHI`) and `/engine/vn41_props.js`. Reuse a set at 70%+ match, else build new.
 2. `scenes/_places.js`: one `makeTemplates({...})` config: every place of the video with `y`/`yAt`, `focus`, stand `spots`,
    interiors with `est` camera points, `cast` ids, `props`, project `fx`, `glow`/`bed` hooks when the story needs them, `hero`.
 3. `story/tpl_spec.py`: `MANUAL` (special shots and why) and `SPEC` (one template entry per routine shot). **Hand-made:** the
    first shot, the hook (first ~20 s), the climax, reveals, twists, props used by hands, effects that carry the story, diagrams
-   beyond a stage with pills. Aim for 45–60% template shots; `gen_shots.py` warns above 60%. Vary camera, side, distance and look
+   beyond a stage with pills. 4.1.0: **aim for 70% template shots** (soft target), but a template only where it shows the shot's
+   whole beat (who, do, props, face, hands); otherwise hand-made, never forced. K shots are always hand-made. Vary camera, side, distance and look
    between neighbouring template shots: two template shots in a row must not look alike.
 4. `python tools/gen_shots.py --project P --batches` → `auto_*.js`, `story/batches.json`, slices.
 5. `node render.mjs --project P --qc --only <all auto ids>` to **0 red** (fix `_places.js` or the SPEC, never `auto_*.js`), then
@@ -37,5 +42,5 @@ Run render commands in the foreground and read only the `RESULT` line (`P/build/
 - Hard cap: 90 tool calls. At the cap, stop and report what is left.
 - Append one line to `P/story/token_ledger.md`: `| kit | <tool calls> | <auto shots>/<total shots> auto | <0 red yes/no> | <qcIgnore added> |`.
 
-## Report (max 10 lines, no code)
+## Report (max 5 lines, no code)
 Sets/roles built, auto vs manual count, batches, the last QC and sheet RESULT lines, every qcIgnore and why, open issues, sheet paths.

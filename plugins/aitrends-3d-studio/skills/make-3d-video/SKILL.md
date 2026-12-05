@@ -27,10 +27,13 @@ LESSONS.md) is never overwritten. References (by need only): `references/stages/
    own and already checked: never score it, gate it or propose rewrites. User away:
    take the defaults, say what was assumed, continue. Nothing enters the plugin or the roster without the user's yes.
 5. **Files are the truth:** `projects/<slug>/`, `story/shots.json` owns timing, `story/STATE.md` owns the plan between sessions.
+6. **Right the first time, nothing left for later** (4.1.0): every shot is planned with what must be seen (who, do, props, face,
+   hands), built from the library (`engine-api/vn41.md`), self-checked and audited in its own batch. Every error found, light or heavy,
+   is fixed, and its cause becomes a helper, prop or rule so the next video does not repeat it.
 
 ## Token rules
 - **One phase per session** (table below), and hand over early when `python tools/token_report.py --now` says the context passed 200k:
-  write STATE.md, then a new session. `/make-3d-video tiếp <slug>`: read `story/STATE.md`, then only the
+  write STATE.md, then a new session (4.1.0: `pipeline.py plan|audit|qc` refuse to run past 200k). `/make-3d-video tiếp <slug>`: read `story/STATE.md`, then only the
   phase file it points to. Don't re-read the script, bible or old reports unless STATE.md says so.
 - **One call per mechanical stage:** `python tools/pipeline.py <start|match|voice|project|plan|qc|audit|final> --slug <slug> …` (studio root)
   chains the steps, retries once, logs to `build/pipeline.log`, appends to STATE.md and prints one `RESULT` line: read that line
@@ -42,6 +45,8 @@ LESSONS.md) is never overwritten. References (by need only): `references/stages/
 - **Templates for routine shots; 0 red inside every batch;** no fix-everything pass at the end.
 - **Look at small things:** `--qc` before any image; `--sheet --changed` / `--only`; open each sheet once.
 - Plugin work found on the way goes to its own session or to the promote step.
+- 4.1.0: 17–21 shots a minute (the plan fails over 22); templates about 70% where they show the whole beat; agents report in ≤ 5
+  lines; QC and render reuse what did not change (`.qc_stamp`, `build/parts_cache/`).
 
 ## Phases
 | Phase | Steps | Read | Mechanical calls | Ends with |

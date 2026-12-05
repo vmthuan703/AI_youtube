@@ -228,29 +228,55 @@ async function renderVideo() {
   let vramCap = GPU_MODE ? ({ '1440p': 5, '2160p': 3, '4k': 3 }[CFG.resolution] || 8) : 8;
   if (GPU_MODE && VRAM) { const fit = Math.max(1, Math.floor((VRAM.free - 500) / PER_WORKER)); if (fit < vramCap) { vramCap = fit; if (!args.workers) console.log(`GPU memory: ${VRAM.free} MB free of ${VRAM.total} MB, about ${Math.round(PER_WORKER)} MB per worker -> ${fit} worker(s)${ENCODER === 'x264' ? ', CPU encoder' : ''}`); } }
   const W = Math.max(1, Math.min(+(args.workers || Math.max(1, Math.min(vramCap, Math.floor(os.cpus().length / 2)))), Math.ceil((f1 - f0) / 24)));
-  const partsDir = path.join(BUILD, 'parts'); fs.rmSync(partsDir, { recursive: true, force: true }); fs.mkdirSync(partsDir, { recursive: true });
-  const chunk = Math.ceil((f1 - f0) / W); let done = 0; const t0 = Date.now(); const errs = new Set();
-  console.log(`Rendering frames ${f0}-${f1} (${((f1 - f0) / fps).toFixed(1)} s @ ${fps} fps, ${Math.round(OUTW / SS)}x${Math.round(OUTH / SS)}, quality ${PREVIEW && !args.quality ? 'preview' : QN}${SS > 1 ? `, ${SS}x supersampled` : ''}, encoder ${ENCODER}) with ${W} worker(s)…`);
-  const work = async (k) => {
-    const a = f0 + k * chunk, b = Math.min(f1, a + chunk); if (a >= b) return null;
-    const browser = await launch(); const page = await openPlayer(browser);
-    const out = path.join(partsDir, `part_${String(k).padStart(3, '0')}.mp4`);
-    const enc = PREVIEW && !args.quality ? QUALITY.draft : Q;
-    const vf = SS > 1 ? ['-vf', `scale=${Math.round(OUTW / SS / 2) * 2}:${Math.round(OUTH / SS / 2) * 2}:flags=lanczos`] : [];
-    const qn = PREVIEW && !args.quality ? 'draft' : QN, gop = String(Math.max(1, Math.round(fps / 2)));
-    const codec = ENCODER === 'nvenc'
-      ? ['-c:v', 'h264_nvenc', '-preset', qn === 'draft' ? 'p3' : qn === 'standard' ? 'p5' : 'p7', '-tune', 'hq', '-rc', 'vbr', '-cq', String(args.cq || NV_CQ[qn]), '-b:v', '0', '-maxrate', '80M', '-bufsize', '160M', '-spatial-aq', '1', '-profile:v', 'high', '-bf', '2']
-      : ['-c:v', 'libx264', '-preset', args.preset || enc.preset, '-crf', String(args.crf || enc.crf), '-profile:v', 'high', '-tune', 'animation', '-bf', '2', '-x264-params', 'aq-mode=3'];
-    const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', ...vf, ...codec, '-pix_fmt', 'yuv420p', '-g', gop,
-      '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-r', String(fps), out], { stdio: ['pipe', 'inherit', 'inherit'] });
-    for (let f = a; f < b; f++) {
-      const img = await shot(page, f); if (!ff.stdin.write(img)) await new Promise(r => ff.stdin.once('drain', r)); done++;
-      if (done % Math.max(48, Math.round((f1 - f0) / 10)) === 0) { const el = (Date.now() - t0) / 1000, eta = (el / done) * (f1 - f0 - done); process.stdout.write(`  ${done}/${f1 - f0} frames  ${(done / el).toFixed(2)} fps  elapsed ${fmtT(el)}  eta ${fmtT(eta)}\n`); }
+  // 4.1.0: the video is cut into segments at shot starts (about 4 per worker, at least 20 s), each encoded on its own and kept
+  // in build/parts_cache/<key>.mp4. The key holds the frames, the shots' scene files (mtime), the shared project files (_kit.js,
+  // props, sets, cast, shots.json, config.json), the engine and the encode settings: after a fix only the segments with a changed
+  // shot are rendered again; the rest is copied. --no-cache renders everything. Time ranges and previews do not use the cache.
+  const cacheOn = fullRender && !args['no-cache'];
+  const partsDir = path.join(BUILD, cacheOn ? 'parts_cache' : 'parts'); if (!cacheOn) fs.rmSync(partsDir, { recursive: true, force: true }); fs.mkdirSync(partsDir, { recursive: true });
+  let done = 0; const t0 = Date.now(); const errs = new Set();
+  const SL = (await (async () => { const b1 = await launch(); const p1 = await openPlayer(b1); const l = await p1.evaluate('window.SHOT_LIST'); await b1.close(); return l; })()) || [];
+  const fileOf = {}, shared = []; for (const f of listScenes(path.join(PROJECT, 'scenes'), '')) { const fp = path.join(PROJECT, 'scenes', f);
+    if (f.replace(/\\/g, '/').startsWith('shots/')) { for (const m of fs.readFileSync(fp, 'utf8').matchAll(/registerShot\(\s*['"]([^'"]+)['"]/g)) fileOf[m[1]] = fp; } else shared.push(fp); }
+  for (const f of ['story/shots.json', 'config.json']) shared.push(path.join(PROJECT, f));
+  const mt = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
+  const engineM = Math.max(0, ...fs.readdirSync(path.join(ROOT, 'engine')).map(f => mt(path.join(ROOT, 'engine', f))), mt(path.join(ROOT, 'render.mjs')), mt(path.join(ROOT, 'player.html')));
+  const base = JSON.stringify({ shared: shared.map(mt), engineM, OUTW, OUTH, fps, QN, ENCODER, SS, crf: args.crf, cq: args.cq, preset: args.preset, style: args.style });
+  const starts = [...new Set([f0, ...SL.map(x => Math.round(x.start * fps)).filter(f => f > f0 && f < f1)])].sort((x, y) => x - y);
+  const target = Math.max(20 * fps, Math.ceil((f1 - f0) / (W * 4))), segs = [];
+  for (let i = 0; i < starts.length; i++) { const a = starts[i], last = segs[segs.length - 1]; if (last && a - last.a < target) continue; if (last) last.b = a; segs.push({ a, b: f1 }); }
+  const { createHash } = await import('node:crypto');
+  for (const [k, g] of segs.entries()) { g.ids = SL.filter(x => Math.round(x.end * fps) > g.a && Math.round(x.start * fps) < g.b).map(x => x.id);
+    g.key = createHash('sha1').update(base + JSON.stringify([g.a, g.b, g.ids, g.ids.map(id => mt(fileOf[id]))])).digest('hex').slice(0, 16);
+    g.out = path.join(partsDir, cacheOn ? `seg_${g.key}.mp4` : `part_${String(k).padStart(3, '0')}.mp4`); g.hit = cacheOn && fs.existsSync(g.out) && fs.statSync(g.out).size > 1000; }
+  const todo = segs.filter(g => !g.hit), nTodo = todo.reduce((n, g) => n + g.b - g.a, 0);
+  if (cacheOn && segs.some(g => g.hit)) console.log(`Render cache: ${segs.length - todo.length}/${segs.length} segment(s) unchanged and reused; rendering ${todo.length} (${(nTodo / fps).toFixed(1)} s)`);
+  console.log(`Rendering frames ${f0}-${f1} (${((f1 - f0) / fps).toFixed(1)} s @ ${fps} fps, ${Math.round(OUTW / SS)}x${Math.round(OUTH / SS)}, quality ${PREVIEW && !args.quality ? 'preview' : QN}${SS > 1 ? `, ${SS}x supersampled` : ''}, encoder ${ENCODER}) with ${Math.min(W, todo.length) || 0} worker(s)…`);
+  const enc = PREVIEW && !args.quality ? QUALITY.draft : Q;
+  const vf = SS > 1 ? ['-vf', `scale=${Math.round(OUTW / SS / 2) * 2}:${Math.round(OUTH / SS / 2) * 2}:flags=lanczos`] : [];
+  const qn = PREVIEW && !args.quality ? 'draft' : QN, gop = String(Math.max(1, Math.round(fps / 2)));
+  const codec = ENCODER === 'nvenc'
+    ? ['-c:v', 'h264_nvenc', '-preset', qn === 'draft' ? 'p3' : qn === 'standard' ? 'p5' : 'p7', '-tune', 'hq', '-rc', 'vbr', '-cq', String(args.cq || NV_CQ[qn]), '-b:v', '0', '-maxrate', '80M', '-bufsize', '160M', '-spatial-aq', '1', '-profile:v', 'high', '-bf', '2']
+    : ['-c:v', 'libx264', '-preset', args.preset || enc.preset, '-crf', String(args.crf || enc.crf), '-profile:v', 'high', '-tune', 'animation', '-bf', '2', '-x264-params', 'aq-mode=3'];
+  let next = 0;
+  const work = async () => {
+    if (next >= todo.length) return; const browser = await launch(); const page = await openPlayer(browser);
+    while (next < todo.length) { const g = todo[next++], tmp = g.out + '.tmp.mp4';
+      const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', ...vf, ...codec, '-pix_fmt', 'yuv420p', '-g', gop,
+        '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-r', String(fps), tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
+      for (let f = g.a; f < g.b; f++) {
+        const img = await shot(page, f); if (!ff.stdin.write(img)) await new Promise(r => ff.stdin.once('drain', r)); done++;
+        if (done % Math.max(48, Math.round(nTodo / 10)) === 0) { const el = (Date.now() - t0) / 1000, eta = (el / done) * (nTodo - done); process.stdout.write(`  ${done}/${nTodo} frames  ${(done / el).toFixed(2)} fps  elapsed ${fmtT(el)}  eta ${fmtT(eta)}\n`); }
+      }
+      ff.stdin.end(); await new Promise(r => ff.on('close', r));
+      const segErr = (await page.evaluate('window.ERRORS')).filter(e => e.startsWith('import') || g.ids.some(id => e.startsWith(id + '@'))); segErr.forEach(e => errs.add(e));
+      if (segErr.length && cacheOn) { g.out = tmp; } else fs.renameSync(tmp, g.out);   // a segment with a crash is used once, never cached
     }
-    (await page.evaluate('window.ERRORS')).forEach(e => errs.add(e));
-    ff.stdin.end(); await new Promise(r => ff.on('close', r)); await browser.close(); return out;
+    await browser.close();
   };
-  const parts = (await Promise.all([...Array(W)].map((_, k) => work(k)))).filter(Boolean);
+  await Promise.all([...Array(Math.max(1, Math.min(W, todo.length)))].map(() => work()));
+  const parts = segs.map(g => g.out);
+  if (cacheOn) { const keep = new Set(parts.map(p => path.basename(p))); for (const f of fs.readdirSync(partsDir)) if (!keep.has(f) && f !== 'list.txt') fs.rmSync(path.join(partsDir, f), { force: true }); }
   const list = path.join(partsDir, 'list.txt'); fs.writeFileSync(list, parts.map(p => `file '${p.replace(/\\/g, '/').replace(/'/g, "'\\''")}'`).join('\n'));
   // --out: absolute, or relative to the project (build/fix.mp4), or a path already inside the project
   const outArg = args.out ? path.resolve(args.out) : null;

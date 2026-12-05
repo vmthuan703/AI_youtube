@@ -87,9 +87,9 @@ Cast entry: `{ id, at: 'A' | [x, z, yaw], y, sit, pose: 'stand' | [[t, pose], �
 face: '<id>', walk: { from, to, t0, t1, run }, turn: [[t, yaw], …], bed, hold: propSpec, talk: false, still, lookFixed }`.
 
 ## What stays hand-made
-**3.3.0: over 60% template shots is a fail** in `gen_shots.py` (`--allow-templates` to override) and `tools/line_check.py`. The first shot, the hook (about the first 20 s), the climax, reveals and twists, anything where hands meet props or people
+**4.1.0: target 70% template shots, a fail only over 85%** (3.3.0 failed over 60%) in `gen_shots.py` (`--allow-templates` to override) and `tools/line_check.py`. The first shot, the hook (about the first 20 s), the climax, reveals and twists, anything where hands meet props or people
 (help up, hand-over, hug), effects that carry the story (blast, trail, glow change on a beat), screens with footage, and
-diagrams beyond a stage with pills. Aim for 45–60% template shots; more makes the video feel samey. Two template shots in a
+diagrams beyond a stage with pills. 4.1.0: aim for 70% template shots, but only where the template shows the whole beat (who, do, props, face, hands); never force one. K shots are hand-made. Two template shots in a
 row should differ in camera, side or distance.
 
 ## Known template limits (from the pilot)

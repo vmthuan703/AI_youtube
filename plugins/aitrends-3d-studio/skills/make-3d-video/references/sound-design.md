@@ -19,3 +19,14 @@ time-stop → `slowmo` going in, `freeze` on the flash, `riser` back out; school
 recommended upload setting), 192 kb/s otherwise.
 
 **Subscribe gag:** `config.subscribeGag` adds its own quiet `pop`, `blip` and `ding` at the right moments. Nothing to place by hand.
+
+## 4.1.0 Vietnamese sounds (synthesised, no licence needed; approved by ear on con_tu_tuong_lai)
+Use these first in a Vietnamese video (`sfx=name@sec[:gain]`, `amb=name[:gain]` in `story/plan.txt`):
+- Steps and street: `dep_lop_cop` (dép tổ ong lộp cộp, mẹ đi tới), `dep_cham` (slow), `dep_gian` (angry, faster), `coi_xe` (horn),
+  `moto_no` (Cub starting), `moto_qua` (motorbike passing).
+- Home and room: `quat_cay` (standing fan), `bat_dua` (bowls and chopsticks), `choi_quet` (broom), `cua_cuon` (roller shutter),
+  `hum50` (old 50 Hz hum, CRT/tube light).
+- Quán net: `ban_phim` (keyboard), `chuot_click` (mouse).
+- Place beds (loop under a whole place): `quannet_bed`, `pho_bed`, `ngo_bed`, `phongngu_bed`, `bep_bed`, `phonglamviec_bed`.
+Vietnamese songs only when copyright-free or licensed for video, with the source and licence written in `story/SOUND_PLAN.md`;
+unclear licence = not used.

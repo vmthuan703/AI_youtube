@@ -241,3 +241,6 @@ into the next shot). `count: true` on `pill`/`statCard` counts the first number 
 ## Debug
 `node render.mjs --project P --stills 3.2 --debug` stamps shot id and time. Player query flags (for profiling with a
 custom page): `nodof`, `nobloom`, `noshadow`, `noenv`, `msaa=0`.
+
+## 4.1.0 Vietnamese library
+Moved to `engine-api/vn41.md`: `/engine/vn41_kit.js` (bed, bike, money, holo gear, gestures and faces `CU_CHI`, spacing) and `/engine/vn41_props.js`, the 6 Vietnam 2006 sets, the new faces. Grep it (`grep -n "<name>" references/engine-api/vn41.md`).

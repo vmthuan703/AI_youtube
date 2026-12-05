@@ -4,6 +4,23 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## Mới trong 4.1.0 — làm đúng từ đầu, sửa ít, render lại theo cảnh (rút từ video "Con từ tương lai")
+- **Kho Việt Nam 2006**: 6 bối cảnh Blender (`pho2006`, `ngo2006`, `phongNgu2006`, `bep2006`, `phongTro2014`, `phongLamViec`); thư viện
+  `/engine/vn41_kit.js` (nằm giường, camera xe đạp, đạp xe chở người, lái Cub, rút tiền, CRT, chat 2006, chân chạm sàn, giữ khoảng cách)
+  và `/engine/vn41_props.js` (tiền polymer 50.000, xấp tiền, mưa tiền, giáp/cánh/kiếm phát sáng, roi mây, dép tổ ong, mâm cơm…);
+  vai `BAN_LON_ROLE`; 19 tiếng động Việt tổng hợp + 6 nền âm theo nơi; 41 mục mẫu Việt trong `vn_book.json`.
+- **Kho cử chỉ + biểu cảm** `K.CU_CHI`: 3 ngón, like, đập tay, nhún vai, mếu, khóc to, cười rạng rỡ, mắt rưng, bĩu môi, ngượng.
+- **Kế hoạch ghi "phải thấy gì"** (`face=`, `hands=` thêm vào `who= do= props=`); 17–21 cảnh/phút (trên 22 là lỗi); khuôn ~70% (mục tiêu mềm,
+  chỉ khi khuôn thể hiện đủ beat; tối đa 85%); báo khi nút đăng ký đè cảnh cận.
+- **Kiểm tra chặt hơn**: cảnh crash là lỗi đỏ (trước đây báo 0 đỏ); đầu bị cắt mép trên, chủ thể ngoài khung là đỏ; chân trượt > 1,5 m/s là đỏ;
+  chủ thể quá bé, ảnh quá sáng/tối được đánh dấu; chữ Việt mất dấu và tờ tiền không có thật bị bắt trong `line_check`.
+- **Rà soát ngay sau mỗi lô**, shot-builder tự so ảnh với beat (`selfCheck`), auditor chỉ mở cảnh rủi ro; agent báo cáo ≤ 5 dòng;
+  bối cảnh mới duyệt bằng 1 ảnh phác trước khi dựng chi tiết; ảnh tĩnh lô đầu gửi người dùng sớm.
+- **Nhanh hơn mà không giảm chất lượng**: QC chỉ chạy lại cảnh đã đổi (`.qc_stamp`, `--changed-qc`), render bản cuối bỏ QC khi không có gì đổi;
+  render chia đoạn theo cảnh và giữ trong `build/parts_cache/` (sửa 1 cảnh chỉ render lại đoạn đó); `pipeline.py final --no-qc`, tự dừng
+  render cũ còn treo; `plan|audit|qc` không chạy khi ngữ cảnh > 200k.
+- Poster quán net mặc định tên hư cấu (không tên game thật).
+
 ## Mới trong 4.0.0 — chỉ còn nhân vật nét mực, phố Việt Nam hiện đại bằng Blender
 - **Xóa hẳn người 3D cũ**: thân que, tóc và quần áo dựng khối, kiểu Ink Stickman, `--people`. Đám đông nền cũng vẽ bằng nét mực. Dựng lại video cũ sẽ ra người mới.
 - **`duongPho` = phố hiện đại** (`phoHienDai`): nhà ống, biển hiệu, xe máy, dây điện, xe bánh mì; ba buổi ngày, chiều, đêm.

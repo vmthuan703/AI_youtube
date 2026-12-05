@@ -22,12 +22,19 @@ You audit one chunk of a video's shots by LOOKING at them. The brief gives the p
    - **Framing?** Is the subject's face or the action hidden, cut off, or the camera inside a wall/prop? Is a close-up used for an
      action that needs the hands?
    - **Characters?** Can the main roles be told apart from the extras at a glance (each has a signature accent)?
-   - **Text?** Is on-screen text readable and spelled right (Vietnamese marks)?
+   - **Text?** Is on-screen text readable and spelled right (Vietnamese marks)? Money: a real Vietnamese note of the amount said?
+     A real game or brand name on a poster or a screen fails.
+   - **Face and hands?** (4.1.0) When the beat names a face (mếu, khóc to, cười rạng rỡ, mắt rưng…) or a hand sign (3 ngón, like,
+     đập tay, nhún vai), is it readable at this size? A fist instead of three fingers, a dry eye for "mắt rưng" fail.
+   - **Light?** (4.1.0) A cell marked `LIGHT: OVEREXPOSED` or `TOO DARK` in the chunk list: check it and fail it when faces or the action wash out.
+   - **Repeat offenders** (4.1.0, from con_tu_tuong_lai): the head cut at the top edge, a person lying through a bed side, a fan over a face,
+     a bike seen from above with tiny riders, game armour as flat boxes, an empty frame where the line names a person.
 3. Write `story/audit/chunk_NN.json` (the chunk's number): `{"<id>": {"ok": true}}` or `{"<id>": {"ok": false, "problems": [{"kind": "action|prop|place|light|physics|framing|role|text",
    "what": "<what is wrong, one sentence>", "fix": "<the concrete fix: a do action, a prop, a seat, a camera change, a manual shot>"}]}}`.
    Fixes use the studio's means: template `do` actions (write, nudge, rubHands, snatch/lose, putIn, takeOut, press, dip, eat, wakeUp,
    sweep), props from engine/catalog.json, the vn90 sets, `sit` (a stool is added under a seat with nothing below), camera kinds
-   (`full`, `wide`, `insert` at a point), or "manual shot: <what to animate>".
+   (`full`, `wide`, `insert` at a point), the 4.1.0 library (`/engine/vn41_kit.js`: namGiuong, camXe, CU_CHI faces and hands, holo
+   gear, 50.000 notes), or "manual shot: <what to animate>".
 4. Be strict: when in doubt, fail the shot. A shot that only "suggests" the line fails.
 
 Reply in at most 3 lines: passed/total, the failing ids, the most common problem. The main session merges the chunk files with

@@ -45,7 +45,7 @@ const POSES = {
   sipBowl: P({ y: -0.56, spine: [-4, 0, 0], head: [-16, 0, 0], legL: [86, 34, 150, 0], legR: [86, 34, 150, 0], armR: [70, -12, 128, 0], armL: [66, -26, 122, 0], handL: 'open', handR: 'open' }),
   lieFan: P({ y: -0.5, hips: [-90, 0, 0], head: [8, 24, 0], armL: [80, 24, 95, 0], armR: [10, 30, 10, 0], legL: [0, 4, 4, 0], legR: [8, 4, 16, 0], handL: 'fist' }),
   lieRest: P({ y: -0.5, hips: [-90, 0, 0], head: [8, 30, 0], armL: [14, 40, 40, 0], armR: [10, 30, 10, 0], legL: [0, 4, 4, 0], legR: [8, 4, 16, 0], handL: 'fist' }),
-  shush: P({ y: -0.5, hips: [-90, 0, 0], head: [-4, 0, 0], armR: [60, -66, 138, 0], armL: [10, 30, 10, 0], legL: [0, 4, 4, 0], legR: [0, 4, 4, 0], handR: 'point', handL: 'relaxed' }),
+  shush: P({ y: -0.5, hips: [-90, 0, 0], head: [-4, 0, 0], armR: [62, -64, 146, 0], armL: [10, 30, 10, 0], legL: [0, 4, 4, 0], legR: [0, 4, 4, 0], handR: 'point', handL: 'relaxed' }),
 };
 Object.assign(POSES3, POSES);
 

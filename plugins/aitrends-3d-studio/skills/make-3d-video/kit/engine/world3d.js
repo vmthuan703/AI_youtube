@@ -502,7 +502,7 @@ export * from './school10.js';   // 1.0.1: American high school sets + props (li
 export * from './season10.js';
 export * from './strength12.js';   // 1.0.4: weight room, climbing gym, breakable light tower, tractor tire, barbell, stream corner, locker row
 export * from './fall11.js';   // 1.0.3: American November (thanksgivingDinner, pumpkinStreet, leafGust, pumpkin, turkey, pie...)   // 1.0.1: school weather, seasons, time of day (fallDay, snowDay, breath, windowRain, powerCut, capToss, ...)
-export { lopHoc90, quanNet2000, phoHienDai, pho2006, ngo2006, phongNgu2006, bep2006, phongTro2014, phongLamViec, aoLang } from './baked35.js';   // 3.5.0: sets built in Blender, light baked in
+export { lopHoc90, quanNet2000, phoHienDai, pho2006, ngo2006, phongNgu2006, bep2006, phongTro2014, phongLamViec, aoLang, sanQue } from './baked35.js';   // 3.5.0: sets built in Blender, light baked in
 export * from './vn90.js';    // 3.3.0: Vietnam late 1990s (classroom90, schoolYard90, alley90, home90, clinic90 + bicycle90, cub90, crtTV, ceilingFan, ...)
 export * from './chungcu.js';   // 3.4.0: Vietnamese apartment block (duongPho, sanChungCu, sanhChungCu, hanhLang, banCong, quangTruong, xeDo)
 export * from './home15.js';   // 1.0.5: home sets promoted from past videos (teenBedroom, homeKitchen, livingRoom, phoneClose) + ambulance, fireTruck, ladder, skateboard, cake

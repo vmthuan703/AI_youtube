@@ -211,3 +211,4 @@ export const phongLamViec = (st, o = {}) => { const state = roomState(st, o, 'ni
 // r.pond = { cx, cz, ax, az, y }, r.steps (top / bottom of the brick steps), r.water.ring(x, z) starts a spreading ring (a bubble, a cast line).
 import { pondWater } from './vn42_pond.js';
 export const aoLang = (st, o = {}) => { const r = place(st, 'aoLang', o); r.water = pondWater(st, { ...r.pond, ...(o.water || {}) }); return r; };
+export const sanQue = (st, o = {}) => place(st, 'sanQue', o);   // 4.2.0 sân nhà quê Bắc Bộ giữa trưa: nhà ba gian, hiên, sân gạch, cây rơm, chum, nhà ngang, chuồng gà, rào sang nhà Tí (Blender)

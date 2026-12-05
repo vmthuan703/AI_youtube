@@ -921,3 +921,102 @@ def luy_tre(pts, step=1.7, n=7, h=9., seed=0, sprays=4, leaves=5, mass=2):
 
 
 PROPS += [bui_tre, luy_tre, cay_chuoi, beo_tay, co_bui, cay_xa, nha_ngoi, gach_vun]
+
+
+# ---- 4.2.0 sân nhà quê Bắc Bộ (tập "mẹ dọa"): mẫu trong research/me-doa-thanh-su-that/MAU_VN.md
+def chum(h=.75, r=.32, c='#6e4a30', nap=True):
+    """chum sành đựng nước: bụng phình, miệng hẹp có vành, men nâu; nắp gỗ và gáo dừa"""
+    m = col(c); cyl(r * .62, r, h * .45, m, 0, h * .225, 0, 16, solid=True); cyl(r, r * .62, h * .45, m, 0, h * .675, 0, 16, solid=True)
+    ring(r * .58, .035, m, 0, h * .9, 0, up=True); cyl(r * .6, r * .58, h * .08, m, 0, h * .94, 0, 16)
+    if nap: cyl(r * .66, r * .66, .03, W(), 0, h + .0, 0, 16); ball(.09, col('#5a3e26'), .05, h + .05, 0, .55, 1); rod((.05, h + .07, 0), (.22, h + .07, .1), .012, W(), 5)
+
+
+def cay_rom(h=3.2, r=1.25, seed=3):
+    """cây rơm: rơm chất quanh một cây sào, thân thắt lại phía dưới vì đã rút dần, trên xòe như cây nấm, chóp nhọn"""
+    rr = random.Random(seed); R = tex('q_rom')
+    cyl(r * .66, r * .74, h * .3, R, 0, h * .15, 0, 16, solid=True)                  # chân đã rút, thắt lại
+    cyl(r * .74, r, h * .32, R, 0, h * .3 + h * .16 - .01, 0, 16, solid=True)         # phình ra
+    cyl(r, r * .12, h * .4, R, 0, h * .62 + h * .2 - .02, 0, 16)                      # chóp nón
+    rod((0, h * .9, 0), (0, h + .45, 0), .04, D(), 6)
+    for i in range(14): a = rr.random() * 6.3; d = r * rr.uniform(.75, 1.3); box(rr.uniform(.2, .45), .02, .05, R, math.cos(a) * d, .01, math.sin(a) * d, rr.random() * 3, bev=0, solid=False)   # rơm vương
+
+
+def rao_tre(L=8., h=1.3, gap=None):
+    """rào tre: cọc tre cắm, hai nẹp ngang, phên đan thưa; gap=(x0, x1) để chừa lối"""
+    T = col('#a29a5a'); Td = col('#7c7440'); n = int(L / .16)
+    for i in range(n):
+        x = -L / 2 + i * L / n
+        if gap and gap[0] < x < gap[1]: continue
+        hh = h * (.9 + .1 * math.sin(i * 7.3)); cyl(.022, .025, hh, T if i % 3 else Td, x, hh / 2, 0, 5)
+    for y in (h * .35, h * .75):
+        for a, b in ((-L / 2, gap[0]), (gap[1], L / 2)) if gap else ((-L / 2, L / 2),): box(b - a, .035, .04, Td, (a + b) / 2, y, .03, bev=0, solid=False)
+
+
+def chuong_ga(w=1.4, d=.9, h=.9):
+    """chuồng gà tre: khung tre, nan dọc thưa, mái lá cọ/tôn cũ, cửa nhỏ; rơm lót"""
+    T = col('#9a8e52'); box(w, .05, d, W(), 0, .25, 0, bev=0, solid=True)
+    for s in (-1, 1):
+        for q in (-1, 1): cyl(.03, .03, h + .25, T, s * w / 2, (h + .25) / 2, q * d / 2, 6)
+    for i in range(int(w / .09) + 1): cyl(.012, .012, h - .25, T, -w / 2 + i * .09, .25 + (h - .25) / 2, d / 2, 4)
+    for i in range(int(d / .09) + 1):
+        for s in (-1, 1): cyl(.012, .012, h - .25, T, s * w / 2, .25 + (h - .25) / 2, -d / 2 + i * .09, 4)
+    box(w + .3, .03, d + .4, tex('tin'), 0, h + .32, 0, rx=.12, bev=0, solid=False); box(w - .1, .04, d - .1, tex('q_rom'), 0, .29, 0, bev=0, solid=False)
+
+
+def cay_cau(h=7., seed=1):
+    """cây cau: thân thẳng mảnh có đốt, ngọn một chùm tàu lá rủ"""
+    rr = random.Random(seed); lean = rr.uniform(-.06, .06); top = (lean * h, h, 0)
+    rod((0, 0, 0), top, .1, col('#8f8a72'), 8)
+    for k in range(9):
+        a = k * .7 + rr.random() * .3; up = rr.uniform(-.2, .6); L = rr.uniform(1.6, 2.2)
+        e = (top[0] + math.cos(a) * L * .9, h + up * L * .5 - .3, math.sin(a) * L * .9); rod(top, e, .035, col('#6f8a36'), 5)
+        with at(top[0], 0, -a + PI / 2, h): box(.5, .02, L, col(rr.choice(['#5f9a3a', '#4f8a32', '#6aa444'])), 0, up * L * .25 - .15, L * .5, rx=-up * .5 + .25, bev=0, solid=False)
+
+
+def nha_ba_gian(c='wall_ochre', g=3.0, chai=1.6, d=5.6, h=2.6, hien=1.7):
+    """nhà ba gian hai chái quay ra sân (+z): tường vôi vàng, hiên lát gạch nâng 35 cm, 6 cột gỗ xoan trên chân tảng đá,
+    gian giữa cửa bức bàn (4 cánh), hai gian bên cửa sổ chấn song, hai chái tường kín; mái ngói ta dốc, bờ nóc, đầu hồi"""
+    w = 3 * g + 2 * chai; F = .35; M_ = tex(c); WD = tex('wood'); G = tex('q_san_gach')
+    box(w + .5, F, d + hien + .3, G, 0, F / 2, -d / 2 + hien / 2, uv='floor', bev=.02, solid=True)          # nền + hiên
+    box(w + .5, .02, .25, col('#8a8a80'), 0, .01, hien + .05, bev=0, solid=False)
+    box(2.2, .17, .34, G, 0, .085, hien + .3, bev=.01, solid=True)                                          # bậc tam cấp
+    for x0, x1 in ((-w / 2, -g / 2 - g), (g / 2 + g, w / 2)): box(x1 - x0, h, .25, M_, (x0 + x1) / 2, F + h / 2, 0, uv='wall', bev=0, solid=True)   # tường chái
+    for s in (-1, 1):   # gian bên: tường + cửa sổ chấn song gỗ
+        xc = s * g; box(g, h, .25, M_, xc, F + h / 2, 0, uv='wall', bev=0, solid=True)
+        box(1.3, 1.0, .27, col('#2a2018'), xc, F + 1.45, 0, bev=0, solid=False); box(1.42, .08, .3, WD, xc, F + 1.99, 0, bev=.005, solid=False); box(1.42, .08, .3, WD, xc, F + .91, 0, bev=.005, solid=False)
+        for k in range(7): box(.045, 1.0, .05, WD, xc - .6 + k * .2, F + 1.45, .14, bev=0, solid=False)
+    for k in range(4):   # cửa bức bàn gian giữa, hai cánh giữa mở hé
+        x = -g / 2 + .375 + k * .75; op = k in (1, 2)
+        box(.72, h - .15, .06, WD, x + (-.18 if k == 1 else .18 if k == 2 else 0), F + (h - .15) / 2, .05 + (.3 if op else 0), ry=(.9 if k == 1 else -.9 if k == 2 else 0), bev=.006, solid=not op)
+        if not op:
+            for y in (.7, 1.6): box(.6, .03, .02, col('#4a3220'), x, F + y, .09, bev=0, solid=False)
+    box(1.5, h - .15, .2, col('#1a1410'), 0, F + (h - .15) / 2, -.12, bev=0, solid=False)                    # trong nhà tối
+    box(w + .2, .12, .3, WD, 0, F + h - .06, .05, bev=0, solid=False)                                       # xà
+    box(w, h + .8, d - .8, M_, 0, F + (h + .8) / 2, -d / 2 - .35, uv='wall', bev=0, solid=True)             # khối nhà phía sau
+    for i in range(6):   # cột hiên + chân tảng
+        x = -w / 2 + .3 + i * (w - .6) / 5; cyl(.12, .12, h + .2, WD, x, F + (h + .2) / 2, hien - .25, 10, solid=True); cyl(.2, .22, .12, col('#8a8478'), x, F + .06, hien - .25, 8)
+    box(w + .3, .14, .16, WD, 0, F + h + .2, hien - .25, bev=0, solid=False)                                # xà hiên
+    # mái ngói: trước dài xuống che hiên, sau ngắn; bờ nóc, đầu hồi
+    ridge = F + h + 2.0; zr = -d / 2 + .2
+    fl = math.hypot(hien + .5 - zr, ridge - (F + h + .05)); fa = math.atan2(ridge - (F + h + .05), hien + .5 - zr)
+    box(w + 1.0, .14, fl, tex('rooftile'), 0, (ridge + F + h + .05) / 2, (zr + hien + .5) / 2, rx=fa, bev=0, solid=False)
+    bl = math.hypot(d + .6 + zr, ridge - (F + h)); ba = math.atan2(ridge - (F + h), d + .6 + zr)
+    box(w + 1.0, .14, bl, tex('rooftile'), 0, (ridge + F + h) / 2, (zr - d - .6) / 2, rx=-ba, bev=0, solid=False)
+    box(w + 1.3, .22, .3, col('#7a3a26'), 0, ridge + .1, zr, bev=0, solid=False)
+    for s in (-1, 1): box(.35, .5, .3, col('#7a3a26'), s * (w / 2 + .55), ridge + .3, zr, bev=0, solid=False)
+
+
+def nha_ngang(w=6., d=3.2, h=2.3):
+    """nhà ngang (bếp + kho): tường gạch mộc, mái ngói thấp một mái, mặt trước để trống một gian chất rơm củi"""
+    M_ = tex('p_gach'); box(w, .15, d, tex('concrete'), 0, .075, -d / 2, uv='floor', bev=0, solid=True)
+    box(w, h, .2, M_, 0, h / 2, -d, uv='wall', bev=0, solid=True)
+    for s in (-1, 1): box(.2, h, d, M_, s * (w / 2 - .1), h / 2, -d / 2, uv='wall', bev=0, solid=True)
+    box(w * .4, h, .2, M_, -w * .3, h / 2, -.1, uv='wall', bev=0, solid=True)
+    with at(-w * .3, 0): cua_go('#5a3e26', .8, 1.85)
+    for i in range(3): cyl(.09, .09, h, W(), w * .02 + i * w * .23, h / 2, -.05, 8, solid=True)
+    for i in range(9): box(.8, .25, .9, tex('q_rom'), w * .1 + (i % 3) * .75, .25 + (i // 3) * .25, -d + .7 + (i % 2) * .2, i * .3, bev=.05, solid=False)   # rơm, củi
+    for i in range(6): cyl(.05, .05, 1.2, D(), w * .35 + (i % 3) * .14, .2 + (i // 3) * .1, -.7, rx=PI / 2)
+    L = math.hypot(d + .9, .8); box(w + .6, .12, L, tex('rooftile'), 0, h + .4, -d / 2 + .1, rx=math.atan2(.8, d + .9), bev=0, solid=False)
+
+
+PROPS += [chum, cay_rom, rao_tre, chuong_ga, cay_cau, nha_ba_gian, nha_ngang]

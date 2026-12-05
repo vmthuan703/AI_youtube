@@ -74,5 +74,20 @@ def rom():
     save('q_rom', im)
 
 
+def san_gach():
+    """sân gạch đỏ vuông 30 cm (gạch lá nem / gạch Bát Tràng cũ): mỗi viên một sắc, mép sứt, rêu xanh và đất ở kẽ, vết mòn lối đi"""
+    S = 2048; b = int(S / 9 * .3); im = ones(S, S, '#5d5a4a')
+    for r in range(S // b + 1):
+        for c in range(S // b + 1):
+            k = R.random(); cc = hexc('#a5583a') * (.8 + .35 * k) + hexc('#6a5a46') * .18 * R.random(); x0, y0 = c * b, r * b
+            cv2.rectangle(im, (x0 + 3, y0 + 3), (min(S - 1, x0 + b - 4), min(S - 1, y0 + b - 4)), tuple(map(float, cc)), -1)
+            if R.random() < .3: cv2.circle(im, (int(x0 + R.integers(4, b - 4)), int(y0 + R.choice([4, b - 4]))), int(R.integers(3, 8)), tuple(map(float, hexc('#6a5a46'))), -1)
+    im = mix(im, hexc('#4a3c2c'), noise(S, S, 50) * .3); im = mix(im, hexc('#c89a74'), np.clip((noise(S, S, 120) - .55) * 3, 0, 1) * .35)   # sun-faded patches
+    m = noise(S, S, 18); grout = np.zeros((S, S), np.float32)
+    for i in range(0, S, b): grout[:, max(0, i - 4):i + 4] = 1; grout[max(0, i - 4):i + 4, :] = 1
+    im = mix(im, hexc('#4f6a2a'), grout * np.clip((m - .4) * 3, 0, 1) * .85)   # moss in the joints
+    save('q_san_gach', im)
+
+
 if __name__ == '__main__':
-    dat(); bun(); gach_reu(); rom(); print('wrote q_dat q_bun q_gach_reu q_rom')
+    dat(); bun(); gach_reu(); rom(); san_gach(); print('wrote q_dat q_bun q_gach_reu q_rom q_san_gach')

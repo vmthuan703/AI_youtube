@@ -12,7 +12,7 @@ SPEC = dict(w=4.4, d=4.8, h=2.8,
     bed=[BX, .5, BZ], lieAt=[BX, .5, BZ + .1], lieYaw=0, pillowAt=[BX, .5, BZ - .78, 0], blanketAt=[BX, .5, BZ + .7], spreadAt=[BX, .5, BZ + .2],
     window=[-2.2, 1.45, BZ + .15], door=[2.2, 0, .9], doorIn=[1.75, 0, .9], doorOut=[3.0, 0, .9], corner=[1.85, 0, -2.0], line=[2.05, 1.85, -2.25],
     rod=[1.95, 0, -2.15], chest=[-.2, 0, -2.05], stand=[.3, 0, .6],
-    sun=dict(day=[-.62, .72, .12], morning=[-.85, .32, .4], night=[-.6, .55, .5]),
+    sun=dict(day=[-.78, .55, .12], morning=[-.85, .32, .4], night=[-.8, .45, .25]),   # trưa: hạ thấp để vệt song rơi lên chiếu rồi xuống nền
     light=dict(day=dict(gain=1.15, hemi=1.4, key=1.6, keyCol='#fff0d0', face=.95, sky='#e8e0c8'),
                morning=dict(gain=1.15, hemi=1.5, key=1.7, keyCol='#ffd8a0', face=1.0, sky='#f0d8b8'),
                night=dict(gain=1.1, hemi=.7, key=.6, keyCol='#9fb4ff', face=.6, sky='#0c1430')),
@@ -26,8 +26,9 @@ def build():
     wall_cut(x=2.3, a=-2.6, b=2.6, h=2.8, holes=[(.9, .9, 0, 2.05)], m=WL)
     wall_cut(z=-2.5, a=-2.4, b=2.4, h=2.8, m=WL); wall_cut(z=2.5, a=-2.4, b=2.4, h=2.8, m=WL)
     for s in (-1, 1):   # hồi tam giác lên nóc
-        for k in range(6): box(.2, .3, 2.4 * (1 - k / 6) * 2, WL, s * 2.3, 2.95 + k * .27, 0, uv='wall', bev=0, solid=False)
+        for k in range(6): box(.3, .34, 2.4 * (1 - k / 6) * 2 + .9, WL, s * 2.3, 2.95 + k * .27, 0, uv='wall', bev=0, solid=False)   # bậc chồng lên nhau, mái che phần thừa: không còn khe
     for z in (-2.39, 2.39): box(4.4, .1, .03, col('#6a5a40'), 0, .05, z, bev=0, solid=False)
+    for z in (-2.5, 2.5): box(5.0, .55, .45, WL, 0, 3.05, z, uv='wall', bev=0, solid=False)   # bịt khe giữa đỉnh tường và mái (trăng lọt thành vệt lạ)
     # mái từ trong nhìn lên: ngói, mè, rui, hoành, kèo
     for s in (-1, 1):
         L = math.hypot(2.7, 1.65); a = math.atan2(1.65, 2.7)
@@ -76,4 +77,4 @@ def lights(st):
     elif st == 'morning':
         sun(d, 4.5, '#ffd49a', .02); sky('#f0d8b8', 1.2); lamp(-1.0, 2.6, 0, 40, '#ffe6c4', (3.0, 3.0)); lamp(3.6, 1.5, .9, 70, '#ffe8c8', (1.2, 2.0), (0, PI / 2, 0))
     else:
-        sun(d, 3.0, '#9fb4ff', .01); sky('#1a2850', .45); lamp(-.65, .9, -2.0, 4, '#ffb060', (.2, .2))
+        sun(d, 10.0, '#a8bcff', .005); sky('#1a2850', .45); lamp(-3.2, 1.45, BZ + .15, 25, '#9fb4ff', (1.2, 1.0), (0, -PI / 2, 0)); lamp(-.65, .9, -2.0, 4, '#ffb060', (.2, .2))   # trăng: vệt song xanh trên giường + cửa sổ hắt sáng; đèn dầu

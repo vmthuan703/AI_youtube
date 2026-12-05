@@ -225,6 +225,7 @@ EXPECTED = {
     "tools/keep_library.py": "5fec8de04a6df217",
     "tools/line_check.py": "c39b9dc819ee4e4d",
     "tools/new_project.py": "be56b00a812c4ddc",
+    "tools/own_voice.py": "136d410a1a13865f",
     "tools/parse_script.py": "f33853d2823efde2",
     "tools/pipeline.py": "a734bca0975399ed",
     "tools/plan_shots.py": "c9775eb3913956ee",

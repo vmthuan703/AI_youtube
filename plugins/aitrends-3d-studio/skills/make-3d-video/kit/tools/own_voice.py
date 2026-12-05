@@ -94,7 +94,11 @@ def speaker_of_note(note: str) -> str | None:
     return None
 
 
+DIGITS = {"0": "không", "1": "một", "2": "hai", "3": "ba", "4": "bốn", "5": "năm", "6": "sáu", "7": "bảy", "8": "tám", "9": "chín", "10": "mười"}
+
+
 def norm_tok(t: str) -> str:
+    t = DIGITS.get(t.strip(" .,!?…"), t)   # whisper writes "ba giây" as "3 giây"
     return re.sub(r"[^\w]+", "", unicodedata.normalize("NFC", t.lower()))
 
 
@@ -274,23 +278,112 @@ def phrase_units(items):
 
 
 def align(items, W, thr):
-    """Reverse greedy over phrases: the last phrase takes its last reading; each earlier phrase must end before the next
-    one's start. A re-read sentence (whole or just one phrase) therefore keeps its LAST reading."""
-    bound, dropped = len(W), 0
-    for p in reversed(phrase_units(items)):
-        tf = [fold(norm_tok(t)) for t in p["words"] if norm_tok(t)]
-        win = max(60, 8 * len(tf))
-        cands = best_window(tf, W, max(0, bound - win), bound, thr) or best_window(tf, W, 0, bound, thr)
-        if not cands:
+    """Word-level global alignment of the whole script on the whole recording (in order).
+    Extra recording words cost nothing BETWEEN phrases and cost a lot INSIDE a phrase, so a phrase is taken from one
+    reading, and earlier readings are simply left out. Equal readings -> the later one (the last take).
+    Words whisper misheard at a phrase edge are pulled in when they are glued to it; a phrase with no match at all
+    takes the words left between its neighbours (score 0 -> CHECK)."""
+    units = phrase_units(items)
+    toks, first = [], []                    # script tokens (folded) and where each phrase starts
+    for u, p in enumerate(units):
+        first.append(len(toks))
+        toks += [(u, fold(norm_tok(t))) for t in p["words"] if norm_tok(t)]
+    N, n = len(toks), len(W)
+    cache = {}
+
+    def sim(x, y):
+        k = (x, y)
+        if k not in cache:
+            r = 1.0 if x == y else difflib.SequenceMatcher(None, x, y).ratio()
+            cache[k] = min(r, 0.75) - 0.45 + (0.03 if x == y else 0.0)
+        return cache[k]
+
+    V = np.full((N + 1, n + 1), -1e9)
+    B = np.zeros((N + 1, n + 1), np.int8)   # 1 match, 2 skip recording word, 3 skip script token
+    V[0, :] = 0.0
+    for i in range(1, N + 1):
+        u, x = toks[i - 1]
+        inside = i < N and toks[i][0] == u  # the next script token belongs to the same phrase
+        V[i, 0], B[i, 0] = V[i - 1, 0] - 0.2, 3
+        skip = -0.3 if inside else 0.0
+        for j in range(1, n + 1):
+            best, how = V[i - 1, j] - 0.2, 3
+            m = sim(x, W[j - 1]["f"])
+            v = V[i - 1, j - 1] + m + 0.02 * (j / n) if m > 0 else -1e9
+            if v > best:
+                best, how = v, 1
+            v = V[i, j - 1] + skip
+            if v >= best:
+                best, how = v, 2
+            V[i, j], B[i, j] = best, how
+    hit = [[] for _ in units]
+    i, j = N, n
+    while i > 0:
+        how = B[i, j]
+        if how == 1:
+            hit[toks[i - 1][0]].append((j - 1, i - 1 - first[toks[i - 1][0]]))
+            i, j = i - 1, j - 1
+        elif how == 2:
+            j -= 1
+        else:
+            i -= 1
+    size = [(first[u + 1] if u + 1 < len(units) else N) - first[u] for u in range(len(units))]
+    win = [None] * len(units)
+    for u, h in enumerate(hit):
+        if h:
+            h.sort()
+            win[u] = [h[0][0], h[-1][0] + 1, h[0][1], size[u] - 1 - h[-1][1]]   # s, e, tokens missing before / after
+    glued = lambda a_, b_: W[b_]["start"] - W[a_]["end"] < 0.25
+    for u, w in enumerate(win):             # pull in misheard edge words
+        if not w:
+            continue
+        lo = next((win[k][1] for k in range(u - 1, -1, -1) if win[k]), 0)
+        hi = next((win[k][0] for k in range(u + 1, len(units)) if win[k]), n)
+        while w[2] > 0 and w[0] > lo and glued(w[0] - 1, w[0]):
+            w[0], w[2] = w[0] - 1, w[2] - 1
+        while w[3] > 0 and w[1] < hi and glued(w[1] - 1, w[1]):
+            w[1], w[3] = w[1] + 1, w[3] - 1
+    u = 0
+    while u < len(units):                   # phrases with nothing matched
+        if win[u]:
+            u += 1
+            continue
+        k = u
+        while k < len(units) and not win[k]:
+            k += 1
+        lo = win[u - 1][1] if u else 0
+        hi = win[k][0] if k < len(units) else n
+        need, free = sum(size[u:k]), hi - lo
+        if free >= k - u and free <= 2 * need + 2:
+            s = max(lo, hi - need)
+            if hi - s < k - u:
+                s = lo
+            for q in range(u, k):
+                take = max(1, min(hi - s - (k - q - 1), size[q]))
+                win[q] = [s, s + take, -1, -1]
+                s += take
+        u = k
+    used = set()
+    for u, p in enumerate(units):
+        p["retakes"] = []
+        if not win[u]:
             p["match"] = None
             continue
-        top = max(c[2] for c in cands)
-        good = [c for c in cands if c[2] >= max(thr, top - 0.15)]
-        s, e, sc = good[-1]                                   # the last reading
-        p["match"] = (s, e, round(sc, 3))
-        p["retakes"] = [(round(W[c[0]]["start"], 2), round(W[c[1] - 1]["end"], 2)) for c in good[:-1] if len(tf) >= 3]
-        dropped += len(p["retakes"])
-        bound = s
+        s, e = win[u][0], win[u][1]
+        tf = " ".join(x for q, x in toks if q == u)
+        p["match"] = (s, e, 0.0 if win[u][2] < 0 else round(_score(tf, W, s, e), 3))
+        used.update(range(s, e))
+    dropped, run, prev = 0, [], None
+    for j in range(n + 1):                  # runs of unused words = what was dropped (re-reads, stumbles)
+        if j < n and j not in used:
+            run.append(j)
+            continue
+        if len(run) >= 3 and j < n:
+            owner = next((p for p in units if p.get("match") and p["match"][0] >= j), None)
+            if owner:
+                owner["retakes"].append((round(W[run[0]]["start"], 2), round(W[run[-1]]["end"], 2)))
+                dropped += 1
+        run = []
     return dropped
 
 

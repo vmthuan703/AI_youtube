@@ -829,7 +829,7 @@ import bmesh
 TRE_L = ['#5f8a2e', '#4e7a28', '#6f9a36', '#3f6a22']
 
 
-def bui_tre(n=16, h=8., r=.55, seed=0):
+def bui_tre(n=16, h=8., r=.55, seed=0, sprays=6, leaves=5, litter=10):
     """bụi tre: thân vàng xanh mọc chụm, vươn ra ngoài rồi rủ ngọn; lá tre là những chùm lá mảnh (một lưới cho cả bụi)"""
     rr = random.Random(seed); stem = col('#a0a64a'); dark = col('#74802e'); tips = []
     for i in range(n):
@@ -842,15 +842,15 @@ def bui_tre(n=16, h=8., r=.55, seed=0):
             p = p2
     bm = bmesh.new()
     for (x, y, z), a, t in tips:   # sprays of narrow leaves hanging from the upper culm
-        for j in range(6):
+        for j in range(sprays):
             b = a + rr.uniform(-1.6, 1.6); cx, cy, cz = x + math.cos(b) * rr.uniform(.1, .7), y - rr.uniform(0, .6), z + math.sin(b) * rr.uniform(.1, .7)
-            for l in range(5):
-                d = b + rr.uniform(-1.2, 1.2); L = rr.uniform(.22, .34); dip = rr.uniform(.08, .2); wv = .035
+            for l in range(leaves):
+                d = b + rr.uniform(-1.2, 1.2); L = rr.uniform(.22, .34) * (1.25 if sprays < 6 else 1); dip = rr.uniform(.08, .2); wv = .035
                 ex, ez = cx + math.cos(d) * L, cz + math.sin(d) * L; nx, nz = -math.sin(d) * wv, math.cos(d) * wv
                 vs = [bm.verts.new((cx, -cz, cy)), bm.verts.new(((cx + ex) / 2 + nx, -((cz + ez) / 2 + nz), cy - dip * .4)), bm.verts.new((ex, -ez, cy - dip)), bm.verts.new(((cx + ex) / 2 - nx, -((cz + ez) / 2 - nz), cy - dip * .4))]
                 bm.faces.new(vs)
     bm.normal_update(); _finish(bm, _mw((0, 0, 0)), col(rr.choice(TRE_L)), 'box', 0, False)
-    for i in range(10): ball(rr.uniform(.12, .22), col('#c9b071'), rr.uniform(-r, r) * 1.4, .04, rr.uniform(-r, r) * 1.4, .25, 1)   # lá tre khô dưới gốc
+    for i in range(litter): ball(rr.uniform(.12, .22), col('#c9b071'), rr.uniform(-r, r) * 1.4, .04, rr.uniform(-r, r) * 1.4, .25, 1)   # lá tre khô dưới gốc
 
 
 def cay_chuoi(h=2.6, seed=1):
@@ -904,4 +904,20 @@ def gach_vun(n=7, seed=4):
     for i in range(n): box(.22, .06, .105, col(rr.choice(['#a2593a', '#8f4e34', '#b0684a'])), rr.uniform(-.3, .3), .03 + (i // 4) * .06, rr.uniform(-.2, .2), rr.random() * 3, bev=.006, solid=False)
 
 
-PROPS += [bui_tre, cay_chuoi, beo_tay, co_bui, cay_xa, nha_ngoi, gach_vun]
+def luy_tre(pts, step=1.7, n=7, h=9., seed=0, sprays=4, leaves=5, mass=2):
+    """lũy tre làng: các bụi tre mọc sát nhau thành một bức tường xanh dọc theo đường gấp khúc pts [(x, z), …] (toạ độ engine)"""
+    rr = random.Random(seed); k = 0
+    for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
+        L = math.hypot(x1 - x0, z1 - z0); m = max(1, round(L / step))
+        for i in range(m):
+            t = (i + rr.uniform(.2, .8)) / m; x, z = x0 + (x1 - x0) * t + rr.uniform(-.35, .35), z0 + (z1 - z0) * t + rr.uniform(-.35, .35)
+            with at(x, z, rr.random() * 6.3):
+                H = h * rr.uniform(.85, 1.12)
+                if n > 0: bui_tre(n + rr.randint(-1, 2), H, .5 + rr.uniform(0, .2), seed * 100 + k, sprays, leaves, 2)
+                for j in range(mass):   # the leaf mass that makes a lũy tre a green wall (few faces, dark inside, lighter on top)
+                    ball(rr.uniform(.9, 1.4), col(rr.choice(['#4e6e28', '#5a7a2e', '#46642a'])), rr.uniform(-.8, .8), H * rr.uniform(.42, .78), rr.uniform(-.8, .8), rr.uniform(.8, 1.1), 1)
+                ball(rr.uniform(.95, 1.25), col(rr.choice(['#3f5622', '#4a5e26'])), rr.uniform(-.3, .3), rr.uniform(.7, 1.0), rr.uniform(-.3, .3), 1.5, 1)   # thicket at the foot: the wall is closed down to the ground
+            k += 1
+
+
+PROPS += [bui_tre, luy_tre, cay_chuoi, beo_tay, co_bui, cay_xa, nha_ngoi, gach_vun]

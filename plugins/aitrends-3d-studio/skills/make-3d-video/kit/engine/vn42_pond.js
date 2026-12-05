@@ -63,3 +63,97 @@ export function pondMurk(st, o = {}) {
   if (st.hemi) { st.hemi.color.set('#8a9a6a'); st.hemi.intensity *= 0.6; } if (st.sun) st.sun.intensity *= 0.5;
   return { floor };
 }
+
+// ghostWoman(st, o) — 4.2.0 the pond ghost, look B (approved 05/12: "ghê, dọa hơn"; may break the ink-people rules).
+//   const m = ghostWoman(st, { height: 2.05, peek: false }); m.stand(x, floorY, z, lift); each frame: m.update(t, { peek: 0..1, drift: 1 })
+// Drawn on a camera-facing card with the people's pen: a too-tall, too-thin woman floating above the mud, toes pointing down,
+// head tilted, long arms hanging, an old faded áo cánh torn at the hem with weed on it. Long wet hair is the main shape:
+// the back of it floats UP in the water, the front hangs over the whole face. `peek` opens a gap: one white eye.
+// Use it only under water, far and murky; the closest shot is hair + one eye (camera near the head, peek 1).
+export function ghostWoman(st, o = {}) {
+  const BH = 1400, OX = 230, OY = 330, W = 640 + 2 * OX, Hh = BH + OY;   // body drawn in a 640x1400 box, room around it for floating hair
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const height = o.height || 2.05, k = height / BH, wide = W * k, planeH = Hh * k;
+  const skin = o.skin || '#a9bab1', shade = o.shade || '#71857c', cloth = o.cloth || '#5d5a48', clothDk = o.clothDark || '#3d3b2f';
+  const hair = o.hair || '#0a0d0c', hairHi = o.hairHi || '#26332e', murk = o.murk || '#2f3b25';
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: o.opacity ?? 1, alphaTest: 0.02, depthWrite: false, fog: o.fog ?? true });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(wide, planeH), mat);
+  mesh.userData.noDepth = true; mesh.renderOrder = 8; mesh.frustumCulled = false; st.scene.add(mesh);
+  let seed = o.seed || 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const head = { x: 312, y: 300, r: 64 }, tilt = (o.tilt ?? -22) * D, lean = (o.lean ?? 5) * D, hip = { x: 326, y: 830 };
+  const back = Array.from({ length: 84 }, (_, i) => ({ a: lerp(-168, -12, i / 83) + (rnd() - 0.5) * 18, len: 300 + rnd() * 380, w: 5 + rnd() * 9, ph: rnd() * 6, amp: 18 + rnd() * 40, curl: (rnd() - 0.5) * 1.1, r0: 0.5 + rnd() * 0.5, alpha: rnd() < 0.25 ? 0.55 : 1 }));
+  const side = Array.from({ length: 34 }, (_, i) => ({ s: i < 17 ? -1 : 1, k: (i % 17) / 16, len: 320 + rnd() * 460, w: 5 + rnd() * 8, ph: rnd() * 6, amp: 12 + rnd() * 30, curl: (rnd() - 0.5) * 0.5 }));
+  const front = Array.from({ length: 46 }, (_, i) => ({ x: lerp(-80, 80, i / 45) + (rnd() - 0.5) * 6, len: 250 + rnd() * 300 + (Math.abs(i - 23) < 9 ? 90 : 0), w: 7 + rnd() * 7, ph: rnd() * 6, amp: 5 + rnd() * 14, curl: (rnd() - 0.5) * 0.25 }));
+  const rot = (x, y) => { const dx = x - head.x, dy = y - head.y; return { x: head.x + dx * Math.cos(tilt) - dy * Math.sin(tilt), y: head.y + dx * Math.sin(tilt) + dy * Math.cos(tilt) }; };
+  // a tapered, curling, waving strand (hair drifting in still water)
+  const strand = (g, p0, a, s, t, col, pad, lenK = 1) => {
+    const N = 18; let x = p0.x, y = p0.y, ang = a; const pts = [{ x, y }], step = s.len * lenK / N;
+    for (let n = 1; n <= N; n++) { const u = n / N; ang = a + s.curl * Math.sin(u * 2.4 + s.ph * 0.5) + Math.sin(u * 6 + s.ph + t * 1.2) * s.amp * 0.004 * (1 + u * 2); x += Math.cos(ang) * step; y += Math.sin(ang) * step; pts.push({ x, y }); }
+    g.lineCap = 'round'; for (let n = 0; n < N; n++) { g.beginPath(); g.moveTo(pts[n].x, pts[n].y); g.lineTo(pts[n + 1].x, pts[n + 1].y); g.strokeStyle = col; g.lineWidth = Math.max(1.2, s.w * (1 - 0.88 * n / N) + pad); g.stroke(); }
+  };
+  const shape = (g, pts, fill, line = 9) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = INK; g.lineWidth = line; g.lineJoin = 'round'; g.stroke(); };
+  const limb = (g, pts, w, fill, dark) => { g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.strokeStyle = INK; g.lineWidth = w + 11; g.stroke(); g.strokeStyle = dark; g.lineWidth = w; g.stroke(); g.save(); g.translate(-w * 0.15, 0); g.strokeStyle = fill; g.lineWidth = w * 0.6; g.stroke(); g.restore(); };
+  const upper = (g) => { g.translate(hip.x, hip.y); g.rotate(lean); g.translate(-hip.x, -hip.y); };   // everything above the hips leans
+  function paint(t, peek) {
+    const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, Hh); g.translate(OX, OY);
+    const sway = Math.sin(t * 0.7) * 6;
+    // 1. hair floating up behind the head (ink halo first so the mass reads as one shape)
+    g.save(); upper(g);
+    for (const [col, pad, al] of [[INK, 5, 0.9], [hair, 0, 1]]) for (const s of back) { const p = rot(head.x + Math.cos(s.a * D) * head.r * s.r0, head.y + Math.sin(s.a * D) * head.r * s.r0); g.globalAlpha = al * s.alpha; strand(g, p, s.a * D + tilt * 0.4, s, t, col, pad); }
+    g.globalAlpha = 1; g.restore();
+    // 2. legs: thin, too long, hanging; toes point down (floating)
+    for (const sd of [-1, 1]) { const kn = { x: hip.x + sd * 40 + 8, y: 1040 + (sd > 0 ? 18 : 0) }, an = { x: hip.x + sd * 20 + sway * 0.6 + (sd > 0 ? 10 : 0), y: 1235 + (sd > 0 ? 25 : 0) }; limb(g, [{ x: hip.x + sd * 26, y: hip.y }, kn, an], 28, skin, shade);
+      shape(g, [{ x: an.x - 14, y: an.y - 6 }, { x: an.x + 14, y: an.y - 6 }, { x: an.x + 9, y: an.y + 64 }, { x: an.x + 1, y: an.y + 76 }, { x: an.x - 8, y: an.y + 62 }], skin, 8); }
+    g.save(); upper(g);
+    // 3. the áo cánh: long, narrow, sloping shoulders (the left one lower), torn hem with weed and mud
+    const sh = 104, top = 455;
+    const blouse = [{ x: 320 - 40, y: top - 22 }, { x: 320 + 40, y: top - 26 }, { x: 320 + sh, y: top + 30 }, { x: 320 + 90, y: 640 }, { x: 320 + 94, y: 860 }];
+    for (let i = 0; i <= 10; i++) { const x = 320 + 94 - i * 18.8; blouse.push({ x, y: 860 + (i % 2 ? 26 + (i * 37 % 29) : -8) + Math.sin(i * 2.1 + t * 0.8) * 5 }); }
+    blouse.push({ x: 320 - 90, y: 640 }, { x: 320 - sh, y: top + 56 });
+    shape(g, blouse, cloth, 10);
+    g.strokeStyle = clothDk; g.lineWidth = 5; for (const [x0, y0, x1, y1] of [[320, top - 10, 322, 860], [270, 520, 300, 600], [372, 700, 350, 790], [250, 760, 282, 840]]) { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + 10, (y0 + y1) / 2, x1, y1); g.stroke(); }
+    g.fillStyle = 'rgba(45,40,25,.55)'; for (const [x, y, r] of [[262, 820, 34], [360, 855, 26], [300, 700, 18], [395, 780, 14]]) { g.beginPath(); g.ellipse(x, y, r * 1.5, r, 0.3, 0, 7); g.fill(); }
+    g.strokeStyle = '#3f5a2a'; g.lineWidth = 6; for (const [x, y] of [[250, 880], [338, 890], [392, 870]]) { g.beginPath(); g.moveTo(x, y - 10); g.bezierCurveTo(x - 10, y + 30, x + 14, y + 50, x + 2, y + 90 + Math.sin(t + x) * 6); g.stroke(); }
+    // 4. arms: long, hanging a little away from the body, bent wrists, long fingers past the hips
+    for (const sd of [-1, 1]) { const s0 = { x: 320 + sd * (sh - 8), y: top + (sd < 0 ? 56 : 30) }, el = { x: 320 + sd * 124, y: 690 + (sd < 0 ? 22 : 0) }, wr = { x: 320 + sd * 138 + sway * 0.4, y: 935 + (sd < 0 ? 22 : 0) };
+      limb(g, [s0, el, { x: el.x + sd * 4, y: el.y + 140 }], 28, cloth, clothDk); limb(g, [{ x: el.x + sd * 4, y: el.y + 130 }, wr], 20, skin, shade);
+      for (let f = 0; f < 4; f++) { const fx = wr.x + sd * (f - 1.5) * 7, len = 104 + (f === 1 || f === 2 ? 18 : 0), cu = (f - 1.5) * 5; limb(g, [{ x: fx, y: wr.y }, { x: fx + sd * cu, y: wr.y + len * 0.5 }, { x: fx + sd * cu * 0.4 - sd * 12, y: wr.y + len }], 7, skin, shade); } }
+    // 5. long neck and the face under the hair
+    limb(g, [{ x: 320, y: top - 8 }, rot(head.x + 8, head.y + head.r + 28)], 32, skin, shade);
+    const hc = rot(head.x, head.y); g.save(); g.translate(hc.x, hc.y); g.rotate(tilt); g.beginPath(); g.ellipse(0, 6, head.r * 0.92, head.r * 1.2, 0, 0, 7); g.fillStyle = skin; g.fill(); g.strokeStyle = INK; g.lineWidth = 9; g.stroke();
+    g.restore();
+    const eyeAt = () => {   // one eye through a slit in the hair: white, wide open, tiny pupil, dark sunken ring
+      const ex = -27, ey = -6; g.save(); g.translate(hc.x, hc.y); g.rotate(tilt);
+      g.beginPath(); g.moveTo(ex - 4, ey - 52); g.quadraticCurveTo(ex + 30, ey, ex - 2, ey + 56); g.quadraticCurveTo(ex - 32, ey, ex - 4, ey - 52); g.closePath();
+      g.fillStyle = shade; g.fill(); g.lineWidth = 6; g.strokeStyle = hair; g.stroke(); g.clip(); g.fillStyle = 'rgba(30,40,38,.85)'; g.beginPath(); g.ellipse(ex, ey + 2, 27, 21, 0, 0, 7); g.fill();
+      g.beginPath(); g.ellipse(ex, ey, 19, 15 * peek + 1, 0, 0, 7); g.fillStyle = '#f2f5f0'; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
+      g.beginPath(); g.arc(ex + 4, ey + 2, 3.4, 0, 7); g.fillStyle = INK; g.fill(); g.restore(); };
+    // 6. hair over the shoulders, then the front curtain over the whole face (a gap where the eye peeks)
+    for (const [col, pad] of [[INK, 5], [hair, 0]]) {
+      for (const s of side) { const p = rot(head.x + s.s * head.r * (0.72 + s.k * 0.3), head.y - head.r * 0.55 + s.k * 50); strand(g, p, Math.PI / 2 + s.s * (0.12 + s.k * 0.28), s, t, col, pad); }
+      for (const s of front) { const p = rot(head.x + s.x * 0.92, head.y - Math.sqrt(Math.max(0, head.r * head.r * 1.1 - s.x * s.x * 0.8)) - 4); strand(g, p, Math.PI / 2 + tilt * 0.6 + s.x * 0.008, s, t, col, pad); }
+    }
+    for (const s of front.filter((_, i) => i % 3 === 0)) { const p = rot(head.x + s.x * 0.92 + 3, head.y - head.r * 0.7); strand(g, p, Math.PI / 2 + tilt * 0.6 + s.x * 0.008, { ...s, w: 2 }, t, hairHi, 0, 0.8); }
+    if (peek > 0.02) eyeAt();
+    g.restore();
+    // 7. dissolve into the murk: lower body tinted, feet fade out
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.save(); g.globalCompositeOperation = 'source-atop'; const tint = g.createLinearGradient(0, OY + 500, 0, Hh); tint.addColorStop(0, 'rgba(0,0,0,0)'); tint.addColorStop(1, murk); g.globalAlpha = 0.75; g.fillStyle = tint; g.fillRect(0, 0, W, Hh); g.restore();
+    const fade = g.createLinearGradient(0, OY + 1150, 0, Hh); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,1)'); g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = fade; g.fillRect(0, OY + 1150, W, Hh); g.restore();
+    tex.needsUpdate = true;
+  }
+  let last = null;
+  const api = {
+    mesh,
+    place(x, y, z) { mesh.position.set(x, y, z); return api; },
+    stand(x, floorY = 0, z = 0, lift = 0.25) { mesh.position.set(x, floorY + lift + planeH / 2, z); return api; },   // toes `lift` m above the mud
+    headPos() { mesh.updateMatrixWorld(); const v = new THREE.Vector3(((head.x + OX) / W - 0.5) * wide, (0.5 - (head.y + OY) / Hh) * planeH, 0); return v.applyMatrix4(mesh.matrixWorld); },
+    update(t = 0, q = {}) {
+      const tq = Math.round(t * 12) / 12, peek = q.peek ?? 0, key = tq + '|' + peek; if (key !== last) { paint(tq * (q.drift ?? 1), peek); last = key; }
+      mesh.quaternion.copy(st.camera.quaternion); mesh.rotateZ(Math.sin(t * 0.5) * 0.03); if (q.opacity != null) mat.opacity = q.opacity; return api;
+    },
+    gone() { st.scene.remove(mesh); tex.dispose(); },
+  };
+  return api.update(0);
+}

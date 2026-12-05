@@ -6,7 +6,7 @@
 //   bubbles(st, { at:[x,y,z], n, spread, top, size, rate })   bọt sủi lên từ một điểm (đáy ao / dưới chân), lắc nhẹ, vỡ ở mặt nước.
 //                     .update(t). Dùng được cả nhìn từ dưới (pondBottom) và từ trên (bọt nổi lên mặt ao, top = mặt nước).
 //   bankShadow(st, { y, x, z, h, w, kind, angle })   nhìn từ đáy ao lên: bóng người đứng trên bờ in trên mặt nước, méo theo sóng.
-//                     kind 'mom' (búi tóc) | 'kid'. .update(t).
+//                     kind 'mom' (búi tóc) | 'kid' | 'kidArms' (khoanh tay). Đổi m.position mỗi khung để bóng đi (mẹ dắt nó đi). .update(t).
 //   water: truyền w.water.mesh của aoLang để mặt nước thôi ghi depth (nếu không, nước che mất bóng).
 //   heatHaze(st, { x, z, y, w, h, n, k })   hơi nóng bốc lên mặt ao trưa hè kiểu hoạt hình: vệt gợn sáng/tối mờ uốn lượn bốc lên
 //                     (khúc xạ thật không hiện qua đường dựng cine). .update(t). k = độ đậm (1). Tấm luôn quay về máy.
@@ -42,11 +42,12 @@ export function bubbles(st, o = {}) {
 
 export function bankShadow(st, o = {}) {
   const W = 256, Hh = 512, cv = document.createElement('canvas'); cv.width = W; cv.height = Hh; const g = cv.getContext('2d');
-  g.fillStyle = '#000'; const kid = o.kind === 'kid';
+  g.fillStyle = '#000'; const kid = o.kind === 'kid' || o.kind === 'kidArms', arms = o.kind === 'kidArms';
   // người đứng nhìn xuống ao, thấy từ dưới: đầu tròn (búi tóc với mẹ), vai, thân thuôn về chân
   g.beginPath(); g.arc(128, 70, kid ? 44 : 38, 0, 7); g.fill(); if (!kid) { g.beginPath(); g.arc(128, 26, 20, 0, 7); g.fill(); }
   g.beginPath(); g.moveTo(128 - (kid ? 56 : 70), 118); g.quadraticCurveTo(128, 96, 128 + (kid ? 56 : 70), 118); g.lineTo(128 + 50, 330); g.lineTo(128 + 30, 500); g.lineTo(128 - 30, 500); g.lineTo(128 - 50, 330); g.closePath(); g.fill();
-  g.fillRect(128 - 92, 130, 22, 170); g.fillRect(128 + 70, 130, 22, 170);
+  if (arms) { g.save(); g.translate(128, 205); g.rotate(-0.18); g.fillRect(-82, -18, 164, 36); g.rotate(0.36); g.fillRect(-82, -18, 164, 36); g.restore(); }   // khoanh tay trước ngực: thanh ngang lòi hai bên vai
+  else { g.fillRect(128 - 92, 130, 22, 170); g.fillRect(128 + 70, 130, 22, 170); }
   const tex = new THREE.CanvasTexture(cv);
   const u = { map: { value: tex }, t: { value: 0 }, op: { value: o.opacity ?? 0.85 } };
   const h = o.h || 1.6, w = h * W / Hh, geo = new THREE.PlaneGeometry(w, h); geo.rotateX(Math.PI / 2);

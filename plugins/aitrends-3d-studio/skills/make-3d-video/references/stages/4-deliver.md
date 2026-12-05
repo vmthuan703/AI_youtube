@@ -21,6 +21,9 @@ Read `render-qc.md`.
    checks only the changed shots). The picture is cut into segments at shot starts and kept in `build/parts_cache/`: **a fix after
    the final re-renders only the segments holding a changed shot** (minutes, not the 2 hours of a full 9-minute render);
    `--no-cache` renders everything. Keep `parts_cache/` until the user accepts the video, then clean it up with the rest.
+   Measured 2026-12-05 on the 6 GB GTX 1660 SUPER, 1440p60 high, 6 s: 2 workers 106 s, 3 workers 102 s (VRAM peak 5.56 GB), NVENC no
+   faster than x264 (the frames, not the encoder, are the limit). Keep the defaults (2 workers, x264 on a small card); 3 workers only
+   help previews (-26%).
 3. `python audio/mix.py --project projects/<slug>` (background): music + SFX, ducking, −14 LUFS, AAC 48 kHz, upscale if
    `export.upscale` → `out/<title>.mp4`.
 4. QC the file (duration, audio, resolution/fps, a 1-frame-per-10-s sheet), re-run `qc_metrics.py` for loudness, send the MP4, say

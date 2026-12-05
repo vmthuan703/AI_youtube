@@ -230,7 +230,7 @@ EXPECTED = {
     "engine/vn42_people.js": "3c1b6d39dfd1d423",
     "engine/vn42_pond.js": "220174ccd04debbb",
     "engine/vn42_props.js": "b2f1cca8b9191703",
-    "tools/own_voice.py": "136d410a1a13865f",
+    "tools/own_voice.py": "505d56d7b3bf6f9c",
     "tools/parse_script.py": "f33853d2823efde2",
     "tools/pipeline.py": "a734bca0975399ed",
     "tools/plan_shots.py": "c9775eb3913956ee",

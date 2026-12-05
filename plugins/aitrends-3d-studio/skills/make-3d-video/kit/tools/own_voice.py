@@ -205,7 +205,7 @@ def denoise(x: np.ndarray, sr: int, strength: float = 1.0) -> np.ndarray:
     return y[: len(x)].astype(np.float32)
 
 
-def whisper_words(audio16, lang, model_name):
+def whisper_words(audio16, lang, model_name, vad=True):
     from faster_whisper import WhisperModel
     try:
         import torch
@@ -214,7 +214,7 @@ def whisper_words(audio16, lang, model_name):
         device = "cpu"
     print(f"whisper '{model_name}' on {device}…")
     model = WhisperModel(model_name, device=device, compute_type="float16" if device == "cuda" else "int8")
-    segs, _ = model.transcribe(audio16, language=lang, word_timestamps=True, vad_filter=True, beam_size=5,
+    segs, _ = model.transcribe(audio16, language=lang, word_timestamps=True, vad_filter=vad, beam_size=5,
                                condition_on_previous_text=False)
     out = []
     for s in segs:
@@ -431,6 +431,7 @@ def main():
     ap.add_argument("--line-gap", type=float, default=0.3, help="pause after a line with no / or //")
     ap.add_argument("--reuse-whisper", action="store_true", help="reuse <out-dir>/whisper.json (same recordings; quick re-run after changing pauses)")
     ap.add_argument("--denoise", type=float, default=1.0, help="0 = off, 1 = light (default), 2 = strong")
+    ap.add_argument("--no-vad", action="store_true", help="4.2.0: keep whispered lines (Whisper's voice filter drops very quiet speech); may add words in long silences")
     ap.add_argument("--match", type=float, default=0.62, help="minimum similarity for a line to count as read")
     a = ap.parse_args()
 
@@ -467,7 +468,7 @@ def main():
         print(f"whisper: reusing {cache}")
     else:
         from scipy.signal import resample_poly
-        W = whisper_words(resample_poly(rec, 1, 3).astype(np.float32), a.lang, a.model)
+        W = whisper_words(resample_poly(rec, 1, 3).astype(np.float32), a.lang, a.model, vad=not a.no_vad)
     if not W:
         sys.exit("no speech found in the recording")
     save_json(cache, [{k: w[k] for k in ("w", "start", "end")} for w in W])

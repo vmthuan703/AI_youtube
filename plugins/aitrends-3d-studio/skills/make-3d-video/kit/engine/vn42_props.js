@@ -1,5 +1,5 @@
 // engine/vn42_props.js — 4.2.0 hand props for "Nếu Lời Mẹ Dọa Biến Thành Sự Thật?" (mẫu: research MAU_VN.md).
-//   import { caRo, oc, ocNam, batCanhDo, thiaDuong, loDuong, roRau, daoCun, dauChan } from '/engine/vn42_props.js';
+//   import { caRo, oc, ocNam, batCanhDo, thiaDuong, loDuong, roRau, daoCun, dauChan, canCau, quatNan } from '/engine/vn42_props.js';
 // Mọi hàm trả một THREE.Group (userData.dynamic = true), đáy món ở y 0, mặt trước +z; món có trạng thái có g.update(...).
 //   caRo({ dead, wet, size, side })   side: nằm nghiêng trên nền. Cá rô đồng dài ~12 cm (thân theo trục x, đầu ở +x). update(t, { flap: 0..1 }) quẫy đuôi, uốn thân.
 //                               dead: ngửa bụng, mắt đục, nhạt màu (cá chết nổi ao).
@@ -136,4 +136,34 @@ export function dauChan(points = [], o = {}) {
   points.forEach(([x, z, yaw = 0], i) => { const m = new THREE.MeshStandardMaterial({ map: i % 2 ? Rt : L, color: o.sheen || '#c8d8e8', emissive: new THREE.Color(o.glint || '#1c2a3a'), emissiveMap: i % 2 ? Rt : L, metalness: 0.2, roughness: 0.05, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); const q = new THREE.Mesh(new THREE.PlaneGeometry(s * 0.5, s), m); q.rotation.set(-Math.PI / 2, 0, yaw); q.position.set(x, 0.004, z); q.receiveShadow = true; q.renderOrder = 2; g.add(q); list.push(q); });
   g.update = (k = 1, dry = 0) => list.forEach((q, i) => { const a = THREE.MathUtils.clamp(k * list.length - i, 0, 1); q.visible = a > 0; q.material.opacity = a * (1 - dry * 0.9); });
   g.update(1); return g;
+}
+
+// ---------------------------------------------------------------- 4b: cần câu tre, quạt nan
+//   canCau({ len })   cần trúc ~2 m, gốc ở 0 (chỗ cầm), ngọn theo +z. update({ bend: 0..1, to: [x,y,z] thế giới | null, sag })
+//                     bend: ngọn cong xuống (cá giật); to: dây cước từ ngọn tới điểm đó (phao / cá), không có thì dây rủ thẳng 0.6 m. tipWorld(): vị trí ngọn.
+//   quatNan({ r })    quạt nan tròn đan tre, cán tre; cán theo −y từ chỗ cầm (0), mặt quạt trong mặt phẳng xy.
+export function canCau(o = {}) {
+  const L = o.len || 2.1, n = 6, seg = L / n, bam = M('#b8a462', { roughness: 0.7 }), knot = M('#8a7440'), g = grp(), segs = [];
+  let parent = g;
+  for (let i = 0; i < n; i++) { const r0 = 0.013 - i * 0.0019, r1 = r0 - 0.0019, s = new THREE.Group(); if (i) s.position.z = seg; parent.add(s);
+    const c = cyl(r1, r0, seg, bam, 0, 0, seg / 2, 8); c.rotation.x = Math.PI / 2; s.add(c); s.add(cyl(r0 + 0.002, r0 + 0.002, 0.012, knot, 0, 0, 0.01, 8).rotateX(Math.PI / 2)); segs.push(s); parent = s; }
+  const tip = new THREE.Object3D(); tip.position.z = seg; parent.add(tip);
+  const lm = new THREE.LineBasicMaterial({ color: '#e8eef0', transparent: true, opacity: 0.85 }), lg = new THREE.BufferGeometry().setFromPoints(new Array(12).fill(0).map(() => new THREE.Vector3()));
+  const line = new THREE.Line(lg, lm); line.frustumCulled = false; g.add(line);
+  const phao = sph(0.012, M('#d84a2a'), 0, 0, 0, 1, 1.6, 1); g.add(phao);
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), P0 = new THREE.Vector3();
+  g.update = (q = {}) => { const b = q.bend || 0; segs.forEach((s, i) => { s.rotation.x = i ? b * 0.12 * (0.6 + i * 0.25) : 0; });
+    g.updateMatrixWorld(true); tip.getWorldPosition(A); if (q.to) B.set(...q.to); else B.copy(A).add(new THREE.Vector3(0, -0.6, 0));
+    const sag = q.sag ?? (q.to ? 0.15 : 0), pos = lg.attributes.position;
+    for (let i = 0; i < 12; i++) { const k = i / 11; P0.lerpVectors(A, B, k); P0.y -= Math.sin(k * Math.PI) * sag; g.worldToLocal(P0); pos.setXYZ(i, P0.x, P0.y, P0.z); }
+    pos.needsUpdate = true; phao.position.copy(P0); phao.visible = q.float !== false; return g; };
+  g.tipWorld = () => { g.updateMatrixWorld(true); return tip.getWorldPosition(new THREE.Vector3()); };
+  return g.update({});
+}
+export function quatNan(o = {}) {
+  const r = o.r || 0.15, wv = M('#ffffff', { map: weave(), side: THREE.DoubleSide, roughness: 0.85 }), rim = M('#8a7a40'), g = grp();
+  const face = cyl(r, r, 0.006, wv, 0, 0.1 + r, 0, 28); face.rotation.x = Math.PI / 2; g.add(face);
+  const t = mesh(new THREE.TorusGeometry(r, 0.006, 6, 32), rim, 0, 0.1 + r, 0); g.add(t);
+  g.add(box(0.022, 0.24 + r, 0.012, rim, 0, (0.24 + r) / 2 - 0.12, 0.006));
+  return g;
 }

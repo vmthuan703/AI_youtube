@@ -4,6 +4,16 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## Mới trong 4.2.0 — làng quê Việt và hình nước (từ tập "Nếu Lời Mẹ Dọa Biến Thành Sự Thật?")
+
+- **Bốn set làng quê dựng trong Blender:** `aoLang` (ao làng, cầu ao bậc đá), `sanQue` (sân gạch, nhà ba gian, chum, đống rơm, chuồng gà), `buongQue` (buồng ngủ trưa/đêm/sáng, giường tre, song cửa), `bepQue` (bếp quê, mâm tối). Đáy ao: `pondBottom`, `pondSplit` (nửa trên nửa dưới, lặn).
+- **Động tác** `engine/vn42_acts.js`: rón rén, quăng câu, giật cá, trượt bậc, vùng vẫy, chìm, bò lên bờ, mẹ cầm roi đuổi, chạy trốn (`amp` cho bước êm khi rượt dài), co góc bếp, húp canh, quạt nan khi nằm, suỵt.
+- **Hình nước** `engine/vn42_fx.js`: bóng dưới ao tự cử động (`mirrorUnder`), bóng người trên bờ méo theo sóng nhìn từ đáy (`bankShadow`, có dáng khoanh tay), bọt theo miệng (`bubbles`), hơi nóng mặt ao kiểu hoạt hình (`heatHaze`).
+- **Đồ vật** `engine/vn42_props.js`: cá rô (sống/chết), ốc, vạt áo đựng ốc, bát canh đỗ, thìa/lọ đường, rổ rau, dao cùn, dấu chân ướt, cần câu tre, quạt nan.
+- **Mặt mực:** biểu cảm `maMi` (mắt ma, cười rợn), ngón trỏ "suỵt" không còn giống ngón giữa, tay ở cằm vẽ trước mặt.
+- **Giọng tự thu** `tools/own_voice.py`: căn chữ toàn cục, số → chữ, `--no-vad` giữ câu thì thầm.
+- Bài học: trẻ con chạy thật chỉ ~1,5 m/s (nhanh hơn chân trượt); cú rượt dài thì tua nhanh khi dựng. Ink không nhận scale âm. Set nướng sáng: bóng nhà/cây không dịch được.
+
 ## Mới trong 4.1.0 — làm đúng từ đầu, sửa ít, render lại theo cảnh (rút từ video "Con từ tương lai")
 - **Kho Việt Nam 2006**: 6 bối cảnh Blender (`pho2006`, `ngo2006`, `phongNgu2006`, `bep2006`, `phongTro2014`, `phongLamViec`); thư viện
   `/engine/vn41_kit.js` (nằm giường, camera xe đạp, đạp xe chở người, lái Cub, rút tiền, CRT, chat 2006, chân chạm sàn, giữ khoảng cách)

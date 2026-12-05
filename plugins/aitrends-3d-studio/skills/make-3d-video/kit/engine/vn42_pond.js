@@ -268,3 +268,25 @@ export function pondBottom(st, o = {}) {
   };
   return api;
 }
+
+// pondSplit(st, w, o) — 4.2.0 G2 / G4 on the village pond set (T.W.aoLang): the water you can look into.
+//   const u = pondSplit(st, w);  w = the aoLang result. The surface turns see-through and two-sided, a murky green-brown body of water
+//   fills the basin under it, silt floats in it. G2: put the camera 1-3 cm above w.water.y and look level (the frame splits at the
+//   waterline: dry world above, murk and legs below). G4: put the camera 10-40 cm under w.water.y (everything goes green, the surface
+//   glows overhead; call u.dive(true) in init). o.murk 0..1 (0.55), o.color, o.depth (1.4 m), o.far (fog end under water, 2.6 m).
+export function pondSplit(st, w, o = {}) {
+  const P = w.pond || {}, { cx = 0, cz = -5.5, ax = 6.2, az = 4.2, y = -0.62 } = P, dep = o.depth ?? 1.4, k = o.murk ?? 0.55;
+  const wm = w.water.mesh.material; wm.opacity = 0.45; wm.side = THREE.DoubleSide; wm.depthWrite = false; wm.needsUpdate = true;
+  const g = new THREE.Group(); g.userData.dynamic = true;
+  const vol = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, dep, 48, 1, true), new THREE.MeshBasicMaterial({ color: o.color || '#3c4a2a', transparent: true, opacity: k, side: THREE.DoubleSide, depthWrite: false, fog: false }));
+  vol.scale.set(ax * 0.98, 1, az * 0.98); vol.position.set(cx, y - dep / 2 - 0.004, cz); vol.renderOrder = 1; g.add(vol);
+  const lid = new THREE.Mesh(new THREE.CircleGeometry(1, 48), vol.material); lid.rotation.x = -Math.PI / 2; lid.scale.set(ax * 0.98, az * 0.98, 1); lid.position.set(cx, y - 0.006, cz); lid.renderOrder = 1; g.add(lid);   // the murk seen from above starts at the surface
+  const sg = new THREE.SphereGeometry(0.006, 5, 4), sm = new THREE.MeshBasicMaterial({ color: '#b8b890', transparent: true, opacity: 0.6, fog: false }); let s = 9;
+  const R = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+  for (let i = 0; i < 260; i++) { const q = new THREE.Mesh(sg, sm), a = R() * 6.28, r = Math.sqrt(R()); q.position.set(cx + Math.cos(a) * r * ax * 0.9, y - 0.05 - R() * (dep - 0.1), cz + Math.sin(a) * r * az * 0.9); g.add(q); }   // silt
+  st.add(g); const sc = st.scene, keep = { fog: sc.fog, bg: sc.background };
+  // dive(true): the camera is under the surface: thick green fog over everything (legs, steps), murk colour as the background
+  const dive = (on = true) => { if (on) { sc.fog = new THREE.Fog(o.color || '#3c4a2a', 0.1, o.far ?? 2.0); sc.background = new THREE.Color(o.color || '#3c4a2a'); vol.material.opacity = 0.85; wm.opacity = 0.88; wm.fog = false; wm.emissive?.set('#5a6a3a'); wm.needsUpdate = true; }   // the surface glows overhead
+    else { sc.fog = keep.fog; sc.background = keep.bg; vol.material.opacity = k; wm.opacity = 0.45; wm.fog = true; wm.emissive?.set('#000000'); wm.needsUpdate = true; } };
+  return { group: g, volume: vol, y, dive };
+}

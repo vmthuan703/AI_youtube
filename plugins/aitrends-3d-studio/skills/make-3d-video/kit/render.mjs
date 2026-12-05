@@ -60,8 +60,11 @@ const BUILD = path.join(PROJECT, 'build'); fs.mkdirSync(BUILD, { recursive: true
 // --changed: the shots whose files under scenes/shots changed since the last sheet (build/sheets/.stamp); a change in scenes/sets,
 // scenes/cast.js or story/shots.json means every shot.
 const STAMP = path.join(BUILD, 'sheets', '.stamp');
-function changedShots() {
-  const since = fs.existsSync(STAMP) ? fs.statSync(STAMP).mtimeMs : 0; if (!since) return null;
+// 4.1.0: build/.qc_stamp is written when a motion QC run ends with 0 red; --changed-qc checks only the shots changed since then
+// (a change in _kit.js, props, sets, cast or shots.json = every shot), and a full render skips its own QC when nothing changed.
+const QC_STAMP = path.join(BUILD, '.qc_stamp');
+function changedShots(stamp = STAMP) {
+  const since = fs.existsSync(stamp) ? fs.statSync(stamp).mtimeMs : 0; if (!since) return null;
   const files = listScenes(path.join(PROJECT, 'scenes'), '').map(f => path.join(PROJECT, 'scenes', f)).concat(path.join(PROJECT, 'story', 'shots.json'));
   const ids = new Set();
   for (const f of files) { if (!fs.existsSync(f) || fs.statSync(f).mtimeMs <= since) continue;
@@ -157,6 +160,7 @@ const fmtT = s => `${Math.floor(s / 60)}m${String(Math.round(s % 60)).padStart(2
 // --qc (1.0.2): motion QC over sampled frames (engine/qc3d.js) → build/qc_motion.json + a table. Red issues block the full render
 // (renderVideo runs this first) unless --force. --every S sets the sampling step (default 0.5 s), --from/--to a range.
 async function runQC(quiet = false) {
+  const qcStart = new Date();
   const browser = await launch(); const page = await openPlayer(browser); const fps = FPS, total = await page.evaluate('window.TOTAL_FRAMES');
   await page.waitForFunction('typeof window.qcSample === "function"', null, { timeout: 20000 });
   const step = Math.max(1, Math.round((+args.every || 0.5) * fps)), f0 = Math.max(1, Math.round((+args.from || 0) * fps)), f1 = Math.min(total - 2, args.to ? Math.round(+args.to * fps) : total - 2);
@@ -165,6 +169,9 @@ async function runQC(quiet = false) {
   for (let f = f0; f <= f1; f += step) { if (ranges && !ranges.some(([a, b]) => f >= a && f < b)) continue; const r = await page.evaluate(i => window.qcSample(i), f); n++;
     for (const is of r.issues) { const k = `${r.shot}|${is.kind}|${is.msg.replace(/[\d.]+/g, '#')}`; const g = groups.get(k) || { shot: r.shot, kind: is.kind, sev: is.sev, msg: is.msg, times: [] };
       if (is.sev === 'red') g.sev = 'red'; g.times.push(r.t); groups.set(k, g); } }
+  // 4.1.0: a shot that throws (SHOT ERROR / IMPORT ERROR) is red: before, QC said 0 red while 7 shots crashed (bedFix is not defined)
+  for (const e of await page.evaluate('window.ERRORS || []')) { const m = /^(\S+?)@([\d.]+):\s*(.*)$/.exec(e), shot = m ? m[1] : 'import', msg = 'crash: ' + (m ? m[3] : e);
+    const k = `${shot}|error|${msg}`; const g = groups.get(k) || { shot, kind: 'error', sev: 'red', msg, times: [] }; g.times.push(m ? +m[2] : 0); groups.set(k, g); }
   await browser.close();
   const issues = [...groups.values()].sort((a, b) => (a.sev === b.sev ? 0 : a.sev === 'red' ? -1 : 1) || a.times[0] - b.times[0]);
   const red = issues.filter(i => i.sev === 'red').length, amber = issues.length - red;
@@ -176,6 +183,10 @@ async function runQC(quiet = false) {
     for (const i of issues.slice(0, 60)) console.log(`  ${i.sev === 'red' ? 'RED  ' : 'amber'} ${String(i.shot).padEnd(14)} ${i.kind.padEnd(8)} ${i.msg}  @ ${i.times.slice(0, 5).join(', ')}${i.times.length > 5 ? ' …' : ''}s`); }
   const ign = ignored.length ? `, qcIgnore ${ignored.length} (${ignored.slice(0, 6).join(' ')}${ignored.length > 6 ? ' …' : ''})` : ', qcIgnore 0';
   if (!quiet) RESULT = `${red ? 'fail' : 'ok'} motion QC${args.only ? ' (' + (args.only.size > 12 ? args.only.size + ' shots' : [...args.only].join(',')) + ')' : ''}: ${red} red, ${amber} amber${ign} -> build/qc_motion.json${red ? '; first: ' + issues[0].shot + ' ' + issues[0].msg : ''}`;
+  // 4.1.0: 0 red -> stamp with the time QC started (files edited during the run stay 'changed'); never from a time range
+  // a partial run (--only) stamps only when it covered every shot changed since the last stamp, so nothing unchecked is marked as passed
+  const covered = !args.only || (() => { const c = changedShots(QC_STAMP); return !!c && [...c].every(id => args.only.has(id)); })();
+  if (!red && !args.from && !args.to && covered) { try { fs.writeFileSync(QC_STAMP, qcStart.toISOString()); fs.utimesSync(QC_STAMP, qcStart, qcStart); } catch {} }
   return { red, amber };
 }
 // 1.0.6: checks story/shots.json before a full render: shots in order, no overlap, each shot has an id, and the
@@ -208,7 +219,10 @@ async function renderVideo() {
     const problems = [...shotsProblems(), ...missing.map(s => `shot ${s.id} has no scene file`)];
     if (problems.length && !args.force) { problems.slice(0, 20).forEach(p => console.log('  ' + p)); throw new Error(`${problems.length} problem(s) in story/shots.json or scenes: fix them, or render anyway with --force`); }
   }
-  if (!args.from && !args.to && !args['no-qc'] && !PREVIEW) { const q = await runQC(true); if (q.red && !args.force) throw new Error(`motion QC found ${q.red} red issue(s): fix them (node render.mjs --project P --qc) or render anyway with --force`); }
+  // 4.1.0: QC only what changed since the last 0-red QC; nothing changed -> no QC (it took ~35 min on a 9-minute video)
+  let qcOnly = null; if (!args.from && !args.to && !args['no-qc'] && !PREVIEW && !args['full-qc']) { qcOnly = changedShots(QC_STAMP);
+    if (qcOnly && !qcOnly.size) { console.log('Motion QC: passed before and no shot changed since (build/.qc_stamp): skipped'); args['no-qc'] = true; } else if (qcOnly) console.log(`Motion QC: only the ${qcOnly.size} shot(s) changed since the last 0-red QC`); }
+  if (!args.from && !args.to && !args['no-qc'] && !PREVIEW) { const keep = args.only; if (qcOnly) args.only = qcOnly; const q = await runQC(true); args.only = keep; if (q.red && !args.force) throw new Error(`motion QC found ${q.red} red issue(s): fix them (node render.mjs --project P --qc) or render anyway with --force`); }
   const f0 = Math.max(0, Math.round((+args.from || 0) * fps)), f1 = Math.min(total, args.to ? Math.round(+args.to * fps) : total);
   // default workers: half the CPU threads (max 8); on a GPU, cap by video memory (≈0.5 GB/worker at 1080p, 1.2 GB at 4K on a 6 GB card)
   let vramCap = GPU_MODE ? ({ '1440p': 5, '2160p': 3, '4k': 3 }[CFG.resolution] || 8) : 8;
@@ -347,6 +361,10 @@ function setGate() {
     if (c.status) { console.error((c.stdout || '') + (c.stderr || '')); console.error('cast check failed: use a roster role or a project role (tools/cast_check.py explains) or render anyway with --force'); console.log('RESULT fail cast check'); process.exit(4); }
   }
 }
+if (args['changed-qc'] && args.qc) { const c = changedShots(QC_STAMP); args.only = c;
+  if (!c) console.log('--changed-qc: no earlier 0-red QC, or _kit.js / props / a set / the cast / shots.json changed: every shot');
+  else if (!c.size) { console.log('RESULT ok motion QC: nothing changed since the last 0-red QC'); server.close(); process.exit(0); }
+  else console.log(`--changed-qc: ${[...c].join(', ')}`); }
 if (args.changed && !args.catalog) { const c = changedShots(); args.only = c;
   if (!c) console.log('--changed: no earlier sheet, or a set / the cast / shots.json changed: every shot');
   else if (!c.size) { console.log('RESULT ok nothing changed since the last sheet'); server.close(); process.exit(0); }

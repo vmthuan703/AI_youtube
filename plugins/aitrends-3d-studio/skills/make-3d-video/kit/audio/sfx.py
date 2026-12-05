@@ -287,6 +287,210 @@ def buzz(dur=1.5, seed=35, **_):
     return normalize(np.stack([x * l, x * r], 1).astype(np.float32), -6)
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Vietnamese street / home / internet-cafe sounds (added 2026-12-04, all synthesized, no downloads).
+# Event sounds take dur/seed/pitch like the rest; "_bed" names are loopable ambience beds for shots' "amb".
+# ---------------------------------------------------------------------------------------------------------------
+def _put(out, snd, at, g=1.0):
+    a = secs(at)
+    if a >= len(out): return
+    m = min(len(snd), len(out) - a)
+    out[a:a + m] += snd[:m] * g
+
+
+def _dep_step(seed, pitch=1.0, hard=1.0):
+    n = secs(0.16)
+    click = bp(noise(n, seed), 1500, 4200) * expdec(n, 0.008) * 1.0 * hard          # plastic slap on the heel
+    t = t_axis(n); flop = sine((90 + 70 * np.exp(-t / 0.03)) * pitch, n) * expdec(n, 0.04) * 0.7   # hollow "bep" of the sole
+    return click + flop
+
+
+def _dep(dur, seed, pace, angry, pitch):
+    n = secs(dur); out = np.zeros(n, np.float32); r = rng(seed); at = 0.05; i = 0
+    while at < dur - 0.1:
+        _put(out, _dep_step(seed + i, pitch * (1.0 if i % 2 == 0 else 0.86), (1.0 + 0.6 * angry) * (0.9 + 0.2 * r.random())), at)
+        at += pace * (0.96 + 0.08 * r.random()) * (1 - 0.18 * angry); i += 1
+    return normalize(reverb(stereo(out, 0, 0.2), 0.7, 0.1, seed), -4)
+
+
+@sfx("dep lop cop: plastic/rubber sandals clacking while walking (normal pace)", 3.0)
+def dep_lop_cop(dur=3.0, seed=41, pitch=1.0, **_): return _dep(dur, seed, 0.46, 0.0, pitch)
+
+
+@sfx("dep lop cop, slower tired/hesitant steps", 3.5)
+def dep_cham(dur=3.5, seed=42, pitch=1.0, **_): return _dep(dur, seed, 0.72, 0.0, pitch * 0.95)
+
+
+@sfx("dep lop cop, fast hard angry steps (mother storming over)", 3.0)
+def dep_gian(dur=3.0, seed=43, pitch=1.0, **_): return _dep(dur, seed, 0.46, 1.0, pitch * 1.05)
+
+
+@sfx("motorbike horn (two-tone electric beep, short)", 0.6)
+def coi_xe(dur=0.6, seed=44, pitch=1.0, **_):
+    n = secs(dur); x = (osc("square", 420 * pitch, n) + osc("square", 520 * pitch, n) * 0.8) * env_adsr(n, 0.01, 0.05, 0.85, 0.06)
+    return normalize(stereo(lp(x, 3500), 0, 0.2), -4)
+
+
+@sfx("motorbike (Cub/Dream, 4-stroke) idling: low putter, loopable", 3.0)
+def moto_no(dur=3.0, seed=45, pitch=1.0, **_):
+    n = secs(dur); t = t_axis(n); out = np.zeros(n, np.float32); r = rng(seed); period = 1 / (11.0 * pitch)   # ~11 pops/s
+    at = 0.0
+    while at < dur - 0.05:
+        k = secs(0.045); pop = (lp(noise(k, int(r.integers(1e6))), 500) * 1.0 + sine(70 * pitch, k) * 0.9) * expdec(k, 0.012)
+        _put(out, pop, at, 0.75 + 0.5 * r.random()); at += period * (0.85 + 0.3 * r.random())
+    out += lp(noise(n, seed + 1), 900) * 0.1 + lp(osc("saw", 38 * pitch, n), 300) * 0.15
+    out += sine(60, n) * 0.0
+    return normalize(stereo(lp(out, 2200), 0, 0.3), -8)
+
+
+@sfx("motorbike (Cub/Dream) passing by, left to right, with engine rev and Doppler", 3.5)
+def moto_qua(dur=3.5, seed=46, pitch=1.0, **_):
+    n = secs(dur); u = np.linspace(0, 1, n); prox = np.exp(-((u - 0.5) ** 2) / 0.03)
+    f = (62 * pitch) * (1.12 - 0.24 * u + 0.1 * np.sin(np.pi * u))                  # Doppler drop + a little rev
+    phase = np.cumsum(f) / SR; saw = (2 * (phase * 2 % 1) - 1)                       # 2 pulses per cycle -> 4-stroke putter
+    pulse = (np.sin(2 * np.pi * phase) > 0.2).astype(np.float32)
+    eng = lp(saw * 0.25 + pulse * 0.5, 700) + lp(noise(n, seed), 1100) * 0.35
+    x = eng * prox
+    pan = np.clip((u - 0.5) * 2.4, -1, 1); l = np.cos((pan + 1) * np.pi / 4); r = np.sin((pan + 1) * np.pi / 4)
+    return normalize(np.stack([x * l, x * r], 1).astype(np.float32), -3)
+
+
+@sfx("standing fan (quat cay) running: soft whoosh with slow oscillation, loopable", 4.0)
+def quat_cay(dur=4.0, seed=47, pitch=1.0, **_):
+    n = secs(dur); t = t_axis(n)
+    air = bp(noise(n, seed, "pink"), 200, 1100) * (0.75 + 0.25 * np.sin(2 * np.pi * 0.5 * t))            # head turning
+    blades = bp(noise(n, seed + 1), 400, 2500) * (0.5 + 0.5 * np.maximum(0, np.sin(2 * np.pi * 14 * pitch * t))) * 0.25
+    motor = sine(100, n) * 0.04 + sine(50, n) * 0.05
+    return normalize(stereo(air + blades + motor, 0, 0.8), -10)
+
+
+@sfx("keyboard typing (internet cafe): irregular key clacks in bursts", 3.0)
+def ban_phim(dur=3.0, seed=48, pitch=1.0, **_):
+    n = secs(dur); out = np.zeros(n, np.float32); r = rng(seed); at = 0.05
+    while at < dur - 0.05:
+        burst = int(r.integers(3, 9))
+        for _k in range(burst):
+            k = secs(0.05); f = float(r.uniform(2200, 4500)) * pitch
+            tick_ = (bp(noise(k, int(r.integers(1e6))), 1800, 6000) * 1.0 + sine(f, k) * 0.15) * expdec(k, 0.006)
+            _put(out, tick_, at, 0.5 + 0.5 * r.random()); at += float(r.uniform(0.06, 0.16))
+            if at > dur - 0.05: break
+        at += float(r.uniform(0.25, 0.8))
+    return normalize(stereo(out, 0, 0.4), -8)
+
+
+@sfx("mouse clicks (double click / single clicks)", 2.0)
+def chuot_click(dur=2.0, seed=49, pitch=1.0, **_):
+    n = secs(dur); out = np.zeros(n, np.float32); r = rng(seed); at = 0.1
+    while at < dur - 0.2:
+        for gap in ([0.0, 0.11] if r.random() < 0.4 else [0.0]):
+            k = secs(0.03); c = (bp(noise(k, int(r.integers(1e6))), 2500, 7000) * expdec(k, 0.003) + sine(1800 * pitch, k) * expdec(k, 0.004) * 0.3)
+            _put(out, c, at + gap, 0.8)
+        at += float(r.uniform(0.5, 1.0))
+    return normalize(stereo(out, 0.2), -9)
+
+
+@sfx("broom sweeping a yard/alley: scratchy swish strokes", 4.0)
+def choi_quet(dur=4.0, seed=50, pitch=1.0, **_):
+    n = secs(dur); out = np.zeros(n, np.float32); at = 0.1; r = rng(seed)
+    while at < dur - 0.4:
+        m = secs(float(r.uniform(0.35, 0.55))); u = np.linspace(0, 1, m)
+        s = bp(noise(m, int(r.integers(1e6))), 1000 * pitch, 5500 * pitch) * np.sin(np.pi * u) ** 1.3 * (0.6 + 0.4 * lp(noise(m, int(r.integers(1e6))), 80))
+        s += hp(noise(m, int(r.integers(1e6))), 3500) * (r.random(m) > 0.97).astype(np.float32) * 0.0
+        _put(out, s, at); at += m / SR + float(r.uniform(0.08, 0.25))
+    return normalize(stereo(out, 0, 0.5), -9)
+
+
+@sfx("bowls and chopsticks clinking at a family meal", 3.0)
+def bat_dua(dur=3.0, seed=51, pitch=1.0, **_):
+    n = secs(dur); out = np.zeros(n, np.float32); r = rng(seed); at = 0.1
+    while at < dur - 0.3:
+        if r.random() < 0.55:      # porcelain bowl/chopstick clink: short inharmonic ring
+            f = float(r.uniform(2300, 3600)) * pitch; k = secs(0.5); t = t_axis(k)
+            c = sum(sine(f * ra, k) * a * np.exp(-t / d) for ra, a, d in [(1, 1, 0.09), (2.32, 0.5, 0.05), (3.9, 0.25, 0.03)])
+            _put(out, c, at, 0.35 + 0.4 * r.random())
+        else:                       # chopsticks tapping on the bowl rim / table: dry wood tick
+            k = secs(0.06); w = (bp(noise(k, int(r.integers(1e6))), 1500, 5000) * expdec(k, 0.008) + sine(float(r.uniform(900, 1400)), k) * expdec(k, 0.012) * 0.4)
+            _put(out, w, at, 0.5 + 0.4 * r.random())
+        at += float(r.uniform(0.15, 0.55))
+    return normalize(reverb(stereo(out, 0, 0.5), 0.6, 0.12, seed), -8)
+
+
+@sfx("roller shutter (cua cuon) being pulled up/down: metallic rattle + rumble", 3.0)
+def cua_cuon(dur=3.0, seed=52, pitch=1.0, **_):
+    n = secs(dur); t = t_axis(n); u = np.linspace(0, 1, n)
+    rattle = bp(noise(n, seed), 600, 4500) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 25 * t))) * 0.8      # slat chatter ~25 Hz
+    rumble = lp(noise(n, seed + 1, "brown"), 220) * 1.6 + sine(25, n) * 0.3
+    body = (rattle + rumble) * np.minimum(1, u * 12) * np.minimum(1, (1 - u) * 6)
+    bang = hp(noise(n, seed + 2), 1200) * expdec(n, 0.06) * 0.5 if False else 0
+    k = secs(0.3); end = (_thump(k, 140, 55, 0.08, 0.5, seed) + bp(noise(k, seed), 800, 3500) * expdec(k, 0.04)) * 0.9
+    body = body.astype(np.float32); body[-k:] += end[: k]
+    return normalize(reverb(stereo(body, 0, 0.5), 1.0, 0.2, seed), -3)
+
+
+@sfx("50 Hz mains hum (Vietnam grid) + faint CRT whine, loopable", 3.0)
+def hum50(dur=3.0, seed=53, **_):
+    n = secs(dur); t = t_axis(n)
+    x = sum(sine(50 * h, n) * a for h, a in [(1, 0.5), (2, 0.35), (3, 0.2), (5, 0.07)]) * (0.9 + 0.1 * np.sin(2 * np.pi * 0.3 * t))
+    x = lp(x, 700) + sine(15700, n) * 0.004
+    return normalize(stereo(x), -10)
+
+
+# ---- ambience beds, one per place (6 s loops; events are random so seams stay unnoticeable)
+def _mix_events(n, dur, seed, events):
+    out = np.zeros(n, np.float32)
+    for snd, g in events: out += snd[:n] if len(snd) >= n else np.pad(snd, (0, n - len(snd)))
+    return out
+
+
+def _mono(x): return x.mean(axis=1) if x.ndim == 2 else x
+
+
+@sfx("BED internet cafe 2000s: CRT hum 50 Hz + fans + faint game murmur + sparse keys/clicks", 6.0)
+def quannet_bed(dur=6.0, seed=60, **_):
+    n = secs(dur)
+    x = _mono(hum50(dur=dur)) * 0.5 + _mono(quat_cay(dur=dur, seed=seed)) * 0.55
+    x += bp(noise(n, seed + 1, "pink"), 300, 1500) * 0.16 * (0.7 + 0.3 * lp(noise(n, seed + 2), 2) * 4)
+    x += _mono(ban_phim(dur=dur, seed=seed + 3)) * 0.35 + _mono(chuot_click(dur=dur, seed=seed + 4)) * 0.2
+    return normalize(stereo(x, 0, 1.0), -12)
+
+
+@sfx("BED Hanoi street 2006: traffic hum, motorbikes puttering past, sparse horns", 6.0)
+def pho_bed(dur=6.0, seed=61, **_):
+    n = secs(dur); r = rng(seed)
+    x = lp(noise(n, seed, "brown"), 280) * 1.2 + bp(noise(n, seed + 1, "pink"), 400, 1800) * 0.12
+    out = np.zeros((n, 2), np.float32)
+    for i, at in enumerate(sorted(r.uniform(0.2, dur - 3.2, 2))): _put(out, moto_qua(dur=3.2, seed=seed + 10 + i, pitch=float(r.uniform(0.9, 1.15))), at, 0.5)
+    _put(out, coi_xe(dur=0.35, seed=seed + 20, pitch=float(r.uniform(0.95, 1.1))), float(r.uniform(0.5, dur - 1)), 0.18)
+    return normalize(stereo(x, 0, 1.0) * 0.5 + out, -10)
+
+
+@sfx("BED alley (ngo) morning: faint far traffic, distant bike, a broom somewhere", 6.0)
+def ngo_bed(dur=6.0, seed=62, **_):
+    n = secs(dur); x = lp(noise(n, seed, "brown"), 220) * 0.9
+    out = stereo(x, 0, 1.0) + choi_quet(dur=dur, seed=seed + 1) * 0.18
+    _put(out, moto_qua(dur=3.2, seed=seed + 2, pitch=1.0), 1.0, 0.25)
+    return normalize(out, -14)
+
+
+@sfx("BED bedroom: room tone, standing fan, mechanical clock", 6.0)
+def phongngu_bed(dur=6.0, seed=63, **_):
+    return normalize(roomtone(dur=dur, seed=seed) * 0.6 + quat_cay(dur=dur, seed=seed + 1) * 0.5 + clock(dur=dur, seed=seed + 2, rate=1.0) * 0.1, -16)
+
+
+@sfx("BED kitchen at midday: low pan sizzle + faint street + bowls", 6.0)
+def bep_bed(dur=6.0, seed=64, **_):
+    n = secs(dur); r = rng(seed); sz = hp(noise(n, seed), 3000) * 0.08 * (0.7 + 0.3 * lp(noise(n, seed + 1), 6) * 3)
+    for _k in range(int(dur * 25)):
+        a = int(r.integers(0, n - 150)); sz[a:a + 120] += hp(noise(120, int(r.integers(1e6))), 2500) * np.exp(-np.arange(120) / 20) * r.random() * 0.2
+    out = stereo(sz + lp(noise(n, seed + 2, "brown"), 250) * 0.2, 0, 0.8) + bat_dua(dur=dur, seed=seed + 3) * 0.1
+    return normalize(out, -14)
+
+
+@sfx("BED modern work room: low 50 Hz hum, soft keys, quiet air", 6.0)
+def phonglamviec_bed(dur=6.0, seed=65, **_):
+    return normalize(hum50(dur=dur) * 0.4 + roomtone(dur=dur, seed=seed) * 0.5 + ban_phim(dur=dur, seed=seed + 1) * 0.12, -18)
+
+
 def make(name, **kw):
     if name not in LIB: raise KeyError(f"unknown sfx '{name}'. Available: {', '.join(LIB)}")
     k = {"dur": LIB[name]["dur"], **{a: b for a, b in kw.items() if b is not None}}

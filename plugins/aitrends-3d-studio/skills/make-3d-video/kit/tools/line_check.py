@@ -41,7 +41,8 @@ PROPS = {   # word -> regexes matched against prop / hold names in the shot (and
     'vở': ['vo', 'notebook', 'book'], 'tiền': ['tien', 'money', 'note'], 'cốc': ['cup', 'mia', 'coc'], 'trứng': ['trung', 'egg'], 'dịch truyền': ['iv', 'clinic'],
     'ice cream': ['icecream', 'kem'], 'newspaper': ['newspaper'], 'scar': ['scar', 'seo'], 'drawer': ['drawer'], 'basin': ['basin'],
 }
-norm = lambda s: unicodedata.normalize('NFC', (s or '').lower())
+DO_ALIAS = {'walk': ['@walk'], 'speak': ['@talk'], 'react': ['@expr'], 'sweep': ['sweep', '@turn'], 'sitDown': ['sit', 'sitBed', 'sitFloor']}
+norm = lambda s:unicodedata.normalize('NFC', (s or '').lower())
 
 
 def main():
@@ -61,6 +62,23 @@ def main():
         props.add(norm(sh.get('set') or sh.get('place') or ''))
         return dos, walks, props, not sh.get('auto', False), [norm(w) for w in sh.get('shows', [])]
 
+    DO_ALIAS.update(x.get('doAlias', {}) if os.path.exists(extra) else {})
+
+    def beat_do_ok(d, tpl, bt, sh):   # a beat verb is shown by a do action, a walk, a pose, the speaker talking, an expression change or a turn
+        cast = tpl.get('cast', []); names = {(c.get('do') or {}).get('name') for c in cast}; poses = set()
+        if norm(d) in [norm(w) for w in sh.get('shows', [])]: return True
+        for c in cast:
+            p = c.get('pose')
+            if isinstance(p, str): poses.add(p)
+            elif isinstance(p, list): poses |= {k[1] for k in p if isinstance(k, (list, tuple)) and len(k) > 1}
+        for al in DO_ALIAS.get(d, [d]):
+            if al in names or al in poses: return True
+            if al == '@walk' and any(c.get('walk') for c in cast): return True
+            if al == '@talk' and any(c.get('id') in bt.get('who', []) and c.get('talk', True) is not False for c in cast): return True
+            if al == '@expr' and any(isinstance(c.get('expr'), list) for c in cast): return True
+            if al == '@turn' and any(c.get('turn') for c in cast): return True
+        return False
+
     miss = []
     beats_p = os.path.join(P, 'story', 'visual_beats.json'); BEATS = json.load(open(beats_p, encoding='utf-8')) if os.path.exists(beats_p) else None
     if BEATS is not None:
@@ -75,7 +93,7 @@ def main():
             for w in bt.get('who', []):
                 if w not in cast: miss.append((sh['id'], 'who', w, 'put the character in the shot'))
             for d in bt.get('do', []):
-                if d not in dos: miss.append((sh['id'], 'do', d, 'cast do={"name": "%s"} or a manual shot' % d))
+                if not beat_do_ok(d, tpl, bt, sh): miss.append((sh['id'], 'do', d, 'cast do={"name": "%s"} or a manual shot' % d))
             for pr in bt.get('props', []):
                 if not any(norm(pr) in n or n in norm(pr) for n in names if n) and norm(pr) not in [norm(x) for x in sh.get('shows', [])]:
                     miss.append((sh['id'], 'prop', pr, 'hold / prop / or "shows" after checking the still'))

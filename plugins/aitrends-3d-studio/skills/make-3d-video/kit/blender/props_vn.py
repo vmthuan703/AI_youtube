@@ -383,3 +383,441 @@ def quay_chu_quan():
 
 PROPS = [ban_hoc, ban_giao_vien, ghe_go, tu_go, ke_sach, cua_go, cua_cuon, giuong, tu_dau_giuong, ban_lam_viec, ban_tra, sa_lon_go, sofa, ke_tivi, tivi_crt, man_hinh_crt, ban_phim, thung_may, ghe_nhua_tua, quat_treo, thung_mi, quay_chu_quan, mi_tom, tu_lanh, bep, ban_an,
          quat_cay, phich_nuoc, mac_ao, tham, rem, ghe_nhua, ban_nhua, xe_day, xe_dap, xe_may, cot_dien, den_duong, thung_rac, chau_cay, chau_nho, lo_hoa, cay, choi, xo, thau, den_ngu, noi_com, bep_ga, am_chen, mam_com, nha_ong]
+
+
+# ---- phố và ngõ 2006 (4.0.0+): nhà ống 2-4 tầng, cây to, cột đèn, tiệm cắt tóc vỉa hè, cửa quán net, cổng sắt
+def cua_chop(w, h, x, y, c='#4f7f5e', z=.03, n=2):
+    k = col(c)
+    box(w + .14, h + .14, .06, WH(), x, y, z - .02, bev=0, solid=False)
+    for i in range(n):
+        q = x - w / 2 + (i + .5) * w / n; box(w / n - .04, h, .06, k, q, y, z + .02, bev=0, solid=False)
+        for j in range(int(h / .3)): box(w / n - .16, .03, .03, col('#2f4f3c'), q, y - h / 2 + .16 + j * .3, z + .06, bev=0, solid=False)
+
+
+def cua_chop_pa(w, h, x, y, c='#4f7f5e', z=.03, n=2):
+    """con_tu_tuong_lai look of cua_chop: two sunk panels per leaf instead of slats (fewer triangles)"""
+    k = col(c)
+    box(w + .14, h + .14, .06, WH(), x, y, z - .02, bev=0, solid=False)
+    for i in range(n):
+        q = x - w / 2 + (i + .5) * w / n; box(w / n - .04, h, .06, k, q, y, z + .02, bev=0, solid=False)
+        for j in (-1, 1): box(w / n - .16, h / 2 - .14, .03, col('#2f4f3c' if c[1] < '6' else '#4a2f1c'), q, y + j * h * .24, z + .05, bev=0, solid=False)
+
+
+def lan_can(w, y, d=.9, m=None):
+    m = m or IR(); n = int(w / .2); box(w, .14, d, WH(), 0, y, d / 2 - .02, bev=0, solid=False)
+    for i in range(n): box(.028, .78, .028, m, -w / 2 + .08 + i * (w - .16) / (n - 1), y + .46, d - .07, bev=0, solid=False)
+    for q in (.26, .86): box(w - .08, .045, .05, m, 0, y + q, d - .07, bev=0, solid=False)
+    for s in (-1, 1): box(.04, .045, d - .1, m, s * (w / 2 - .06), y + .86, d / 2 - .05, bev=0, solid=False)
+
+
+def lan_can_thua(w, y, d=.9, m=None):
+    """con_tu_tuong_lai look of lan_can: bars every 30 cm"""
+    m = m or IR(); n = int(w / .3); box(w, .14, d, WH(), 0, y, d / 2 - .02, bev=0, solid=False)
+    for i in range(n): box(.028, .78, .028, m, -w / 2 + .08 + i * (w - .16) / (n - 1), y + .46, d - .07, bev=0, solid=False)
+    for q in (.26, .86): box(w - .08, .045, .05, m, 0, y + q, d - .07, bev=0, solid=False)
+    for s in (-1, 1): box(.04, .045, d - .1, m, s * (w / 2 - .06), y + .86, d / 2 - .05, bev=0, solid=False)
+
+
+def nha_xa(w=4., fl=3, wall='p_vang', kind='hang', style=0, c='#4f7f5e', H0=3.6, lite=False):
+    """nha_2006 for the distance: same look, a quarter of the triangles"""
+    M_ = tex(wall); H = H0 + (fl - 1) * 3.; box(w, H, 4.2, M_, 0, H / 2, -2.1, uv='wall', bev=0, solid=True)
+    box(w - .5, 2.7, .06, dict(hang=tex('p_hang'), quan=tex('p_kem'), cuon=tex('p_cuon')).get(kind) or col(c), 0, 1.35, .0, uv='wall', bev=0, solid=False); box(w - .3, .03, 1., tex('tin'), 0, 2.76, .48, rx=.2, bev=0, solid=False)
+    if kind == 'go':
+        for s in (-1, 0, 1): box(.05, 2.6, .05, col('#3a2a1c'), s * (w - .5) / 4, 1.32, .03, bev=0, solid=False)
+    for f in range(1, fl):
+        y = H0 + (f - 1) * 3.
+        if style == 0: box(w - .2, .14, .9, WH(), 0, y + .02, .43, bev=0, solid=False); box(w - .2, .5, .08, M_, 0, y + .4, .82, uv='wall', bev=0, solid=False); box(w - .2, .05, .1, IR(), 0, y + .86, .82, bev=0, solid=False)
+        else: box(w, .14, .22, WH(), 0, y + .05, .05, bev=0, solid=False)
+        for s in (-1, 1): box(1.05, 1.5, .05, WH(), s * w * .22, y + 1.55, .01, bev=0, solid=False); box(.9, 1.35, .06, col(c), s * w * .22, y + 1.55, .03, bev=0, solid=False)
+    if style == 2:
+        for q, r in ((-.85, .5), (-3.1, -.5)): box(w + .25, .08, 2.6, tex('rooftile'), 0, H + .55, q, rx=r, bev=0, solid=False)
+    else: box(w + .12, .2, 4.4, WH(), 0, H + .08, -2.1, bev=0, solid=False); box(w, .55, .12, M_, 0, H + .42, -.06, uv='wall', bev=0, solid=False); box(w * .55, 2.1, 2., M_, -w * .18, H + 1.1, -3., uv='wall', bev=0, solid=False)
+
+
+def nha_2006(w=4., fl=3, wall='p_vang', kind='hang', style=0, c='#4f7f5e', H0=3.6, lite=False):
+    """tube house of the 2000s, front at z = 0: kind hang | go | cuon | quan (ground floor), style 0 balcony, 1 louvres only, 2 old tiled roof"""
+    M_ = tex(wall); FH = 3.0; H = H0 + (fl - 1) * FH; ow = w - .5; lan_can_, cua_chop_ = (lan_can_thua, cua_chop_pa) if lite else (lan_can, cua_chop)
+    box(w, H - H0, 4.2, M_, 0, (H + H0) / 2, -2.1, uv='wall', bev=0, solid=True); box(w, .9, .35, M_, 0, H0 - .45, -.17, uv='wall', bev=0, solid=False)
+    for s in (-1, 1):
+        box(.25, H0, .4, M_, s * (w / 2 - .125), H0 / 2, -.2, uv='wall', bev=0, solid=True); box(.1, H0, 4., M_, s * (w / 2 - .05), H0 / 2, -2.2, uv='wall', bev=0, solid=False)
+    if kind in ('hang', 'quan'):
+        box(ow, 2.75, .1, tex('p_hang' if kind == 'hang' else 'p_kem'), 0, 1.37, -1.3, uv='wall', bev=0, solid=True); box(ow, .05, 1.3, tex('floor'), 0, .0, -.65, uv='floor', bev=0, solid=False); box(ow, .05, 1.3, WH(), 0, 2.72, -.65, bev=0, solid=False)
+        if kind == 'hang':
+            box(ow * .62, .82, .55, W(), -ow * .12, .41, -.45, bev=0, solid=True); box(ow * .6, .3, .4, col('#cfe0e4'), -ow * .12, .97, -.45, bev=0, solid=False)
+            for k in range(9): box(.14, .16 + random.random() * .14, .14, col(random.choice(['#c8643c', '#4a8a5c', '#4672a4', '#d8b03c', '#e8e0cc', '#b04438'])), -ow * .4 + k * ow * .072, 1.2, -.45, bev=0, solid=False)
+            for k in range(5): box(.12, .42, .03, col(random.choice(['#c85a76', '#d8b03c', '#7aa8c8', '#86a85c'])), -ow / 2 + .4 + k * (ow - .8) / 4, 2.4, -.1, bev=0, solid=False)
+        else:
+            box(1.1, .8, .5, col('#b9c2c4'), -ow / 2 + .65, .4, -.3, bev=0, solid=True); cyl(.22, .25, .46, col('#a8aeb2'), -ow / 2 + .45, 1.03, -.3, 12); cyl(.17, .18, .26, col('#a8aeb2'), -ow / 2 + .95, .93, -.3, 12)
+            box(.7, .04, .6, col('#4672a4'), ow * .22, .7, -.65, bev=0, solid=False); box(.08, .7, .08, IR(), ow * .22, .35, -.65, bev=0, solid=False)
+    elif kind == 'go':
+        box(ow, 2.7, .08, tex('dark'), 0, 1.35, -.2, uv='wall', bev=0, solid=True)
+        for i in range(4):
+            x = -ow / 2 + (i + .5) * ow / 4; box(ow / 4 - .05, 2.6, .06, col(c), x, 1.32, -.14, bev=0, solid=False)
+            for q in (.55, 1.5): box(ow / 4 - .25, .75, .04, col('#2f4f3c' if c[1] < '6' else '#5c3a24'), x, q + .1, -.1, bev=0, solid=False)
+    else: box(ow, 2.75, .06, tex('p_cuon'), 0, 1.37, -.18, uv='wall', bev=0, solid=True)
+    if kind != 'cuon': box(w - .3, .03, 1.15, tex('tin'), 0, 2.72, .52, rx=.2, bev=0, solid=False)
+    for f in range(1, fl):
+        y = H0 + (f - 1) * FH
+        if style == 0:
+            lan_can_(w - .2, y + .02); cua_chop_(.95, 2.15, -w * .2, y + 1.2, c); cua_chop_(1.05, 1.25, w * .22, y + 1.55, c)
+            if f % 2:
+                for q in ((.34,) if lite else (.16, .34)):
+                    with at(w * q, .6, 0, y + .09): chau_nho()
+            else:
+                for k in range(4): box(.28, .5, .025, col(random.choice(['#c85a76', '#7aa8c8', '#ece6d8', '#4a5a78', '#d8b03c'])), -w * .3 + k * .4, y + 1.75, .72, bev=0, solid=False)
+                rod((-w / 2 + .2, y + 2.02, .72), (w / 2 - .2, y + 2.02, .72), .012, IR(), 4)
+        else:
+            box(w, .14, .22, WH(), 0, y + .05, .05, bev=0, solid=False)
+            for s in (-1, 1): cua_chop_(.9, 1.35, s * w * .22, y + 1.6, c); box(1.2, .07, .4, WH(), s * w * .22, y + 2.42, .18, bev=0, solid=False)
+    if style == 2:
+        box(w + .25, .08, 2.6, tex('rooftile'), 0, H + .55, -.85, rx=.5, bev=0, solid=False); box(w + .25, .08, 2.6, tex('rooftile'), 0, H + .55, -3.1, rx=-.5, bev=0, solid=False)
+    else:
+        box(w + .12, .2, 4.4, WH(), 0, H + .08, -2.1, bev=0, solid=False); box(w, .55, .12, M_, 0, H + .42, -.06, uv='wall', bev=0, solid=False)
+        box(w * .55, 2.1, 2., M_, -w * .18, H + 1.1, -3., uv='wall', bev=0, solid=False); box(w * .65, .07, 2.4, tex('tin'), -w * .18, H + 2.2, -2.9, rx=.08, bev=0, solid=False)
+        if w > 4.1: cyl(.5, .5, 1.1, col('#b8bfc2'), w * .25, H + .75, -2.4, 12, ry=PI / 2)
+        else:
+            rod((w * .3, H + .2, -1.2), (w * .3, H + 2.6, -1.2), .02, IR(), 4)
+            for k in range(5): rod((w * .3 - .5 + k * .04, H + 2.1 + k * .1, -1.2), (w * .3 + .5 - k * .04, H + 2.1 + k * .1, -1.2), .012, IR(), 4)
+
+
+def cay_bong(h=4.6, r=2.1, n=34):
+    cyl(.27, .17, h, D(), 0, h / 2, 0, 9, solid=True); box(1.1, .03, 1.1, col('#5d4a38'), 0, .015, 0, bev=0, solid=False); cyl(.29, .265, 1.1, col('#e6e2d6'), 0, .57, 0, 9)
+    for k in range(5): rod((0, h * .72, 0), (math.cos(k * 1.26) * r * .65, h + .7, math.sin(k * 1.26) * r * .65), .08, D(), 5)
+    for k in range(n):
+        a = k * 2.4; q = r * math.sqrt((k + .5) / n); ball(r * random.uniform(.22, .33), col(['#6a9e48', '#588c3e', '#4a7e38', '#7aae52'][int(random.random() * 4)]), math.cos(a) * q, h + .75 + random.uniform(-.4, 1.0) * (1.1 - q / r * .7), math.sin(a) * q, .75, 1)
+
+
+def cay_bong_thua(h=4.6, r=2.1, n=34, sub=1):
+    """con_tu_tuong_lai look of cay_bong: fewer, bigger leaf clumps (fewer triangles)"""
+    cyl(.27, .17, h, D(), 0, h / 2, 0, 9, solid=True); box(1.1, .03, 1.1, col('#5d4a38'), 0, .015, 0, bev=0, solid=False); cyl(.29, .265, 1.1, col('#e6e2d6'), 0, .57, 0, 9)
+    for k in range(5): rod((0, h * .72, 0), (math.cos(k * 1.26) * r * .65, h + .7, math.sin(k * 1.26) * r * .65), .08, D(), 5)
+    for k in range(n):
+        a = k * 2.4; q = r * math.sqrt((k + .5) / n); ball(r * random.uniform(.28, .4) * (26 / n) ** .3, col(['#6a9e48', '#588c3e', '#4a7e38', '#7aae52'][int(random.random() * 4)]), math.cos(a) * q, h + .75 + random.uniform(-.4, 1.0) * (1.1 - q / r * .7), math.sin(a) * q, .75, sub)
+
+
+def cot_den_2006(h=7.):
+    """concrete pole with a street lamp over the road (+z)"""
+    cyl(.17, .11, h, tex('concrete'), 0, h / 2, 0, 9, solid=True); rod((0, h - .9, 0), (0, h - .35, 1.5), .035, IR(), 6); box(.26, .12, .6, col('#8a9096'), 0, h - .3, 1.7, bev=0, solid=False); box(.2, .05, .5, col('#fff2c8'), 0, h - .38, 1.7, bev=0, solid=False)
+    for q in (.3, .9): box(1.5, .1, .1, D(), 0, h - q, -.12, bev=0, solid=False)
+    for x in (-.65, -.25, .25, .65): cyl(.04, .05, .14, WH(), x, h - .2, -.12, 6)
+    box(.36, .5, .24, col('#8a9096'), .22, 4.3, 0, bev=0, solid=False)
+    for k in range(3): ring(.24 + .05 * k, .02, col('#1e1c22'), 0, 5.2 - k * .05, .15)
+
+
+def cot_den_pho(h=7.):
+    """con_tu_tuong_lai look of cot_den_2006: one fat coil of spare wire (fewer triangles)"""
+    cyl(.17, .11, h, tex('concrete'), 0, h / 2, 0, 9, solid=True); rod((0, h - .9, 0), (0, h - .35, 1.5), .035, IR(), 6); box(.26, .12, .6, col('#8a9096'), 0, h - .3, 1.7, bev=0, solid=False); box(.2, .05, .5, col('#fff2c8'), 0, h - .38, 1.7, bev=0, solid=False)
+    for q in (.3, .9): box(1.5, .1, .1, D(), 0, h - q, -.12, bev=0, solid=False)
+    for x in (-.65, -.25, .25, .65): cyl(.04, .05, .14, WH(), x, h - .2, -.12, 6)
+    box(.36, .5, .24, col('#8a9096'), .22, 4.3, 0, bev=0, solid=False); ring(.27, .03, col('#1e1c22'), 0, 5.2, .15)
+
+
+def tiem_cat_toc():
+    """sidewalk barber against a wall at z = 0: mirror, shelf, chair, tarpaulin"""
+    box(.62, .86, .04, D(), 0, 1.5, .03, bev=0, solid=False); box(.54, .78, .01, col('#b9d2da'), 0, 1.5, .056, bev=0, solid=False); box(.9, .04, .24, W(), 0, .98, .13, bev=0, solid=True)
+    for k in range(5): hh = random.uniform(.1, .2); cyl(.03, .035, hh, col(['#c8413a', '#e8e0cc', '#4672a4', '#4a8a5c', '#d8b03c'][k]), -.34 + k * .17, 1.0 + hh / 2, .13, 7)
+    box(.46, .07, .44, col('#7a2f2a'), 0, .5, .95, bev=.02, solid=True); box(.46, .5, .06, col('#7a2f2a'), 0, .82, 1.19, bev=.02, solid=False); cyl(.22, .05, .46, IR(), 0, .24, .95, 12)
+    for s in (-1, 1): box(.05, .05, .4, D(), s * .26, .72, .95, bev=0, solid=False); rod((s * .26, .5, 1.1), (s * .26, .72, 1.1), .015, IR(), 5)
+    box(2.6, .02, 1.9, col('#4a78a0'), 0, 2.35, .85, rx=.12, bev=0, solid=False)
+    for s in (-1, 1): rod((s * 1.25, 0, 1.75), (s * 1.25, 2.26, 1.75), .022, W(), 5)
+
+
+def quan_net_ngoai(w=5.):
+    """net café front of 2006 (front at z = 0): door opening 1.2 x 2.2 at x = -1.1, barred window; the curtain is drawn by the engine"""
+    M_ = tex('p_xanh'); box(w, 3., 4.2, M_, 0, 5.1, -2.1, uv='wall', bev=0, solid=True); box(w, .95, .3, M_, 0, 3.12, -.15, uv='wall', bev=0, solid=False); box(w, .12, .6, WH(), 0, 3.62, .15, bev=0, solid=False)
+    for a, b in ((-w / 2, -1.7), (-.5, w / 2)): box(b - a, 2.65, .3, M_, (a + b) / 2, 1.32, -.15, uv='wall', bev=0, solid=True)
+    box(1.2, .45, .3, M_, -1.1, 2.43, -.15, uv='wall', bev=0, solid=False); box(1.3, .09, .36, D(), -1.1, 2.2, -.14, bev=0, solid=False)
+    for s in (-1, 1): box(.09, 2.2, .36, D(), -1.1 + s * .6, 1.1, -.14, bev=0, solid=False); box(.05, 2.3, 1.1, col('#202c48'), -1.1 + s * .62, 1.15, -.85, bev=0, solid=False); box(.1, 2.7, 4, M_, s * (w / 2 - .05), 1.35, -2.1, uv='wall', bev=0, solid=False)
+    box(1.3, 2.3, .05, col('#16203a'), -1.1, 1.15, -1.3, bev=0, solid=False); box(1.3, .05, 1.3, tex('floor'), -1.1, 0, -.65, uv='floor', bev=0, solid=False); box(1.3, .05, 1.3, col('#202c48'), -1.1, 2.24, -.65, bev=0, solid=False)
+    box(.5, .38, .05, col('#58b8e8'), -1.1, 1.0, -1.25, bev=0, solid=False); box(1.9, 1.25, .06, col('#35506a'), .95, 1.55, .02, bev=0, solid=False)
+    for i in range(9): box(.03, 1.25, .04, IR(), .05 + i * .225, 1.55, .08, bev=0, solid=False)
+    for q in (.95, 1.55, 2.15): box(1.95, .04, .04, IR(), .95, q, .08, bev=0, solid=False)
+    for s in (-1, 1): cua_chop(.95, 1.3, s * w * .22, 5.2, '#3f6f8a')
+    box(1.4, .12, .5, tex('concrete'), -1.1, .02, .2, bev=0, solid=False); box(w + .12, .22, 4.4, WH(), 0, 6.65, -2.1, bev=0, solid=False); box(w * .5, 1.9, 2, M_, -.5, 7.6, -3, uv='wall', bev=0, solid=False)
+
+
+def tru_cong(h=2.5, w=.42):
+    box(w, h, w, tex('wall_ochre'), 0, h / 2, 0, uv='wall', bev=0, solid=True); box(w + .12, .1, w + .12, WH(), 0, h + .05, 0, bev=0, solid=False); box(w - .02, .1, w - .02, tex('rooftile'), 0, h + .15, 0, bev=0, solid=False); box(w + .04, .3, w + .04, tex('concrete'), 0, .15, 0, bev=0, solid=False)
+
+
+def cot_dien_h(h=7.5):
+    """square H pole of old alleys, 0.5 m wide: hides a child"""
+    for s in (-1, 1): box(.42, h, .13, tex('concrete'), 0, h / 2, s * .19, bev=0, solid=True)
+    box(.2, h, .4, tex('concrete'), 0, h / 2, 0, bev=0, solid=True); box(.12, .1, 1.5, D(), 0, h - .4, 0, bev=0, solid=False)
+    for z in (-.6, -.2, .2, .6): cyl(.04, .05, .14, WH(), 0, h - .28, z, 6)
+    for k in range(2): box(.14, .4, .3, WH(), -.28, 2.5 + k * .5, 0, bev=0, solid=False)
+    for k in range(3): ring(.26 + .05 * k, .02, col('#1e1c22'), 0, 5.2 - k * .05, .3)
+
+
+def chau_treo():
+    rod((0, .7, 0), (0, .2, 0), .006, IR(), 4); cyl(.1, .14, .18, col('#b85c36'), 0, .1, 0, 10)
+    for k in range(6): ball(.12, col(['#5da03f', '#6fae4c', '#4a8838'][k % 3]), math.cos(k * 1.26) * .13, .2 - (k % 2) * .1, math.sin(k * 1.26) * .13, .8, 1)
+
+
+def hang_chau(n=4, gap=.42):
+    """a row of pots and old foam boxes along a wall"""
+    for i in range(n):
+        x = (i - (n - 1) / 2) * gap
+        if i % 3 == 1:
+            box(.36, .24, .26, col('#e9e4da'), x, .12, 0, bev=0, solid=False)
+            for k in range(4): ball(.1, col(['#6fae4c', '#4a8838'][k % 2]), x - .12 + k * .08, .3, 0, 1, 1)
+        else:
+            with at(x, 0, 0, 0, 1.1): chau_cay(['#b85c36', '#8a5a3c', '#a8a294'][i % 3], 9, .35)
+
+
+def vach_cao(y0=.7, y1=1.7, c='#b23a2e'):
+    """child height marks on a wall at z = 0: a long tick each 10 cm, a short one each 5"""
+    n = int((y1 - y0) / .05 + .5)
+    for i in range(n + 1): box(.26 if i % 2 == 0 else .13, .016, .012, col(c), .0 if i % 2 == 0 else -.065, y0 + i * .05, .006, bev=0, solid=False)
+    box(.016, y1 - y0, .012, col(c), -.13, (y0 + y1) / 2, .006, bev=0, solid=False)
+
+
+def chan_reu(w, n=10):
+    """damp and moss at the foot of a wall at z = 0"""
+    for i in range(n): hh = random.uniform(.1, .36); box(w / n * 1.15, hh, .01 + i % 3 * .004, col(['#6f7a52', '#7d8460', '#8d8a6c'][i % 3]), -w / 2 + (i + .5) * w / n, hh / 2, .005, bev=0, solid=False)
+
+
+PROPS += [nha_2006, cay_bong, cot_den_2006, tiem_cat_toc, quan_net_ngoai, tru_cong, cot_dien_h, chau_treo, hang_chau, vach_cao]
+
+
+# ---- nhà Việt 2006, phòng trọ 2014, phòng làm việc tương lai (con_tu_tuong_lai, 4.0.x): appended, earlier props untouched
+def wall_cut(x=None, z=None, a=-2., b=2., h=3., holes=(), m=None, t=.2):
+    """plain wall along z (give x) or along x (give z) from a to b, height h, with holes [(centre, width, y0, y1)]"""
+    m = m or tex('wall')
+    def piece(c0, c1, y0, y1):
+        if c1 - c0 < .01 or y1 - y0 < .01: return
+        if x is not None: box(t, y1 - y0, c1 - c0, m, x, (y0 + y1) / 2, (c0 + c1) / 2, uv='wall', bev=0)
+        else: box(c1 - c0, y1 - y0, t, m, (c0 + c1) / 2, (y0 + y1) / 2, z, uv='wall', bev=0)
+    e = a
+    for c, w, y0, y1 in sorted(holes):
+        piece(e, c - w / 2, 0, h); piece(c - w / 2, c + w / 2, 0, y0); piece(c - w / 2, c + w / 2, y1, h); e = c + w / 2
+    piece(e, b, 0, h)
+
+
+def cua_so_song(w=1.1, h=1.1, c='#5f8f7a'):
+    """cửa sổ song sắt, khung gỗ sơn, hai cánh chớp mở ra ngoài; gốc ở tâm lỗ cửa, mặt trong nhìn +z"""
+    G = col(c)
+    for s in (-1, 1): box(.07, h + .07, .22, G, s * w / 2, 0, 0, solid=False)
+    box(w + .14, .07, .22, G, 0, h / 2, 0, solid=False); box(w + .2, .05, .3, G, 0, -h / 2, .04, solid=False)
+    for i in range(1, 7): box(.018, h, .018, IR(), -w / 2 + i * w / 7, 0, .02, bev=0, solid=False)
+    box(w, .018, .018, IR(), 0, -h * .18, .02, bev=0, solid=False)
+    for s in (-1, 1):
+        box(w / 2 - .02, h - .04, .035, G, s * (w * .75 + .04), 0, -.14, bev=.006, solid=False)
+        for k in range(5): box(w / 2 - .12, .02, .012, col('#4a6f60'), s * (w * .75 + .04), -h / 2 + .14 + k * (h - .28) / 4, -.12, bev=0, solid=False)
+
+
+def giuong_chieu(w=1.4, d=2.):
+    """giường gỗ trải chiếu cói, đầu giường cao ở -z; mặt chiếu y .5 (gối hoa và chăn rời do engine vẽ)"""
+    legs(w, d, .34, D(), .08); box(w, .08, d, W(), 0, .38, 0, bev=.015, solid=True)
+    for s in (-1, 1): box(.05, .14, d, D(), s * (w / 2 + .02), .36, 0, solid=False)
+    box(w - .04, .06, d - .04, col('#b89a62'), 0, .45, 0, bev=.008, solid=True)
+    box(w - .06, .02, d - .08, col('#e2cd8c'), 0, .49, 0, bev=0, solid=False)
+    for q in (-1, 1):
+        for k, c in enumerate(('#b8473a', '#4f7f5e', '#b8473a')): box(w - .1, .004, .025, col(c), 0, .501, q * (d / 2 - .14 - k * .05), bev=0, solid=False)
+    for i in range(14): box(.004, .003, d - .12, col('#cdb675'), -w / 2 + .1 + i * (w - .2) / 13, .501, 0, bev=0, solid=False)
+    box(w + .04, .95, .07, W(), 0, .78, -d / 2 + .035, bev=.02, solid=True); box(w + .12, .06, .12, D(), 0, 1.28, -d / 2 + .035, solid=False)
+    for k in range(4): box(w * .2, .5, .02, D(), -w * .36 + k * w * .24, .82, -d / 2 + .075, bev=.006, solid=False)
+    box(w + .04, .32, .06, W(), 0, .56, d / 2 - .03, bev=.015, solid=True)
+
+
+def man_buoc(w=1.4, d=2., h=1.95):
+    """màn tuyn vắt gọn: mép màn cuộn trên dây, hai túm buộc ở đầu giường, dây treo lên móc tường"""
+    N = col('#eceef2'); S = col('#d4d0c4')
+    for s in (-1, 1):
+        for q in (-1, 1): rod((s * w / 2, h, q * d / 2), (s * w / 2, h + .55, q * d / 2), .004, S, 4)
+    rod((-w / 2, h, -d / 2), (w / 2, h, -d / 2), .045, N, 8); rod((-w / 2, h, d / 2), (w / 2, h, d / 2), .03, N, 8)
+    for s in (-1, 1):
+        rod((s * w / 2, h, -d / 2), (s * w / 2, h, d / 2), .03, N, 8)
+        ball(.085, N, s * w / 2, h - .36, -d / 2 + .06, 4.2); cyl(.05, .05, .04, col('#e28aa0'), s * w / 2, h - .22, -d / 2 + .06, 10)
+
+
+def tu_ly(w=1.2, h=1.85, d=.45, streaks=True):
+    """tủ ly (tủ buýp phê) gỗ: dưới cánh gỗ, trên cánh kính khung gỗ, bày ly chén đĩa"""
+    box(w, .8, d, W(), 0, .4, 0, bev=.015, solid=True)
+    for s in (-1, 1): box(w * .46, .64, .02, D(), s * w * .245, .42, d / 2 + .005, bev=.006, solid=False); ball(.02, col('#c9a24a'), s * .06, .5, d / 2 + .02)
+    u0 = .8; H = h - u0; yc = u0 + H / 2
+    box(w - .04, H, .03, col('#ecdfc2'), 0, yc, -d / 2 + .04, bev=0, solid=False)
+    for s in (-1, 1): box(.05, H, d - .06, W(), s * (w / 2 - .025), yc, -.03, bev=.008, solid=False)
+    box(w + .08, .09, d + .04, D(), 0, h + .02, 0, bev=.015, solid=False); box(w, .03, d - .1, W(), 0, u0 + .02, -.04, solid=False)
+    for k in (1, 2):
+        y = u0 + k * H / 3; box(w - .08, .025, d - .14, W(), 0, y, -.05, solid=False)
+    for k in range(3):
+        y = u0 + .03 + k * H / 3
+        for i in range(5):
+            x = -w / 2 + .16 + i * (w - .3) / 4
+            if (i + k) % 3 == 0: cyl(.09, .09, .012, col('#f4f0e6'), x, y + .1, -.14, 16, rx=PI / 2 - .2)
+            elif (i + k) % 3 == 1: cyl(.03, .04, .11, col(['#f4f0e6', '#a8d0c8', '#f0d090'][k]), x, y + .055, -.06, 10)
+            else: cyl(.045, .03, .06, col('#e8e4d8'), x, y + .03, -.02, 12); cyl(.045, .03, .06, col('#e8e4d8'), x, y + .09, -.02, 12)
+    F = col('#6e4a2e'); zf = d / 2 - .03
+    for x in (-w / 2 + .03, 0, w / 2 - .03): box(.04, H, .03, F, x, yc, zf, bev=0, solid=False)
+    for y in (u0 + .03, h - .03): box(w, .04, .03, F, 0, y, zf, bev=0, solid=False)
+    for s in ((-1, 1) if streaks else ()):
+        for k in range(2): rod((s * w * .25 - .12 + k * .1, yc - .25, zf + .012), (s * w * .25 + .02 + k * .1, yc + .2, zf + .012), .004, col('#eef6f8'), 4)
+
+
+def ban_hoc_nho(w=1., d=.5):
+    """bàn học nhỏ gỗ có giá sách lưng, ngăn kéo; mặt bàn y .72"""
+    box(w, .035, d, W(), 0, .72, 0, bev=.01, solid=True); legs(w, d, .7, D(), .045)
+    box(.36, .13, d - .04, W(), w / 2 - .21, .63, 0, bev=.006, solid=False); ball(.015, col('#c9a24a'), w / 2 - .21, .63, d / 2 - .01)
+    box(w, .55, .025, W(), 0, 1.0, -d / 2 + .0125, solid=False); box(w, .025, .2, W(), 0, 1.1, -d / 2 + .11, solid=False)
+    for s in (-1, 1): box(.025, .55, .2, W(), s * (w / 2 - .0125), 1.0, -d / 2 + .11, solid=False)
+    hang_sach(w * .8, 1.113, -d / 2 + .11)
+    for k in range(3): vo(-.15 + k * .01, .74 + k * .019, .02, .1 * k, ['#5b8fe0', '#f3e6bf', '#e2604a'][k])
+
+
+def den_ban(c='#2f6f86'):
+    """đèn bàn cổ ngỗng, chao kim loại, bóng vàng"""
+    C = col(c); cyl(.07, .08, .03, C, 0, .015, 0, 16); rod((0, .03, 0), (0, .33, -.02), .011, C, 6); rod((0, .33, -.02), (0, .38, .12), .011, C, 6)
+    cyl(.095, .035, .11, C, 0, .35, .15, 16); ball(.03, col('#fff3c8'), 0, .32, .15)
+
+
+def bep_ga_cu():
+    """bếp gas đôi cũ, gỉ ở mép, chảo trên bếp trái, nồi nhôm bên phải"""
+    box(.66, .1, .38, col('#8f9698'), 0, .05, 0, bev=.01, solid=False); box(.62, .012, .34, col('#2e2e32'), 0, .101, 0, bev=0, solid=False)
+    for x, z, w_ in ((-.3, .16, .08), (.22, -.17, .12), (.31, .1, .05), (-.12, -.18, .06)): box(w_, .02, .025, col('#8a5a34'), x, .09, z, bev=0, solid=False)
+    for s in (-1, 1): ring(.075, .01, col('#3a3a3e'), s * .16, .11, 0, True); cyl(.022, .022, .03, col('#26262c'), s * .16, .05, .19, 10, rx=PI / 2)
+    cyl(.12, .16, .05, col('#26262a'), -.16, .14, 0, 20); rod((-.31, .155, 0), (-.56, .17, .02), .012, col('#4a3020'), 6)
+    cyl(.11, .11, .13, col('#c4c8ca'), .16, .18, 0, 18); cyl(.115, .1, .015, col('#b0b4b6'), .16, .25, 0, 18); ball(.018, col('#26262c'), .16, .265, 0)
+
+
+def binh_ga(): cyl(.15, .15, .42, col('#c8413a'), 0, .23, 0, 18, solid=True); ball(.15, col('#c8413a'), 0, .44, 0, .45); cyl(.03, .03, .08, col('#c8b060'), 0, .52, 0, 10); cyl(.15, .16, .03, col('#8a2a24'), 0, .015, 0, 18)
+
+
+def bon_rua():
+    """bồn rửa men trắng trên chân xây ốp gạch, chân nứt, vòi đồng"""
+    box(.34, .72, .32, tex('tile_white'), 0, .36, -.05, bev=0, solid=True)
+    for a, b in (((-.17, .1, .11), (-.06, .3, .11)), ((-.06, .3, .11), (-.1, .48, .11)), ((.06, .55, .11), (.17, .64, .11))): rod(a, b, .004, col('#5a4a3a'), 4)
+    box(.62, .16, .46, col('#e8e2d2'), 0, .8, 0, bev=.03, solid=True); box(.5, .02, .34, col('#9aa4a6'), 0, .875, .01, bev=0, solid=False)
+    rod((0, .88, -.2), (0, 1.05, -.2), .015, col('#b89a52'), 8); rod((0, 1.05, -.2), (0, 1.03, -.08), .013, col('#b89a52'), 8)
+    box(.07, .05, .05, col('#e2604a'), .2, .9, .14, bev=.01, solid=False)
+
+
+def chan_bat(w=.52):
+    """giá bát inox hai tầng trên bàn bếp: bát úp, đĩa dựng, ống đũa"""
+    M = col('#c8cdd0')
+    for s in (-1, 1):
+        for q in (-1, 1): rod((s * w / 2, 0, q * .14), (s * w / 2, .5, q * .14), .006, M, 5)
+    for y in (.06, .3):
+        for q in (-1, 1): rod((-w / 2, y, q * .14), (w / 2, y, q * .14), .005, M, 5)
+    for i in range(4): cyl(.06, .045, .055, col('#f2eee2'), -w / 2 + .09 + i * .11, .34, 0, 12)
+    for i in range(5): cyl(.085, .085, .01, col('#f6f2e8'), -w / 2 + .12 + i * .07, .15, 0, 16, rx=PI / 2)
+    cyl(.04, .04, .14, col('#b8bec2'), w / 2 - .05, .37, .07, 10)
+    for k in range(5): rod((w / 2 - .06 + k * .005, .4, .07), (w / 2 - .04 + k * .006, .52, .06), .004, col('#d9b562'), 4)
+
+
+def chieu(w=1.6, d=1.2):
+    box(w, .012, d, col('#d9c27e'), 0, .006, 0, bev=0, solid=False)
+    for q in (-1, 1): box(w - .06, .003, .03, col('#b8473a'), 0, .0135, q * (d / 2 - .1), bev=0, solid=False); box(.03, .003, d - .06, col('#4f7f5e'), q * (w / 2 - .1), .0135, 0, bev=0, solid=False)
+
+
+def dem(w=1.2, d=1.9, c='#7aa6c8'):
+    """đệm mỏng trải sàn phòng trọ, ga kẻ"""
+    box(w, .12, d, col(c), 0, .06, 0, bev=.03, solid=True); box(w - .04, .006, d - .04, col('#e8eef2'), 0, .122, 0, bev=0, solid=False)
+    for i in range(5): box(w - .06, .004, .03, col(c), 0, .125, -d / 2 + .3 + i * .3, bev=0, solid=False)
+
+
+def ban_gap(w=.9, d=.5):
+    """bàn gấp chân sắt mặt gỗ ép (phòng trọ); mặt bàn y .72"""
+    box(w, .03, d, col('#c9a878'), 0, .72, 0, bev=.008, solid=True)
+    for s in (-1, 1): rod((s * (w / 2 - .05), .7, -d / 2 + .04), (s * (w / 2 - .05), 0, d / 2 - .04), .012, IR(), 6); rod((s * (w / 2 - .05), .7, d / 2 - .04), (s * (w / 2 - .05), 0, -d / 2 + .04), .012, IR(), 6)
+
+
+def may_tinh_14():
+    """máy tính để bàn khoảng 2014: màn LCD 19", bàn phím đen, chuột, cây máy dưới gầm (đặt riêng)"""
+    K = col('#1e1e24'); box(.46, .3, .025, K, 0, .3, -.12, bev=.006, solid=False); box(.43, .26, .004, col('#20283a'), 0, .3, -.106, bev=0, solid=False)
+    box(.05, .14, .03, K, 0, .09, -.14, solid=False); box(.2, .012, .15, K, 0, .006, -.13, bev=.004, solid=False)
+    box(.42, .018, .14, col('#2a2a30'), 0, .009, .1, bev=.004, solid=False); box(.06, .02, .09, K, .3, .01, .1, bev=.008, solid=False)
+
+
+def thung_may_14(): box(.18, .4, .42, col('#26262c'), 0, .2, 0, bev=.01, solid=True); box(.12, .008, .02, col('#5bd0ff'), 0, .34, .211, bev=0, solid=False)
+
+
+def quat_coc(c='#4f8fc0'):
+    """quạt con cóc để bàn"""
+    C = col(c); box(.22, .05, .18, C, 0, .025, 0, bev=.015); rod((0, .05, -.02), (0, .2, -.02), .02, C, 8); ball(.06, C, 0, .24, -.05)
+    ring(.14, .006, WH(), 0, .24, .02); ring(.07, .005, WH(), 0, .24, .025)
+    for a in (0, 2.1, 4.2): box(.07, .11, .008, col('#9fc4e0'), math.sin(a) * .065, .24 + math.cos(a) * .065, .015, bev=.002, solid=False)
+
+
+def ban_dai(w=1.6, d=.7):
+    """bàn làm việc hiện đại mặt gỗ sáng, khung sắt đen; mặt y .74"""
+    box(w, .04, d, col('#d2b98e'), 0, .74, 0, bev=.008, solid=True)
+    for s in (-1, 1): box(.05, .7, .05, col('#26262c'), s * (w / 2 - .06), .36, d / 2 - .08, bev=.005, solid=False); box(.05, .7, .05, col('#26262c'), s * (w / 2 - .06), .36, -d / 2 + .08, bev=.005, solid=False); box(.05, .05, d - .1, col('#26262c'), s * (w / 2 - .06), .1, 0, bev=0, solid=False)
+    box(.42, .5, d - .06, col('#efeae0'), w / 2 - .26, .45, 0, bev=.008, solid=False)
+    for y in (.3, .55): box(.38, .2, .01, col('#e2dccf'), w / 2 - .26, y, d / 2 - .025, bev=.004, solid=False)
+
+
+def man_hinh_phang(w=.62, h=.37, yaw=0):
+    """màn hình phẳng viền mỏng trên chân nhôm; màn do panels vẽ"""
+    K = col('#1a1a1e'); box(w, h, .02, K, 0, .14 + h / 2, 0, bev=.004, solid=False); box(.05, .14, .02, col('#9aa0a4'), 0, .08, -.03, solid=False); box(.22, .01, .16, col('#9aa0a4'), 0, .005, -.03, bev=.003, solid=False)
+
+
+def ghe_dau(c='#c96a5a'):
+    """ghế đẩu đệm tròn (chỗ ngồi thứ hai cho con); mặt y .5"""
+    cyl(.19, .19, .07, col(c), 0, .48, 0, 18, solid=True)
+    for a in (0, 1.57, 3.14, 4.71): rod((math.cos(a) * .12, .45, math.sin(a) * .12), (math.cos(a) * .17, 0, math.sin(a) * .17), .014, col('#8a8a90'), 6)
+    ring(.15, .008, col('#8a8a90'), 0, .18, 0, True)
+
+
+def khung_dung(w=.2, h=.25):
+    """khung ảnh để bàn, ngả sau; ảnh do panels vẽ"""
+    box(w, h, .02, col('#6e4a2e'), 0, h / 2 + .01, 0, rx=-.12, bev=.004, solid=False); rod((0, h * .4, -.02), (0, 0, -.1), .006, col('#6e4a2e'), 4)
+
+
+PROPS += [giuong_chieu, man_buoc, tu_ly, ban_hoc_nho, den_ban, bep_ga_cu, binh_ga, bon_rua, chan_bat, chieu, dem, ban_gap, may_tinh_14, thung_may_14, quat_coc, ban_dai, man_hinh_phang, ghe_dau, khung_dung]
+
+
+# ---- con_tu_tuong_lai, sửa sau duyệt (04/12): vải bằng lưới bmesh, cổng trường THCS
+from bl_kit import _finish, _mw
+
+
+def surf(f, nu, nv, m, wrap=False):
+    """a cloth surface: f(u, v) -> (x, y, z) in engine coordinates, u, v in 0..1; wrap closes u"""
+    bm = bmesh.new(); V = [[bm.verts.new((lambda p: (p[0], -p[2], p[1]))(f(i / nu, j / nv))) for j in range(nv + 1)] for i in range(nu + (0 if wrap else 1))]
+    for i in range(nu if not wrap else nu):
+        i2 = (i + 1) % len(V)
+        for j in range(nv): bm.faces.new((V[i][j], V[i2][j], V[i2][j + 1], V[i][j + 1]))
+    bm.normal_update(); o = _finish(bm, _mw((0, 0, 0)), m, 'box', 0, False); o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); return o
+
+
+def man_tum(w=1.4, d=2., h=1.95):
+    """màn tuyn ban ngày: vén lên, gom thành hai túm vải buộc dây ở hai góc đầu giường, mép màn võng xếp nếp trên dây; dây treo lên móc"""
+    N = col('#eef0f4'); S = col('#d4d0c4'); T = col('#e28aa0')
+    for s in (-1, 1):
+        for q in (-1, 1): rod((s * w / 2, h, q * d / 2), (s * w / 2, h + .55, q * d / 2), .004, S, 4)
+    for q in (-1, 1): rod((-w / 2, h, q * d / 2), (w / 2, h, q * d / 2), .004, S, 4)
+    for s in (-1, 1): rod((s * w / 2, h, -d / 2), (s * w / 2, h, d / 2), .004, S, 4)
+    # mép màn vắt trên dây đầu giường và dọc hai bên: dải vải xếp nếp, võng ở giữa
+    def swag(a, b, drop, n):
+        ax, az = a; bx, bz = b; L = math.hypot(bx - ax, bz - az); nx, nz = -(bz - az) / L, (bx - ax) / L
+        return lambda u, v: (ax + (bx - ax) * u + nx * .022 * math.sin(u * n * 2 * PI) * (.3 + v), h - v * (.07 + drop * 4 * u * (1 - u)) * (1 + .12 * math.cos(u * n * 2 * PI)), az + (bz - az) * u + nz * .022 * math.sin(u * n * 2 * PI) * (.3 + v))
+    surf(swag((-w / 2, -d / 2), (w / 2, -d / 2), .14, 6), 72, 4, N)
+    for s in (-1, 1): surf(swag((s * w / 2, -d / 2 + .1), (s * w / 2, d / 2), .09, 8), 80, 4, N)
+    # hai túm vải ở góc đầu giường: phồng ở giữa, thắt ở nút buộc, nếp dọc
+    for s in (-1, 1):
+        cx, cz = s * (w / 2 - .02), -d / 2 + .08
+        def bun(u, v, cx=cx, cz=cz):
+            a = u * 2 * PI; y = h - .02 - v * .95; r = (.03 + .1 * math.sin(min(1, v / .85) * PI) ** .7 + .02 * (v < .12)) * (1 + .22 * math.sin(a * 7 + v * 3))
+            if abs(v - .18) < .05: r *= .45
+            return (cx + r * math.cos(a) + .03 * v * s, y, cz + r * math.sin(a) * .8)
+        surf(bun, 20, 12, N, wrap=True); cyl(.03, .03, .05, T, cx + .005 * s, h - .19, cz, 10)
+
+
+def cong_truong(w=4.4, h=3.0, c='#2f6f86'):
+    """cổng trường THCS Việt Nam 2006 (mặt trước +z, lối đi ở giữa rộng w): hai trụ vữa vàng mũ trắng, dầm ngang đỡ biển tên (panel), cổng sắt kéo xanh mở nửa, chòi bảo vệ"""
+    Y = tex('p_vang')
+    for s in (-1, 1):
+        x = s * (w / 2 + .35); box(.7, h, .7, Y, x, h / 2, 0, uv='wall', bev=0, solid=True); box(.86, .12, .86, WH(), x, h + .06, 0, bev=0, solid=False); box(.6, .3, .6, Y, x, h + .27, 0, uv='wall', bev=0, solid=False); box(.74, .08, .74, WH(), x, h + .46, 0, bev=0, solid=False)
+        box(.78, .3, .78, tex('concrete'), x, .15, 0, bev=0, solid=False)
+    box(w + .1, .82, .3, Y, 0, h + .02, 0, uv='wall', bev=0, solid=False); box(w + .2, .08, .44, WH(), 0, h + .47, 0, bev=0, solid=False)
+    box(w, .05, .3, col('#8a8a86'), 0, .02, 0, bev=0, solid=False)
+    G = col(c); x0 = -w / 2 + .05; gw = w * .52
+    for y in (.12, 1.0, 1.85): box(gw, .05, .05, G, x0 + gw / 2, y, -.12, bev=0, solid=False)
+    for i in range(int(gw / .14) + 1): box(.022, 1.9, .022, G, x0 + i * gw / int(gw / .14), .97, -.12, bev=0, solid=False)
+    for i in range(int(gw / .14)): cyl(.018, .0, .08, G, x0 + (i + .5) * gw / int(gw / .14), 1.92, -.12, 4)
+    box(.04, .04, .05, IR(), x0 + gw, 1.0, -.12, bev=0, solid=False)
+    with at(w / 2 + 1.7, -1.6):
+        box(1.6, 2.4, 1.6, tex('p_kem'), 0, 1.2, 0, uv='wall', bev=0, solid=True); box(1.9, .1, 1.9, tex('rooftile'), 0, 2.48, 0, bev=0, solid=False); box(.8, .6, .04, col('#35506a'), -.2, 1.45, .8, bev=0, solid=False)
+
+
+PROPS += [man_tum, cong_truong]

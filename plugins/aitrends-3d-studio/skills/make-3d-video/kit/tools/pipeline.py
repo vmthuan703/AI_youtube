@@ -9,8 +9,11 @@ Every run appends one line to story/STATE.md → "## Log" when the project exist
   python tools/pipeline.py voice   --slug S --script F [--voices "MAI=preset:Ngọc Linh"] [--lang vi] [--lexicon L] [--preview 6]
   python tools/pipeline.py project --slug S --script F --title "T"           # Stage 3.3–3.5: new_project, timeline, beats
   python tools/pipeline.py plan    --slug S                                  # step 2.4–2.5: story/plan.txt -> shots.json, beats, tiers
-  python tools/pipeline.py qc      --slug S                                  # Stage 6c: whole-video motion QC
-  python tools/pipeline.py final   --slug S                                  # Stage 8: render → mix → scorecard → lessons → promote list
+  python tools/pipeline.py qc      --slug S [--all]                          # motion QC of the shots changed since the last 0-red QC (--all: every shot)
+  python tools/pipeline.py final   --slug S [--no-qc]                        # render → mix → scorecard → lessons → promote list
+  4.1.0: final stops old render processes of the same project first; --no-qc when the user skipped QC (render also skips it
+  by itself when nothing changed since the last 0-red QC). plan/audit/qc refuse to start when this session's context is over
+  200k tokens (tools/token_report.py --now): write STATE.md and continue in a new session (--force-context to override).
   add --dry to print the commands only.  Long stages (voice, final): start in the background and wait for the notification.
 """
 import argparse, datetime, json, os, subprocess, sys, time
@@ -52,9 +55,9 @@ def steps(a):
                 ("audit stills", [PY, "tools/audit_prep.py", "--project", P] + (["--only", a.only] if getattr(a, "only", None) else []) + (["--all"] if getattr(a, "all", False) else []) + (["--merge"] if getattr(a, "merge", False) else []), True)]
     if a.stage == "qc":
         return [("assess", [PY, "tools/assess.py", "--project", P, "--built"], True),
-                ("qc", ["node", "render.mjs", "--project", P, "--qc"], True), ("line check", [PY, "tools/line_check.py", "--project", P], True)]   # 3.3.0
+                ("qc", ["node", "render.mjs", "--project", P, "--qc"] + ([] if getattr(a, "all", False) else ["--changed-qc"]), True), ("line check", [PY, "tools/line_check.py", "--project", P], True)]   # 3.3.0
     if a.stage == "final":
-        return [("render", ["node", "render.mjs", "--project", P], True),
+        return [("render", ["node", "render.mjs", "--project", P] + (["--no-qc"] if a.no_qc else []), True),
                 ("mix", [PY, "audio/mix.py", "--project", P], True),
                 ("scorecard", [PY, "tools/qc_metrics.py", "--project", P], False),
                 ("lessons", ["node", "tools/retro.mjs", "--project", P], False),
@@ -63,6 +66,36 @@ def steps(a):
                 ("library", [PY, "tools/keep_library.py", "--project", P], False),
                 ("tokens", [PY, "tools/token_report.py", "--slug", s], False)]
     raise SystemExit("unknown stage")
+
+
+def stop_old_renders(slug):
+    """4.1.0: an old render.mjs of the same project left running holds GPU memory and blocks the new one (2 were found on
+    con_tu_tuong_lai). Stops node processes whose command line runs render.mjs on projects/<slug>, with their browsers."""
+    me, found = os.getpid(), []
+    try:
+        if os.name == "nt":
+            ps = ("Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | "
+                  "ForEach-Object { \"$($_.ProcessId)`t$($_.CommandLine)\" }")
+            out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+        else:
+            out = subprocess.run(["ps", "-eo", "pid=,args="], capture_output=True, text=True).stdout
+            out = "\n".join("\t".join(l.strip().split(None, 1)) for l in out.splitlines() if l.strip())
+        for line in out.splitlines():
+            pid, _, cmd = line.strip().partition("\t")
+            c = cmd.replace("\\", "/")
+            if pid.isdigit() and int(pid) != me and "render.mjs" in c and f"projects/{slug}" in c:
+                found.append(pid)
+                if os.name == "nt": subprocess.run(["taskkill", "/PID", pid, "/T", "/F"], capture_output=True)
+                else: subprocess.run(["kill", "-9", pid], capture_output=True)
+    except Exception as e:
+        return f"could not list processes: {e}"
+    return f"stopped {len(found)} old render process(es) of {slug}: {' '.join(found)}" if found else ""
+
+
+def context_over(limit=200000):
+    p = subprocess.run([PY, "tools/token_report.py", "--now"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    line = summary("ctx", p.stdout)
+    return line if line.startswith("RESULT fail") else ""
 
 
 def summary(name, out):
@@ -80,6 +113,8 @@ def main():
     ap.add_argument("--lang", default=BRAND_LANG, choices=["en", "vi"], help="vi: VieNeu voice, Vietnamese project")
     ap.add_argument("--lexicon"); ap.add_argument("--preview", type=int)
     ap.add_argument("--retries", type=int, default=1); ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--no-qc", dest="no_qc", action="store_true", help="final: the user skipped motion QC")
+    ap.add_argument("--force-context", action="store_true", help="run even when this session's context is over 200k")
     a = ap.parse_args()
     if a.stage in ("start", "match", "voice", "project") and not a.script:
         ap.error("--script is needed for " + a.stage)
@@ -88,6 +123,15 @@ def main():
     os.makedirs(logdir, exist_ok=True)
     log = open(os.path.join(logdir, "pipeline.log"), "a", encoding="utf-8")
     t0, notes, ok = time.time(), [], True
+    if a.stage in ("plan", "audit", "qc") and not a.dry and not a.force_context:
+        over = context_over()
+        if over:
+            print(over.replace("RESULT fail", "context over 200k:"))
+            print(f"RESULT fail {a.stage} {a.slug}: context over 200k, write story/STATE.md and continue in a new session (/make-3d-video tiếp {a.slug})")
+            sys.exit(3)
+    if a.stage == "final" and not a.dry:
+        msg = stop_old_renders(a.slug)
+        if msg: notes.append("old renders: " + msg); log.write(msg + "\n")
     for name, cmd, must in steps(a):
         if a.dry:
             print(" ".join(f'"{c}"' if " " in c else c for c in cmd)); continue

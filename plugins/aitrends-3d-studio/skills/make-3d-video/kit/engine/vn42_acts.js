@@ -28,7 +28,7 @@ const home = (ch) => (ch.userData.home ??= [ch.position.x, ch.position.z, ch.rot
 function put(ch, from, yaw, d, y = 0) { const [fx, fz] = fwd(yaw); ch.position.set(from[0] + fx * d, y, from[1] + fz * d); ch.rotation.set(0, yaw, 0); }
 const mix = (a, b, k) => { const o = { ...a }; for (const key of Object.keys(b)) if (Array.isArray(a[key]) && Array.isArray(b[key])) o[key] = a[key].map((v, i) => v + (b[key][i] - v) * k); else if (typeof a[key] === 'number') o[key] = a[key] + (b[key] - a[key]) * k; else o[key] = k < 0.5 ? a[key] : b[key]; return o; };
 
-Object.assign(EXPR, { ngu: { e: 'closed', b: [0.03, -0.03], m: 'flat', sweat: 1 }, sac: { e: 'squeeze', b: [0.12, -0.05], m: 'o', tears: 1 } });
+Object.assign(EXPR, { nham: { e: 'closed', b: [0, 0], m: 'flat' }, ngu: { e: 'closed', b: [0.03, -0.03], m: 'flat', sweat: 1 }, sac: { e: 'squeeze', b: [0.12, -0.05], m: 'o', tears: 1 } });
 
 const POSES = {
   tiptoe: P({ y: 0.02, spine: [20, 0, 0], head: [-12, 0, 0], armL: [38, 48, 70, 0], armR: [44, 44, 74, 0], legL: [26, 6, 40, 0], legR: [-12, 6, 26, 0], handL: 'open', handR: 'open' }),
@@ -45,7 +45,7 @@ const POSES = {
   sipBowl: P({ y: -0.56, spine: [-4, 0, 0], head: [-16, 0, 0], legL: [86, 34, 150, 0], legR: [86, 34, 150, 0], armR: [70, -12, 128, 0], armL: [66, -26, 122, 0], handL: 'open', handR: 'open' }),
   lieFan: P({ y: -0.5, hips: [-90, 0, 0], head: [8, 24, 0], armL: [80, 24, 95, 0], armR: [10, 30, 10, 0], legL: [0, 4, 4, 0], legR: [8, 4, 16, 0], handL: 'fist' }),
   lieRest: P({ y: -0.5, hips: [-90, 0, 0], head: [8, 30, 0], armL: [14, 40, 40, 0], armR: [10, 30, 10, 0], legL: [0, 4, 4, 0], legR: [8, 4, 16, 0], handL: 'fist' }),
-  shush: P({ y: -0.5, hips: [-90, 0, 0], head: [-4, 0, 0], armR: [58, -26, 150, 0], armL: [10, 30, 10, 0], legL: [0, 4, 4, 0], legR: [0, 4, 4, 0], handR: 'point', handL: 'relaxed' }),
+  shush: P({ y: -0.5, hips: [-90, 0, 0], head: [-4, 0, 0], armR: [60, -66, 138, 0], armL: [10, 30, 10, 0], legL: [0, 4, 4, 0], legR: [0, 4, 4, 0], handR: 'point', handL: 'relaxed' }),
 };
 Object.assign(POSES3, POSES);
 

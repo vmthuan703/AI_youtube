@@ -213,3 +213,4 @@ import { pondWater } from './vn42_pond.js';
 export const aoLang = (st, o = {}) => { const r = place(st, 'aoLang', o); r.water = pondWater(st, { ...r.pond, ...(o.water || {}) }); return r; };
 export const sanQue = (st, o = {}) => place(st, 'sanQue', o);   // 4.2.0 sân nhà quê Bắc Bộ giữa trưa: nhà ba gian, hiên, sân gạch, cây rơm, chum, nhà ngang, chuồng gà, rào sang nhà Tí (Blender)
 export const buongQue = (st, o = {}) => { const state = roomState(st, o, 'night', 'morning', 'day'); return room(place(st, 'buongQue', { ...o, state }), o); };   // 4.2.0 buồng ngủ nhà quê: giường tre chiếu cói, cửa sổ chấn song, mái lộ kèo; trưa / đêm / sáng (Blender)
+export const bepQue = (st, o = {}) => { const state = roomState(st, o, 'night', 'night', 'day'); return room(place(st, 'bepQue', { ...o, state }), o); };   // 4.2.0 bếp nhà quê: kiềng ba chân, nồi đất, đống rơm, chạn tre, góc kẹt, chiếu (mâm: K.mamCom ở r.tray); trưa / tối (Blender)

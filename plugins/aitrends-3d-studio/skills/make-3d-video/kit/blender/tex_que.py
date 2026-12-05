@@ -89,5 +89,45 @@ def san_gach():
     save('q_san_gach', im)
 
 
+def tuong_bep():
+    """tường bếp quê: vôi vàng cũ, khói ám đen dần lên phía mái, vữa bong lộ gạch, vệt nước chảy (ảnh tường 9 x 3,6 m)"""
+    H, W = 1024, 2560; im = ones(H, W, '#c2ab7c'); im = mix(im, hexc('#a68e62'), noise(H, W, 60) * .6)
+    m = np.zeros((H, W), np.float32)
+    for _ in range(4):   # vữa bong thành mảng méo, bên trong lộ gạch
+        x, y = int(R.integers(0, W)), int(R.integers(H * .45, H * .95)); pts = []
+        for k in range(14):
+            a = k / 14 * 6.283; r = R.uniform(.55, 1.0); pts.append([x + np.cos(a) * r * R.integers(50, 130), y + np.sin(a) * r * R.integers(25, 60)])
+        cv2.fillPoly(m, [np.array(pts, np.int32)], 1.0, cv2.LINE_AA)
+    br = ones(H, W, '#8e5a3e'); bh, bw = 22, 70
+    for r in range(H // bh + 1):
+        cv2.line(br, (0, r * bh), (W, r * bh), tuple(map(float, hexc('#6a5c4c'))), 3)
+        for c in range(W // bw + 1): x0 = c * bw + (r % 2) * bw // 2; cv2.line(br, (x0, r * bh), (x0, r * bh + bh), tuple(map(float, hexc('#6a5c4c'))), 3)
+    br = mix(br, hexc('#6e4a34'), noise(H, W, 10) * .5); edge = cv2.GaussianBlur(m, (0, 0), 3)
+    im = mix(im, hexc('#e0cfa8'), np.clip(edge * 4 - m * 4, 0, 1) * .5); im = mix(im, br, m * .75)
+    y = (1 - np.arange(H)[:, None] / H) * np.ones((1, W)); n = noise(H, W, 90)
+    soot = np.clip(y * 1.15 + (n - .5) * .7 - .15, 0, 1) ** 1.3; im = mix(im, hexc('#1e1a16'), soot * .92)
+    st = np.zeros((H, W), np.float32)
+    for _ in range(22):   # vệt nước chảy từ mái, mờ, loang
+        x = int(R.integers(0, W)); L = int(R.integers(200, 700)); cv2.line(st, (x, 0), (x + int(R.normal() * 10), L), float(R.uniform(.3, .7)), int(R.integers(3, 12)), cv2.LINE_AA)
+    st = cv2.GaussianBlur(st, (0, 0), 4) * np.clip(1.2 - np.arange(H)[:, None] / H * 1.6, 0, 1); im = mix(im, hexc('#2a221a'), st)
+    im = mix(im, hexc('#0e0c0a'), (noise(H, W, 6) > .78) * soot * .4)
+    save('q_tuong_bep', im)
+
+
+def nen_dat():
+    """nền đất nện trong bếp: nâu xám, mòn bóng lối đi, vệt chổi rơm, tro rơi, mẩu rơm vụn"""
+    S = 2048; im = ones(S, S, '#6e5a44'); im = mix(im, hexc('#56463a'), noise(S, S, 50) * .7); im = mix(im, hexc('#8a7458'), np.clip((noise(S, S, 120) - .5) * 3, 0, 1) * .4)
+    for _ in range(1400):   # vệt chổi
+        x, y = R.integers(0, S, 2); a = R.normal() * .3 + .6; L = R.integers(30, 90)
+        cv2.line(im, (int(x), int(y)), (int(x + np.cos(a) * L), int(y + np.sin(a) * L)), tuple(map(float, hexc(R.choice(['#7c6650', '#5a4a3a'])))), 1, cv2.LINE_AA)
+    im = mix(im, hexc('#9a9690'), np.clip((noise(S, S, 40) - .72) * 5, 0, 1) * .5)   # tro
+    for _ in range(3000):   # rơm vụn
+        x, y = R.integers(0, S, 2); a = R.random() * 6.3; L = R.integers(6, 20)
+        cv2.line(im, (int(x), int(y)), (int(x + np.cos(a) * L), int(y + np.sin(a) * L)), tuple(map(float, hexc(R.choice(['#c9a456', '#a07e3a'])))), 1, cv2.LINE_AA)
+    save('q_nen_dat', im)
+
+
 if __name__ == '__main__':
+    import sys
+    if len(sys.argv) > 1: [globals()[f]() for f in sys.argv[1:]]; raise SystemExit
     dat(); bun(); gach_reu(); rom(); san_gach(); print('wrote q_dat q_bun q_gach_reu q_rom q_san_gach')

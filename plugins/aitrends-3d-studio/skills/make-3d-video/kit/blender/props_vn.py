@@ -1079,3 +1079,92 @@ def den_dau(lit=False):
 
 
 PROPS += [giuong_tre, cuon_cuoc, can_cau_tre, quat_nan, hom_go, non_la, den_dau]
+
+
+# ---- 4.2.0 S5 bếp quê Bắc Bộ (mẫu: MAU_VN.md, S5)
+def kieng_ba_chan(lit=False):
+    """bếp kiềng sắt ba chân kê trên ba viên gạch, lòng bếp đầy tro, mấy cọng rơm cháy dở; lit=True: than hồng (gốc ở mặt nền)"""
+    for k in range(3):
+        a = k * 2.094 + .5; box(.22, .1, .11, col('#8a4a34'), math.cos(a) * .2, .05, math.sin(a) * .2, a, bev=.008, solid=False)
+    cyl(.24, .2, .04, col('#6e6a64'), 0, .02, 0, 18); ball(.12, col('#7a766e'), .05, .03, .03, .35)
+    if lit:
+        for k in range(5): ball(.04, col('#ff6a2a'), math.cos(k) * .09, .05, math.sin(k * 1.7) * .08, .5, 1)
+    ring(.2, .012, IR(), 0, .3, 0, up=True)
+    for k in range(3):
+        a = k * 2.094 + .5; rod((math.cos(a) * .2, .3, math.sin(a) * .2), (math.cos(a) * .25, .1, math.sin(a) * .25), .012, IR(), 5)
+    for k in range(6):
+        a = k * 1.05; rod((math.cos(a) * .12, .04, math.sin(a) * .1), (math.cos(a) * .42, .02, math.sin(a) * .3 + .25), .006, col('#3a2a1a' if k % 2 else '#a08040'), 3)
+
+
+def noi_dat(r=.17, h=.2):
+    """nồi đất nung nâu, đáy ám khói đen, vung đất (gốc ở đáy)"""
+    cyl(r * .7, r, h * .55, col('#1e1a16'), 0, h * .27, 0, 20); cyl(r, r * .85, h * .45, col('#8a5236'), 0, h * .77, 0, 20)
+    ring(r * .86, .012, col('#7a4630'), 0, h, 0, up=True); cyl(r * .88, r * .3, .05, col('#8a5236'), 0, h + .025, 0, 20); ball(.025, col('#7a4630'), 0, h + .06, 0, .8, 1)
+
+
+def am_nhom():
+    """ấm nhôm cũ móp, đáy ám đen, quai cong (gốc ở đáy)"""
+    cyl(.1, .11, .04, col('#2a2622'), 0, .02, 0, 16); cyl(.11, .07, .12, col('#a8aaa6'), 0, .1, 0, 16); cyl(.035, .03, .02, col('#a8aaa6'), 0, .17, 0, 10)
+    rod((.08, .1, 0), (.18, .17, 0), .012, col('#9a9c98'), 6)
+    for a, b in (((-.07, .16, 0), (-.03, .25, 0)), ((-.03, .25, 0), (.04, .25, 0)), ((.04, .25, 0), (.07, .16, 0))): rod(a, b, .006, IR(), 4)
+
+
+def dong_rom(w=1.0, d=.6, h=.55, seed=7):
+    """đống rơm rạ khô để đun, xù, cọng thò ra (gốc ở nền)"""
+    random.seed(seed); R = tex('q_rom')
+    for k in range(4): ball(d * .55, R, (k - 1.5) * w / 4.5, 0, random.uniform(-.05, .05), h * .8 / (d * .55), 2)   # khối chính thấp, bè
+    for k in range(120):
+        x, z = random.uniform(-w / 2, w / 2), random.uniform(-d / 2, d / 2); a = random.uniform(0, 6.28); L = random.uniform(.15, .35)
+        rod((x, random.uniform(.05, h - .1), z), (x + math.cos(a) * L, random.uniform(0, h), z + math.sin(a) * L), .005, col(random.choice(('#e3c470', '#b8913f', '#c9a456'))), 3)
+
+
+def bo_cui(n=12, L=.9, seed=4):
+    """bó củi khô xếp nằm, buộc lạt tre (gốc ở nền, dài theo x)"""
+    random.seed(seed)
+    for k in range(n):
+        y = .06 + (k // 5) * .09; z = (k % 5 - 2) * .085 + (k // 5) * .04; rod((-L / 2 + random.uniform(0, .08), y, z), (L / 2 - random.uniform(0, .08), y + random.uniform(-.02, .02), z + random.uniform(-.03, .03)), random.uniform(.03, .045), col(random.choice(('#6a5038', '#7a5c3c', '#5a4430'))), 6)
+    for x in (-.25, .25): ring(.22, .01, col('#b0a25a'), x, .15, 0, up=False)
+
+
+def chan_tre(w=1.0, d=.42, h=1.45):
+    """chạn bát bằng tre: bốn cột tre, ba tầng nan, mặt trước để hở, bát úp, rổ rá, nồi nhôm (gốc ở nền, mặt trước +z)"""
+    T = col('#a8964e'); Td = col('#7a6a38')
+    for x in (-w / 2, w / 2):
+        for z in (-d / 2, d / 2): cyl(.025, .025, h, Td, x, h / 2, z, 8, solid=False)
+    for y in (.35, .8, 1.25):
+        box(w, .02, d, T, 0, y, 0, bev=0, solid=False)
+        for i in range(9): box(.012, .006, d, Td, -w / 2 + .05 + i * (w - .1) / 8, y + .013, 0, bev=0, solid=False)
+    box(w + .04, .04, d + .04, Td, 0, h, 0, bev=.005, solid=False); box(w, h - .35, .015, col('#8a7a44'), 0, .35 + (h - .35) / 2, -d / 2, bev=0, solid=False)
+    for i in range(5):   # bát úp tầng giữa
+        x = -w / 2 + .14 + i * .17; cyl(.07, .035, .05, col('#e8e4d8'), x, .845, 0, 14); ring(.066, .005, col('#3a6ac0'), x, .83, 0, up=True)
+    for i in range(3): cyl(.09, .09, .012, col('#e8e4d8'), .25, 1.27 + i * .015, .05, 16)   # đĩa
+    with at(-.22, 0, 0, 1.27): noi_dat(.12, .14)
+    cyl(.16, .2, .1, col('#b8a058'), .15, .41, 0, 16); ring(.2, .01, col('#8a7a40'), .15, .46, 0, up=True)   # rổ
+    with at(-.3, .02, 0, .36):   # nồi nhôm có vung, hai quai, đáy ám
+        A = col('#9ea2a2'); cyl(.13, .14, .04, col('#3a3430'), 0, .02, 0, 18); cyl(.14, .14, .12, A, 0, .1, 0, 18); cyl(.145, .04, .035, A, 0, .175, 0, 18); ball(.02, IR(), 0, .2, 0, .8, 1)
+        for s in (-1, 1): box(.05, .015, .03, IR(), s * .16, .14, 0, bev=0, solid=False)
+
+
+def nong(r=.42, c='#b8a058'):
+    """nong / nia tre đan tròn treo vách (gốc ở tâm, mặt quay +z)"""
+    cyl(r, r, .03, col(c), 0, 0, 0, 24, rx=PI / 2); ring(r, .015, col('#8a7a40'), 0, 0, .016)
+    for k in range(5): box(r * 1.8, .004, .004, col('#9a8448'), 0, (k - 2) * r * .35, .017, bev=0, solid=False)
+
+
+def ghe_con():
+    """ghế con gỗ thấp ngồi đun bếp (mặt y .2)"""
+    box(.34, .035, .2, W(), 0, .2, 0, bev=.008, solid=False)
+    for s in (-1, 1): box(.03, .18, .18, D(), s * .13, .09, 0, bev=.004, solid=False)
+
+
+def ong_thoi():
+    """ống thổi lửa bằng tre, nằm trên nền (dài theo x)"""
+    rod((-.3, .025, 0), (.3, .025, 0), .022, col('#9a8a48'), 8); ring(.022, .005, col('#6a5a30'), -.05, .025, 0)
+
+
+def cho_rom():
+    """chổi rơm dựng vách (gốc ở nền)"""
+    rod((0, .35, 0), (0, 1.1, -.02), .018, col('#a08a48'), 6); cyl(.03, .14, .38, tex('q_rom'), 0, .19, 0, 12)
+
+
+PROPS += [kieng_ba_chan, noi_dat, am_nhom, dong_rom, bo_cui, chan_tre, nong, ghe_con, ong_thoi, cho_rom]

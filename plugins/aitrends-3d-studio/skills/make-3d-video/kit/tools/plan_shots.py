@@ -8,14 +8,17 @@ story/plan.txt, one line per shot, in order (fields split by " | "; # starts a c
     s002 | nhưng hôm nay ~ bạn | bedroom26vn | closeup | K | HERO nhận ra có điều lạ | who=HERO in=flash
   id | anchor (first words said; "before ~ anchor" when the words repeat) | place | camera | tier | what the viewer sees | options
   tier: A hand-made, B template, K key shot (hook, climax, the one or two emotional peaks: built by the strongest model)
-  options: who= do= props= (comma lists) sfx=name@sec[:gain],... in=type[:dur] hold=0 none (no physical beat) look= weather=
+  options: who= do= props= face= hands= (comma lists: what MUST be seen; 4.1.0 face= mếu,khóc to,cười rạng rỡ,mắt rưng… hands= 3 ngón,like,đập tay,nhún vai…)
+           sfx=name@sec[:gain],... in=type[:dur] hold=0 none (no physical beat) look= weather=
+  4.1.0: 17-21 shots/min (over 22 fails unless --pace-ok); template share target 70% (soft, only where the template shows the whole beat)
   "@ key=value ..." sets what follows: look=, weather=, music=mood:intensity (a new section starts here), amb=name[:gain] (amb=off)
 Keys a shot already has in shots.json (qcIgnore, shows, tpl ...) are kept. Ends with RESULT ok|fail.
 """
 import argparse, json, os, re, sys, unicodedata
 sys.stdout.reconfigure(encoding="utf-8")
 ap = argparse.ArgumentParser(); ap.add_argument("--project", required=True); ap.add_argument("--show", type=float); ap.add_argument("--lead", type=float, default=.12)
-ap.add_argument("--max-template", type=float, default=60); a = ap.parse_args(); P = a.project
+ap.add_argument("--max-template", type=float, default=85); ap.add_argument("--template-target", type=float, default=70)
+ap.add_argument("--pace-ok", action="store_true", help="4.1.0: allow more than 22 shots/min (the user asked for fast cuts)"); a = ap.parse_args(); P = a.project
 norm = lambda w: re.sub(r"[^\w]", "", unicodedata.normalize("NFC", w).lower())
 load = lambda p: json.load(open(p, encoding="utf-8-sig"))
 wj = load(os.path.join(P, "timeline", "words.json")); WJ = wj.get("words", wj) if isinstance(wj, dict) else wj
@@ -71,7 +74,7 @@ for k, r in enumerate(rows):
         for x in spl(o["sfx"]): nm, _, at = x.partition("@"); at, _, g = at.partition(":"); s["sfx"].append(dict(at=float(at or .1), name=nm, gain=float(g or -10)))
     if o.get("in"): nm, _, d = o["in"].partition(":"); s["in"] = dict(type=nm, dur=float(d or .3))
     if o.get("hold") == "0": s["handheld"] = 0
-    shots.append(s); beats[s["id"]] = dict(none=True) if r["none"] else dict(who=spl(o.get("who", "")), do=spl(o.get("do", "")), props=spl(o.get("props", "")), place=r["place"], must=r["scene"])
+    shots.append(s); beats[s["id"]] = dict(none=True) if r["none"] else dict(who=spl(o.get("who", "")), do=spl(o.get("do", "")), props=spl(o.get("props", "")), face=spl(o.get("face", "")), hands=spl(o.get("hands", "")), place=r["place"], must=r["scene"])
     if r["music"]: mo, _, v = r["music"].partition(":"); M.append(dict(start=s["start"], mood=mo, intensity=float(v or .5)))
 for i, m in enumerate(M): m["end"] = M[i + 1]["start"] if i + 1 < len(M) else DUR
 if M: M[0]["start"] = 0.0
@@ -85,6 +88,17 @@ if not M: warn.append("no music sections (@ music=mood:intensity)")
 if any(not (v.get("none") or v["who"] or v["props"] or v["do"]) for v in beats.values()): warn.append("no who/do/props: " + " ".join(k for k, v in beats.items() if not (v.get("none") or v["who"] or v["props"] or v["do"])))
 hook = [s["id"] for s in b if s["start"] < 10]; bad = []
 if hook: bad.append("template shots in the 10 s hook: " + " ".join(hook))
+# 4.1.0: 22+ shots/min costs ~25% more building, audit and render and the scorecard flags it (con_tu_tuong_lai: 24.4/min, 212 shots)
+# 4.1.0: the subscribe gag covers the bottom-right corner: put it on a wide shot with no face (it sat on faces in con_tu_tuong_lai)
+G = cfg.get("subscribeGag") or {}
+if G.get("enabled"):
+    at, gd = float(G.get("at", 90)), float(G.get("dur", 5)); under = [x for x in shots if x["start"] < at + gd and x["end"] > at]
+    if any(x["tier"] == "K" or not re.search(r"wide|establish|aerial|drone", str(x.get("camera", "")), re.I) for x in under):
+        alt = [x for x in shots if 60 <= x["start"] <= 150 and x["tier"] != "K" and re.search(r"wide|establish|aerial|drone", str(x.get("camera", "")), re.I) and x["end"] - x["start"] >= min(gd, 3)]
+        warn.append(f"subscribe gag at {at:.0f} s is over a close or key shot" + (f": set config subscribeGag.at to {alt[0]['start']:.1f} ({alt[0]['id']}, {alt[0]['camera']})" if alt else ": no wide shot between 1:00 and 2:30"))
+if pm > 22 and not a.pace_ok: bad.append(f"{pm:.1f} shots/min: merge shots to 17-21 (about {round(19 * DUR / 60)} shots); words stay as they are (--pace-ok if the user wants fast cuts)")
+# 4.1.0: template target 70% is soft: a template only where the shot still shows its beat (who/do/props/face/hands); K always hand-made
+if share < a.template_target: warn.append(f"template share {share:.0f}% (target {a.template_target:.0f}%: make a routine shot B when a template shows its whole beat)")
 if share > a.max_template: bad.append(f"{share:.0f}% template shots (max {a.max_template:.0f}%)")
 if not any(s["tier"] == "K" for s in shots): bad.append("no K shot: mark the hook, the climax and the emotional peak")
 for d, p in ((J, sp), (beats, os.path.join(P, "story", "visual_beats.json"))): json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

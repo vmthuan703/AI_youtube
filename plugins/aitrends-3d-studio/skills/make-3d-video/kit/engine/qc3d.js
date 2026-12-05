@@ -84,6 +84,14 @@ export function probe(stg, opts = {}) {
   // occlusion of faces on screen: 5 rays from the camera to points on the face
   const subj = opts.subject ? people.filter(p => p.userData.speaker === opts.subject || p.userData.label === opts.subject) : people;
   const others = []; scene.traverse(m => { if (m.isMesh && m.visible && !(m.material?.transparent) && m.name !== 'mirror') others.push(m); });
+  // 4.1.0 framing (con_tu_tuong_lai audit: heads cut at the top edge, subject tiny or not in frame, camera aimed at an empty set)
+  { const vis = []; const sev = opts.subject ? 'red' : 'amber';
+    for (const ch of subj) { if (!ch.visible || ch.userData.noFrameCheck || !ch.parts?.head?.visible) continue; const J = ch.joints(), who = ch.userData.label || ch.userData.speaker || 'character';
+      const P = (v) => v.clone().project(cam), hd = P(J.head), top = P(J.head.clone().add(new THREE.Vector3(0, 0.3 * J.k, 0))), feet = P(new THREE.Vector3((J.L.an.x + J.R.an.x) / 2, Math.min(J.L.an.y, J.R.an.y), (J.L.an.z + J.R.an.z) / 2));
+      const inF = (n) => n.z <= 1 && Math.abs(n.x) <= 1 && Math.abs(n.y) <= 1; if (inF(hd) || inF(P(J.pelvis))) vis.push(ch);
+      if (inF(hd) && hd.y > 0.55 && top.y > 1.02) out.issues.push({ kind: 'frame', sev, msg: `${who}: head cut by the top edge` });
+      if (inF(hd) && hd.z <= 1 && Math.abs(hd.y - feet.y) < 0.22 && !ch.userData.seated && !opts.wide) out.issues.push({ kind: 'frame', sev: 'amber', msg: `${who}: small in frame (${Math.round(Math.abs(hd.y - feet.y) * 50)}% of the height)` }); }
+    if (opts.subject && subj.length && !vis.length) out.issues.push({ kind: 'frame', sev: 'red', msg: `${opts.subject}: the subject is not in frame` }); }
   for (const ch of subj) {
     const J = ch.joints(), h = J.head, ndc = h.clone().project(cam); if (ndc.z > 1 || Math.abs(ndc.x) > 0.95 || Math.abs(ndc.y) > 0.95) continue;
     const toCam = cam.position.clone().sub(h).normalize(), side = new THREE.Vector3().crossVectors(toCam, new THREE.Vector3(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(side, toCam);
@@ -129,7 +137,7 @@ export function motion(a, b, c, dt) {
     for (const s of ['L', 'R']) {
       // slide: foot on the floor in all three frames but moving sideways
       const f0 = A[s].an, f1 = B[s].an, f2 = C[s].an, low = (p) => p.y - B.floor < 0.075;
-      if (low(f0) && low(f1) && low(f2)) { const v = Math.hypot(f2.x - f0.x, f2.z - f0.z) / (2 * dt); if (v > 0.45 && !B.moving) issues.push({ kind: 'slide', sev: 'amber', msg: `${who}: ${s === 'L' ? 'left' : 'right'} foot slides ${v.toFixed(2)} m/s` }); }
+      if (low(f0) && low(f1) && low(f2)) { const v = Math.hypot(f2.x - f0.x, f2.z - f0.z) / (2 * dt); if (v > 0.45 && !B.moving) issues.push({ kind: 'slide', sev: v > 1.5 ? 'red' : 'amber', msg: `${who}: ${s === 'L' ? 'left' : 'right'} foot slides ${v.toFixed(2)} m/s` }); }
       // jerk: segment direction speed and its change
       for (const [j0, j1, name] of [['sh', 'el', 'upper arm'], ['el', 'wr', 'forearm'], ['hp', 'kn', 'thigh'], ['kn', 'an', 'shin']]) {
         const d = (J) => J[s][j1].clone().sub(J[s][j0]).normalize(), da = d(A), db = d(B), dc = d(C);

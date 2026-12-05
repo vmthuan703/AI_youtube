@@ -242,3 +242,24 @@ export function keoGoi(o = {}) { const s = o.s || 1, g = new THREE.Group(), wrap
   g.scale.setScalar(s); g.halves = halves; g.userData.dynamic = true;
   g.update = (k = 0) => { halves.forEach((h, i) => { const d = i ? 1 : -1; h.position.x = d * 0.03 * k; h.rotation.z = d * 0.5 * k; h.position.y = 0.01 * k; }); };
   g.update(o.split || 0); return g; }
+
+// ============================================================ 4.1.0: kho cử chỉ + biểu cảm (Vietnamese words -> what the body shows)
+// The plan's face= / hands= words (and the narration) map here, so a shot uses a tested shape instead of inventing one.
+// expr: ink face (engine/ink37.js EXPR) · hand: hand shape (rig3d HANDS: count1-5, thumbsUp, peace, point, open, fist)
+// pose: POSES3 name · act: T.act.<name>(a, b, t) for two people · frame: the smallest camera that still shows it.
+export const CU_CHI = {
+  'giơ 3 ngón': { hand: 'count3', arm: 'up', frame: 'medium' }, 'giơ 2 ngón': { hand: 'count2', arm: 'up', frame: 'medium' }, 'giơ 1 ngón': { hand: 'count1', arm: 'up', frame: 'medium' },
+  'like': { hand: 'thumbsUp', arm: 'front', frame: 'medium' }, 'giơ ngón cái': { hand: 'thumbsUp', arm: 'front', frame: 'medium' }, 'chữ V': { hand: 'peace', arm: 'up', frame: 'medium' },
+  'chỉ tay': { hand: 'point', arm: 'front', frame: 'medium' }, 'xoè tay': { hand: 'open', arm: 'front', frame: 'medium' }, 'nắm tay': { hand: 'fist', arm: 'front', frame: 'medium' },
+  'đập tay': { act: 'highFive', frame: 'two-shot' }, 'ôm': { act: 'hug', frame: 'two-shot' }, 'khoác vai': { act: 'armAround', frame: 'two-shot' },
+  'nhún vai': { pose: 'shrug', expr: 'smug', frame: 'medium' }, 'bịt tai': { pose: 'BIT_TAI', frame: 'medium' }, 'ôm gối': { pose: 'hugKnees', frame: 'full' },
+  'mếu': { expr: 'meu', frame: 'close' }, 'khóc to': { expr: 'khocTo', frame: 'close' }, 'cười rạng rỡ': { expr: 'cuoiRangRo', frame: 'close' }, 'mắt rưng': { expr: 'matRung', frame: 'close' },
+  'bĩu môi': { expr: 'biuMoi', frame: 'close' }, 'ngượng': { expr: 'nguong', frame: 'close' }, 'giận': { expr: 'mad', frame: 'close' }, 'sốc': { expr: 'shocked', frame: 'close' },
+};
+// cuChi(word) -> the entry (accents and case ignored), or null: the shot-builder then builds it by hand and adds it here afterwards
+export function cuChi(word) { const n = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase().trim(); const w = n(word); for (const k in CU_CHI) if (n(k) === w || w.includes(n(k))) return { name: k, ...CU_CHI[k] }; return null; }
+
+// 4.1.0 giuKhoang(a, b, min = 0.55): two people standing closer than min metres (hips, on the floor plane) -> b steps back along
+// the line between them. Call after placing both, before the pose of the frame. Stops arms and bodies passing through each other.
+// (Walking: always T.walkTo(ch, t, {...}) — its stride follows the distance, so feet do not slide; never move ch.position by hand.)
+export function giuKhoang(a, b, min = 0.55) { const dx = b.position.x - a.position.x, dz = b.position.z - a.position.z, d = Math.hypot(dx, dz); if (d >= min) return false; const k = d > 1e-4 ? min / d : 0; if (k) { b.position.x = a.position.x + dx * k; b.position.z = a.position.z + dz * k; } else b.position.x = a.position.x + min; return true; }

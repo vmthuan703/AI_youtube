@@ -45,6 +45,33 @@ DO_ALIAS = {'walk': ['@walk'], 'speak': ['@talk'], 'react': ['@expr'], 'sweep': 
 norm = lambda s:unicodedata.normalize('NFC', (s or '').lower())
 
 
+NO_MARK = {'da', 'dang', 'ky', 'truong', 'tien', 'khach', 'dua', 'mat', 'khau', 'ban', 'nha', 'nguoi', 'duoc', 'khong', 'cua', 'cho',
+           'mua', 'ban', 'gia', 'dong', 'nam', 'ngay', 'gio', 'phut', 'con', 'bo', 'me', 'anh', 'em', 'chi', 'oi', 'roi', 'nhe', 'lam', 'hoc'}
+VND = {200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000}
+
+
+def screen_text(P):
+    """4.1.0: strings drawn on screen by the shot files: Vietnamese words written without accents, and banknotes that do not exist.
+    Only quoted strings of 2+ words (or a money amount) are read; a string may be skipped with a // text-ok comment on its line."""
+    out, d = [], os.path.join(P, 'scenes', 'shots')
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if not f.endswith('.js'): continue
+        with open(os.path.join(d, f), encoding='utf-8', errors='replace') as fh: src = fh.read().splitlines()
+        for line in src:
+            if 'text-ok' in line or line.lstrip().startswith('//'): continue
+            for q in re.findall(r"'([^'\\]{3,80})'|\"([^\"\\]{3,80})\"|`([^`$]{3,80})`", line):
+                t = next(x for x in q if x)
+                if re.search(r'[();={}]|\.\w+\(', t): continue   # code between two quotes, not a string
+                words = re.findall(r'[A-Za-zÀ-ỹđĐ]+', t)
+                if len(words) >= 2 and all(w.isascii() for w in words) and sum(w.lower() in NO_MARK for w in words) >= 2:
+                    out.append((f, t, 'Vietnamese without accents'))
+                for m in re.finditer(r'(?<![\d.])(\d{1,3}(?:[.,]\d{3})+)\s*(?:đ|VNĐ|vnđ|dong|đồng)?(?![\d])', t):
+                    v = int(re.sub(r'[.,]', '', m.group(1)))
+                    if ('tiền' in t.lower() or 'đ' in t or 'note' in line.lower() or 'tien' in line.lower()) and v >= 100 and v not in VND and v % 1000 == 0 and v <= 500000 and len(words) <= 2:
+                        out.append((f, t, f'{v:,} is not a Vietnamese banknote'.replace(',', '.')))
+    return out[:30]
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--project', required=True); ap.add_argument('--json', action='store_true'); a = ap.parse_args()
     P = a.project; S = json.load(open(os.path.join(P, 'story', 'shots.json'), encoding='utf-8')); shots = S['shots']
@@ -113,7 +140,8 @@ def main():
     share = 100 * sum(1 for s in shots if s.get('auto')) / max(1, len(shots))
     ign = [s['id'] for s in shots if s.get('qcIgnore')]; unchecked = [s['id'] for s in shots if s.get('qcIgnore') and not s.get('qcChecked')]
     problems = []
-    if share > 60: problems.append(f'template share {share:.0f}% > 60%')
+    # 4.1.0: no upper cap on templates (target 70%, soft); on-screen text is checked instead (s195 'dua/khach', s067 wrong note)
+    for f, txt, why in screen_text(P): problems.append(f'on-screen text {txt!r} in {f}: {why}')
     if len(ign) > 0.1 * len(shots): problems.append(f'qcIgnore on {len(ign)} shots (> 10%)')
     if unchecked: problems.append(f'{len(unchecked)} qcIgnore shot(s) without "qcChecked": {" ".join(unchecked[:12])}')
     if a.json:

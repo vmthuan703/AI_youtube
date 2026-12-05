@@ -9,7 +9,7 @@
 Why (measured 2026-12-01): an auditor reading 168 full stills one turn after another re-sends every earlier image each turn, about
 5.8M input tokens per video. Four shots per image (2x2 tiles) and chunks of six tiles, each judged by its own auditor in parallel,
 bring that to about 0.2M; picking the risky shots halves it again.
-Risky = a hand action (`do`), a held/placed prop, an insert, a hand-made shot, the first shot of each place, a shot that
+Risky = a hand action (`do`), a held/placed prop, an insert, a K shot, a hand-made shot not self-checked (4.1.0), the first shot of each place, a shot that
 tools/line_check.py or the motion QC (build/qc_motion.json) flags. Others: one in four (--every N).
 Output: build/audit/tile_NN.jpg (1536x864, four 768x432 cells: top-left, top-right, bottom-left, bottom-right),
 build/audit/chunk_NN.md (the tiles of one auditor: per cell the shot id, time, line, planned beat, template data),
@@ -33,7 +33,9 @@ def risky_ids(P, shots):
     ids, seen_place = set(), set()
     for s in shots:
         tpl = s.get('tpl') or {}; cast = tpl.get('cast', [])
-        if not s.get('auto') or tpl.get('kind') == 'insert' or tpl.get('prop') or any(c.get('do') or c.get('hold') for c in cast): ids.add(s['id'])
+        # 4.1.0: a hand-made shot the shot-builder self-checked against its beat ("selfCheck": true) is no longer risky by itself;
+        # it joins the 1-in-4 sample unless QC or line_check flags it. K shots stay risky.
+        if (not s.get('auto') and not s.get('selfCheck')) or s.get('tier') == 'K' or tpl.get('kind') == 'insert' or tpl.get('prop') or any(c.get('do') or c.get('hold') for c in cast): ids.add(s['id'])
         pl = s.get('place') or s.get('set')
         if pl not in seen_place: seen_place.add(pl); ids.add(s['id'])
     try:
@@ -64,6 +66,16 @@ def tile(paths, out):
         f.append(f'[{i}:v]scale=768:432,setsar=1[c{i}]')
     f.append('[c0][c1][c2][c3]xstack=inputs=4:layout=0_0|w0_0|0_h0|w0_h0[o]')
     subprocess.run(['ffmpeg', '-v', 'error', '-y'] + ins + ['-filter_complex', ';'.join(f), '-map', '[o]', '-frames:v', '1', '-q:v', '3', out], check=True)
+
+
+def light(path):
+    """4.1.0: 'overexposed' / 'too dark' from the still's luminance (s144: washed out, nobody saw it until the audit)."""
+    try:
+        from PIL import Image
+        g = Image.open(path).convert('L').resize((160, 90)); px = list(g.getdata()); m = sum(px) / len(px); hi = sum(v > 245 for v in px) / len(px)
+        return 'OVEREXPOSED' if m > 185 or hi > 0.25 else 'TOO DARK' if m < 28 else ''
+    except Exception:
+        return ''
 
 
 def describe(sh, t, B):
@@ -99,7 +111,7 @@ def main():
     for f in glob.glob(os.path.join(out, '*')): os.remove(f)
     if a.only:   # re-audit: a few fixed shots at full size, one chunk
         keep = set(a.only.split(',')); S = [s for s in S if s['id'] in keep]; times = [round(key_time(s), 2) for s in S]; img = render_stills(P, times, '0.75')
-        lines = ['# Re-audit (full-size stills)', ''] + [f"- {describe(s, t, B)} | image: {img[t]}" for s, t in zip(S, times)]
+        lines = ['# Re-audit (full-size stills)', ''] + [f"- {describe(s, t, B)} | image: {img[t]}" + (f' | LIGHT: {lt}' if (lt := light(img[t])) else '') for s, t in zip(S, times)]
         open(os.path.join(out, 'chunk_01.md'), 'w', encoding='utf-8').write('\n'.join(lines)); open(os.path.join(out, 'index.md'), 'w', encoding='utf-8').write('chunks: build/audit/chunk_01.md\n')
         print(f'RESULT ok {len(S)} shot(s), 1 chunk -> build/audit/chunk_01.md'); return
     risky = set() if a.all else risky_ids(P, S); rest = [s for s in S if s['id'] not in risky]
@@ -110,7 +122,7 @@ def main():
         lines = [f'# Audit chunk {ci:02d}: judge each cell of each tile against its line and beat; write story/audit/chunk_{ci:02d}.json', '']
         for tl in ch:
             n += 1; tp = os.path.join(out, f'tile_{n:02d}.jpg'); tile([img[round(key_time(s), 2)] for s in tl], tp)
-            lines += [f'## tile_{n:02d}  image: {tp}'] + [f'- {CELLS[k]}: {describe(s, round(key_time(s), 2), B)}' for k, s in enumerate(tl)] + ['']
+            lines += [f'## tile_{n:02d}  image: {tp}'] + [f'- {CELLS[k]}: {describe(s, round(key_time(s), 2), B)}' + (f' | LIGHT: {lt}' if (lt := light(img[round(key_time(s), 2)])) else '') for k, s in enumerate(tl)] + ['']
         open(os.path.join(out, f'chunk_{ci:02d}.md'), 'w', encoding='utf-8').write('\n'.join(lines))
     open(os.path.join(out, 'index.md'), 'w', encoding='utf-8').write('chunks (one shot-auditor each, in parallel):\n' + '\n'.join(f'build/audit/chunk_{i:02d}.md' for i in range(1, len(chunks) + 1)) + '\n')
     print(f'RESULT ok {len(pick)}/{len(S)} shot(s) ({len(risky)} risky) -> {n} tile(s), {len(chunks)} chunk(s): build/audit/index.md')

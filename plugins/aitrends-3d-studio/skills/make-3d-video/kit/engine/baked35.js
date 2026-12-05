@@ -112,7 +112,7 @@ export function place(st, id, o = {}) {
 
 // ---- one line per set
 export const lopHoc90 = (st, o) => place(st, 'lopHoc90', o);   // lớp học cuối thập niên 90 (Blender)
-export const quanNet2000 = (st, o = {}) => { const p = o.posters || [], k = {}; ['poster', 'poster2', 'poster3'].forEach((q, i) => { if (p[i]) k[q] = p[i]; }); return place(st, 'quanNet2000', { ...o, ...k }); };   // o.posters: ['KIẾM HIỆP', 'ĐẾ VƯƠNG', ...] replaces the three poster titles (defaults unchanged)   // quán net Việt Nam 2002–2008 (Blender)
+export const quanNet2000 = (st, o = {}) => { const p = o.posters || ['KIẾM HIỆP', 'ĐẾ VƯƠNG', 'BẮN SÚNG'], k = {}; ['poster', 'poster2', 'poster3'].forEach((q, i) => { if (p[i]) k[q] = p[i]; }); return place(st, 'quanNet2000', { ...o, ...k }); };   // o.posters: ['KIẾM HIỆP', 'ĐẾ VƯƠNG', ...] replaces the three poster titles (4.1.0 default: made-up titles, never a real game name)   // quán net Việt Nam 2002–2008 (Blender)
 export const phoHienDai = (st, o) => place(st, 'phoHienDai', o);   // phố Việt Nam hiện đại, 2020s (Blender)
 // 2006 street and alley: a painted tin sign (rough: brush strokes and rust; clean: printed; arrow: -1 left, 1 right)
 PANELS.paint = (p, text) => canvas(1024, Math.round(1024 * p.h / p.w), (c, W, H) => { const R = rnd(text.length * 577 + 31), q = p.rough ? 1 : 0.25; c.fillStyle = p.bg; c.fillRect(0, 0, W, H);

@@ -27,9 +27,11 @@ export const EXPR = {
 };
 
 Object.assign(EXPR, { joy: { e: 'happy', b: [0.07, 0.05], m: 'grin', blush: 1 }, smirk: { e: 'dot', b: [0, 0.05], m: 'smirk' }, determined: { e: 'dot', b: [-0.06, 0.04], m: 'flat' }, surprised: { e: 'wide', b: [0.09, 0.07], m: 'o' },
-EXPR.mad = EXPR.mad || { e: 'dot', b: [-0.07, 0.05], m: 'frown' };   // 4.1.0: brows down, mouth turned down (the stock 'angry' mouth reads as a smile)
   scared: { e: 'wide', b: [0.11, -0.03], m: 'wavy', sweat: 1 }, nervous: { e: 'dot', b: [0.08, -0.03], m: 'wavy', sweat: 1 }, sleepy: { e: 'half', b: [0.02, -0.02], m: 'flat' }, thinking: { e: 'dot', b: [0.0, 0.06], m: 'smirk' }, confused: { e: 'dot', b: [0.08, -0.02], m: 'wavy' },
   awe: { e: 'dot', b: [0.09, 0.07], m: 'o', blush: 1 }, evil: { e: 'half', b: [-0.07, 0.06], m: 'grin' }, dead: { e: 'squeeze', b: [0, 0], m: 'flat' }, deadpan: { e: 'half', b: [-0.01, -0.01], m: 'flat' }, unimpressed: { e: 'half', b: [-0.03, 0.02], m: 'frown' } });
+EXPR.mad = EXPR.mad || { e: 'dot', b: [-0.07, 0.05], m: 'frown' };   // 4.1.0: brows down, mouth turned down (the stock 'angry' mouth reads as a smile)
+// 4.1.0 Vietnamese faces the audits kept asking for (mếu, khóc to, cười rạng rỡ, mắt rưng, bĩu môi, ngượng): read at medium shot size
+Object.assign(EXPR, { meu: { e: 'half', b: [0.11, -0.08], m: 'wavy', tears: 1 }, khocTo: { e: 'closed', b: [0.12, -0.07], m: 'o', tears: 1 }, cuoiRangRo: { e: 'happy', b: [0.08, 0.06], m: 'grin', blush: 1 }, matRung: { e: 'wide', b: [0.08, -0.04], m: 'wavy', tears: 1 }, biuMoi: { e: 'half', b: [-0.03, 0.02], m: 'smirk' }, nguong: { e: 'closed', b: [0.05, 0], m: 'wavy', blush: 1, sweat: 1 } });
 
 function inkify(st, ch, spec) {
   const k0 = spec, SKIN = k0.skin || SKIN0, SKIN2 = k0.skin ? dark(k0.skin) : SKIN20, layers = {}, R0 = (ch.parts.skull?.geometry?.parameters?.radius ?? 0.27) * (ch.parts.skull?.scale?.x ?? 1);

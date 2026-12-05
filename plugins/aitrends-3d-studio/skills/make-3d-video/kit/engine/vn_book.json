@@ -97,5 +97,485 @@
    "https://vnexpress.net/mat-tien-kep-cho-nha-pho-2934971.html"
   ],
   "kind": "places"
+ },
+ "đầu ngõ và cổng nhà": {
+  "kind": "places",
+  "reject": {},
+  "details": [
+   "ngõ hẹp, hai xe máy khó tránh nhau",
+   "nhà ống san sát như bao diêm chồng nhau, chậu cây treo trên cao",
+   "mái ngói cũ, tường rêu phong",
+   "cổng sắt sơn xanh, biển số nhà, đèn hiên (tự dựng)",
+   "cột điện bê tông và một cột hiên để nấp (tự dựng)",
+   "đầu ngõ thông ra phố, mảng tường trống để chiếu bóng (tự dựng)"
+  ],
+  "refs": [
+   "https://vnexpress.net/ha-noi-muon-neo-ngo-2869274.html"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "ngo2006",
+  "since": "4.1.0"
+ },
+ "phố 2006": {
+  "kind": "places",
+  "reject": {},
+  "details": [
+   "nhà ống 2–4 tầng, mặt tiền hẹp (tự dựng)",
+   "cửa hàng nhỏ, tiệm cắt tóc vỉa hè (ảnh Hà Nội 2007)",
+   "hàng cây to rợp bóng vỉa hè (ảnh Sài Gòn 2005)",
+   "người đi xe máy phần lớn chưa đội mũ bảo hiểm (trước 12/2007)",
+   "ngã ba: biển TRƯỜNG HỌC bên trái, biển INTERNET sơn tay bên phải (tự dựng)",
+   "lề đường cao để ngồi, cột đèn, dây điện võng (tự dựng)",
+   "mặt đường dài cuộn vòng được để đạp xe (tự dựng)"
+  ],
+  "refs": [
+   "https://vnexpress.net/pho-co-ha-noi-thoi-vang-khach-du-lich-30-nam-truoc-4941750.html",
+   "https://vnexpress.net/nhung-buc-anh-chup-sai-gon-xua-rop-bong-cay-xanh-3329897.html"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "pho2006",
+  "since": "4.1.0"
+ },
+ "phòng ngủ có gối giấu tiền": {
+  "kind": "places",
+  "reject": {},
+  "details": [
+   "giường gỗ trải chiếu cói",
+   "quạt con cóc hoặc quạt cây Điện cơ Thống Nhất",
+   "tủ ly (tủ buýp phê) có kính",
+   "màn tuyn vắt gọn, gối hoa rời nhấc được, chăn có biến thể lõm (tự dựng)",
+   "bàn học nhỏ sát cửa, cửa gỗ có rèm, cửa sổ song sắt (tự dựng)",
+   "đèn tuýp ban ngày, đèn bàn vàng ban đêm; hai biến thể: phòng bố mẹ, phòng con (tự dựng)"
+  ],
+  "refs": [
+   "https://dantri.com.vn/doi-song/boi-hoi-voi-nhung-khong-gian-hien-vat-cua-thoi-bao-cap-20210620105748655.htm",
+   "https://vnexpress.net/nhung-vat-dung-huyen-thoai-ve-mot-thoi-bao-cap-3392044.html"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "phongNgu2006",
+  "since": "4.1.0"
+ },
+ "bếp và bữa trưa": {
+  "kind": "places",
+  "reject": {
+   "homeKitchen": "Chỉ giống 30% homeKitchen: bếp kiểu Mỹ, bàn gỗ ghế cao, cửa sổ nhà chọc trời; không phải bếp Việt 2006"
+  },
+  "details": [
+   "tường ốp gạch men trắng ngả vàng",
+   "mặt bếp có vết nứt, vết ố vàng",
+   "bếp gas cũ rỉ sét",
+   "bồn rửa chân nứt, có tủ lạnh",
+   "mâm cơm nhôm đặt trên chiếu, nồi cơm điện, chạn bát (tự dựng)"
+  ],
+  "refs": [
+   "https://vnexpress.net/can-bep-nho-cua-me-3926734.html"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "bep2006",
+  "since": "4.1.0"
+ },
+ "phòng trọ tuổi trẻ": {
+  "kind": "places",
+  "reject": {},
+  "details": [
+   "phòng khoảng 8 mét vuông",
+   "gác xép ọp ẹp",
+   "tường ẩm thấp",
+   "dây phơi quần áo ngang lối vào",
+   "bàn gấp đặt máy tính, quạt, mì gói (tự dựng)"
+  ],
+  "refs": [
+   "https://znews.vn/hinh-anh-xap-xe-cua-phong-tro-sinh-vien-post273889.html"
+  ],
+  "era": "2014",
+  "date": "2026-12-05",
+  "use": "phongTro2014",
+  "since": "4.1.0"
+ },
+ "phòng làm việc tương lai": {
+  "kind": "places",
+  "reject": {},
+  "details": [
+   "căn hộ chung cư, phòng ngủ phụ đổi thành phòng làm việc",
+   "góc bàn sát cửa sổ",
+   "tủ gỗ dọc tường, kệ sách",
+   "hai màn hình, ghế xoay quay được (tự dựng)",
+   "cửa gỗ hé được, hành lang sáng phía ngoài (tự dựng)",
+   "chỗ ngồi thứ hai cạnh bàn cho con (tự dựng)"
+  ],
+  "refs": [
+   "https://cafef.vn/can-ho-2-phong-ngu-duoc-cai-tao-thanh-khong-gian-song-ket-hop-lam-viec-188261107124403441.chn",
+   "https://vneconomy.vn/phong-lam-viec-tai-nha-that-chat.htm"
+  ],
+  "era": "tương lai gần",
+  "date": "2026-12-05",
+  "use": "phongLamViec",
+  "since": "4.1.0"
+ },
+ "đạp xe chở người ngồi sau": {
+  "kind": "actions",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.dapXe+ngoiSau",
+  "since": "4.1.0"
+ },
+ "lái xe máy": {
+  "kind": "actions",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.laiCub",
+  "since": "4.1.0"
+ },
+ "bịt tai co rúm": {
+  "kind": "actions",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.BIT_TAI",
+  "since": "4.1.0"
+ },
+ "thổi vào chỗ đau": {
+  "kind": "actions",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.thoi",
+  "since": "4.1.0"
+ },
+ "đếm tiền nhấc gối": {
+  "kind": "actions",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.nhacGoi+demTien",
+  "since": "4.1.0"
+ },
+ "xoay đồng hồ trên tay": {
+  "kind": "actions",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.xoayDongHo",
+  "since": "4.1.0"
+ },
+ "lắc đầu": {
+  "kind": "actions",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.lacDau",
+  "since": "4.1.0"
+ },
+ "roi mây": {
+  "kind": "props",
+  "reject": {},
+  "refs": [
+   "https://cuoi.tuoitre.vn/roi-may-bao-vat-doa-con-cua-cac-bac-cha-me-20250603095851602.htm",
+   "https://vnexpress.net/tim-ve-chinh-toi-3251361.html"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.roiMay",
+  "since": "4.1.0"
+ },
+ "tai nghe đội đầu": {
+  "kind": "props",
+  "reject": {},
+  "refs": [
+   "https://vnexpress.net/nhung-dich-vu-internet-ngay-xua-3673599.html",
+   "https://znews.vn/anh-de-doi-ve-viet-nam-thoi-moi-phat-trien-internet-post1632491.html"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.taiNghe",
+  "since": "4.1.0"
+ },
+ "đồng hồ phát sáng": {
+  "kind": "props",
+  "reject": {},
+  "refs": [
+   "https://www.thegioididong.com/dong-ho-deo-tay/smile-kid-sl010-01-tre-em | trang về đồ ở Việt Nam"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.dongHo",
+  "since": "4.1.0"
+ },
+ "tiền 2006": {
+  "kind": "props",
+  "reject": {},
+  "refs": [
+   "https://en.numista.com/204745 | trang về đồ ở Việt Nam",
+   "https://nguoiquansat.vn/khong-phai-10-000-hay-200-000-dong-day-moi-la-2-dong-tien-polymer-dau-tien-o-viet-nam-280799.html"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.tien50k+xapTien",
+  "since": "4.1.0"
+ },
+ "gối hoa rời": {
+  "kind": "props",
+  "reject": {},
+  "refs": [
+   "https://znews.vn/chan-con-cong-va-thuong-nho-xa-xoi-post1019875.html",
+   "https://muctim.tuoitre.vn/tet-giap-thin-2024-hoa-tiet-chan-con-cong-lai-len-ngoi-101240119070359515.htm"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "phongNgu2006.liftPillow",
+  "since": "4.1.0"
+ },
+ "màn hình game": {
+  "kind": "props",
+  "reject": {},
+  "refs": [
+   "https://thesmartlocal.com/vietnam/vietnamese-childhood-online-games/ | trang về đồ ở Việt Nam",
+   "https://vnexpress.net/10-nam-vo-lam-truyen-ky-3126362.html"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.manHinhGame",
+  "since": "4.1.0"
+ },
+ "khung chat": {
+  "kind": "props",
+  "reject": {},
+  "refs": [
+   "https://www.brandsvietnam.com/congdong/topic/1271-8x-9x-doi-dau-nao-long-truoc-bo-tranh-goi-nho-ve-Yahoo-Messenger | trang về đồ ở Việt Nam",
+   "https://vnexpress.net/nhung-dich-vu-internet-ngay-xua-3673599.html"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.khungChat",
+  "since": "4.1.0"
+ },
+ "màn hình sai mật khẩu": {
+  "kind": "props",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.manHinhSaiMK",
+  "since": "4.1.0"
+ },
+ "hào quang": {
+  "kind": "props",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.haoQuang",
+  "since": "4.1.0"
+ },
+ "bảng câu hỏi và gạch đỏ": {
+  "kind": "props",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.bangCau+gachDo",
+  "since": "4.1.0"
+ },
+ "biển trường biển internet": {
+  "kind": "props",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.bienTruong+bienNet",
+  "since": "4.1.0"
+ },
+ "cặp sách": {
+  "kind": "props",
+  "reject": {},
+  "refs": [
+   "https://mia.vn/tin-tuc/cap-sach-dep-ben-nhe-3799",
+   "https://tuoitre.vn/cap-sach.html"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.capSach",
+  "since": "4.1.0"
+ },
+ "trống trường": {
+  "kind": "props",
+  "reject": {},
+  "refs": [
+   "https://tienphong.vn/lang-nghe-lam-trong-tram-nam-tuoi-post1654098.tpo",
+   "https://tuoitre.vn/plo/nhung-trang-sach-vo-long-khong-the-nao-quen-ky-2-109390100.htm"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.trongTruong",
+  "since": "4.1.0"
+ },
+ "xe nước mía": {
+  "kind": "props",
+  "reject": {},
+  "refs": [
+   "https://vnexpress.net/gia-dinh-ba-doi-ban-nuoc-mia-4227856.html",
+   "https://thanhnien.vn/nuoc-mia-93-cmt8-cho-giai-khat-va-an-vat-cua-sai-gon-185597700.htm"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.xeNuocMia",
+  "since": "4.1.0"
+ },
+ "mâm cơm bếp gas chảo": {
+  "kind": "props",
+  "reject": {},
+  "refs": [
+   "https://tuoitre.vn/nho-cai-mam-cua-me-20200725201313287.htm",
+   "https://tapchicongthuong.vn/hoi-uc-bep-41312.htm"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.mamCom+bepGas+chao",
+  "since": "4.1.0"
+ },
+ "lọ dầu gió": {
+  "kind": "props",
+  "reject": {},
+  "refs": [
+   "https://nhathuoclongchau.com.vn/thuoc/dau-gio-xanh-con-o-6ml-15146.html",
+   "https://tuoitre.vn/dau-gio-con-o-chuyen-minh-20251224150619907.htm"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.dauGio",
+  "since": "4.1.0"
+ },
+ "bát cơm trứng rán": {
+  "kind": "props",
+  "reject": {},
+  "refs": [
+   "https://tuoitre.vn/nho-cai-mam-cua-me-20200725201313287.htm"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.batComTrung",
+  "since": "4.1.0"
+ },
+ "viên kẹo bẻ đôi": {
+  "kind": "props",
+  "reject": {},
+  "refs": [
+   "https://toplist.vn/top-list/mon-an-vat-goi-nho-ve-tuoi-tho-1601.htm",
+   "https://tuoitre.vn/keo.html"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.keoBeDoi",
+  "since": "4.1.0"
+ },
+ "cốc trà đá": {
+  "kind": "props",
+  "reject": {},
+  "refs": [
+   "https://nguoiquansat.vn/coc-uong-bia-huyen-thoai-o-ha-noi-khach-tay-me-man-mua-ve-nuoc-93978.html"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.cocTraDa",
+  "since": "4.1.0"
+ },
+ "thẻ nạp": {
+  "kind": "props",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.theNap",
+  "since": "4.1.0"
+ },
+ "con gà": {
+  "kind": "props",
+  "reject": {},
+  "refs": [
+   "https://vietjack.com/vth-cong-nghe-7-ct/cau-4-trang-35-vth-cong-nghe-7.jsp | trang về đồ ở Việt Nam"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.conGa",
+  "since": "4.1.0"
+ },
+ "mây hình vịt": {
+  "kind": "props",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.mayVit",
+  "since": "4.1.0"
+ },
+ "đôi dép": {
+  "kind": "props",
+  "reject": {},
+  "refs": [
+   "https://www.saigoneer.com/saigon-culture/14419-how-dép-tổ-ong-goes-from-timeless-family-keepsake-to-millennial-icon | trang về đồ ở Việt Nam"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.depToOng",
+  "since": "4.1.0"
+ },
+ "thảm đỏ khung ảnh thanh máu nước mắt": {
+  "kind": "props",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.thamDo+khungAnh+thanhMau+nuocMat",
+  "since": "4.1.0"
+ },
+ "máy tính mới": {
+  "kind": "props",
+  "reject": {},
+  "refs": [
+   "https://gearvn.com/blogs/thu-thuat-giai-dap/setup-ban-lam-viec-da-man-hinh | trang về đồ ở Việt Nam"
+  ],
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.mayTinhMoi",
+  "since": "4.1.0"
+ },
+ "viền sáng xanh quanh người": {
+  "kind": "fx",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.rim",
+  "since": "4.1.0"
+ },
+ "tua ngược thời gian": {
+  "kind": "fx",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.tuaNguoc",
+  "since": "4.1.0"
+ },
+ "tan thành hạt sáng": {
+  "kind": "fx",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.tanHatSang",
+  "since": "4.1.0"
+ },
+ "bóng roi trên tường": {
+  "kind": "fx",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.bongRoi",
+  "since": "4.1.0"
+ },
+ "cổng thời gian vòng xanh": {
+  "kind": "fx",
+  "reject": {},
+  "era": "2006",
+  "date": "2026-12-05",
+  "use": "K.PR.congThoiGian",
+  "since": "4.1.0"
  }
 }

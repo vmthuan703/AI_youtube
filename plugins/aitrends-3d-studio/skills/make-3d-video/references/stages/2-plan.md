@@ -9,7 +9,7 @@ Read the script once, then work from your own files. Read `story-breakdown.md` o
 | 2.2b | **Judge every asset** (below): write `story/verdicts.json`, `python tools/assess.py --project P --from` | `assess.py --check` ok |
 | 2.3 | `story/bible.md`, one page: logline, palette, places with light, cast rows, signature device; `scenes/cast.js` from `/channel/cast.js`; `cast_check.py` passes | about one page |
 | 2.4 | `story/plan.txt`, one line per shot anchored to the words (format: header of `tools/plan_shots.py`; `--show 12` prints the words from 12 s) | RESULT ok |
-| 2.5 | Tier in the same line: **K** hook, climax, emotional peaks · **A** acting, hands on props, effects, reveals · **B** routine (arrivals, plain dialogue, links) | B ≤ 60%, no B in the first 10 s |
+| 2.5 | Tier in the same line: **K** hook, climax, emotional peaks · **A** acting, hands on props, effects, reveals · **B** routine (arrivals, plain dialogue, links) | B about 70% (soft target, only where a template shows the whole beat; fail over 85%), no B in the first 10 s |
 | 2.6 | Build list = the 🆕 / 🔧 rows of `story/assets.md`, most used first, copied under `## Build` in STATE.md: a place used in many shots → Blender (`blender-sets.md`, its own session); hand props and one-off places → Three.js | all of it Vietnamese |
 
 ## 2.2b Judge the assets: are they right, and are they Vietnamese?
@@ -29,5 +29,9 @@ viewer recognise it at once; any foreign detail?), **period** (objects, signs, c
 
 `python tools/pipeline.py plan --slug <slug>` writes `shots.json` (times, lines, looks, music, sfx) and `visual_beats.json` together.
 Never edit `shots.json` by hand: change `plan.txt` and run it again (`qcIgnore`, `shows` are kept).
-Rules: cuts follow the phrases, 17–21 shots a minute, at least three skies (`look`), an establishing shot per new place, camera varied.
+Rules: cuts follow the phrases, 17–21 shots a minute (4.1.0: over 22 fails the plan: merge shots, never the words; `--pace-ok` only when the user
+asked for fast cuts), at least three skies (`look`), an establishing shot per new place, camera varied.
+4.1.0 **what must be seen**: every shot line carries `who= do= props=` and, when the line names them, `face=` (mếu, khóc to, cười rạng rỡ,
+mắt rưng, bĩu môi…) and `hands=` (3 ngón, like, đập tay, nhún vai…): the builders frame and pose from these (`K.CU_CHI` in
+`/engine/vn41_kit.js`). The plan also warns when the subscribe gag sits on a close or key shot and names a wide shot to move it to.
 No stop for the user. STATE.md "next: phase 3", hand over.

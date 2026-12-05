@@ -96,7 +96,7 @@ def load_spec(path):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--project', required=True); ap.add_argument('--batches', action='store_true')
-    ap.add_argument('--allow-templates', action='store_true', help='3.3.0: accept more than 60% template shots')
+    ap.add_argument('--allow-templates', action='store_true', help='accept more than 85% template shots (4.1.0 cap; target 70%)')
     ap.add_argument('--batch-size', type=int, default=18); ap.add_argument('--spec', default=None)
     a = ap.parse_args()
     P = os.path.abspath(a.project); story = os.path.join(P, 'story'); shots_p = os.path.join(story, 'shots.json')
@@ -125,8 +125,8 @@ def main():
     for p, L in by.items(): print(f'  auto_{p}.js: {",".join(s["id"] for s in L)}')
     B = batches(shots, story, a.batch_size) if a.batches else []
     for b in B: print(f"  {b['id']}: {len(b['shots'])} shots {'/'.join(b['places'])}  {b['shots'][0]}..{b['shots'][-1]}")
-    over = share > 60 and not getattr(a, 'allow_templates', False)   # 3.3.0: a fail, not a warning (96% template shots hid every action the narration named)
-    warn = f'; auto share {share:.0f}% is over 60%: keep the hook, the climax, reveals and props in action hand-made (tools/line_check.py lists them)' if share > 60 else ''
+    over = share > 85 and not getattr(a, 'allow_templates', False)   # 3.3.0 fail at 60% (96% template shots hid every action the narration named); 4.1.0: target 70% with the beat check, fail only over 85%
+    warn = f'; auto share {share:.0f}% is over 85%: keep the hook, the climax, reveals and props in action hand-made (tools/line_check.py lists them)' if share > 85 else (f'; auto share {share:.0f}% (target 70%: a routine shot whose template shows its whole beat should be B)' if share < 70 else '')
     print(f'RESULT {"fail" if over else "ok"} auto {len(auto)} / manual {len(shots) - len(auto)} / total {len(shots)} ({share:.0f}% auto)'
           + (f', {len(B)} batch(es) -> story/batches.json' if a.batches else '') + warn)
 

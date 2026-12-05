@@ -76,6 +76,9 @@ glowLight`); game-like powers get one HUD layer; animals are toys; big crowds ar
 breaks show physics; **props read as the real thing** and **every prop the script names is visible** (at least one close-up);
 `V()` for aspect-dependent values; `draw()` a pure function of `t`; ≤ 5 real lights per shot; `dof` only on close-ups; no
 `Math.random`/`Date.now`.
+**4.1.0 (con_tu_tuong_lai):** frame what the beat must show (head, hands, prop; never a face close-up for a hand action; the head
+never cut by the top edge); shared helpers only in `_kit.js`; walking only with `T.walkTo`; beds, bikes, money, game gear, gestures
+and faces from `/engine/vn41_kit.js` before building new; on-screen text in Vietnamese with accents, real banknotes, made-up names.
 
 ## QC checklist (run on every contact sheet)
 - [ ] No `MISSING SHOT` or red `ERROR` frames, and the console printed no shot errors.

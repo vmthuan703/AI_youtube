@@ -74,7 +74,10 @@ export const REPORTER = { top: 'suit', color: '#6a3a4a', shirt: '#e0d4c8', legs:
 export const SHADY = { top: 'suit', color: '#33313f', shirt: '#c8c4cc', tie: '#5e2230', hair: 'slick', hairColor: '#26232c', face: 'sunglasses', scale: 1.08 };   // stranger, shady boss
 
 // Script words → role. The script check and the story breakdown use this to dress a named character for their job.
+export const BAN_LON_ROLE = { ...HERO, ink: null, age: 38, top: 'shirt', color: '#dfe7f0', collar: '#c9d3e0', tie: null, buttons: '#9aa6ba', sleeves: null, bag: null, legs: '#34343f', hair: 'sidePart', head: null };   // 2.2 from video con_tu_tuong_lai: bố làm IT
+
 export const ROLES = {
+  BAN_LON_ROLE: ['bố làm IT', 'người lớn áo sơ mi', 'ban lon', 'dân văn phòng'],
   BESTIE: ['best friend', 'bestie'], BRO: ['buddy', 'bro'], RIVAL: ['rival', 'bully'], CLASSMATE: ['classmate', 'crush', 'popular girl'],
   CLASSMATE_2: ['new girl', 'second girl'], CLASSMATE_3: ['lab partner', 'third girl'], BRO_2: ['second boy', 'teammate'], RIVAL_2: ['third boy'], STUDENTS: ['students', 'kids', 'crowd'],
   MOM: ['mom', 'mum', 'mother'], DAD: ['dad', 'father'], GRANDPA: ['grandpa', 'grandfather', 'old man'], GRANDMA: ['grandma', 'grandmother', 'old woman', 'old lady'],

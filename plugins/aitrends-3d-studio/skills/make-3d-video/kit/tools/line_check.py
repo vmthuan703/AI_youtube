@@ -41,7 +41,35 @@ PROPS = {   # word -> regexes matched against prop / hold names in the shot (and
     'vở': ['vo', 'notebook', 'book'], 'tiền': ['tien', 'money', 'note'], 'cốc': ['cup', 'mia', 'coc'], 'trứng': ['trung', 'egg'], 'dịch truyền': ['iv', 'clinic'],
     'ice cream': ['icecream', 'kem'], 'newspaper': ['newspaper'], 'scar': ['scar', 'seo'], 'drawer': ['drawer'], 'basin': ['basin'],
 }
-norm = lambda s: unicodedata.normalize('NFC', (s or '').lower())
+DO_ALIAS = {'walk': ['@walk'], 'speak': ['@talk'], 'react': ['@expr'], 'sweep': ['sweep', '@turn'], 'sitDown': ['sit', 'sitBed', 'sitFloor']}
+norm = lambda s:unicodedata.normalize('NFC', (s or '').lower())
+
+
+NO_MARK = {'da', 'dang', 'ky', 'truong', 'tien', 'khach', 'dua', 'mat', 'khau', 'ban', 'nha', 'nguoi', 'duoc', 'khong', 'cua', 'cho',
+           'mua', 'ban', 'gia', 'dong', 'nam', 'ngay', 'gio', 'phut', 'con', 'bo', 'me', 'anh', 'em', 'chi', 'oi', 'roi', 'nhe', 'lam', 'hoc'}
+VND = {200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000}
+
+
+def screen_text(P):
+    """4.1.0: strings drawn on screen by the shot files: Vietnamese words written without accents, and banknotes that do not exist.
+    Only quoted strings of 2+ words (or a money amount) are read; a string may be skipped with a // text-ok comment on its line."""
+    out, d = [], os.path.join(P, 'scenes', 'shots')
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if not f.endswith('.js'): continue
+        with open(os.path.join(d, f), encoding='utf-8', errors='replace') as fh: src = fh.read().splitlines()
+        for line in src:
+            if 'text-ok' in line or line.lstrip().startswith('//'): continue
+            for q in re.findall(r"'([^'\\]{3,80})'|\"([^\"\\]{3,80})\"|`([^`$]{3,80})`", line):
+                t = next(x for x in q if x)
+                if re.search(r'[();={}]|\.\w+\(', t): continue   # code between two quotes, not a string
+                words = re.findall(r'[A-Za-zÀ-ỹđĐ]+', t)
+                if len(words) >= 2 and all(w.isascii() for w in words) and sum(w.lower() in NO_MARK for w in words) >= 2:
+                    out.append((f, t, 'Vietnamese without accents'))
+                for m in re.finditer(r'(?<![\d.])(\d{1,3}(?:[.,]\d{3})+)\s*(?:đ|VNĐ|vnđ|dong|đồng)?(?![\d])', t):
+                    v = int(re.sub(r'[.,]', '', m.group(1)))
+                    if ('tiền' in t.lower() or 'đ' in t or 'note' in line.lower() or 'tien' in line.lower()) and v >= 100 and v not in VND and v % 1000 == 0 and v <= 500000 and len(words) <= 2:
+                        out.append((f, t, f'{v:,} is not a Vietnamese banknote'.replace(',', '.')))
+    return out[:30]
 
 
 def main():
@@ -61,6 +89,23 @@ def main():
         props.add(norm(sh.get('set') or sh.get('place') or ''))
         return dos, walks, props, not sh.get('auto', False), [norm(w) for w in sh.get('shows', [])]
 
+    DO_ALIAS.update(x.get('doAlias', {}) if os.path.exists(extra) else {})
+
+    def beat_do_ok(d, tpl, bt, sh):   # a beat verb is shown by a do action, a walk, a pose, the speaker talking, an expression change or a turn
+        cast = tpl.get('cast', []); names = {(c.get('do') or {}).get('name') for c in cast}; poses = set()
+        if norm(d) in [norm(w) for w in sh.get('shows', [])]: return True
+        for c in cast:
+            p = c.get('pose')
+            if isinstance(p, str): poses.add(p)
+            elif isinstance(p, list): poses |= {k[1] for k in p if isinstance(k, (list, tuple)) and len(k) > 1}
+        for al in DO_ALIAS.get(d, [d]):
+            if al in names or al in poses: return True
+            if al == '@walk' and any(c.get('walk') for c in cast): return True
+            if al == '@talk' and any(c.get('id') in bt.get('who', []) and c.get('talk', True) is not False for c in cast): return True
+            if al == '@expr' and any(isinstance(c.get('expr'), list) for c in cast): return True
+            if al == '@turn' and any(c.get('turn') for c in cast): return True
+        return False
+
     miss = []
     beats_p = os.path.join(P, 'story', 'visual_beats.json'); BEATS = json.load(open(beats_p, encoding='utf-8')) if os.path.exists(beats_p) else None
     if BEATS is not None:
@@ -75,7 +120,7 @@ def main():
             for w in bt.get('who', []):
                 if w not in cast: miss.append((sh['id'], 'who', w, 'put the character in the shot'))
             for d in bt.get('do', []):
-                if d not in dos: miss.append((sh['id'], 'do', d, 'cast do={"name": "%s"} or a manual shot' % d))
+                if not beat_do_ok(d, tpl, bt, sh): miss.append((sh['id'], 'do', d, 'cast do={"name": "%s"} or a manual shot' % d))
             for pr in bt.get('props', []):
                 if not any(norm(pr) in n or n in norm(pr) for n in names if n) and norm(pr) not in [norm(x) for x in sh.get('shows', [])]:
                     miss.append((sh['id'], 'prop', pr, 'hold / prop / or "shows" after checking the still'))
@@ -95,7 +140,8 @@ def main():
     share = 100 * sum(1 for s in shots if s.get('auto')) / max(1, len(shots))
     ign = [s['id'] for s in shots if s.get('qcIgnore')]; unchecked = [s['id'] for s in shots if s.get('qcIgnore') and not s.get('qcChecked')]
     problems = []
-    if share > 60: problems.append(f'template share {share:.0f}% > 60%')
+    # 4.1.0: no upper cap on templates (target 70%, soft); on-screen text is checked instead (s195 'dua/khach', s067 wrong note)
+    for f, txt, why in screen_text(P): problems.append(f'on-screen text {txt!r} in {f}: {why}')
     if len(ign) > 0.1 * len(shots): problems.append(f'qcIgnore on {len(ign)} shots (> 10%)')
     if unchecked: problems.append(f'{len(unchecked)} qcIgnore shot(s) without "qcChecked": {" ".join(unchecked[:12])}')
     if a.json:

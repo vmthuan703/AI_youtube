@@ -23,6 +23,19 @@ other shot files, `_places.js` / `_kit.js` bodies or example folders. Run severa
 - One file: `P/scenes/shots/<bid>_<place>.js` (the `file` in `story/batches.json`), one `registerShot('<id>', …)` per shot id.
 - Sets: always `PLACES.<place>.build` from `../_places.js` (same set as the template shots). New shared helpers go at the end
   of `_kit.js` without changing what existing exports do. Never edit `_places.js`, `auto_*.js` or `story/tpl_spec.py`.
+- 4.1.0: **a helper used by more than one shot lives in `_kit.js`, never at the top of a shot file** (an agent rewrote the top of
+  a shot file and 7 shots crashed with `bedFix is not defined`). After any edit, QC **every** shot in each file you touched.
+- 4.1.0 library first (`/engine/vn41_kit.js` as `K`, props `K.PR.*`): lying on a bed `K.namGiuong` + `K.camGiuong` (+ `K.quatDung`
+  keeps a fan off the face); bike/motorbike `K.camXe` (eye-level follow, never from above), `K.dapXe`, `K.ngoiSauDung`, `K.laiCub`;
+  money `K.PR.tienPoly` / `K.PR.xapTien50` / `K.PR.muaTien` and `K.rutTien` (real 50.000 notes); game gear `K.PR.giapHolo`,
+  `canhHolo`, `kiemHolo`; feet on the floor `K.chanXuongSan`; two people `K.giuKhoang(a, b)`; walking only with `T.walkTo`
+  (never move `position` by hand: feet slide). Gestures and faces from `K.CU_CHI` / `K.cuChi(word)` (3 ngón, like, đập tay, nhún vai,
+  mếu, khóc to, cười rạng rỡ, mắt rưng, bĩu môi…): never invent a hand shape or a face the table already has.
+- 4.1.0 **frame what must be seen**: the beat (`who`, `do`, `props`, `face`, `hands` in `story/visual_beats.json`) decides the camera.
+  A hand action or a held prop -> no face close-up; head, hands and the prop inside the frame, the head never cut by the top edge,
+  the subject at least about a quarter of the frame height (QC now flags these). A prop of the beat that does not exist yet: stop
+  and report it, don't fake it with a box. On-screen text: Vietnamese with accents, real banknotes only (200 to 500.000),
+  made-up names, never a real game or brand.
 - Cast only from `CAST` / `scenes/cast.js`. The hero keeps his outfit. A camera move in every shot, expressions on the beat,
   hands and feet in contact, `draw()` pure in `t` (no `+=`, no Math.random / Date.now), ≤ 5 real lights, `dof` only on close-ups,
   numbers the narrator says on screen via `wordTime()`, explainers as moving diagrams (diagrams2d), never text on an empty stage.
@@ -35,7 +48,9 @@ eye lines before you report.
 2. `node render.mjs --project P --qc --only <ids>`: fix until **0 red**. A batch with any red is not done.
    `qcIgnore` in shots.json only for a case that is really intended (hand resting on a table, a hug): every one you add goes in
    your report with the reason.
-3. Open `P/build/sheets/sheet_only.png` ONCE against the QC checklist; fix; check only edited shots with `--sheet --changed`.
+3. Open `P/build/sheets/sheet_only.png` ONCE and **self-check every shot against its beat** (who, action, props, face, hands, place:
+   all visible and readable?). Fix what fails; check only edited shots with `--sheet --changed`. When a shot passes, set
+   `"selfCheck": true` on it in `P/story/shots.json` (the audit then samples it instead of opening it every time).
    Never re-open an image you already looked at. `--gif <ids>` only for shots with real action.
 4. Run these commands in the foreground (they finish in minutes) and read only the last `RESULT` line
    (`P/build/last_result.txt`); for QC details read `P/build/qc_motion.json`. Open more of a log only on `fail`. No sleep loops.
@@ -44,5 +59,5 @@ eye lines before you report.
 - **Hard cap: 60 tool calls.** At the cap, stop and report what is left.
 - At the end append ONE line to `P/story/token_ledger.md`: `| <bid> | <tool calls used> | <shots done>/<shots in batch> | <0 red yes/no> | <qcIgnore added> |`.
 
-## Report (max 8 lines, no code)
+## Report (max 5 lines, no code)
 Shots done, the last RESULT line of the sheet and of the QC (0 red), every qcIgnore you added and why, anything left open, the sheet path.

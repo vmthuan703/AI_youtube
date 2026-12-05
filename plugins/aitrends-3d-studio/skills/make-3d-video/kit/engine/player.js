@@ -275,7 +275,7 @@ boot().catch(e => { window.BOOT_ERROR = e.message + '\n' + e.stack; console.log(
 // 1.0.2 motion QC (engine/qc3d.js): window.qcFrame(f) renders frame f and returns the probe (issues + a joint snapshot)
 import('./qc3d.js').then(Q => {
   window.qcFrame = (f) => { window.CUR3D = null; const w8 = window.renderFrame(f); if (w8) return w8.then(() => window.qcFrame(f)); const c = window.CUR3D; if (!c) return { issues: [], snap: {}, shot: null };
-    const subject = c.shot.qcSubject ?? c.def.qcSubject ?? 'YOU'; const r = Q.probe(c.stg, { subject }); const ign = new Set([...(c.shot.qcIgnore || []), ...(c.def.qcIgnore || [])]);
+    const subject = c.shot.qcSubject ?? c.def.qcSubject ?? 'YOU'; const r = Q.probe(c.stg, { subject, wide: /wide|establish|aerial|drone/i.test(String(c.shot.camera || '')) }); const ign = new Set([...(c.shot.qcIgnore || []), ...(c.def.qcIgnore || [])]);
     return { issues: r.issues.filter(i => !ign.has(i.kind)), snap: r.snap, shot: c.shot.id, lt: c.lt, ignore: [...ign] }; };
   // one sample: frames f-1, f, f+1 of the same shot → geometry issues at f + motion issues across the three
   window.qcSample = (f) => { const w8 = window.renderFrame(f); if (w8) return w8.then(() => window.qcSample(f)); const n8 = window.renderFrame(f + 1) || window.renderFrame(Math.max(0, f - 1)); if (n8) return n8.then(() => window.qcSample(f)); const a = window.qcFrame(Math.max(0, f - 1)), c0 = window.qcFrame(f + 1), b = window.qcFrame(f);

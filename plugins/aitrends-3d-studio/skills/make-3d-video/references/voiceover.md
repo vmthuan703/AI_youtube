@@ -54,7 +54,29 @@ python tools/parse_script.py --project projects/<slug> --script build_voice/<slu
 ```
 Style, bars, resolution, fps, quality and upscale come from `channel/brand.json`. `parse_script.py` keeps each word's speaker, so shots lip-sync characters with `talkFor('JAKE', info.globalT)`, and `lines.json` drives the speech bubbles.
 
-## Bringing your own voiceover instead
+## The user's own recorded voice (4.2.0, `tools/own_voice.py`)
+For a user who records the whole script themself, including the other characters' lines. No TTS is made in its place.
+The script is the Vietnamese reading format: `(note)` = tone, not read; `/` short pause; `//` long pause; `> LẶNG 2,5s. …` =
+a silent card; `(giọng mẹ, …) "…"` = a line spoken by MẸ; `(Tí, …) "…"` = TÍ.
+```bash
+python tools/own_voice.py --script input/KICH_BAN.md --check                        # who says what, faces, silences
+python tools/own_voice.py --script input/KICH_BAN.md --speakers input/NGUOI_NOI.txt \
+  --audio input/giong/ --out-dir build_voice/<slug>                                   # a folder = its audio files by name
+```
+- Quotes whose note names no one stop the run: put them in a speakers file (`Dạ=ĐỨA KIA` matches quotes starting with
+  "Dạ", `203=TÈO` sets script line 203, also for an unquoted line). Names must equal the cast's `speaker` (`channel/cast.js`).
+- **Retakes:** the user may read a sentence, or just one phrase, again straight away; the last reading is kept. The
+  report lists each phrase's recording time (`kept`) and where earlier readings were dropped.
+- Light noise reduction (`--denoise 0` off, `2` strong). The recorded pauses are replaced: `--short 0.35`, `--long 0.8`,
+  `--line-gap 0.3` seconds. After changing only these, add `--reuse-whisper` (no new transcription).
+- Silent cards become silence at their place; `silences.json` gives each card's start, end and description for the shot plan.
+- `lines.json` carries `note` (never shown) and a suggested ink face `face` from the note (`rợn` → eerie, `mếu` → meu …);
+  the shot builder uses it unless the plan says otherwise. Words carry the speaker, so MẸ's mouth moves on her lines.
+- Whisper `medium` on CPU took ~80 s for 2.5 min of audio. Check `MISSING` and `CHECK` lines in the output, listen there.
+- Then `new_project.py --voice build_voice/<slug>/voiceover.mp3 --lines build_voice/<slug>/lines.json …` and
+  `parse_script.py --script build_voice/<slug>/words.json`, as in section 4.
+
+## Bringing your own voiceover instead (plain script)
 `new_project.py --voice <file> --script <plain script>` then `python tools/transcribe.py --project projects/<slug>
 --script projects/<slug>/input/script.txt --lang en --model small` (needs faster-whisper; ≥ 90% match required), or a
 timestamped script with `parse_script.py`.

@@ -5,6 +5,7 @@
 //   tiptoe(ch, t, { from:[x,z], yaw, speed, y })   rón rén: lom khom, nhón gót, tay dang giữ thăng bằng, đầu ngó quanh
 //   cast(t, { t0 })                                 quăng dây: vung cần ra sau (t0) rồi phóng tới (t0 + .35); cầm cần tay phải
 //   jerk(t, { t0 })                                 giật cá: ngả người, hai tay giật cần lên cao (t0), giữ
+//   slipStep (dáng)                                 trượt bậc: chân trái vọt lên trước, chân phải trụ khuỵu, ngả ngửa, tay quờ
 //   flail(t, { t0, k })                             vùng vẫy dưới nước: tay đập loạn, đầu ngửa; k 0..1 = sức (yếu dần khi chìm)
 //   sink(t, { t0 })                                 chìm: buông xuôi, tay dạt lên trên đầu, gối hơi co
 //   crawlOut(ch, t, { from, yaw, speed, t0, t1 })   bò lên bờ: ngực sát đất, tay vươn quờ cỏ, chân lê
@@ -33,10 +34,11 @@ const POSES = {
   castBack: P({ spine: [-8, 22, 0], head: [0, -14, 0], armR: [165, 20, 50, 0], armL: [150, 10, 60, 0], legL: [18, 6, 14, 0], legR: [-10, 6, 12, 0], handL: 'fist', handR: 'fist' }),
   castFwd: P({ spine: [16, -10, 0], head: [-10, 8, 0], armR: [88, 8, 12, 0], armL: [80, -6, 26, 0], legL: [30, 6, 26, 0], legR: [-16, 6, 10, 0], handL: 'fist', handR: 'fist' }),
   jerkUp: P({ y: -0.04, spine: [-20, 0, 0], head: [14, 0, 0], armR: [150, 6, 40, 0], armL: [138, -4, 50, 0], legL: [30, 8, 34, 0], legR: [-8, 8, 30, 0], handL: 'fist', handR: 'fist' }),
+  slipStep: P({ y: -0.1, hips: [-22, 0, 0], spine: [-14, 0, 0], head: [22, 0, 0], armL: [150, 70, 30, 0], armR: [120, 85, 25, 0], legL: [78, 6, 6, 0], legR: [28, 6, 62, 0], handL: 'open', handR: 'open' }),
   flailA: P({ y: -0.05, spine: [-12, 0, 6], head: [26, 0, 0], armL: [165, 50, 40, 0], armR: [115, 80, 20, 0], legL: [40, 10, 60, 0], legR: [10, 10, 30, 0], handL: 'open', handR: 'open' }),
   flailB: P({ y: -0.05, spine: [-8, 0, -6], head: [22, 0, 0], armL: [110, 85, 25, 0], armR: [168, 45, 45, 0], legL: [8, 10, 26, 0], legR: [44, 10, 64, 0], handL: 'open', handR: 'open' }),
   sinkLimp: P({ spine: [6, 0, 0], head: [16, 0, 0], armL: [168, 22, 24, 0], armR: [164, 28, 30, 0], legL: [22, 8, 34, 0], legR: [12, 8, 46, 0], handL: 'open', handR: 'open' }),
-  crawlOut: P({ plant: false, y: -0.82, hips: [86, 0, 0], spine: [-16, 0, 0], head: [-36, 0, 0], armL: [172, 14, 6, 0], armR: [100, 30, 70, 0], legL: [40, 8, 30, 0], legR: [10, 8, 10, 0], handL: 'open', handR: 'open' }),
+  crawlOut: P({ plant: false, y: -0.72, hips: [72, 0, 0], spine: [-14, 0, 0], head: [-46, 0, 0], armL: { to: [0.26, 0.03, 0.62] }, armR: { to: [-0.24, 0.03, 0.34] }, legL: [96, 14, 118, 0], legR: [-6, 6, 14, 0], handL: 'fist', handR: 'open' }),
   roiUp: P({ spine: [8, 0, 0], head: [-6, 0, 0], armR: [160, 40, 70, 0], armL: [30, 20, 40, 0], handR: 'fist', handL: 'open' }),
   cower: P({ y: -0.5, spine: [30, 0, 0], head: [30, 0, 0], legL: [118, 4, 150, 0], legR: [118, 4, 150, 0], armL: [150, 62, 130, 0], armR: [140, 66, 135, 0], handL: 'open', handR: 'open' }),
   sipBowl: P({ y: -0.56, spine: [-4, 0, 0], head: [-16, 0, 0], legL: [86, 34, 150, 0], legR: [86, 34, 150, 0], armR: [70, -12, 128, 0], armL: [66, -26, 122, 0], handL: 'open', handR: 'open' }),
@@ -56,7 +58,8 @@ export const A42 = {
   sink(t, o = {}) { const t0 = o.t0 ?? 0; return A42.flail(t, { k: 1 - clamp((t - t0) / 2.5) }); },
   crawlOut(ch, t, o = {}) { const h = home(ch), from = o.from || [h[0], h[1]], yaw = o.yaw ?? h[2], sp = o.speed ?? 0.18, t0 = o.t0 ?? 0, t1 = o.t1 ?? 99, tt = clamp(t, t0, t1) - t0, s = Math.sin(tt * PI * 2 * 0.6);
     put(ch, from, yaw, tt * sp, o.y ?? h[3]);
-    return P({ ...POSES.crawlOut, armL: [172 - 40 * Math.max(0, s), 14, 6 + 40 * Math.max(0, s), 0], armR: [100 + 60 * Math.max(0, -s), 30, 70 - 50 * Math.max(0, -s), 0], legL: [40 - 20 * s, 8, 30 + 20 * s, 0], legR: [10 + 20 * s, 8, 10 + 20 * Math.max(0, s), 0] }); },
+    const a = Math.max(0, s), b = Math.max(0, -s);
+    return P({ ...POSES.crawlOut, armL: { to: [0.26, 0.03 + 0.12 * b, 0.62 - 0.2 * b] }, armR: { to: [-0.24, 0.03 + 0.12 * a, 0.34 + 0.25 * a] }, legL: [96 - 50 * a, 14, 118 - 50 * a, 0], legR: [-6 + 90 * a, 6, 14 + 90 * a, 0], head: [-46 + 6 * s, 0, 0] }); },
   chaseRoi(ch, t, o = {}) { const h = home(ch), from = o.from || [h[0], h[1]], yaw = o.yaw ?? h[2], sp = o.speed ?? 2.2;
     put(ch, from, yaw, t * sp, o.y ?? h[3]); const r = walkPose3(t * PI * 2 * 1.35, { run: true }), lash = Math.sin(t * PI * 2 * 0.8);
     return { ...r, spine: [12, r.spine?.[1] || 0, 0], armR: [150 + 18 * lash, 40, 60 + 30 * lash, 0], handR: 'fist' }; },

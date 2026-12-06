@@ -80,7 +80,7 @@ EXPECTED = {
     "engine/home15.js": "e66b45793e1654e9",
     "engine/icons2d.js": "e0eab43b5fd93c7a",
     "engine/ink37.js": "7d193db4be35cf0b",
-    "engine/ink37_people.js": "e762b022eb60a81c",
+    "engine/ink37_people.js": "01cef60bab7a103c",
     "engine/kit3d.js": "c52ff77fce89e9c1",
     "engine/look10.js": "fae86ea7e9e8c453",
     "engine/metaphor30.js": "2dc3e73cc92deb62",

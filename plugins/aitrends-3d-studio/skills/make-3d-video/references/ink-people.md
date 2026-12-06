@@ -21,8 +21,8 @@ A project made before 4.0.0 renders with the new people if it is rendered again.
   (dép kẹp / tông: MOM_QUE_XO, DAD_QUE, NONG_DAN, GANH_HANG) or `'quaiHau'` (dép quai hậu: MOM_QUE, the default for adults).
 - **Chân đất is a shot state, never a role default**: `{ ...TEO, barefoot: true }`; `wet ≥ 0.5` (lội ao, just out of the pond) is barefoot too
   unless `barefoot: false`. DOI_KIA (out of the pond) is barefoot.
-- **Hair**: village mothers wear a tidy low bun (`hair: 'lowBun'`, `wisps: 2` = two loose strands); `'bunXo'` (MOM_QUE_XO) = the bun slipped
-  low, a loose hank and a few strands. Long hair (`'loose'`, `'long'`, `'fringe'`, `'bob'`) hangs from the back of the head as locks with
+- **Hair**: every mother role (MOM, MOM_QUE, MOM_QUE_XO, PARENT…) defaults to a tidy low bun (`hair: 'lowBun'`, no wisps) so the hair
+  stays still in chases (user's choice, 06/12). `wisps: n` or `'bunXo'` (bun slipped, loose hank) only when a shot asks for it. Long hair (`'loose'`, `'long'`, `'fringe'`, `'bob'`) hangs from the back of the head as locks with
   split tips, darker toward the tips, light strands and a crown from behind; in 3/4 and side views it hangs behind the nape.
   All hair (masses, tails, braids, bun strands) swings with the run a beat behind the steps (tips ≥ 0.25 R): the motion helpers' speed, or
   the legs' stride when a shot moves the body itself. A long slab of hair from behind is a bug.

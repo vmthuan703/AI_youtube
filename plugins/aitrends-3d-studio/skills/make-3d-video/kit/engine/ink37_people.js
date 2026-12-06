@@ -296,8 +296,8 @@ const VN = {
   TEO: { top: 'tank', color: '#f2e3a0', rib: '#e2cf80', legs: 'shorts:#3d5a8c', sandal: '#8cc6e8', sandalStyle: 'toOng', hair: 'sidePart', blush: true, ink: { hair: MINH.hair } },   // the hero as a kid: áo ba lỗ, quần đùi, dép tổ ong xanh da trời; the hero's side part
   TEO_DEP: { top: 'tank', color: '#f2e3a0', rib: '#e2cf80', legs: 'shorts:#3d5a8c', sandal: '#eeeee6', sandalStyle: 'toOng', hair: 'sidePart', blush: true, ink: { hair: MINH.hair } },   // + dép tổ ong trắng
   TI: { top: 'tshirt', color: '#9fb2b4', legs: 'shorts:#5c5444', sandal: '#4f7fb8', sandalStyle: 'toOng', hair: 'buzz', blush: true },   // Tí: đầu đinh, faded old tee, blue dép tổ ong
-  MOM_QUE: { top: 'baba', color: '#d2c0a4', legs: '#22212a', legW: 1.18, sandal: '#5a3a2a', sandalStyle: 'quaiHau', hair: 'lowBun', wisps: 2, lashes: true },   // mẹ ở quê: áo cánh nâu nhạt, quần lụa đen, búi thấp gọn, hai sợi tóc con
-  MOM_QUE_XO: { top: 'baba', color: '#d2c0a4', legs: '#22212a', legW: 1.18, sandal: '#3f5f8a', sandalStyle: 'kep', hair: 'bunXo', lashes: true },   // búi xổ (half undone, loose strands), dép kẹp; chân đất only as a shot state
+  MOM_QUE: { top: 'baba', color: '#d2c0a4', legs: '#22212a', legW: 1.18, sandal: '#5a3a2a', sandalStyle: 'quaiHau', hair: 'lowBun', lashes: true },   // mẹ ở quê: áo cánh nâu nhạt, quần lụa đen, búi thấp gọn (4.3.0: mẹ luôn búi, không sợi tóc con lắc)
+  MOM_QUE_XO: { top: 'baba', color: '#d2c0a4', legs: '#22212a', legW: 1.18, sandal: '#3f5f8a', sandalStyle: 'kep', hair: 'lowBun', lashes: true },   // 4.3.0: mẹ mặc định búi gọn; 'bunXo' (búi xổ) chỉ khi shot đặt hair:'bunXo', dép kẹp; chân đất only as a shot state
   DAD_QUE: { top: 'tank', color: '#e6e8e2', legs: 'shorts:#4a4a3e', sandal: '#3a5a8a', sandalStyle: 'kep', hair: 'short' },   // bố: áo may ô, quần đùi, dép tông
   XE_OM: { top: 'open', color: '#4f6a4a', shirt: '#e8e6dc', legs: '#3a3a46', sandal: '#4a3a30', hair: 'short', head: 'baoHiem', headColor: '#3f7a4a', mustache: '#2a2630' },
   XICH_LO: { top: 'shirt', color: '#b8a888', legs: 'shorts:#4a4438', sandal: '#4a3a30', hair: 'short', head: 'muCoi', headColor: '#7a7a48' },

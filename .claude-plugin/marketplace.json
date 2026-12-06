@@ -4,7 +4,7 @@
     "name": "vmthuan703"
   },
   "metadata": {
-    "description": "Plugin làm video cho kênh YouTube What If: dựng video 3D từ kịch bản."
+    "description": "Plugin làm video cho kênh YouTube What If: viết kịch bản và dựng video 3D từ kịch bản."
   },
   "plugins": [
     {
@@ -12,6 +12,12 @@
       "source": "./plugins/aitrends-3d-studio",
       "description": "Kịch bản → giọng đọc mã nguồn mở → video hoạt hình 3D hoàn chỉnh (Three.js), tới 4K/60 fps, kèm thumbnail điện ảnh.",
       "version": "2.3.0"
+    },
+    {
+      "name": "aitrends-script",
+      "source": "./plugins/aitrends-script",
+      "description": "Trợ lý viết kịch bản What If tiếng Việt: series, soát dấu hiệu AI, chống lặp, 3 Short, kế hoạch cảnh.",
+      "version": "0.1.0"
     }
   ]
 }

@@ -2,7 +2,7 @@
 name: kit-builder
 description: Builds the shared kit of one aiTrends 3D Studio video (project sets, _kit.js helpers, new roles, scenes/_places.js, story/tpl_spec.py and the template shots via tools/gen_shots.py, story/CHEATSHEET.md). Use it for Stage 6a of /make-3d-video. The brief gives the studio path, the project, the plugin references folder and what to build.
 tools: Bash, Read, Edit, Write, Grep, Glob
-model: inherit
+model: opus
 ---
 
 You build the parts of one aiTrends 3D Studio video that every shot shares, so the shot batches after you only write special

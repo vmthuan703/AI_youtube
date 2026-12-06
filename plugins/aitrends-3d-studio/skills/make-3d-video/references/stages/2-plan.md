@@ -34,4 +34,8 @@ asked for fast cuts), at least three skies (`look`), an establishing shot per ne
 4.1.0 **what must be seen**: every shot line carries `who= do= props=` and, when the line names them, `face=` (mếu, khóc to, cười rạng rỡ,
 mắt rưng, bĩu môi…) and `hands=` (3 ngón, like, đập tay, nhún vai…): the builders frame and pose from these (`K.CU_CHI` in
 `/engine/vn41_kit.js`). The plan also warns when the subscribe gag sits on a close or key shot and names a wide shot to move it to.
-No stop for the user. STATE.md "next: phase 3", hand over.
+4.3.0 plan rules: **music** only at hook, climax, turns and ending, each with a reason word (`music=<reason>`); `music=off` everywhere else (`config.music.mode` "accent", the default).
+**Ghost / mystery videos**: 2–3 beats `scare=face|hand|sound` at reveal moments, at least 60 s apart, each preceded by 8–10 s with no music; a `scare=` shot is a hand-made A or K shot with the
+frightening subject ≥ 40% of the frame on the cut. **Fallbacks**: every risky shot (K, effects, thin props, crowds) gets `fallback=<close-up|insert|cutaway>` written now; lean fix rounds end there.
+**Shorts** follow `references/shorts.md` (hook → body → freeze + open question), never a straight cut of the long video.
+Plan sessions run on Opus; the plan is read from `KE_HOACH_CANH.md` when the script plugin made one. No stop for the user. STATE.md "next: phase 3" (head ≤ 40 lines), hand over, next session on Sonnet.

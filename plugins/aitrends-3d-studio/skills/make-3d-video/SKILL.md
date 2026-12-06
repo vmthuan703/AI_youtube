@@ -2,7 +2,7 @@
 name: make-3d-video
 description: "Use when the user wants a narrated 3D animated story video (aiTrends 3D style: flat ink-drawn Vietnamese characters in 3D sets, film-look sets) from a finished script, e.g. \"make a 3D video from this script\", \"tạo video 3D từ kịch bản\", \"làm video what if 3D\", or \"/make-3d-video tiếp <slug>\" to continue one. Takes a finished script; runs voiceover, shot plan, 3D shots, render, sound and the final MP4."
 metadata:
-  version: "4.0.0"
+  version: "4.3.0"
   author: aiTrends
 ---
 
@@ -16,6 +16,17 @@ are on, nothing else up front.** History: the plugin's `README.md`.
 LESSONS.md) is never overwritten. References (by need only): `references/stages/*.md` (the steps), `style-bible.md`,
 `story-breakdown.md`, `set-match.md`, `engine-api.md` (+ `engine-api/*.md` for grep), `ink-people.md` (read it before casting or posing), `engine-3.0.md`, `templates.md`,
 `cheatsheet-template.md`, `sound-design.md`, `render-qc.md`, `voiceover.md`. In the studio, grep `examples/INDEX.md` for a call.
+
+## Step 0 (every session)
+Check the plugin agents exist in this session: `aitrends-3d-studio:kit-builder`, `shot-builder`, `shot-auditor`, `runner`. If one is missing, say so at once and tell the user
+to restart the app; do not fall back to general-purpose agents reading `agents/*.md` (it cost more).
+
+## Model routing (details and context rules: `references/workflow-rules.md`)
+| Model | Work |
+|---|---|
+| **Opus** | script / scene-plan decisions, `kit-builder` (first kit), first build of `k` batches (Agent `model: opus`), designing new sets / characters |
+| **Sonnet** | orchestrating a phase session, `m` batches, all fix rounds, `shot-auditor`, sound, Shorts, docs. `start_session` with `model: sonnet` unless the phase is plan / kit design |
+| **Haiku** | agent `aitrends-3d-studio:runner`: pipeline, QC, render, ffprobe, `token_report.py`, cleanup, STATE/LOG lines; returns ≤ 10 lines. Never run these in the main context |
 
 ## Golden rules
 1. **Keep the script's words**: never rewrite, add, drop or reorder spoken words. Every shot shows the words said over it.
@@ -32,8 +43,10 @@ LESSONS.md) is never overwritten. References (by need only): `references/stages/
    is fixed, and its cause becomes a helper, prop or rule so the next video does not repeat it.
 
 ## Token rules
-- **One phase per session** (table below), and hand over early when `python tools/token_report.py --now` says the context passed 200k:
-  write STATE.md, then a new session (4.1.0: `pipeline.py plan|audit|qc` refuse to run past 200k). `/make-3d-video tiếp <slug>`: read `story/STATE.md`, then only the
+- **One phase per session** (table below). **Hard rules (4.3.0):** hand over to a fresh session when context > 150k (`token_report.py --now`); STATE.md head ≤ 40 lines
+  (Next, Decisions; log in `story/LOG.md`, append-only); the main session never opens stills or sheets (`shot-auditor` / `runner` do); user decisions live only in
+  STATE.md Decisions with the user's words and date, never relayed second-hand; two sources conflict → ask the user. Fix rounds: lean (one fix, one re-audit, fallback, no third).
+  Details: `references/workflow-rules.md`. (`pipeline.py plan|audit|qc` still refuse past 200k.) `/make-3d-video tiếp <slug>`: read `story/STATE.md`, then only the
   phase file it points to. Don't re-read the script, bible or old reports unless STATE.md says so.
 - **One call per mechanical stage:** `python tools/pipeline.py <start|match|voice|project|plan|qc|audit|final> --slug <slug> …` (studio root)
   chains the steps, retries once, logs to `build/pipeline.log`, appends to STATE.md and prints one `RESULT` line: read that line
@@ -41,7 +54,7 @@ LESSONS.md) is never overwritten. References (by need only): `references/stages/
 - **Long work in the background** (voice, final, mix): start it with the Bash tool's background mode, wait for the notification,
   never poll. Short renders (sheet, `--qc`, stills) run in the foreground; read the `RESULT` line.
 - **The plugin's agents, not general-purpose:** `aitrends-3d-studio:kit-builder` (3.1–3.2), `shot-builder`
-  (each batch; `model: opus` for `k..` batches), `shot-auditor` (3.6). Brief = paths, ids, what is special; they report back briefly. Don't read the code or sheets they opened.
+  (each batch; Agent `model: opus` only for the first build of `k..`), `shot-auditor` (3.6), `runner` (mechanical steps, Haiku). Brief = paths, ids, what is special; they report back briefly. Don't read the code or sheets they opened.
 - **Templates for routine shots; 0 red inside every batch;** no fix-everything pass at the end.
 - **Look at small things:** `--qc` before any image; `--sheet --changed` / `--only`; open each sheet once.
 - Plugin work found on the way goes to its own session or to the promote step.
@@ -56,7 +69,7 @@ LESSONS.md) is never overwritten. References (by need only): `references/stages/
 | 3 | kit + templates, batches, key shots, line check, audit, QC | `stages/3-shots.md` | `pipeline.py audit`, `qc` | every audited shot passes, 0 red |
 | 4 | sound, preview, final, lessons, keep, clean up | `stages/4-deliver.md` | `pipeline.py final` (background) | the 4K MP4, library, token report |
 
-At the end of a phase: update STATE.md (decisions with reasons, user feedback in their words, open issues, next step; ≤ 60 lines),
+At the end of a phase: update STATE.md (head ≤ 40 lines: Next, Decisions with the user's words and date, open issues; log to `story/LOG.md`),
 then hand the next phase to a new session (desktop app: brief `/make-3d-video tiếp <slug>`; elsewhere tell the user to type it).
 
 **One-prompt run** (`/make-3d-video <script>`): channel defaults from `channel/brand.json`; stop at the checkpoints above only. A bare idea

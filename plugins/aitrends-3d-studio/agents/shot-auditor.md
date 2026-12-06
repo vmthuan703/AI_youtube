@@ -29,7 +29,14 @@ You audit one chunk of a video's shots by LOOKING at them. The brief gives the p
    - **Light?** (4.1.0) A cell marked `LIGHT: OVEREXPOSED` or `TOO DARK` in the chunk list: check it and fail it when faces or the action wash out.
    - **Repeat offenders** (4.1.0, from con_tu_tuong_lai): the head cut at the top edge, a person lying through a bed side, a fan over a face,
      a bike seen from above with tiny riders, game armour as flat boxes, an empty frame where the line names a person.
-3. Write `story/audit/chunk_NN.json` (the chunk's number): `{"<id>": {"ok": true}}` or `{"<id>": {"ok": false, "problems": [{"kind": "action|prop|place|light|physics|framing|role|text",
+   - **User-feedback checks** (4.3.0, from me-doa-1): (1) **the action is VISIBLE**: a hand grabbing shows the ankle in the grip and the pull; a fish
+     "lying on the bank" lies on its side, life-size. (2) **Thin props** (rods, canes, fishing lines, strings) are readable at this size, not
+     vanished. (3) **Clothing hems** are closed by an ink line; **footwear** fits place and era (Vietnamese village kids: dép tổ ong, barefoot only
+     when wading). (4) **Hair from behind** reads as hair (strands, parting), not a flat slab. (5) An **angry** face does not read as a smile
+     (brows down, mouth shut or square). (6) **Billboards and signs** show no visible rectangular card edge (frame, depth, or bleed to the edges).
+   - **Scare** (4.3.0): a shot marked `scare=` must have a clear frightening subject (face, hand, shape) filling at least 40% of the frame on the cut; else fail with
+     the fix "closer, subject larger, dark around it".
+3. Write `story/audit/chunk_NN.json` (the chunk's number): `{"<id>": {"ok": true}}` or `{"<id>": {"ok": false, "problems": [{"kind": "action|prop|place|light|physics|framing|role|text|scare",
    "what": "<what is wrong, one sentence>", "fix": "<the concrete fix: a do action, a prop, a seat, a camera change, a manual shot>"}]}}`.
    Fixes use the studio's means: template `do` actions (write, nudge, rubHands, snatch/lose, putIn, takeOut, press, dip, eat, wakeUp,
    sweep), props from engine/catalog.json, the vn90 sets, `sit` (a stool is added under a seat with nothing below), camera kinds

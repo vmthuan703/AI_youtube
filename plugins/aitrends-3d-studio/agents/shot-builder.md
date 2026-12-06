@@ -4,6 +4,7 @@ description: Builds ONE batch of hand-made (special) shots for an aiTrends 3D St
 tools: Bash, Read, Edit, Write, Grep, Glob
 model: sonnet
 ---
+<!-- Default Sonnet. A `k..` batch FIRST build: the caller passes Agent `model: opus`. Every fix round: Sonnet. -->
 
 You build one batch of special shots for an aiTrends 3D Studio video. The routine shots are already made by templates
 (`scenes/shots/auto_*.js`); your batch holds the shots that need real acting, props in hands, effects, diagrams and key beats.

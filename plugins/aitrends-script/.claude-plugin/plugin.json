@@ -1,0 +1,7 @@
+{
+  "name": "aitrends-script",
+  "version": "0.1.0",
+  "description": "Trợ lý viết kịch bản What If tiếng Việt: phỏng vấn, nghiên cứu, tiêu đề, hướng kể, viết theo series (hiện tại: truyện ma, truyền thuyết Việt, gia đình và tuổi thơ), soát dấu hiệu AI, chống lặp bằng vân tay các tập, 3 Short trong kịch bản, sinh kế hoạch cảnh cho plugin 3D. Series và quy tắc nằm trong thư mục kich-ban/ của repo để sửa thẳng.",
+  "author": { "name": "aiTrends" },
+  "keywords": ["kịch bản", "script", "what if", "truyện ma", "vietnamese", "youtube"]
+}

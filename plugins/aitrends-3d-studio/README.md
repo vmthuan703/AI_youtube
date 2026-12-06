@@ -4,6 +4,20 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## Mới trong 4.4.0: nhanh hơn, ít token hơn, một phiên cho mỗi video
+
+| # | Thay đổi | Vì sao (đo trên "Mẹ dọa" tập 1) |
+|---|---|---|
+| 1 | Mỗi video chỉ dùng **một phiên chạy Sonnet**. Hết mỗi pha, plugin ghi STATE.md rồi nhắc "Gõ `/clear` rồi gõ `/make-3d-video tiếp <slug>`" | Phiên chính chạy Opus 707 lượt, ngữ cảnh 200–470k: ~155M token chỉ cho phần chuẩn bị |
+| 2 | Chuyện không thuộc video (hướng series, kịch bản, plugin) đưa sang phiên riêng | Phần trò chuyện ngoài lề tốn 37M token ở ngữ cảnh 300–470k |
+| 3 | Duyệt theo lô: mỗi nhóm (bối cảnh, đạo cụ, động tác) gửi một tờ ảnh đánh số (`tools/sheet_images.py`) | Trước đây duyệt từng món, mỗi lượt duyệt tốn hơn 0,3M |
+| 4 | `plan_shots.py` tự gắn cờ `risk` cho shot dễ hỏng và thêm sẵn phương án dự phòng; khi sửa, lỗi loại động tác / ánh sáng / vai dựng thẳng phương án dự phòng; `build=fallback` dựng dự phòng ngay từ đầu | Lần soát đầu 85/129 shot đạt; một vòng sửa chỉ cứu 16/44 shot, riêng ba loại lỗi kia chỉ 5/22 |
+| 5 | Agent mới `shot-planner` (Opus) viết kế hoạch shot; `kit-builder` chuyển về Sonnet, chỉ dùng Opus khi thiết kế bối cảnh hoặc nhân vật mới | Phiên chính giữ được Sonnet; kit chạy Opus mất 77 phút và 10,4M |
+| 6 | Nhạc nền được giữ lại (`build/music.key`) và chỉ tạo lại khi kế hoạch nhạc thay đổi | Mỗi lần ghép âm thanh tạo lại nhạc mất 17 phút, lần trước ghép 2 lần |
+| 7 | `pipeline.py final` render luôn các Short (`short*.json`); `tools/short_project.py` tạo sẵn bản dọc 9:16 | Short trước làm tay sau khi xong bản chính, bản 1 bị chê, tổng ~1 giờ 45 phút |
+| 8 | Một phiên giữ quyền quyết định; phiên khác chỉ ghi vào `## Proposals` | 3 phiên đổi quyết định về Short 4 lần, ~30 tin nhắn chuyển qua lại |
+| 9 | Các batch chạy song song viết hàm phụ vào `scenes/_kit_<bid>.js` | Hai batch từng ghi đè `_kit.js` của nhau |
+
 ## Mới trong 4.3.0 — sửa tận gốc các lỗi của tập 1 "Mẹ dọa", tiết kiệm token
 
 - **Nhạc chỉ ở chỗ cần** (mặc định `config.music.mode: "accent"`): mở đầu, cao trào, đoạn chuyển, kết. Mỗi đoạn nhạc ghi lý do, `music=off` đóng đoạn. Kế hoạch cảnh báo khi nhạc > 45% thời lượng. `"bed"` = kiểu cũ.

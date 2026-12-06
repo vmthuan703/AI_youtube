@@ -3,7 +3,7 @@ Shot rules: `render-qc.md` → "Shot non-negotiables". One batch at a time (they
 
 | Step | Who | Do | Passes when |
 |---|---|---|---|
-| 3.1 | `kit-builder` agent | every 🆕 / 🔧 row of `story/assets.md` (props, roles, faces, small sets; big Vietnamese places in Blender), checked against its details list, `_places.js`, `_kit.js`, `CHEATSHEET.md`; one still per new thing (actions: 3–4 frames), opened, then `assess.py --done "<name>=<still>" --by <id>` | 0 red, `assess.py --built` ok |
+| 3.1 | `kit-builder` agent (Sonnet; `model: opus` only for a new set / character design) | every 🆕 / 🔧 row of `story/assets.md` (props, roles, faces, small sets; big Vietnamese places in Blender), checked against its details list, `_places.js`, `_kit.js`, `CHEATSHEET.md`; one still per new thing (actions: 3–4 frames), opened, then `assess.py --done "<name>=<still>" --by <id>` | 0 red, `assess.py --built` ok |
 | 3.2 | same agent, same run | `tpl_spec.py` for every B shot, `gen_shots.py --batches` | B shots 0 red, about 70% (≤ 85%) |
 | 3.3 | `shot-builder` (Sonnet), one per `m..` batch | hand-made A shots (about 18 per batch), self-check vs beat, `selfCheck` | batch 0 red, **then audited at once** (below) |
 | 3.4 | `shot-builder` first build with Agent `model: opus`, one per `k..` batch; its fix rounds Sonnet | K shots; look at them **moving** (`--gif <ids>`), not only stills | 0 red and the motion reads |
@@ -24,7 +24,9 @@ Shot rules: `render-qc.md` → "Shot non-negotiables". One batch at a time (they
   (`_kit.js` helper, prop, rule) so the next video does not make it. Repeated fix rounds over the whole video are the thing to avoid.
 - 4.1.0 QC now also fails: a shot that crashes (SHOT ERROR), a head cut by the top edge of the subject, a subject not in frame, a foot
   sliding over 1.5 m/s; it warns on a small subject. The audit chunks mark stills that are OVEREXPOSED or TOO DARK.
-- 4.3.0 context: hand over at 150k (`token_report.py --now` via `runner`); the main session never opens stills/sheets (auditor or `runner` looks); STATE.md head ≤ 40 lines, log in `story/LOG.md`. `pipeline.py plan|audit|qc` still refuse past 200k.
+- 4.4.0 context: STATE.md then `/clear` at 150k (same session) (`token_report.py --now` via `runner`); the main session never opens stills/sheets (auditor or `runner` looks); STATE.md head ≤ 40 lines, log in `story/LOG.md`. `pipeline.py plan|audit|qc` still refuse past 200k.
 - 4.3.0 **lean fix rounds**: one Sonnet fix agent per batch per round, one re-audit of the fixed ids only, then the planned fallback (close-up / insert); no third round. `references/workflow-rules.md`.
+- 4.4.0 in the fix brief, list each failing id with its audit `kind`: `action` / `light` / `role` → the agent builds the fallback at once; others get one real fix.
+  Two batches at a time at most (GPU); each keeps its helpers in `scenes/_kit_<bid>.js`. New-asset stills go to the user as one numbered sheet per group (`tools/sheet_images.py`).
 - 4.3.0 audit also checks: visible action, thin props, hems and footwear, hair from behind, angry face, billboard edges, `scare=` shots (subject ≥ 40% of frame).
-- STATE.md "next: phase 4", hand over.
+- STATE.md "next: phase 4", then "Đã lưu tiến độ. Gõ `/clear` rồi gõ `/make-3d-video tiếp <slug>`."

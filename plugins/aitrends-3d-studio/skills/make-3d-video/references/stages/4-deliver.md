@@ -2,7 +2,11 @@
 
 Steps: 4.1 sound · 4.2 three preview windows (**the user approves**) · 4.3 final 1440p → mix → 4K · 4.4 file check (**the user gets the MP4**) · 4.5 lessons in their words · 4.6 keep + promote · 4.7 clean up + tokens.
 
-`python tools/pipeline.py final --slug <slug>` (background) runs final render → mix → scorecard → lessons → promote list → learn (`channel/vn_book.json`) → library → token report and prints one RESULT line.
+4.4.0 **Shorts ride along**: before the final, `python tools/short_project.py --project projects/<slug>` makes the 9:16 copy; write
+`projects/<slug>-short/story/short1.json …` from `story/shorts.md` (`references/shorts.md`), fix vertical framing in the copy's scenes, check each hook
+card and the vertical stills (one sheet). Then one background run makes the long video AND the Shorts (no tokens while it runs; start it before a night).
+
+`python tools/pipeline.py final --slug <slug>` (background) runs final render → mix → Shorts (every `short*.json`) → scorecard → lessons → promote list → learn (`channel/vn_book.json`) → library → token report and prints one RESULT line.
 
 ## 4.1 Sound
 Read `sound-design.md`. Music, `sfx` and `amb` come from `story/plan.txt` (phase 2); finish them there and run `pipeline.py plan` again. Mixing
@@ -25,7 +29,8 @@ Read `render-qc.md`.
    faster than x264 (the frames, not the encoder, are the limit). Keep the defaults (2 workers, x264 on a small card); 3 workers only
    help previews (-26%).
 3. `python audio/mix.py --project projects/<slug>` (background): music + SFX, ducking, −14 LUFS, AAC 48 kHz, upscale if
-   `export.upscale` → `out/<title>.mp4`.
+   `export.upscale` → `out/<title>.mp4`. 4.4.0: the score (~17 min for 11 min of video) is re-used from `build/music.wav` while the music plan,
+   length, seed, key, instruments and `audio/music.py` are unchanged (`build/music.key`); `--no-music-cache` rebuilds it.
 4. QC the file (duration, audio, resolution/fps, a 1-frame-per-10-s sheet), re-run `qc_metrics.py` for loudness, send the MP4, say
    where it was saved and one thing to tweak next.
 5. Lessons: record every piece of user feedback in their words, `node tools/retro.mjs --project projects/<slug> --note "..."`

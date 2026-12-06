@@ -21,10 +21,14 @@ Nothing else up front. Only when a call you need is missing from the cheat sheet
 other shot files, `_places.js` / `_kit.js` bodies or example folders. Run several greps or reads in ONE turn when you can.
 
 ## Build
+- 4.4.0 **`buildFallback: true`** on a shot (plan `build=fallback`): build its `fallback` framing (the close-up / insert that shows the risky thing big) as the shot itself; no wide attempt.
+  **Fix round** (brief says fix): for an audit problem of kind `action`, `light` or `role`, build the shot's `fallback` at once (me-doa-1: those kinds passed a real fix 5 of 22 times);
+  `framing`, `prop`, `physics`, `face`: one real fix (move the camera, add or enlarge the prop, re-seat). Shots with `risk` (thin, grip, feet, far, crowd, water): frame the risky thing large from the start.
+- 4.4.0 batches run 2 at a time: new helpers go in `scenes/_kit_<bid>.js` (import it in your shot file), never into `_kit.js` (two batches overwrote each other's `_kit.js` on me-doa-1).
 - One file: `P/scenes/shots/<bid>_<place>.js` (the `file` in `story/batches.json`), one `registerShot('<id>', …)` per shot id.
-- Sets: always `PLACES.<place>.build` from `../_places.js` (same set as the template shots). New shared helpers go at the end
-  of `_kit.js` without changing what existing exports do. Never edit `_places.js`, `auto_*.js` or `story/tpl_spec.py`.
-- 4.1.0: **a helper used by more than one shot lives in `_kit.js`, never at the top of a shot file** (an agent rewrote the top of
+- Sets: always `PLACES.<place>.build` from `../_places.js` (same set as the template shots). New shared helpers go in
+  `scenes/_kit_<bid>.js` (4.4.0); never change what existing `_kit.js` exports do. Never edit `_places.js`, `auto_*.js` or `story/tpl_spec.py`.
+- 4.1.0: **a helper used by more than one shot lives in `_kit_<bid>.js`, never at the top of a shot file** (an agent rewrote the top of
   a shot file and 7 shots crashed with `bedFix is not defined`). After any edit, QC **every** shot in each file you touched.
 - 4.2.0 village library: `/engine/vn42_acts.js` (A42 motions), `/engine/vn42_props.js`, `/engine/vn42_fx.js` (pond reflection, bank silhouettes, bubbles, heat), `/engine/vn42_pond.js` (pond bottom, half-under-water); sets aoLang, sanQue, buongQue, bepQue. Kids run at ~1.5 m/s at most (faster = sliding feet).
 - 4.1.0 library first (`/engine/vn41_kit.js` as `K`, props `K.PR.*`): lying on a bed `K.namGiuong` + `K.camGiuong` (+ `K.quatDung`

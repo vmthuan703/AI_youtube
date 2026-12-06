@@ -2,7 +2,7 @@
 name: make-3d-video
 description: "Use when the user wants a narrated 3D animated story video (aiTrends 3D style: flat ink-drawn Vietnamese characters in 3D sets, film-look sets) from a finished script, e.g. \"make a 3D video from this script\", \"tạo video 3D từ kịch bản\", \"làm video what if 3D\", or \"/make-3d-video tiếp <slug>\" to continue one. Takes a finished script; runs voiceover, shot plan, 3D shots, render, sound and the final MP4."
 metadata:
-  version: "4.3.0"
+  version: "4.4.0"
   author: aiTrends
 ---
 
@@ -18,14 +18,18 @@ LESSONS.md) is never overwritten. References (by need only): `references/stages/
 `cheatsheet-template.md`, `sound-design.md`, `render-qc.md`, `voiceover.md`. In the studio, grep `examples/INDEX.md` for a call.
 
 ## Step 0 (every session)
-Check the plugin agents exist in this session: `aitrends-3d-studio:kit-builder`, `shot-builder`, `shot-auditor`, `runner`. If one is missing, say so at once and tell the user
+Check the plugin agents exist in this session: `aitrends-3d-studio:shot-planner`, `kit-builder`, `shot-builder`, `shot-auditor`, `runner`. If one is missing, say so at once and tell the user
 to restart the app; do not fall back to general-purpose agents reading `agents/*.md` (it cost more).
 
-## Model routing (details and context rules: `references/workflow-rules.md`)
+## One session per video, on Sonnet (4.4.0; details: `references/workflow-rules.md`)
+The user opens ONE session per video and picks **Sonnet** for it. Opus work goes to agents, never to the main session. Between phases (and whenever
+the context passes 150k) write STATE.md, then tell the user, in Vietnamese, exactly: **"Đã lưu tiến độ. Gõ `/clear` rồi gõ `/make-3d-video tiếp <slug>`."**
+Never start a new session (`start_session`) for the next phase: the user found many sessions confusing. Talk not about this video (series direction, script
+rules, plugin ideas) goes in a separate session: say so in one line and do not start it in this context.
 | Model | Work |
 |---|---|
-| **Opus** | script / scene-plan decisions, `kit-builder` (first kit), first build of `k` batches (Agent `model: opus`), designing new sets / characters |
-| **Sonnet** | orchestrating a phase session, `m` batches, all fix rounds, `shot-auditor`, sound, Shorts, docs. `start_session` with `model: sonnet` unless the phase is plan / kit design |
+| **Opus (agents only)** | `shot-planner` (phase 2 plan), first build of `k` batches (shot-builder with Agent `model: opus`), `kit-builder` with `model: opus` only when a NEW set / character / costume is designed |
+| **Sonnet** | the main session (orchestrating every phase), `kit-builder` (default), `m` batches, all fix rounds, `shot-auditor`, sound, Shorts, docs |
 | **Haiku** | agent `aitrends-3d-studio:runner`: pipeline, QC, render, ffprobe, `token_report.py`, cleanup, STATE/LOG lines; returns ≤ 10 lines. Never run these in the main context |
 
 ## Golden rules
@@ -43,7 +47,7 @@ to restart the app; do not fall back to general-purpose agents reading `agents/*
    is fixed, and its cause becomes a helper, prop or rule so the next video does not repeat it.
 
 ## Token rules
-- **One phase per session** (table below). **Hard rules (4.3.0):** hand over to a fresh session when context > 150k (`token_report.py --now`); STATE.md head ≤ 40 lines
+- **One phase per context** (table below): `/clear` between phases (4.4.0, same session). **Hard rules:** STATE.md, then `/clear`, when context > 150k (`token_report.py --now`); STATE.md head ≤ 40 lines
   (Next, Decisions; log in `story/LOG.md`, append-only); the main session never opens stills or sheets (`shot-auditor` / `runner` do); user decisions live only in
   STATE.md Decisions with the user's words and date, never relayed second-hand; two sources conflict → ask the user. Fix rounds: lean (one fix, one re-audit, fallback, no third).
   Details: `references/workflow-rules.md`. (`pipeline.py plan|audit|qc` still refuse past 200k.) `/make-3d-video tiếp <slug>`: read `story/STATE.md`, then only the
@@ -57,7 +61,11 @@ to restart the app; do not fall back to general-purpose agents reading `agents/*
   (each batch; Agent `model: opus` only for the first build of `k..`), `shot-auditor` (3.6), `runner` (mechanical steps, Haiku). Brief = paths, ids, what is special; they report back briefly. Don't read the code or sheets they opened.
 - **Templates for routine shots; 0 red inside every batch;** no fix-everything pass at the end.
 - **Look at small things:** `--qc` before any image; `--sheet --changed` / `--only`; open each sheet once.
-- Plugin work found on the way goes to its own session or to the promote step.
+- Plugin work found on the way goes to the promote step (or a separate session the user opens), never into this context.
+- 4.4.0 **one owner**: only this video's session changes `Decisions` in STATE.md. Another session (the user's own, or a plugin session) writes a line under
+  `## Proposals` and the owner asks the user; a proposal is never taken as the user's word.
+- 4.4.0 **approve in groups**: sets, props, motions, faces each go to the user as ONE numbered sheet (`python tools/sheet_images.py --out … label=still …`):
+  "1–6 ổn? Số nào cần sửa?" — never one message and one wait per item.
 - 4.1.0: 17–21 shots a minute (the plan fails over 22); templates about 70% where they show the whole beat; agents report in ≤ 5
   lines; QC and render reuse what did not change (`.qc_stamp`, `build/parts_cache/`).
 
@@ -70,7 +78,7 @@ to restart the app; do not fall back to general-purpose agents reading `agents/*
 | 4 | sound, preview, final, lessons, keep, clean up | `stages/4-deliver.md` | `pipeline.py final` (background) | the 4K MP4, library, token report |
 
 At the end of a phase: update STATE.md (head ≤ 40 lines: Next, Decisions with the user's words and date, open issues; log to `story/LOG.md`),
-then hand the next phase to a new session (desktop app: brief `/make-3d-video tiếp <slug>`; elsewhere tell the user to type it).
+then tell the user: "Đã lưu tiến độ. Gõ `/clear` rồi gõ `/make-3d-video tiếp <slug>`." (4.4.0: same session, no new session.)
 
 **One-prompt run** (`/make-3d-video <script>`): channel defaults from `channel/brand.json`; stop at the checkpoints above only. A bare idea
 is not a script: ask for the script, don't write one.

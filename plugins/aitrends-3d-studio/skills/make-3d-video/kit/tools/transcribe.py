@@ -7,6 +7,7 @@ If a plain-text script is given, its exact wording is kept and aligned onto Whis
 Writes timeline/words.json, timeline/sentences.json, timeline/transcript.txt.
 """
 import argparse, difflib, os, re, sys
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 4.3.0: accented names never crash a cp1252 console
 sys.path.insert(0, os.path.dirname(__file__))
 from common import load_audio, load_json, norm_word, sentences_from_words, write_timeline
 

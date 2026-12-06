@@ -13,6 +13,7 @@ Word timings inside a cue are spread proportionally to word length (good enough 
 run tools/transcribe.py with --script instead if you need exact word timing).
 """
 import argparse, json, os, re, sys
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 4.3.0: accented names never crash a cp1252 console
 sys.path.insert(0, os.path.dirname(__file__))
 from common import load_json, probe_duration, sentences_from_words, write_timeline
 

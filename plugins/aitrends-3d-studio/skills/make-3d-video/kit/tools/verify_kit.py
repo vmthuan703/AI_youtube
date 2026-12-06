@@ -5,6 +5,7 @@ Prints MISMATCH/MISSING for any file that differs from the tested version; copy 
 (Line endings and leading/trailing blank lines are ignored. Files you customise later, e.g. engine/styles.js, will of course differ.)
 """
 import hashlib, os, sys
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 4.3.0: accented names never crash a cp1252 console
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXPECTED = {
     ".gitignore": "f1a9a09b226cf8e9",

@@ -8,6 +8,7 @@ Copies engine/, tools/, audio/, examples/ (not their build/), render.mjs, player
 channel/ (cast, brand, lessons, wishlist), projects/, build_voice/ or node_modules/. Prints one line per changed file.
 """
 import argparse, hashlib, os, shutil, subprocess, sys
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 4.3.0: accented names never crash a cp1252 console
 
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIRS = ["engine", "tools", "audio", "examples", "blender", "sets3d"]

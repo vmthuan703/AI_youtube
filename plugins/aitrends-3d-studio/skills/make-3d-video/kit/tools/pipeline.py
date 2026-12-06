@@ -13,13 +13,14 @@ Every run appends one line to story/STATE.md → "## Log" when the project exist
   python tools/pipeline.py final   --slug S [--no-qc]                        # render → mix → scorecard → lessons → promote list
   4.1.0: final stops old render processes of the same project first; --no-qc when the user skipped QC (render also skips it
   by itself when nothing changed since the last 0-red QC). plan/audit/qc refuse to start when this session's context is over
-  200k tokens (tools/token_report.py --now): write STATE.md and continue in a new session (--force-context to override).
+  150k tokens (tools/token_report.py --now): write STATE.md and continue in a new session (--force-context to override).
   add --dry to print the commands only.  Long stages (voice, final): start in the background and wait for the notification.
 """
 import argparse, datetime, json, os, subprocess, sys, time
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.getcwd()
+ENV = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}   # 4.3.0: every child tool prints UTF-8 even in a cp1252 pipe
 PY = sys.executable
 BRAND_LANG = (lambda f: json.load(open(f, encoding="utf-8")).get("lang", "en") if os.path.exists(f) else "en")(os.path.join(ROOT, "channel", "brand.json"))
 CB = next((p for p in [os.path.join(ROOT, ".venvs", "chatterbox", "Scripts", "python.exe"), os.path.join(ROOT, ".venvs", "chatterbox", "bin", "python")] if os.path.exists(p)), PY)
@@ -92,8 +93,8 @@ def stop_old_renders(slug):
     return f"stopped {len(found)} old render process(es) of {slug}: {' '.join(found)}" if found else ""
 
 
-def context_over(limit=200000):
-    p = subprocess.run([PY, "tools/token_report.py", "--now"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+def context_over(limit=150000):
+    p = subprocess.run([PY, "tools/token_report.py", "--now"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV)
     line = summary("ctx", p.stdout)
     return line if line.startswith("RESULT fail") else ""
 
@@ -114,7 +115,7 @@ def main():
     ap.add_argument("--lexicon"); ap.add_argument("--preview", type=int)
     ap.add_argument("--retries", type=int, default=1); ap.add_argument("--dry", action="store_true")
     ap.add_argument("--no-qc", dest="no_qc", action="store_true", help="final: the user skipped motion QC")
-    ap.add_argument("--force-context", action="store_true", help="run even when this session's context is over 200k")
+    ap.add_argument("--force-context", action="store_true", help="run even when this session's context is over 150k")
     a = ap.parse_args()
     if a.stage in ("start", "match", "voice", "project") and not a.script:
         ap.error("--script is needed for " + a.stage)
@@ -126,8 +127,8 @@ def main():
     if a.stage in ("plan", "audit", "qc") and not a.dry and not a.force_context:
         over = context_over()
         if over:
-            print(over.replace("RESULT fail", "context over 200k:"))
-            print(f"RESULT fail {a.stage} {a.slug}: context over 200k, write story/STATE.md and continue in a new session (/make-3d-video tiếp {a.slug})")
+            print(over.replace("RESULT fail", "context over 150k:"))
+            print(f"RESULT fail {a.stage} {a.slug}: context over 150k, write story/STATE.md and continue in a new session (/make-3d-video tiếp {a.slug})")
             sys.exit(3)
     if a.stage == "final" and not a.dry:
         msg = stop_old_renders(a.slug)
@@ -137,7 +138,7 @@ def main():
             print(" ".join(f'"{c}"' if " " in c else c for c in cmd)); continue
         for attempt in range(a.retries + 1):
             log.write(f"\n=== {datetime.datetime.now():%H:%M:%S} {name} (try {attempt + 1}): {' '.join(cmd)}\n"); log.flush()
-            p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+            p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV)
             log.write(p.stdout + p.stderr); log.flush()
             # exit 2 = a real QC red / refusal, not a crash: don't retry it
             if p.returncode == 0 or p.returncode == 2: break

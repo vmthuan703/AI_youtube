@@ -4,6 +4,7 @@
   python tools/doctor.py --install  # also run the install commands that are safe to automate
 """
 import importlib.util, json, os, platform, shutil, subprocess, sys
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 4.3.0: accented names never crash a cp1252 console
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OS = platform.system()  # Windows | Darwin | Linux

@@ -173,6 +173,8 @@ async function runQC(quiet = false) {
   for (const e of await page.evaluate('window.ERRORS || []')) { const m = /^(\S+?)@([\d.]+):\s*(.*)$/.exec(e), shot = m ? m[1] : 'import', msg = 'crash: ' + (m ? m[3] : e);
     const k = `${shot}|error|${msg}`; const g = groups.get(k) || { shot, kind: 'error', sev: 'red', msg, times: [] }; g.times.push(m ? +m[2] : 0); groups.set(k, g); }
   await browser.close();
+  // 4.3.0: 0 samples is not "0 red": the range or the duration was wrong and nothing was checked
+  if (n === 0) groups.set('qc|samples', { shot: 'qc', kind: 'samples', sev: 'red', msg: `0 frames sampled (frames ${f0}..${f1} of ${total}${args.only ? ', filtered by --only' : ''}): check story.duration, --from/--to`, times: [0] });
   const issues = [...groups.values()].sort((a, b) => (a.sev === b.sev ? 0 : a.sev === 'red' ? -1 : 1) || a.times[0] - b.times[0]);
   const red = issues.filter(i => i.sev === 'red').length, amber = issues.length - red;
   // 2.3: every shots.json qcIgnore in this run is named in the RESULT line, so the main conversation sees what a batch silenced
@@ -204,7 +206,8 @@ function shotsProblems() {
     if (i && typeof sh.start === 'number' && sh.start < shots[i - 1].end - 0.01) p.push(`shot ${sh.id || i + 1} starts before the previous shot ends`);
   });
   const last = shots[shots.length - 1].end;
-  if (typeof s.duration === 'number' && Math.abs(s.duration - last) > 0.02) p.push(`story.duration ${s.duration}s differs from the last shot's end ${last}s`);
+  if (typeof s.duration === 'number' && s.duration < last - 0.02) console.log(`note: story.duration ${s.duration}s is shorter than the last shot's end ${last}s: using ${last}s (auto-synced; run tools/plan_shots.py to store it)`);
+  else if (typeof s.duration === 'number' && Math.abs(s.duration - last) > 0.02) p.push(`story.duration ${s.duration}s differs from the last shot's end ${last}s`);
   return p;
 }
 

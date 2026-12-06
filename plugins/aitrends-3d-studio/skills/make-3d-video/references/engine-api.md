@@ -245,3 +245,6 @@ custom page): `nodof`, `nobloom`, `noshadow`, `noenv`, `msaa=0`.
 
 ## 4.1.0 Vietnamese library
 Moved to `engine-api/vn41.md`: `/engine/vn41_kit.js` (bed, bike, money, holo gear, gestures and faces `CU_CHI`, spacing) and `/engine/vn41_props.js`, the 6 Vietnam 2006 sets, the new faces. Grep it (`grep -n "<name>" references/engine-api/vn41.md`).
+
+## 4.3.0 pond engine
+Moved to `engine-api/vn43.md`: `caRo` lays and flops by itself (`lay`, `flop`, `fishJump`), `ghostGrab` (a 3D hand that wraps an ankle and yanks it), real `bubbles` + `splash`, and `/engine/vn43_kit.js` (helpers promoted from me-doa-1). Grep it.

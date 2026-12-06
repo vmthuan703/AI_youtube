@@ -65,7 +65,7 @@ def verify_final(out, total, cfg, upscaled=False):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--project", required=True); ap.add_argument("--video"); ap.add_argument("--no-music", action="store_true"); ap.add_argument("--no-sfx", action="store_true"); ap.add_argument("--out"); ap.add_argument("--upscale", choices=["1440p", "2160p", "none"]); ap.add_argument("--encoder", choices=["auto", "x264", "nvenc"], default=None); ap.add_argument("--force", action="store_true", help="mux even if the render reported shot errors")
+    ap = argparse.ArgumentParser(); ap.add_argument("--project", required=True); ap.add_argument("--video"); ap.add_argument("--no-music", action="store_true"); ap.add_argument("--no-sfx", action="store_true"); ap.add_argument("--no-music-cache", action="store_true", help="4.4.0: rebuild build/music.wav even when unchanged"); ap.add_argument("--out"); ap.add_argument("--upscale", choices=["1440p", "2160p", "none"]); ap.add_argument("--encoder", choices=["auto", "x264", "nvenc"], default=None); ap.add_argument("--force", action="store_true", help="mux even if the render reported shot errors")
     a = ap.parse_args(); P = a.project
     cfg = json.load(open(os.path.join(P, "config.json"), encoding="utf-8")); story = json.load(open(os.path.join(P, "story", "shots.json"), encoding="utf-8"))
     total = max(story.get("duration") or 0, story["shots"][-1]["end"]); n = secs(total)   # 4.3.0: same rule as engine/player.js
@@ -92,7 +92,17 @@ def main():
             path = os.path.join(P, "build", "music.wav")
             plan = story.get("music") or MUSIC.default_plan(total, mcfg.get("mode", "accent"), story["shots"])
             print(f"generating music{' (instruments: ' + mcfg['instruments'] + ')' if mcfg.get('instruments') else ''}: {len(plan)} section(s) — " + ", ".join(f"{s['mood']}@{s.get('intensity', .5)}" for s in plan))
-            mus = MUSIC.render_score(plan, total, mcfg.get("seed", 1), mcfg.get("key"), mcfg.get("instruments")); write_wav(path, mus)
+            # 4.4.0: the score takes ~17 min for 11 minutes of video and was rebuilt on every mix (me-doa-1: twice). Re-use build/music.wav
+            # when the plan, length, seed, key, instruments and audio/music.py are unchanged (build/music.key); --no-music-cache rebuilds.
+            import hashlib
+            src = open(MUSIC.__file__, "rb").read()
+            key = hashlib.sha1(json.dumps([plan, round(total, 3), mcfg.get("seed", 1), mcfg.get("key"), mcfg.get("instruments"), SR], sort_keys=True, default=str).encode() + src).hexdigest()
+            kpath = path[:-4] + ".key"
+            if not a.no_music_cache and os.path.exists(path) and os.path.exists(kpath) and open(kpath).read().strip() == key:
+                print("music unchanged: re-using build/music.wav"); mus = load_any(path)
+            else:
+                mus = MUSIC.render_score(plan, total, mcfg.get("seed", 1), mcfg.get("key"), mcfg.get("instruments")); write_wav(path, mus)
+                open(kpath, "w").write(key); mus = load_any(path)   # same samples whether cached or not
         mus = as_stereo(mus)[:n]; mus = np.concatenate([mus, np.zeros((n - len(mus), 2), np.float32)])
         mus *= db(v_rms + mcfg.get("gainDb", -15) - MUSIC.active_rms_db(mus))   # silence between sections must not boost the music that plays
         mus *= db(float(mcfg.get("duckDb", -6)) * env)[:, None]

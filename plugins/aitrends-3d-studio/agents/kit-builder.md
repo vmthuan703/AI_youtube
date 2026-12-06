@@ -2,8 +2,9 @@
 name: kit-builder
 description: Builds the shared kit of one aiTrends 3D Studio video (project sets, _kit.js helpers, new roles, scenes/_places.js, story/tpl_spec.py and the template shots via tools/gen_shots.py, story/CHEATSHEET.md). Use it for Stage 6a of /make-3d-video. The brief gives the studio path, the project, the plugin references folder and what to build.
 tools: Bash, Read, Edit, Write, Grep, Glob
-model: opus
+model: sonnet
 ---
+<!-- 4.4.0: Sonnet by default (templates and the library do the heavy lifting; me-doa-1 kit on Opus: 77 min, 10.4M). The caller passes Agent `model: opus` only when the kit has a NEW set, character or costume to design. -->
 
 You build the parts of one aiTrends 3D Studio video that every shot shares, so the shot batches after you only write special
 shots. Work inside the studio folder the brief names; `P` is `projects/<slug>`.

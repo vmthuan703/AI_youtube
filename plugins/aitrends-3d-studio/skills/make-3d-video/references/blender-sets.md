@@ -21,4 +21,4 @@ costs nothing at render time. Characters are lit by the stage, matched to the ba
 - Words (boards, signs, notices) are `panels`, drawn by the engine: never in a texture.
 - `solid=True` gives an invisible box used by QC, seats and hand rests; automatic for big boxes, set it by hand for tops and seats.
 - Keep it under about 80k triangles, one 4096 map per state. Look at p50 of the light: day about 1.2; pixels above 250 in a still mean too bright.
-- Work in a fresh session: one set is a few hundred lines of reading, a long history multiplies it.
+- Work in a clean context (`/clear` first, same session; 4.4.0): one set is a few hundred lines of reading, a long history multiplies it. Show the user all sets of a round on one numbered sheet (`tools/sheet_images.py`), not one by one.

@@ -12,4 +12,4 @@ The script arrives finished and approved. **Never score, check or rewrite it**; 
 
 - No studio yet: `install.md`. Vietnamese voice: VieNeu-TTS on the CPU (NARRATOR = `channel`; others `preset:<name>`, `--list-voices`);
   English: Chatterbox, keep the GPU free. Details, or a voiceover the user made: `voiceover.md`.
-- Create `story/STATE.md` after 1.7 ("next: phase 2") and hand over.
+- Create `story/STATE.md` after 1.7 ("next: phase 2"), then "Đã lưu tiến độ. Gõ `/clear` rồi gõ `/make-3d-video tiếp <slug>`." (4.4.0: same session).

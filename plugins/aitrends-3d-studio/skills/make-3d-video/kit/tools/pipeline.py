@@ -16,7 +16,7 @@ Every run appends one line to story/STATE.md → "## Log" when the project exist
   150k tokens (tools/token_report.py --now): write STATE.md and continue in a new session (--force-context to override).
   add --dry to print the commands only.  Long stages (voice, final): start in the background and wait for the notification.
 """
-import argparse, datetime, json, os, subprocess, sys, time
+import argparse, glob, datetime, json, os, subprocess, sys, time
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.getcwd()
@@ -59,7 +59,7 @@ def steps(a):
                 ("qc", ["node", "render.mjs", "--project", P, "--qc"] + ([] if getattr(a, "all", False) else ["--changed-qc"]), True), ("line check", [PY, "tools/line_check.py", "--project", P], True)]   # 3.3.0
     if a.stage == "final":
         return [("render", ["node", "render.mjs", "--project", P] + (["--no-qc"] if a.no_qc else []), True),
-                ("mix", [PY, "audio/mix.py", "--project", P], True),
+                ("mix", [PY, "audio/mix.py", "--project", P], True)] + shorts_steps(s, P) + [
                 ("scorecard", [PY, "tools/qc_metrics.py", "--project", P], False),
                 ("lessons", ["node", "tools/retro.mjs", "--project", P], False),
                 ("promote", [PY, "tools/promote.py", "--project", P], False),
@@ -67,6 +67,14 @@ def steps(a):
                 ("library", [PY, "tools/keep_library.py", "--project", P], False),
                 ("tokens", [PY, "tools/token_report.py", "--slug", s], False)]
     raise SystemExit("unknown stage")
+
+
+def shorts_steps(slug, P):
+    """4.4.0: the Shorts render in the same background run as the long video (me-doa-1: done by hand afterwards, ~1 h 45 min with a redo).
+    One step per projects/<slug>-short/story/short*.json (references/shorts.md); none when there is no 9:16 copy or no spec."""
+    SP = f"projects/{slug}-short"
+    specs = sorted(glob.glob(os.path.join(ROOT, SP, "story", "short*.json")))
+    return [(f"short {os.path.basename(f)[:-5]}", [PY, "tools/make_short.py", "--root", ROOT, "--project", SP, "--spec", f"{SP}/story/{os.path.basename(f)}", "--long", P], False) for f in specs]
 
 
 def stop_old_renders(slug):
@@ -128,7 +136,7 @@ def main():
         over = context_over()
         if over:
             print(over.replace("RESULT fail", "context over 150k:"))
-            print(f"RESULT fail {a.stage} {a.slug}: context over 150k, write story/STATE.md and continue in a new session (/make-3d-video tiếp {a.slug})")
+            print(f"RESULT fail {a.stage} {a.slug}: context over 150k, write story/STATE.md, then the user types /clear and /make-3d-video tiếp {a.slug} (same session)")
             sys.exit(3)
     if a.stage == "final" and not a.dry:
         msg = stop_old_renders(a.slug)

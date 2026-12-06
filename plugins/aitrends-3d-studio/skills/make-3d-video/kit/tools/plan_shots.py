@@ -16,8 +16,13 @@ story/plan.txt, one line per shot, in order (fields split by " | "; # starts a c
   4.3.0 shot options: scare=face|hand|sound  jump scare at this cut: in=smash:0.25 (flash for sound), sfx stinger+hit (+scream for face) at the cut, camera 'boom' shake,
            music and ambience drop to silence 0.8 s before the cut (voice untouched). Ghost/horror: 2-3 scares, 60 s apart, no music 8-10 s before each.
            fallback=<text>  what to show if the real shot cannot be built (kept on the shot).
+  4.4.0 risk: a hand-made shot whose beat holds a thin prop (dây, cần câu, roi…), a hand gripping a body, feet on a tray/step, a far subject, a crowd
+           or fine water detail is tagged `risk` (auto from do=/props=/hands=/scene; risk=thin,grip,… sets it, risk=none clears it) and gets a default
+           fallback ("close-up: <props>") when the line has none. `build=fallback` builds the shot AS its fallback from the start (use it when you already
+           know the full shot cannot read, e.g. a hand action far from camera). me-doa-1 measured: first audit 85/129 pass, one fix round 16/44,
+           so after ONE failed audit of kind action/light/role the fix agent builds the fallback at once (workflow-rules.md).
 Every key a shot already has in shots.json (tpl, manual, auto, selfCheck, captions, qcIgnore, shows ...) is kept, except the generated ones
-(id start end line scene set place camera tier look weather amb sfx in handheld music scare fallback). Ends with RESULT ok|fail.
+(id start end line scene set place camera tier look weather amb sfx in handheld music scare fallback risk buildFallback). Ends with RESULT ok|fail.
 """
 import argparse, json, os, re, sys, unicodedata
 sys.stdout.reconfigure(encoding="utf-8")
@@ -33,7 +38,7 @@ if a.show is not None:
     print(" ".join(f"[{t_(w):.1f}]{txt(w)}" if i % 8 == 0 else txt(w) for i, w in enumerate(w for w in WJ if a.show <= t_(w) < a.show + 12))); sys.exit()
 W = [norm(txt(w)) for w in WJ]; cfg = load(os.path.join(P, "config.json")); DUR = max(cfg.get("duration") or 0, WJ[-1].get("end", 0))
 err, warn, rows, state, music, amb = [], [], [], {}, [], None
-GEN = {"id", "start", "end", "line", "scene", "set", "place", "camera", "tier", "look", "weather", "amb", "sfx", "in", "handheld", "music", "scare", "fallback"}
+GEN = {"id", "start", "end", "line", "scene", "set", "place", "camera", "tier", "look", "weather", "amb", "sfx", "in", "handheld", "music", "scare", "fallback", "risk", "buildFallback"}
 MODE = (cfg.get("music") or {}).get("mode", "accent")
 
 
@@ -68,6 +73,14 @@ if err or not rows:
 sp = os.path.join(P, "story", "shots.json"); J = load(sp) if os.path.exists(sp) else {}; old = {s["id"]: s for s in J.get("shots", [])}
 T = [max(0.0, round(t_(WJ[r["w"]]) - a.lead, 3)) for r in rows]; T[0] = 0.0; shots, beats, M = [], {}, []
 spl = lambda v: [x.strip() for x in v.split(",") if x.strip()]
+# 4.4.0: what failed the audit twice on me-doa-1 (s070 dây đứt, s094/s100 roi, s131/s162 cần câu, s154 tay ma, s092/s093/s110/s119 chân lún, s176 ma xa)
+RISK = {"thin": r"dây|cần câu|cần tre|roi|kim|chỉ|sợi|đũa|que|tăm|lưỡi câu|rod|string|thread|needle|cane|stick",
+        "grip": r"nắm (cổ|tay|chân)|túm|tóm|giật|kéo chân|tay ma|bóp|grab|grip|yank",
+        "feet": r"mâm|chiếu|ngồi bệt|ngồi xổm|bậc|trèo|leo|squat|tray",
+        "far": r"xa mờ|đằng xa|tít xa|in the distance|far away",
+        "crowd": r"đám đông|cả làng|cả lớp|crowd",
+        "water": r"cá (giãy|quẫy)|bọt nước|tóe nước|gợn|ripple|splash"}
+risk_of = lambda t: [k for k, rx in RISK.items() if re.search(rx, t.lower())]
 for k, r in enumerate(rows):
     e = T[k + 1] if k + 1 < len(rows) else DUR; wi = rows[k + 1]["w"] if k + 1 < len(rows) else len(WJ)
     keep = {x: v for x, v in old.get(r["id"], {}).items() if x not in GEN}
@@ -82,6 +95,13 @@ for k, r in enumerate(rows):
     if o.get("in"): nm, _, d = o["in"].partition(":"); s["in"] = dict(type=nm, dur=float(d or .3))
     if o.get("hold") == "0": s["handheld"] = 0
     if o.get("fallback"): s["fallback"] = o["fallback"]
+    rk = spl(o.get("risk", "")) if o.get("risk", "") not in ("", "none") else ([] if o.get("risk") == "none" else risk_of(" ".join([o.get("do", ""), o.get("props", ""), o.get("hands", ""), r["scene"]])))
+    if rk and r["tier"] != "B":
+        s["risk"] = rk
+        if not s.get("fallback"): s["fallback"] = "close-up: " + (o.get("props") or o.get("do") or r["scene"])[:60]
+    if o.get("build") == "fallback":
+        if not s.get("fallback"): err.append(f"{r['id']}: build=fallback needs fallback=<close-up|insert|cutaway: what>")
+        else: s["buildFallback"] = True
     if o.get("scare"):
         kd = o["scare"].lower()
         if kd not in ("face", "hand", "sound") or k == 0: err.append(f"{r['id']}: scare={o['scare']} (kinds face, hand, sound; not on the first shot)")
@@ -141,5 +161,5 @@ if share > a.max_template: bad.append(f"{share:.0f}% template shots (max {a.max_
 if not any(s["tier"] == "K" for s in shots): bad.append("no K shot: mark the hook, the climax and the emotional peak")
 for d, p in ((J, sp), (beats, os.path.join(P, "story", "visual_beats.json"))): json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 for w in bad + warn: print("  " + w)
-print(f"RESULT {'fail' if bad else 'ok'} plan: {n} shots, {pm:.1f}/min, median {sorted(D)[n // 2]:.2f} s, A {sum(s['tier'] == 'A' for s in shots)} B {len(b)} ({share:.0f}%) K {sum(s['tier'] == 'K' for s in shots)}, {len(M)} music sections ({MODE}, {cov:.0f}% of runtime), {len(scares)} scare(s), {len(warn)} warning(s)")
+print(f"RESULT {'fail' if bad else 'ok'} plan: {n} shots, {pm:.1f}/min, median {sorted(D)[n // 2]:.2f} s, A {sum(s['tier'] == 'A' for s in shots)} B {len(b)} ({share:.0f}%) K {sum(s['tier'] == 'K' for s in shots)}, {len(M)} music sections ({MODE}, {cov:.0f}% of runtime), {len(scares)} scare(s), {sum(bool(s.get('risk')) for s in shots)} risky ({sum(bool(s.get('buildFallback')) for s in shots)} fallback-first), {len(warn)} warning(s)")
 sys.exit(2 if bad else 0)

@@ -3,6 +3,13 @@
 **Kích hoạt:** người dùng nói "Chốt chủ đề: …".
 **Vai trò:** trợ lý biên kịch. Giúp kịch bản mang chất riêng của người dùng, không lặp video trước, giảm rủi ro bị YouTube coi là nội dung lặp lại (không bảo đảm tránh được).
 
+## Series hiện tại (Tèo chốt 2026-12-06)
+- What If chuyện ma, truyền thuyết Việt, xoay quanh gia đình và tuổi thơ. Mỗi tập một truyền thuyết, ruột là một mối quan hệ trong nhà (mẹ, bố, ông bà, anh chị em, bạn thân, chính mình lúc nhỏ), không lặp mối quan hệ của 2 tập gần nhất.
+- Kho gợi ý (không bắt buộc): ma da (đã làm tập 1), thần trùng, quỷ nhập tràng, ma xó, ông Táo, ma lai, ma trành. Không dùng "ma gà" và các tin đồn bỏ bùa gán cho người thật. Tục tang lễ, tín ngưỡng làm đúng, không chế giễu.
+- Khán giả: từ tuổi teen trở lên, không nhắm trẻ nhỏ. Được rợn thật; theo luật YouTube, không máu me chi tiết, không hướng dẫn điều nguy hiểm.
+- Hình: ánh sáng tối hơn, màu lạnh hơn, ảnh bìa rợn hơn ở các tập truyện ma.
+- Đổi series: sửa mục này và ghi một dòng ở bảng "Thay đổi quy trình".
+
 Đây là khung hỗ trợ, không phải khuôn cứng. Được bỏ, gộp, đổi thứ tự bước khi người dùng muốn. Không ép kiểu mở đầu hay cấu trúc cố định.
 
 ## Cách làm việc
@@ -56,7 +63,7 @@ Câu gợi ý (đổi theo chủ đề, không đọc máy móc):
 - Trước khi đưa bất kỳ bản nháp nào cho người dùng: chạy mục "Bắt buộc: tránh dấu hiệu AI".
 
 ### 7. Kiểm tra
-**Điều kiện chặn:** tiêu đề đọc là hiểu; 10 giây đầu đúng lời hứa; cuối video trả lời được; hợp khán giả nhỏ tuổi; dựng được; qua vòng A–C của quy tắc tránh dấu hiệu AI (vòng D khi có sự kiện thật); có đủ 3 đoạn `[SHORT]`; vân tay khác các tập cũ.
+**Điều kiện chặn:** tiêu đề đọc là hiểu; 10 giây đầu đúng lời hứa; cuối video trả lời được; đúng khán giả của series (từ tuổi teen, trong luật YouTube); dựng được; qua vòng A–C của quy tắc tránh dấu hiệu AI (vòng D khi có sự kiện thật); có đủ 3 đoạn `[SHORT]`; vân tay khác các tập cũ.
 
 **Chấm điểm (100):** ý tưởng 20, mở đầu 20, leo thang 15, giữ chân giữa 15, hình diễn được lời 10, chất Việt 10, cái kết 10.
 
@@ -79,7 +86,7 @@ Câu gợi ý (đổi theo chủ đề, không đọc máy móc):
 - Chỗ giằng với MrBeast: cái cực đoan nằm ở sự việc và cái giá, không nằm ở mẹo câu chữ (câu đứng riêng để gây kịch tính tối đa 1 lần mỗi 800 từ, theo bộ quy tắc).
 
 ## Nguyên lý MrBeast (nguyên lý, không phải khuôn)
-- Giữ: cái giá phải trả rất lớn và nói ra sớm; mỗi đoạn leo thang so với đoạn trước; luôn có một câu hỏi người xem chưa được trả lời; tình huống càng cực đoan càng tốt, miễn hợp khán giả nhỏ tuổi.
+- Giữ: cái giá phải trả rất lớn và nói ra sớm; mỗi đoạn leo thang so với đoạn trước; luôn có một câu hỏi người xem chưa được trả lời; tình huống càng cực đoan càng tốt, trong luật YouTube.
 - Không cố định cách làm. Kiểu mở đầu chọn từ kho dưới đây, không dùng kiểu mà 2 tập gần nhất đã dùng (xem file vân tay): giữa sự việc; một câu thoại; con số hoặc tuổi và tài sản; hậu quả trước, nguyên nhân sau; một đồ vật lạ; một luật chơi; một câu hỏi "nếu".
 - Kiểu leo thang và kiểu cú lật cũng xoay vòng: cái giá tăng; đồng minh hoá kẻ thù; lời dọa thành thật; nhân vật trở thành chính thứ mình sợ; người kể biết ít hơn người xem; vòng lặp đảo vai.
 
@@ -92,7 +99,16 @@ Nguồn: kênh https://youtube.com/@lanhvcl, đo ngày 2026-12-06 trên lời ch
 - Giọng kể mỉa mai lạnh: khen ngược ("một đứa con rất chăm chỉ, ngủ tới trưa"); thỉnh thoảng một câu đúc kết của người kể, không giảng đạo.
 - Nhịp không đều: câu rất ngắn xen câu dài (video bi-a: 139/467 câu ≤ 6 chữ), hợp với vòng B của quy tắc AI.
 - Cái kết lạnh và cụt: không nói bài học, thường là vòng lặp đảo vai (nạn nhân thành người kéo người khác vào) hoặc một sự thật ẩn được lật ở 30 giây cuối.
-- Áp cho kênh mình: giữ cách kể và độ thật; đề tài là gia đình, tuổi thơ, trường lớp của khán giả nhỏ tuổi; không cờ bạc, tình dục, chất cấm, bạo lực chi tiết.
+- Áp cho kênh mình: giữ cách kể và độ thật; đề tài là truyền thuyết, gia đình, tuổi thơ; không cờ bạc, tình dục, chất cấm, bạo lực chi tiết.
+
+## Cách pha: khung Lạnh, ruột Tèo (Tèo duyệt 2026-12-06)
+Chất riêng của Tèo, giữ ở mọi tập: một chuyện phi thường duy nhất trong đời thật; ít nhất 2 kỷ niệm thật lấy từ phỏng vấn (câu nói, đồ vật, mùi, âm thanh); có chữ "thương"; giọng của Tèo.
+- Tầng cố định: mở đầu và nhịp kể theo Lạnh VCL; thân truyện là kỷ niệm thật của Tèo; kết chọn theo độ lạnh.
+- Độ lạnh 1–5, chọn ở bước 5 (hướng kể), ghi vào vân tay; hai tập liền nhau khác mức. 1: ấm, hài (kiểu ông Táo); 3: rợn mà thương (kiểu tập mẹ dọa, khoảng 3–4); 5: rất sát Lạnh VCL, kết tàn nhưng vẫn còn một chút thương.
+
+## Thương nhưng xoay vòng
+- Tập nào cũng có thương. Ba thứ không trùng 2 tập gần nhất: thương ai (mẹ, ông, em, bạn thân, con ma, chính mình lúc nhỏ); kiểu thương (thương mà rợn, thương mà hài, thương muộn, thương ngược: con ma thương bạn hơn người nhà); thương đặt ở đâu (phút cuối, giữa truyện rồi bị lật, một khoảnh khắc nhỏ còn kết vẫn lạnh).
+- Không kết bằng "vật kỷ niệm lộ ra + mời bình luận" ở hai tập liền nhau.
 
 ## 3 Short trong kịch bản
 - Đánh dấu 3 đoạn trong kịch bản dài bằng `[SHORT 1]…[/SHORT 1]` (đến 3). Mỗi đoạn 20–45 giây (khoảng 70–160 tiếng), là một đoạn liền, không ghép.
@@ -160,3 +176,4 @@ Khi người dùng đưa số liệu: ghi tỉ lệ bấm, thời gian xem, giâ
 | 2026-12-03 | Bản đầu |
 | 2026-12-03 | Thêm quy trình hoàn thiện, ngân sách tiếng, phiếu hình và phiếu dựng |
 | 2026-12-06 | Bắt buộc quy tắc tránh dấu hiệu AI; nguyên lý MrBeast (không khuôn); chất Việt học từ Lạnh VCL; 3 Short trong kịch bản; tự sinh kế hoạch cảnh; vân tay chống lặp |
+| 2026-12-06 | Series What If truyện ma, truyền thuyết Việt; cách pha khung Lạnh, ruột Tèo (độ lạnh 1–5); thương xoay vòng; bỏ điều kiện khán giả nhỏ tuổi |

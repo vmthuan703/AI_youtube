@@ -104,7 +104,7 @@ EXPECTED = {
     "engine/styles.js": "5df6f4a4b9c530ca",
     "engine/templates3d.js": "7e122b6b9b0a0c7d",
     "engine/topics30.js": "143944491189ff84",
-    "engine/ui2d.js": "9aaada327d53bdf4",
+    "engine/ui2d.js": "e3ab683464450bc9",
     "engine/usa20.js": "858e5da9329195e1",
     "engine/vi_words.js": "c307b3ef4a0b08a1",
     "engine/vn90.js": "323b7f00c03f8f78",

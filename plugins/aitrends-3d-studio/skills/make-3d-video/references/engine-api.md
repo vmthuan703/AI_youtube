@@ -74,6 +74,7 @@ paths (`'/engine/core.js'`) and project files relatively (`'../cast.js'`, `'../s
 ```json
 { "title": "…", "aspect": "16:9", "resolution": "1080p", "fps": 60, "quality": "high", "style": "pearl", "palette": "dusk",
   "voiceover": "input/voiceover.mp3", "script": null, "duration": 312.4, "captions": false, "captionStyle": null,
+  // 4.2.1 "captionStyle": { "mode": "karaoke" } = phụ đề cả cụm chữ thường, Nunito đậm trắng viền tối, chữ đang đọc vàng to hơn (mẫu D); tùy chọn size, bottom, hi, color, rim
   "bars": "cine", "fadeIn": 0.5, "fadeOut": 0.8, "speechBubbles": true,
   "subscribeGag": {"enabled": true, "at": 90, "dur": 5, "label": "SUBSCRIBE", "done": "SUBSCRIBED"},
   "music": {"enabled": true, "gainDb": -15, "duckDb": -6, "releaseS": 0.16}, "sfx": {"enabled": true, "gainDb": -6},

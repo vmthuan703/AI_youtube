@@ -2,7 +2,19 @@
 
 `audio/mix.py` builds the soundtrack from `story/shots.json` (inside `aitrends-3d-studio/`). It ducks the music −6 dB and ambience −4 dB under the voice, lets the music come back quickly in the pauses, and normalises the master to −14 LUFS (YouTube), or `config.loudness`.
 
-**Music plan** (`"music"` in shots.json): contiguous sections with a mood and intensity (0–1; higher adds pulse, arps and drums). Moods: `mystery, tension, action, wonder, hopeful, sad, triumph, playful, calm, dark, epic`. Change sections at story turns (the title card, a discovery, danger, the climax, the resolution, the science segment), typically every 30–90 s. Audition with `python audio/music.py --mood tension --dur 20 --out test.wav`. To use the user's own track, set `config.music.file = "input/music.mp3"` (it loops or trims and fades the end). Set `config.music.gainDb` (default −15 relative to the voice) for a louder or quieter bed, `config.music.duckDb` (−6) and `releaseS` (0.16 s) for how far and how fast it moves under the voice. Judge these by ear: the mastering step lifts quiet parts, so level numbers measured from the final mix are not a reliable target. The generated music is a serviceable ambient/cinematic bed. For premium results, suggest the user's own licensed track.
+**Music plan** (4.3.0 accent policy, `config.music.mode` = `"accent"` by default; `"bed"` = the old one-mood-over-everything, only on request):
+music plays ONLY at the hook (first ~20 s), the climaxes, the big turns and the ending. Elsewhere: ambience + SFX + voice. Sections may leave gaps (silence);
+mood `off` is silence (1.5 s fades). In `story/plan.txt`: `@ music=mood:intensity:reason` starts a section (one-word reason: hook, climax, turn, ending, reveal),
+the next `music=` line ends it, `@ music=off` closes it. `plan_shots.py` prints the music coverage % and warns above 45 %.
+No music lines: `mix.py` plays hook + the last key shot only. Moods: `mystery, tension, action, wonder, hopeful, sad, triumph, playful, calm, dark, epic` (+ `off`); intensity 0-1 (higher adds pulse, arps and drums).
+Ghost stories keep 8-10 s of no music before each scare. Sections that touch cross-fade ~2 s.
+
+**Jump scares** (4.3.0; ghost / mystery / horror videos get 2-3, at reveal moments): plan.txt shot option `scare=face|hand|sound`.
+`plan_shots.py` expands it to: `in=smash:0.25` (`flash` for `sound`), sfx `stinger` + `hit` at the cut (`scream`, a short synthesised shriek, added for `face`), and `scare: {kind, shake: "boom", duck: 0.8}` on the shot:
+the player applies camera30's `boom` shake from the cut, and `mix.py` drops music AND ambience to silence for 0.8 s before the cut (voice untouched; limiter and loudnorm keep true peak under -1 dBTP).
+Rules: never two scares within 60 s of each other (the plan warns), never during narration words that matter (put the cut in a pause or on a non-key word),
+no music 8-10 s before a scare (the plan warns), at most 3 per video. `scare=sound` = a sound with no new picture (a knock, a whisper), for the quieter beats.
+If a ghost/horror/mystery video has 0 scares, `plan_shots` warns.
 
 **SFX cues** (per shot `"sfx": [{"at": 0.3, "name": "whoosh", "gain": -8}]`, where `at` is seconds from the shot start; optional `dur`, `seed`, `pitch`; `name` can also be a path to the user's own WAV/MP3). Library (`python audio/sfx.py --list`, audition all with `--demo build/sfx_demo`):
 `whoosh, swish, impact, hit, riser, slowmo, freeze, tick, clock, heartbeat, pop, blip, counter, ding, shimmer, stinger, footstep, kick, whistle, carpass, phonebuzz, phonering, cheer, applause, murmur, rain, thunder, wind, roomtone, city, hum, powerup, glitch, flash, buzz`.

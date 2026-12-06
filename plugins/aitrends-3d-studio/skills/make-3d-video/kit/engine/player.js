@@ -9,6 +9,7 @@ import { prepareGag, drawGag } from './gag.js';
 const q = new URLSearchParams(location.search);
 const PROJ = '/project';
 const RES = { '720p': 720, '1080p': 1080, '1440p': 1440, '2160p': 2160, '4k': 2160 };
+let camShake = null;   // 4.3.0: camera30.shake, loaded only when a shot has a scare
 let main, mg, bufA, bufB, glCanvas, accA, grainTiles = [], three = null;
 const errors = (window.ERRORS = []);
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -50,8 +51,9 @@ async function boot() {
   const list = await (await fetch(`/__manifest`)).json();
   for (const f of list) { try { await import(f); } catch (e) { errors.push(`import ${f}: ${e.message}`); console.log('IMPORT ERROR', f, e.message); } }
   if (E.shots.some(s => getShot(s.id)?.kind === '3d' || s.backdrop || getShot(s.id)?.backdrop)) { three = await import('./kit3d.js'); glCanvas = mk(outW, outH); three.getRenderer(glCanvas); accA = mk(outW, outH); }
+  if (E.shots.some(s => s.scare)) { try { camShake = (await import('./camera30.js')).shake; } catch (e) { errors.push(`scare shake: ${e.message}`); } }
   await prepareGag(three, mk);
-  const dur = story.duration || E.shots[E.shots.length - 1].end;
+  const dur = Math.max(story.duration || 0, E.shots[E.shots.length - 1].end);   // 4.3.0: a story.duration shorter than the timeline no longer cuts the picture (motion QC sampled 0 frames)
   window.DURATION = dur; window.TOTAL_FRAMES = Math.ceil(dur * E.fps); window.OUT = [outW, outH];
   globalThis.E3D_LINE_RULE = E.cfg.lineRule ?? false;   // 1.0.2: camera 180° rule (camera10.js)
   window.SHOT_LIST = E.shots.map(s => ({ id: s.id, start: s.start, end: s.end, ok: !!getShot(s.id), thumbAt: s.thumbAt }));
@@ -234,6 +236,10 @@ function paintFrame(f) {
   const T0 = performance.now();
   const t = f / E.fps, i = shotIndexAt(t), shot = E.shots[i], lt = t - shot.start;
   drawShot(bufA, shot, lt);
+  // 4.3.0: jump scare (plan.txt scare=face|hand|sound): camera30 'boom' shake from the cut, applied to the whole picture
+  if (shot.scare && camShake && lt < 1.6) { const cam = { position: { x: 0, y: 0 }, rz: 0, rotateZ(v) { this.rz += v; }, rotateX() {} }; camShake(cam, lt, [0], shot.scare.shake || 'boom', shot.scare.amount ?? 1);
+    const W0 = bufA.width, H0 = bufA.height, x0 = bufA.getContext('2d'), snap = mk(W0, H0); snap.getContext('2d').drawImage(bufA, 0, 0); x0.setTransform(1, 0, 0, 1, 0, 0);
+    x0.save(); x0.translate(W0 / 2 + cam.position.x * W0 * 2.2, H0 / 2 - cam.position.y * H0 * 2.2); x0.rotate(cam.rz * 1.5); x0.scale(1.04, 1.04); x0.drawImage(snap, -W0 / 2, -H0 / 2); x0.restore(); }
   const tr = shot.in || { type: 'cut' }, tdur = tr.dur ?? (tr.type === 'whip' ? 0.35 : tr.type === 'smash' ? 0.3 : 0.5);
   const W = main.width, H = main.height; mg.setTransform(1, 0, 0, 1, 0, 0); mg.globalAlpha = 1; mg.globalCompositeOperation = 'source-over';
   const GL = gradeFor(shot), grade = GL.grade; mg.filter = grade.filter && grade.filter !== 'none' ? grade.filter : 'none';

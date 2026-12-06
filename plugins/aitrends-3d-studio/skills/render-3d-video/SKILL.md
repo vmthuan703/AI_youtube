@@ -13,6 +13,10 @@ Work inside `aitrends-3d-studio/` on the active project (ask if several exist). 
 `examples/INDEX.md` for calls instead of reading examples or engine code. Follow "Token rules" in `../make-3d-video/SKILL.md`:
 batches in the plugin's agents, long runs in the background, every `render.mjs` run ends with one `RESULT` line to read.
 
+**4.3.0:** run QC, sheets, ffprobe, renders and `token_report.py` through the `aitrends-3d-studio:runner` agent (Haiku, ≤ 10-line summary); never open stills or sheets in the main
+context (`shot-auditor` / `runner` look). Fix rounds are lean: one Sonnet fix agent per batch, one re-audit of the fixed ids, then the planned fallback; no third round
+(`../make-3d-video/references/workflow-rules.md`).
+
 ## 1. Build or repair shots (2.3: templates + special-shot batches)
 - **Building a whole video:** follow `../make-3d-video/references/stages/3-shots.md`: one `aitrends-3d-studio:kit-builder` agent for the
   kit and the template shots (`tools/gen_shots.py`, `references/templates.md`), then one `aitrends-3d-studio:shot-builder` agent

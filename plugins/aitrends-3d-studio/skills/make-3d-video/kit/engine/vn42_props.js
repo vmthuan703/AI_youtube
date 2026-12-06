@@ -1,8 +1,10 @@
 // engine/vn42_props.js — 4.2.0 hand props for "Nếu Lời Mẹ Dọa Biến Thành Sự Thật?" (mẫu: research MAU_VN.md).
-//   import { caRo, oc, ocNam, batCanhDo, thiaDuong, loDuong, roRau, daoCun, dauChan, canCau, quatNan, vatAo } from '/engine/vn42_props.js';
+//   import { caRo, fishJump, oc, ocNam, batCanhDo, thiaDuong, loDuong, roRau, daoCun, dauChan, canCau, quatNan, vatAo } from '/engine/vn42_props.js';
 // Mọi hàm trả một THREE.Group (userData.dynamic = true), đáy món ở y 0, mặt trước +z; món có trạng thái có g.update(...).
-//   caRo({ dead, wet, size, side })   side: nằm nghiêng trên nền. Cá rô đồng dài ~12 cm (thân theo trục x, đầu ở +x). update(t, { flap: 0..1 }) quẫy đuôi, uốn thân.
+//   caRo({ dead, wet, size, lay, belly })   4.3.0: con cá tự giữ hướng (xem chú thích trên caRo). lay 'ground' nằm nghiêng trên nền + g.flop(t),
+//                               'held' | 'jump' | 'swim' | 'float'. Dài 0.12–0.16 m (mặc định 0.14). Chỉ xoay g quanh trục đứng (yaw).
 //                               dead: ngửa bụng, mắt đục, nhạt màu (cá chết nổi ao).
+//   fishJump(fish, { from, to, t0, dur, h, flop, water, st })   cá vọt khỏi nước đầu đi trước, nghiêng mình trên không, rơi nằm nghiêng rồi giãy.
 //   oc({ kind: 'van' | 'nhoi', size })  ốc vặn (xoắn nhọn, sần) hoặc ốc nhồi (tròn, đen). ocNam(n, { r, seed }) một nắm ốc.
 //   batCanhDo({ fill })         bát canh đỗ xanh (men trắng viền lam), hạt đỗ, nước vàng xanh. update({ sugar: 0..1, fill: 0..1 }).
 //   thiaDuong({ sugar })        thìa nhôm, sugar: true = có ngọn đường. loDuong({ level })  lọ thủy tinh nắp nhôm, đường kính vàng.
@@ -10,6 +12,7 @@
 //   dauChan(points, { size, sheen, glint })   dấu chân trẻ con ướt trên nền: points [[x, z, yaw], ...] (trái/phải xen kẽ). update(k) hiện dần
 //                               (k 0..1 theo thứ tự), update(k, dry) khô dần (dry 0..1).
 import * as THREE from 'three';
+import { splash } from './vn42_fx.js';
 const SRGB = THREE.SRGBColorSpace;
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o });
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); q.castShadow = true; q.receiveShadow = true; return q; };
@@ -32,16 +35,30 @@ const fishSkin = (dead) => tex(512, 256, (c, W, H) => {   // u dọc thân (đu�
   c.fillStyle = dead ? '#3a3a36' : '#101410'; c.beginPath(); c.ellipse(W * 0.05, H * 0.45, 16, 20, 0, 0, 7); c.fill();   // đốm đen gốc đuôi
   c.beginPath(); c.ellipse(W * 0.7, H * 0.38, 12, 14, 0, 0, 7); c.fill();   // đốm sau mang
   for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(255,255,240,${R() * 0.15})`; c.fillRect(R() * W, R() * H * 0.9, 3, 2); } });
+// caRo(o) — 4.3.0 the fish owns its orientation. Nested groups: g (YOURS: position + yaw only) → g.hop (flop drift / turn)
+// → g.piv (lay + roll + pitch) → g.body (the fish: long axis x, head +x, back +y). Pitch/roll you put on g itself are
+// wiped in update() while the fish lies on the ground (a caller once cancelled "side" with g.rotation.x and the fish stood on its tail).
+//   lay: 'ground' lying on its side on the surface (centre 0.09 L above y 0; belly: 'front' toward g's +z | 'back')
+//        'held' upright, centred on 0 (put g at the hand) · 'jump' upright, centred (fishJump drives it) · 'swim' upright, belly on y 0
+//        'float' dead, belly up on the water. Old: side → 'ground', dead without side → 'float'.
+//   size: body length in metres; a cá rô đồng is ~3 fingers wide: 0.12–0.16 (default 0.14). Larger than 0.24 is clamped unless giant: true.
+//   update(t, { flap }) tail beat (swim / held / jump). On the ground update(t, { flop: { t0, dur, hops, seed } }) or g.flop(t, {...}):
+//   arching (head and tail lift off the ground), tail whips, a slight roll, 2–3 small hops that turn it, then it lies still, gills
+//   twitching. Pure in t. g.setLay(lay, { belly }), g.set({ pitch, roll }) (radians, about the fish's own axes).
+const FISH_Y = { swim: 0.2, held: 0, jump: 0, float: 0.2, ground: 0.09 };
+const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 export function caRo(o = {}) {
-  const L = o.size || 0.12, dead = !!o.dead, skin = M('#ffffff', { map: fishSkin(dead), roughness: o.wet === false ? 0.6 : 0.25 }), fin = M(dead ? '#7a7f70' : '#34402f', { side: THREE.DoubleSide, roughness: 0.4, transparent: true, opacity: 0.92 });
-  const g = grp(), body = new THREE.Group(), tail = new THREE.Group(); g.add(body);
+  const asked = o.size || 0.14, L = o.giant ? asked : Math.min(asked, 0.24), dead = !!o.dead;
+  if (asked > 0.24 && !o.giant) console.warn(`caRo: size ${asked} m is not a cá rô (0.12–0.16); clamped to 0.24 (giant: true to keep it)`);
+  const skin = M('#ffffff', { map: fishSkin(dead), roughness: o.wet === false ? 0.6 : 0.25 }), fin = M(dead ? '#7a7f70' : '#34402f', { side: THREE.DoubleSide, roughness: 0.4, transparent: true, opacity: 0.92 });
+  const g = grp(), hop = new THREE.Group(), piv = new THREE.Group(), body = new THREE.Group(), tail = new THREE.Group(); g.add(hop); hop.add(piv); piv.add(body); body.position.y = -L * 0.2; piv.rotation.order = 'YZX';
   // thân: elipxoit dẹt, đầu tù hơi to, khúc đuôi thon
   const geo = new THREE.SphereGeometry(1, 28, 18), p = geo.attributes.position, uv = geo.attributes.uv;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), k = x > 0 ? 1 - 0.15 * x * x : 1 - 0.45 * x * x; p.setXYZ(i, x * L / 2, p.getY(i) * L * 0.2 * k, p.getZ(i) * L * 0.085 * k); uv.setXY(i, (x + 1) / 2, (1 - p.getY(i) / (L * 0.2 * Math.max(k, 0.01))) / 2); }
   geo.computeVertexNormals(); const b = mesh(geo, skin, 0, L * 0.2, 0); body.add(b);
   // mắt, miệng, nắp mang
-  const eye = M(dead ? '#d8dcd0' : '#e8d070', { roughness: dead ? 0.9 : 0.2 }), pup = M(dead ? '#9aa098' : '#0a0a0a', { roughness: 0.1 });
-  for (const s of [-1, 1]) { body.add(sph(L * 0.045, eye, L * 0.36, L * 0.25, s * L * 0.055)); body.add(sph(L * 0.026, pup, L * 0.37, L * 0.25, s * L * 0.075)); const gill = mesh(new THREE.TorusGeometry(L * 0.13, L * 0.006, 4, 12, 1.6), M('#2a3226'), L * 0.24, L * 0.2, s * L * 0.07); gill.rotation.z = -0.8; body.add(gill); }
+  const eye = M(dead ? '#d8dcd0' : '#e8d070', { roughness: dead ? 0.9 : 0.2 }), pup = M(dead ? '#9aa098' : '#0a0a0a', { roughness: 0.1 }), gills = [];
+  for (const s of [-1, 1]) { body.add(sph(L * 0.045, eye, L * 0.36, L * 0.25, s * L * 0.055)); body.add(sph(L * 0.026, pup, L * 0.37, L * 0.25, s * L * 0.075)); const gill = mesh(new THREE.TorusGeometry(L * 0.13, L * 0.006, 4, 12, 1.6), M('#2a3226'), L * 0.24, L * 0.2, s * L * 0.07); gill.rotation.z = -0.8; body.add(gill); gills.push(gill); }
   body.add(box(L * 0.05, L * 0.012, L * 0.07, M('#3a2a24'), L * 0.49, L * 0.17, 0));
   // vây lưng dài nhiều gai, vây hậu môn, vây ngực, vây bụng
   const top = (x) => { const u = x / (L / 2), k = u > 0 ? 1 - 0.15 * u * u : 1 - 0.45 * u * u; return L * 0.2 + L * 0.2 * Math.sqrt(Math.max(0, 1 - u * u)) * k; };   // mép lưng
@@ -52,11 +69,69 @@ export function caRo(o = {}) {
   // đuôi tròn quạt
   const tl = []; for (let i = 0; i <= 10; i++) { const a = -0.9 + i * 0.18; tl.push([-Math.cos(a) * L * 0.2, Math.sin(a) * L * 0.16]); }
   const tf = flat(shp([[0, L * 0.05], ...tl, [0, -L * 0.05]]), fin); tail.add(tf); tail.position.set(-L * 0.42, L * 0.2, 0); body.add(tail);
-  if (o.side) { body.rotation.x = -Math.PI / 2 * (dead ? -1 : 1); body.position.y = L * 0.09; body.position.z = (dead ? -1 : 1) * L * 0.2; }   // nằm nghiêng trên nền / trong tay
-  else if (dead) { body.rotation.x = Math.PI * 0.92; body.position.y = L * 0.4; }   // ngửa bụng nổi trên nước
-  g.body = body; g.tail = tail; g.L = L;
-  g.update = (t = 0, { flap = 1 } = {}) => { if (dead) return; const w = Math.sin(t * 22) * flap; tail.rotation.y = w * 0.6; body.rotation.y = -w * 0.12; b.rotation.y = w * 0.05; };
+  // arch: the body bends in its own side plane (z ∝ x²): on the ground the head and the tail lift while the middle stays down
+  const bendable = [b, dor, anal].map(m => ({ m, base: Float32Array.from(m.geometry.attributes.position.array) })), movers = body.children.filter(m => m.isMesh && ![b, dor, anal].includes(m)).map(m => ({ m, z: m.position.z }));
+  const off = (x, a) => a * 0.7 * x * x / L;
+  let archNow = 0; const arch = (a) => { if (Math.abs(a - archNow) < 1e-4) return; archNow = a;
+    for (const { m, base } of bendable) { const q = m.geometry.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, base[i * 3 + 2] + off(m.position.x + base[i * 3], a)); q.needsUpdate = true; m.geometry.computeVertexNormals(); }
+    for (const v of movers) v.m.position.z = v.z + off(v.m.position.x, a); tail.position.z = off(-L * 0.42, a); };
+  // orientation state (lives on piv / hop, never on g)
+  const S = { lay: 'swim', rx: 0, roll: 0, pitch: 0, belly: o.belly || (dead ? 'back' : 'front') };
+  const apply = () => { piv.rotation.set(S.rx + S.roll, 0, S.pitch); piv.position.y = L * FISH_Y[S.lay]; };
+  g.setLay = (lay, q = {}) => { if (q.belly) S.belly = q.belly; S.lay = lay; S.rx = lay === 'ground' ? (S.belly === 'back' ? 1 : -1) * Math.PI / 2 : lay === 'float' ? Math.PI * 0.92 : 0; S.roll = 0; S.pitch = 0; if (lay !== 'ground') { hop.position.set(0, 0, 0); hop.rotation.set(0, 0, 0); } apply(); return g; };
+  g.set = (q = {}) => { if (q.pitch != null) S.pitch = q.pitch; if (q.roll != null) S.roll = q.roll; apply(); return g; };
+  g.setLay(o.lay || (o.side ? 'ground' : dead ? 'float' : 'swim'));
+  g.body = body; g.tail = tail; g.piv = piv; g.hop = hop; g.L = L; g.groundRx = () => (S.belly === 'back' ? 1 : -1) * Math.PI / 2;
+  Object.defineProperty(g, 'lay', { get: () => S.lay });
+  // flop on the ground: pure in t (any frame can be drawn first)
+  g.flop = (t = 0, f = {}) => {
+    if (S.lay !== 'ground') g.setLay('ground'); g.rotation.x = 0; g.rotation.z = 0;
+    const t0 = f.t0 ?? 0, dur = f.dur ?? 3.2, n = Math.min(f.hops ?? 3, 4), sd = f.seed ?? 1, k = f.k ?? 1, u = t - t0;
+    const up = S.belly === 'back' ? -1 : 1;   // the fish's +z points up when the belly faces front
+    if (u < 0) { arch(0); S.roll = 0; apply(); return g; }
+    const E = Math.max(0, 1 - u / dur) ** 1.3 * k;
+    let yaw = 0, dx = 0, dz = 0, lift = 0, ar = 0.55 * E * Math.sin(u * 2 * Math.PI * 3.1 + sd), roll = 0.12 * E * Math.sin(u * 2 * Math.PI * 1.7 + sd * 2), tw = 0.7 * E * Math.sin(u * 2 * Math.PI * 4.6 + sd * 3);
+    for (let i = 0; i < n; i++) { const th = dur * (0.06 + 0.24 * i) * (1 + 0.2 * (hash(sd * 9 + i) - 0.5)), hl = 0.3 - 0.04 * i, h = L * (0.7 - 0.18 * i) * k, turn = (hash(sd * 7 + i) - 0.5) * 1.1, dist = L * (0.45 - 0.08 * i), dir = hash(sd * 5 + i) * 6.283;
+      const q = clamp01((u - th) / hl);
+      yaw += turn * sm01(q); dx += Math.cos(dir) * dist * sm01(q); dz += Math.sin(dir) * dist * sm01(q);
+      if (q > 0 && q < 1) { const s = Math.sin(Math.PI * q); lift += 4 * h * q * (1 - q); ar = (i % 2 ? -0.5 : 1.0) * s * k; roll = 0.45 * s * (hash(sd + i) < 0.5 ? -1 : 1) * k; tw = 0.9 * Math.sin(q * Math.PI * 3) * k; }
+      else if (q >= 1) { const v = u - th - hl; if (v < 0.4) { const d = Math.exp(-v * 7) * Math.sin(v * 40); ar += 0.5 * d * k; tw += 0.5 * d * k; } } }   // the slap: a quick damped shiver on landing
+    if (E < 0.05) { const tr = (0.5 + 0.5 * Math.sin(u * 0.9 + sd)) ** 6; tw = 0.12 * tr * Math.sin(u * 2 * Math.PI * 2.2); ar = 0.08 * tr * Math.sin(u * 2 * Math.PI * 2.2 + 1); }   // settled: now and then a tremble
+    lift += Math.max(0, -ar) * 0.175 * L + 0.2 * L * Math.abs(Math.sin(roll));   // ends bent down or a rolled edge must not dig into the ground
+    hop.position.set(dx, lift, dz); hop.rotation.set(0, yaw, 0); S.roll = roll; apply(); arch(ar * up);
+    tail.rotation.y = Math.atan(0.59 * ar * up) + tw; body.rotation.y = 0; b.rotation.y = 0;
+    const gl = 0.25 + 0.25 * Math.sin(u * 9); gills.forEach(m => { m.rotation.y = (m.position.z > 0 ? 1 : -1) * gl * 0.5 * (dead ? 0 : 1); });
+    return g;
+  };
+  g.update = (t = 0, q = {}) => {
+    if (dead) { if (S.lay === 'ground') { g.rotation.x = 0; g.rotation.z = 0; } return g; }
+    if (S.lay === 'ground') return g.flop(t, q.flop || { t0: -1, dur: 1e9, k: Math.min(1, (q.flap ?? 1) * 0.6) });   // old side:true callers: an endless gentle flop
+    const w = Math.sin(t * 22) * (q.flap ?? 1); arch(0); tail.rotation.y = w * 0.6; body.rotation.y = -w * 0.12; b.rotation.y = w * 0.05; return g;
+  };
   return g;
+}
+const clamp01 = (x) => Math.max(0, Math.min(1, x)), sm01 = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
+
+// fishJump(fish, o) — 4.3.0 "the fish flies out of the water": head first along an arc, turns onto its side in the air, lands on the
+// bank and flops. o: { from: [x,y,z] (water surface), to: [x,y,z] (ground under the landing point), t0, dur (0.9 s), h (arc height above
+// the straight line, 0.5 m), flop: { dur, hops, seed }, spinYaw (radians the fish turns in the air, so
+// it lands broadside to the lens: 0), hideBefore (true), water: pondWater api (a ring where it leaves), st (+ drops) }.
+// const j = fishJump(fish, { ... }); each frame j.update(t). j.landT = landing time. The caller never rotates the fish.
+export function fishJump(fish, o = {}) {
+  const A = new THREE.Vector3(...(o.from || [0, 0, 0])), B = new THREE.Vector3(...(o.to || [0.5, 0, 0.5])), t0 = o.t0 ?? 0, dur = o.dur ?? 0.9, h = o.h ?? 0.5, dy = B.y - A.y;
+  const spin = o.spinYaw ?? 0, yaw = Math.atan2(-(B.z - A.z), B.x - A.x), hd = Math.hypot(B.x - A.x, B.z - A.z) || 1e-3;
+  if (o.water) o.water.ring(A.x, A.z, t0);
+  const drops = o.st ? splash(o.st, { at: [A.x, A.y, A.z], t0, n: 14, up: 1.6, spread: 0.5, size: 0.012 }) : null;
+  const api = { landT: t0 + dur, update(t) {
+    drops?.update(t); const u = (t - t0) / dur;
+    if (u < 0) { fish.visible = !(o.hideBefore ?? true); return api; } fish.visible = true;
+    if (u <= 1) { if (fish.lay !== 'jump') fish.setLay('jump');
+      const y = A.y + dy * u + 4 * h * u * (1 - u), vy = dy + 4 * h * (1 - 2 * u);
+      fish.position.set(A.x + (B.x - A.x) * u, y + fish.L * 0.09 * u, A.z + (B.z - A.z) * u); fish.rotation.set(0, yaw + spin * sm01((u - 0.4) / 0.6), 0);
+      fish.set({ pitch: Math.atan2(vy, hd) * 0.9, roll: fish.groundRx() * sm01((u - 0.45) / 0.55) }); fish.update(t, { flap: 1.5 });
+    } else { fish.position.set(B.x, B.y, B.z); fish.rotation.set(0, yaw + spin, 0); fish.flop(t, { t0: t0 + dur, dur: 3.2, hops: 3, ...(o.flop || {}) }); }
+    return api; } };
+  return api;
 }
 
 // ---------------------------------------------------------------- ốc

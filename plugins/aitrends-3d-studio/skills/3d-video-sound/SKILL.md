@@ -10,10 +10,17 @@ metadata:
 
 Work inside `aitrends-3d-studio/` on the active project. Read `../make-3d-video/references/sound-design.md` first.
 
-## 1. Music plan
-- Read `story/bible.md` and the shot list, then write `story/shots.json` → `"music"`: contiguous `{start, end, mood,
-  intensity}` sections that change at story turns (typically every 20–90 s).
-- Moods: `mystery, tension, action, wonder, hopeful, sad, triumph, playful, calm, dark, epic`; intensity 0–1.
+## 1. Music plan (4.3.0: music is an accent, not a bed)
+- Music plays ONLY at: the hook (first ~20 s), the climaxes, the big turns and the ending. Everywhere else: ambience + SFX + the voice.
+  A video that has music from first to last second is wrong (user, me-doa-1: "too much background music").
+- Write it in `story/plan.txt` as `@ music=mood:intensity:reason` where a section starts and `@ music=off` where it ends (1.5 s fade);
+  `plan_shots.py` turns it into `story/shots.json` → `"music"`: `{start, end, mood, intensity, why}` with GAPS (silence) allowed.
+  Each section needs a one-word reason (`hook`, `climax`, `turn`, `ending`, `reveal`). `plan_shots` prints the music coverage %
+  and warns above 45 %. Ghost stories: keep 8-10 s without music before each scare.
+- No music lines at all: `audio/mix.py` plays a default accent plan (hook + the last key shot) instead of a full bed.
+  `config.music.mode`: `"accent"` (default) or `"bed"` (old: one mood over the whole video, only when the user asks for it).
+- Moods: `mystery, tension, action, wonder, hopeful, sad, triumph, playful, calm, dark, epic`, or `off` (silence); intensity 0–1.
+  `config.music.instruments = "vn"`: Vietnamese instruments (đàn tranh, đàn bầu, sáo trúc, trống, mõ).
 - Audition: `python audio/music.py --mood tension --intensity 0.7 --dur 20 --out build/test_tension.wav` (send the WAV
   if the user wants to listen).
 - User's own track: copy into `projects/<slug>/input/`, then `config.json` → `"music": {"enabled": true, "file":
@@ -26,6 +33,10 @@ Work inside `aitrends-3d-studio/` on the active project. Read `../make-3d-video/
 - Cues on actions: `whoosh`/`swish` for speed and whips, `carpass` for cars, `pop`/`blip` for graphics and grabs,
   `riser` → `impact`/`stinger` on reveals, `slowmo`/`freeze` for time effects, `hit`/`kick`/`footstep` on contact.
   Never stack more than ~2 cues at one instant; keep dialogue clear.
+
+## 2b. Jump scares (ghost / mystery videos: 2-3 of them)
+`scare=face|hand|sound` on a plan.txt shot: smash/flash cut, `stinger` + `hit` (+ `scream` for face) at the cut, camera shake, music and
+ambience silent for 0.8 s before the cut. Details in `../make-3d-video/references/sound-design.md`.
 
 ## 3. Mix and mux
 `python audio/mix.py --project projects/<slug> [--upscale 1440p]`: ducks music −6 dB and ambience −4 dB under the

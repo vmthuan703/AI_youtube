@@ -8,6 +8,7 @@ The AI then edits story/shots.json: names scenes, splits action beats into sever
 merges dialogue beats into longer holds, adds transitions, bars, sfx and music cues.
 """
 import argparse, os, re, sys
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 4.3.0: accented names never crash a cp1252 console
 sys.path.insert(0, os.path.dirname(__file__))
 from common import load_json, save_json, ts
 

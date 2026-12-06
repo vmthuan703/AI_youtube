@@ -4,13 +4,17 @@
   python audio/music.py --mood tension --dur 30 --out test.wav  # audition one mood
   python audio/music.py --list
 
-Plan format (story/shots.json -> "music"): contiguous sections in seconds
+Plan format (story/shots.json -> "music"): sections in seconds (4.3.0: gaps allowed = silence; mood "off" is silence too)
   [{"start": 0, "end": 42, "mood": "mystery", "intensity": 0.4},
    {"start": 42, "end": 95, "mood": "tension", "intensity": 0.7}, ...]
+4.3.0 accent policy (config.music.mode "accent", default): music only at the hook, climaxes, big turns and the ending; "bed" = old, one bed over the whole runtime.
+Each section fades in/out over 1.5 s when it has silence next to it; sections that touch still cross-fade over ~2 s.
 Moods: mystery, tension, action, wonder, hopeful, sad, triumph, playful, calm, dark, epic
+--instruments vn (or config.music.instruments = "vn"): Vietnamese instruments instead of synth/piano (see render_section_vn).
 intensity 0..1 adds layers (pulse, arps, drums) and opens the filter. Sections cross-fade over ~2 s.
 """
 import argparse, json, os, sys
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 4.3.0: accented names never crash a cp1252 console
 import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
 from dsp import SR, secs, t_axis, noise, lp, hp, bp, osc, sine, expdec, env_adsr, stereo, reverb, delay, midi_hz, rng, write_wav, rms_db, db, place
@@ -133,30 +137,259 @@ def render_section(mood, intensity, dur, seed=0, key=None):
     return reverb(out, 2.8, 0.28, seed).astype(np.float32)
 
 
-def render_score(plan, total, seed=1, key=None):
-    n = secs(total + 0.5); out = np.zeros((n, 2), np.float32); xf = 2.0
+# ---------------------------------------------------------------------------------------------------------------
+# 2026-12-06 Vietnamese instrument layer (opt-in: config.music.instruments = "vn"; CLI --instruments vn).
+# All synthesized here: dan tranh (Karplus-Strong plucks with nhan bends), dan bau (monochord sine voice with slow
+# bends + vibrato), sao truc (breathy bamboo flute with grace notes), trong (drum) and mo (wood block).
+# Pentatonic modes over a drone, so melodies never clash with the harmony. No samples, no licence needed.
+# ---------------------------------------------------------------------------------------------------------------
+VN_SCALES = {"bac": [0, 2, 5, 7, 9], "oan": [0, 3, 5, 7, 10], "ma": [0, 1, 5, 7, 8]}
+# lead: who carries the tune (alternating by phrase); acc: tranh accompaniment style; perc: trong/mo pattern
+VN_MOODS = {
+    "calm":    dict(scale="bac", lead=["sao", "tranh"], acc="arp", perc=None, drone=0.5),
+    "wonder":  dict(scale="bac", lead=["sao", "tranh"], acc="arp", perc=None, drone=0.5),
+    "hopeful": dict(scale="bac", lead=["tranh", "sao"], acc="arp", perc="mo_soft", drone=0.4),
+    "playful": dict(scale="bac", lead=["tranh", "tranh", "sao", "tranh"], acc="bass", perc="mo", drone=0.0),
+    "sad":     dict(scale="oan", lead=["bau", "sao"], acc="sparse", perc=None, drone=0.5),
+    "mystery": dict(scale="oan", lead=["bau", None, "tranh_hi", None], acc="sparse", perc=None, drone=0.7),
+    "dark":    dict(scale="ma", lead=["bau_lo", None], acc="sparse", perc="trong_slow", drone=1.0),
+    "tension": dict(scale="ma", lead=[None, "bau_lo"], acc="trem", perc="trong", drone=0.7),
+    "action":  dict(scale="oan", lead=["tranh_run", "sao", "tranh_run", "tranh_run"], acc="bass", perc="trong_fast", drone=0.3),
+    "triumph": dict(scale="bac", lead=["sao", "tranh_run"], acc="arp", perc="trong", drone=0.4),
+    "epic":    dict(scale="oan", lead=["bau", "tranh_run"], acc="trem", perc="trong", drone=0.6),
+}
+
+
+def _readpos(x, ratio):
+    """play x back at a time-varying speed (pitch contour): ratio per output sample."""
+    pos = np.cumsum(ratio) - ratio[0]; pos = pos[pos < len(x) - 1]
+    return np.interp(pos, np.arange(len(x)), x).astype(np.float32)
+
+
+def tranh_note(m, dur, seed, vel=1.0, bend=0.0, vib=0.0, tau=1.1, bright=0.6):
+    """dan tranh: Karplus-Strong steel string; bend = semitones pressed up after the pluck (nhan), vib = rung depth."""
+    f = midi_hz(m); N = max(4, int(SR / f)); f0 = SR / (N + 0.5); n = secs(dur)
+    t = t_axis(n); cents = vib * 25 * np.sin(2 * np.pi * 6.0 * t) * np.clip((t - 0.25) / 0.3, 0, 1)
+    if bend: cents = cents + bend * 100 * np.clip((t - 0.22) / 0.18, 0, 1) * (1 - np.clip((t - 0.75) / 0.25, 0, 1) * 0.0)
+    ratio = (f / f0) * 2 ** (cents / 1200)
+    L = int(n * ratio.max()) + N + 4; y = np.zeros(L, np.float32)
+    exc = rng(seed).uniform(-1, 1, N).astype(np.float32); exc = exc - np.roll(exc, max(1, N // 7))      # pluck near the bridge
+    y[1:N + 1] = lp(exc, 1500 + 7000 * bright, 1)
+    loss = np.float32(np.exp(-N / (SR * tau))); i = N + 1
+    while i < L:
+        k = min(N, L - i); y[i:i + k] = loss * 0.5 * (y[i - N:i - N + k] + y[i - N - 1:i - N - 1 + k]); i += k
+    x = _readpos(y, ratio)[:n]
+    x = hp(x, 90) + bp(x, 1800, 4500) * 0.25                                               # metallic sheen
+    return (x / (np.abs(x).max() + 1e-9) * vel).astype(np.float32)
+
+
+def _voice_line(notes, total, glide, scoop=0.0):
+    """continuous pitch (Hz) for a phrase: notes = [(t, midi, dur)], glides between notes (portamento)."""
+    n = secs(total); f = np.zeros(n); g = secs(glide); prev = None
+    for at, m, d in notes:
+        a = secs(at); b = min(n, secs(at + d)); hz = midi_hz(m)
+        if b <= a: continue
+        seg = np.full(b - a, hz)
+        if prev is not None and g > 0:
+            k = min(g, b - a); seg[:k] = prev * (hz / prev) ** (1 - np.exp(-np.arange(k) / (k / 3)))
+        elif scoop:
+            k = min(secs(0.15), b - a); seg[:k] = hz * 2 ** (-scoop / 12 * np.exp(-np.arange(k) / (k / 3)))
+        f[a:b] = seg; prev = hz
+    last = notes[-1][1] if notes else 60
+    f[f == 0] = np.nan; idx = np.flatnonzero(~np.isnan(f))
+    f = np.interp(np.arange(n), idx, f[idx]) if len(idx) else np.full(n, midi_hz(last))
+    return f
+
+
+def bau_phrase(notes, seed, vel=1.0):
+    """dan bau: one plucked string, the tune made by bending it with the can dan: slow slides, deep delayed vibrato."""
+    total = notes[-1][0] + notes[-1][2] + 1.5; n = secs(total); t = t_axis(n); r = rng(seed)
+    f = _voice_line(notes, total, 0.22, scoop=1.0)
+    vib = np.zeros(n)
+    amp = np.zeros(n, np.float32)
+    for at, m, d in notes:
+        a = secs(at); k = min(n - a, secs(d + 1.2)); tk = t_axis(k)
+        vib[a:a + k] = np.maximum(vib[a:a + k], 35 * np.clip((tk - 0.35) / 0.6, 0, 1) * (tk < d + 0.3))
+        e = (np.minimum(1, tk / 0.006) * (0.45 + 0.55 * np.exp(-tk / 0.35)) * np.exp(-tk / 3.0)).astype(np.float32)
+        e[tk > d] *= np.exp(-(tk[tk > d] - d) / 0.25)
+        amp[a:a + k] = np.maximum(amp[a:a + k], e)
+    f = f * 2 ** (vib * np.sin(2 * np.pi * 5.3 * t) / 1200)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = (np.sin(ph) + 0.18 * np.sin(2 * ph) + 0.06 * np.sin(3 * ph) + 0.03 * np.sin(4 * ph)) * amp
+    for at, m, d in notes:                                                                  # little pluck tick on each note
+        a = secs(at); k = min(n - a, secs(0.03)); x[a:a + k] += bp(noise(k, seed + a), 1500, 5000) * np.exp(-np.arange(k) / (SR * 0.004)) * 0.15
+    return (x * vel).astype(np.float32)
+
+
+def sao_phrase(notes, seed, vel=1.0):
+    """sao truc: breathy bamboo flute, quick grace notes (luyen lay), delayed vibrato, breath noise."""
+    orn = []
+    r = rng(seed)
+    for i, (at, m, d) in enumerate(notes):
+        if d > 0.35 and r.random() < 0.45: orn += [(at, m + 2, 0.06), (at + 0.06, m, d - 0.06)]   # upper grace note
+        else: orn.append((at, m, d))
+    total = orn[-1][0] + orn[-1][2] + 1.0; n = secs(total); t = t_axis(n)
+    f = _voice_line(orn, total, 0.035)
+    amp = np.zeros(n, np.float32); vib = np.zeros(n)
+    for at, m, d in notes:
+        a = secs(at); k = min(n - a, secs(d + 0.25)); tk = t_axis(k)
+        e = np.minimum(1, tk / 0.05) * np.clip((d + 0.2 - tk) / 0.2, 0, 1); amp[a:a + k] = np.maximum(amp[a:a + k], e)
+        vib[a:a + k] = np.maximum(vib[a:a + k], 18 * np.clip((tk - 0.3) / 0.4, 0, 1))
+    f = f * 2 ** (vib * np.sin(2 * np.pi * 5.6 * t) / 1200)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    tone = np.sin(ph) + 0.22 * np.sin(2 * ph) + 0.07 * np.sin(3 * ph)
+    breath = bp(noise(n, seed, "pink"), 1200, 6000) * 0.22 + bp(noise(n, seed + 1), 400, 1200) * 0.08
+    x = (tone * (1 + 0.04 * np.sin(2 * np.pi * 5.6 * t)) + breath) * lp(amp, 30)
+    for at, m, d in notes:                                                                  # chiff on attacks
+        a = secs(at); k = min(n - a, secs(0.04)); x[a:a + k] += hp(noise(k, seed + a), 2000) * np.exp(-np.arange(k) / (SR * 0.01)) * 0.2
+    return (x * vel).astype(np.float32)
+
+
+def vn_perc(kind, seed):
+    k = secs(0.6); t = t_axis(k)
+    if kind == "trong":      # trong com / trong chau: low skin with a slap
+        x = np.sin(2 * np.pi * np.cumsum(72 + 60 * np.exp(-t / 0.03)) / SR) * np.exp(-t / 0.28) + bp(noise(k, seed), 200, 1500) * np.exp(-t / 0.03) * 0.4
+    elif kind == "trong_hi":  # rim / tighter head
+        x = np.sin(2 * np.pi * np.cumsum(150 + 80 * np.exp(-t / 0.02)) / SR) * np.exp(-t / 0.12) + bp(noise(k, seed), 600, 3000) * np.exp(-t / 0.015) * 0.5
+    else:                     # mo (wood block 'coc'), mo_lo lower
+        f = 1180 if kind == "mo" else 820
+        x = (np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * f * 2.73 * t)) * np.exp(-t / 0.035) + bp(noise(k, seed), 1500, 5000) * np.exp(-t / 0.004) * 0.5
+    return x.astype(np.float32)
+
+
+def _melody(r, scale, root, lo, hi, beats, beat, rhythm, start=None, end_on=(0, 3)):
+    """random walk on pentatonic degrees; returns [(t, midi, dur)] within `beats` beats, ending on tonic/fifth."""
+    deg = lambda d: root + 12 * (d // 5) + scale[d % 5]
+    d = start if start is not None else int(r.integers(lo, hi + 1)); t = 0.0; out = []
+    while t < beats - 0.01:
+        L = float(r.choice(rhythm)); L = min(L, beats - t)
+        last = t + L >= beats - 0.01
+        if last:
+            cands = [x for x in range(lo, hi + 1) if x % 5 in end_on]; d = min(cands, key=lambda x: abs(x - d))
+        out.append((t * beat, deg(d), L * beat)); t += L
+        d = int(np.clip(d + int(r.choice([-2, -1, -1, 1, 1, 2, 0])), lo, hi))
+    return out
+
+
+def render_section_vn(mood, intensity, dur, seed=0, key=None, stems=False):
+    M = MOODS.get(mood, MOODS["calm"]); V = VN_MOODS.get(mood, VN_MOODS["calm"]); r = rng(seed); I = float(np.clip(intensity, 0, 1))
+    scale = VN_SCALES[V["scale"]]; beat = 60 / M["bpm"]; bar = 4 * beat; phrase = 2 * bar
+    tail = 3.0; n = secs(dur + tail); root = NOTE[key or M["key"]] + 48
+    T = {k: np.zeros(n, np.float32) for k in ["tranh", "acc", "bau", "sao", "perc", "drone"]}
+    pan = {"tranh": -0.3, "acc": 0.25, "bau": 0.15, "sao": -0.1, "perc": 0.1}
+    # drone: tonic + fifth (dark: low beating saw), slow swell
+    if V["drone"] > 0:
+        t = t_axis(n); sw = 0.75 + 0.25 * np.sin(2 * np.pi * t / (phrase * 2))
+        d = sine(midi_hz(root - 12), n) + 0.5 * sine(midi_hz(root - 5), n)
+        if mood in ("dark", "tension"): d += lp(osc("saw", midi_hz(root - 24), n), 220) * 0.6 + sine(midi_hz(root - 12) * 1.006, n) * 0.6
+        T["drone"] += lp(d, 600).astype(np.float32) * sw * V["drone"] * 0.12
+    for pi_, ps in enumerate(np.arange(0, dur, phrase)):
+        lead = V["lead"][pi_ % len(V["lead"])]
+        # ---- lead phrase (leave the last beat or two free: breathing room)
+        if lead in ("sao",):
+            mel = _melody(r, scale, root + 12, 3, 11, 6 + int(r.integers(0, 2)), beat, [1, 1, 2, 0.5, 0.5, 1.5] if mood != "playful" else [0.5, 0.5, 1])
+            place(T["sao"], sao_phrase(mel, seed + pi_, 0.8), secs(ps))
+        elif lead in ("bau", "bau_lo"):
+            lo = -3 if lead == "bau_lo" else 2
+            mel = _melody(r, scale, root, lo, lo + 7, 6, beat, [2, 1, 3, 1.5, 0.5] if mood != "tension" else [3, 4])
+            x = bau_phrase([(a, m, d) for a, m, d in mel], seed + pi_, 0.9); place(T["bau"], x, secs(ps))
+        elif lead in ("tranh", "tranh_hi"):
+            o = 5 if lead == "tranh" else 8
+            mel = _melody(r, scale, root, o, o + 6, 7, beat, [0.5, 0.5, 1, 1, 0.25, 0.25] if mood == "playful" else [1, 1, 2, 0.5])
+            for a, m, d in mel:
+                if lead == "tranh_hi" and r.random() < 0.5: continue
+                bend = 2.0 if (d > 1.2 * beat and r.random() < 0.4) else 0.0
+                place(T["tranh"], tranh_note(m, min(3.0, d + 1.2), seed + secs(ps + a), 0.6 + 0.3 * r.random(), bend, 1.0 if d > beat else 0.0, tau=0.35 if mood == "playful" else 1.1), secs(ps + a))
+        elif lead == "tranh_run":
+            for b in range(int(phrase / (beat / 4))):
+                if b % 16 > 13 and r.random() < 0.6: continue
+                dd = b % 8; dd = dd if (b // 8) % 2 == 0 else 7 - dd
+                m = root + 12 * ((dd + 5) // 5) + scale[(dd + 5) % 5]
+                place(T["tranh"], tranh_note(m, 0.6, seed + b + secs(ps), 0.45 + 0.25 * (b % 4 == 0), tau=0.25), secs(ps + b * beat / 4))
+        # ---- accompaniment (dan tranh)
+        for b in range(int(phrase / beat)):
+            at = ps + b * beat
+            if at >= dur: break
+            if V["acc"] == "arp":
+                pat = [0, 3, 5, 3] if b % 2 == 0 else [0, 2, 5, 3]
+                for h in range(2):
+                    dd = pat[(b * 2 + h) % 4]; m = root - 12 + 12 * (dd // 5) + scale[dd % 5] + 12
+                    place(T["acc"], tranh_note(m, 1.6, seed + b * 7 + h + secs(ps), 0.3 + 0.08 * (h == 0) + 0.15 * I, tau=0.9), secs(at + h * beat / 2))
+            elif V["acc"] == "bass" and b % 2 == 0:
+                m = root - 12 + (0 if b % 4 == 0 else 7)
+                place(T["acc"], tranh_note(m, 0.9, seed + b + secs(ps), 0.55, tau=0.3, bright=0.3), secs(at))
+            elif V["acc"] == "sparse" and b % 4 == 0 and r.random() < 0.6 + 0.3 * I:
+                dd = int(r.choice([0, 3, 5, 8])); m = root + 12 * (dd // 5) + scale[dd % 5]
+                place(T["acc"], tranh_note(m, 3.0, seed + b + secs(ps), 0.4, bend=float(r.choice([0, 0, 1])), vib=1.0, tau=1.6), secs(at))
+            elif V["acc"] == "trem" and I >= 0.35:
+                m = root + (0 if (b // 4) % 2 == 0 else scale[1])
+                for q in range(4):
+                    place(T["acc"], tranh_note(m, 0.3, seed + q + b * 4 + secs(ps), (0.22 + 0.3 * I) * (0.7 + 0.3 * (b % 4) / 3), tau=0.15), secs(at + q * beat / 4))
+            # ---- percussion
+            p = V["perc"]
+            if p == "mo":
+                place(T["perc"], vn_perc("mo" if b % 2 == 0 else "mo_lo", seed + b), secs(at), 0.5)
+                if I >= 0.45 and r.random() < 0.5: place(T["perc"], vn_perc("mo", seed + b + 1), secs(at + beat / 2), 0.3)
+            elif p == "mo_soft" and b % 2 == 1:
+                place(T["perc"], vn_perc("mo_lo", seed + b), secs(at), 0.3)
+            elif p in ("trong", "trong_fast"):
+                if b % 2 == 0: place(T["perc"], vn_perc("trong", seed + b), secs(at), 0.9)
+                if b % 4 == 1: place(T["perc"], vn_perc("trong", seed + b), secs(at + beat / 2), 0.6)
+                if b % 2 == 1: place(T["perc"], vn_perc("trong_hi", seed + b), secs(at), 0.45)
+                if p == "trong_fast": place(T["perc"], vn_perc("mo", seed + b), secs(at + beat / 2), 0.25)
+            elif p == "trong_slow" and b % 8 == 0 and I >= 0.55:
+                place(T["perc"], vn_perc("trong", seed + b), secs(at), 0.8)
+    G = {"tranh": 1.5, "acc": 1.1, "bau": 0.6, "sao": 0.3, "perc": 0.45}
+    if stems: return {k_: T[k_] * G.get(k_, 1.0) for k_ in T}
+    out = stereo(T["drone"], 0, 0.5)
+    for k_, g in G.items(): out += stereo(T[k_], pan[k_], 0.25) * g
+    return reverb(out, 2.4, 0.3, seed).astype(np.float32)
+
+
+def render_score(plan, total, seed=1, key=None, instruments=None):
+    """sections may leave gaps (silence). mood "off" = silence. Fade 1.5 s next to silence, cross-fade ~2 s between touching sections."""
+    n = secs(total + 0.5); out = np.zeros((n, 2), np.float32); xf = 2.0; FD = 1.5
     plan = sorted(plan, key=lambda s: s["start"])
+    touch = lambda a, b: b is not None and b.get("mood", "mystery") != "off" and a.get("mood", "mystery") != "off" and abs(b["start"] - a["end"]) < 0.05
+    last_end = 0.0
     for i, s in enumerate(plan):
+        if s.get("mood", "mystery") == "off": continue
         st, en = max(0, s["start"]), min(total, s["end"])
         if en - st < 0.5: continue
-        y = render_section(s.get("mood", "mystery"), s.get("intensity", 0.5), en - st + xf, seed + i * 101, key)
-        m = len(y); fin = secs(xf if i else 2.5); fo = secs(xf)
-        ramp_in = np.sin(np.linspace(0, np.pi / 2, fin)) ** 2
-        y[:fin] *= ramp_in[:, None]
-        cut = secs(en - st + xf); y = y[:cut]
-        if i < len(plan) - 1: y[-fo:] *= (np.cos(np.linspace(0, np.pi / 2, fo)) ** 2)[:, None]
-        place(out, y, secs(st - (xf * 0.5 if i else 0)))
-    k = secs(3.0); out[-k:] *= np.linspace(1, 0, k)[:, None]
-    return (out * db(-20 - rms_db(out))).astype(np.float32)
+        prev_t = i > 0 and touch(plan[i - 1], s); next_t = i < len(plan) - 1 and touch(s, plan[i + 1])
+        y = (render_section_vn if instruments == "vn" else render_section)(s.get("mood", "mystery"), s.get("intensity", 0.5), en - st + xf, seed + i * 101, key)
+        fin = secs(xf if prev_t else FD); y[:fin] *= (np.sin(np.linspace(0, np.pi / 2, fin)) ** 2)[:, None]
+        if next_t:
+            y = y[:secs(en - st + xf)]; fo = secs(xf)
+        else:
+            y = y[:secs(en - st)]; fo = min(len(y), secs(FD))
+        y[-fo:] *= (np.cos(np.linspace(0, np.pi / 2, fo)) ** 2)[:, None]
+        place(out, y, secs(st - (xf * 0.5 if prev_t else 0))); last_end = max(last_end, en)
+    out = out * db(-20 - active_rms_db(out))
+    if instruments == "vn": out = 0.92 * np.tanh(out / 0.92)          # plucks have sharp peaks: soft-limit them
+    return out.astype(np.float32)
 
 
-def default_plan(total):
-    return [{"start": 0, "end": total, "mood": "mystery", "intensity": 0.5}]
+def active_rms_db(x, floor=1e-3):
+    """RMS (dB) over the frames that are not silence, so gaps in the plan do not boost the sections that play."""
+    m = np.abs(x).mean(axis=1) > floor if x.ndim == 2 else np.abs(x) > floor
+    return rms_db(x[m]) if m.any() else rms_db(x)
+
+
+def default_plan(total, mode="accent", shots=None):
+    """no music lines in plan.txt: bed = one mood over everything (old); accent = the hook (first ~20 s) + the climax only."""
+    if mode == "bed": return [{"start": 0, "end": total, "mood": "mystery", "intensity": 0.5, "why": "bed"}]
+    hook = min(20.0, total * 0.25); plan = [{"start": 0, "end": hook, "mood": "mystery", "intensity": 0.45, "why": "hook"}]
+    ks = [s for s in (shots or []) if s.get("tier") == "K" and s["start"] > hook + 10]
+    c0 = ks[-1]["start"] if ks else total * 0.78
+    c1 = min(total, c0 + 25)
+    if c1 - c0 >= 5: plan.append({"start": round(c0, 2), "end": round(c1, 2), "mood": "tension", "intensity": 0.7, "why": "climax"})
+    return plan
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--project"); ap.add_argument("--mood"); ap.add_argument("--intensity", type=float, default=0.6)
-    ap.add_argument("--dur", type=float, default=30); ap.add_argument("--out"); ap.add_argument("--list", action="store_true"); ap.add_argument("--seed", type=int, default=1); ap.add_argument("--key")
+    ap.add_argument("--dur", type=float, default=30); ap.add_argument("--out"); ap.add_argument("--list", action="store_true"); ap.add_argument("--seed", type=int, default=1); ap.add_argument("--key"); ap.add_argument("--instruments", help="vn = Vietnamese instruments (dan tranh, dan bau, sao truc, trong, mo)")
     a = ap.parse_args()
     if a.list:
         for k, v in MOODS.items(): print(f"{k:9s} {v['bpm']:>3} bpm  key {v['key']}{'m' if v['minor'] else ''}  {' '.join(v['prog'])}")
@@ -164,10 +397,12 @@ if __name__ == "__main__":
     if a.project:
         story = json.load(open(os.path.join(a.project, "story", "shots.json"), encoding="utf-8"))
         total = story.get("duration") or story["shots"][-1]["end"]
-        plan = story.get("music") or default_plan(total)
+        cfgm = (json.load(open(os.path.join(a.project, "config.json"), encoding="utf-8")).get("music") or {})
+        plan = story.get("music") or default_plan(total, cfgm.get("mode", "accent"), story.get("shots"))
         out = a.out or os.path.join(a.project, "build", "music.wav")
-        x = render_score(plan, total, a.seed, a.key)
+        inst = a.instruments or ((json.load(open(os.path.join(a.project, "config.json"), encoding="utf-8")).get("music") or {}).get("instruments"))
+        x = render_score(plan, total, a.seed, a.key, inst)
     else:
-        x = render_score([{"start": 0, "end": a.dur, "mood": a.mood or "mystery", "intensity": a.intensity}], a.dur, a.seed, a.key)
+        x = render_score([{"start": 0, "end": a.dur, "mood": a.mood or "mystery", "intensity": a.intensity}], a.dur, a.seed, a.key, a.instruments)
         out = a.out or f"music_{a.mood}.wav"
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True); write_wav(out, x); print(f"wrote {out}  ({len(x) / SR:.1f}s)")

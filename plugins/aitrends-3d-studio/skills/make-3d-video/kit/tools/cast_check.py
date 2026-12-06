@@ -8,6 +8,7 @@ or a list whose items all start from a roster role. An outfit written from scrat
 Exit code 1 when something fails.
 """
 import argparse, os, re, sys
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 4.3.0: accented names never crash a cp1252 console
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ap = argparse.ArgumentParser(); ap.add_argument("--project", required=True); a = ap.parse_args()

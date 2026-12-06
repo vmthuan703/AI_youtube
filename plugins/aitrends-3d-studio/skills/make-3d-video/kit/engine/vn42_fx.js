@@ -3,7 +3,9 @@
 //   mirrorUnder(ch, waterY, { opacity, tint, wob, water, dy })   dy: bù khi dáng có y lệch (bò, ngồi: quay 180° thì độ lệch đảo dấu)   biến một nhân vật thành CÁI BÓNG dưới mặt ao: lộn ngược dưới mặt nước (quay 180°, ink không nhận scale âm), tối và trong,
 //                     vẽ đè lên mặt nước. Bóng là một nhân vật riêng nên tạo dáng riêng (bóng ngồi yên / khoanh tay khi Tèo đứng).
 //                     Gọi .update(t) mỗi khung (rung theo sóng). Đặt x, z, yaw như thường; y do hàm này giữ.
-//   bubbles(st, { at:[x,y,z], n, spread, top, size, rate })   bọt sủi lên từ một điểm (đáy ao / dưới chân), lắc nhẹ, vỡ ở mặt nước.
+//   bubbles(st, { at:[x,y,z], n, spread, top, size, rate, tint, seed })   bọt sủi lên từ một điểm (đáy ao / dưới chân), lắc nhẹ, vỡ ở mặt nước.
+//                     4.3.0: quả cầu thật (giữa trong, viền sáng, chấm bóng), có độ sâu, mờ theo sương nước. bubbleMaterial(o) dùng lại được.
+//   splash(st, { at, t0, n, up, spread, size, ring })   4.3.0 giọt nước văng + vòng bọt trên mặt nước tại một thời điểm. .update(t).
 //                     .update(t). Dùng được cả nhìn từ dưới (pondBottom) và từ trên (bọt nổi lên mặt ao, top = mặt nước).
 //   bankShadow(st, { y, x, z, h, w, kind, angle })   nhìn từ đáy ao lên: bóng người đứng trên bờ in trên mặt nước, méo theo sóng.
 //                     kind 'mom' (búi tóc) | 'kid' | 'kidArms' (khoanh tay). Đổi m.position mỗi khung để bóng đi (mẹ dắt nó đi). .update(t).
@@ -22,22 +24,63 @@ export function mirrorUnder(ch, waterY, o = {}) {
   return ch;
 }
 
+// 4.3.0 bubbles are real little spheres: a see-through middle, a bright rim (fresnel), one tiny sun dot and a faint second one,
+// size jitter, a wobble (squash) while they rise, a side-to-side drift, depth-tested (legs, the hand and weed hide them), lit by the
+// scene fog (they fade into murk with distance), and they pop at the surface. Same API as 4.2.0.
+const BUB_VS = `#include <common>
+#include <fog_pars_vertex>
+varying vec3 vN; varying vec3 vV;
+void main(){ vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mvPosition.xyz); gl_Position = projectionMatrix * mvPosition;
+#include <fog_vertex>
+}`;
+const BUB_FS = `uniform vec3 tint; uniform float op;
+#include <common>
+#include <fog_pars_fragment>
+varying vec3 vN; varying vec3 vV;
+void main(){ vec3 n = normalize(vN); float f = 1.0 - abs(dot(n, normalize(vV))); float rim = pow(f, 2.4);
+  float s1 = pow(max(dot(n, normalize(vec3(-0.45, 0.6, 0.66))), 0.0), 60.0), s2 = pow(max(dot(n, normalize(vec3(0.45, -0.55, 0.7))), 0.0), 14.0) * 0.18;
+  float a = (0.05 + 0.9 * rim + s1 + s2) * op; vec3 c = mix(tint, vec3(1.0), clamp(rim * 0.7 + s1, 0.0, 1.0));
+  gl_FragColor = vec4(c, clamp(a, 0.0, 1.0));
+#include <fog_fragment>
+}`;
+export function bubbleMaterial(o = {}) {
+  return new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { tint: { value: new THREE.Color(o.tint || '#cfe6d8') }, op: { value: o.opacity ?? 1 } }]),
+    vertexShader: BUB_VS, fragmentShader: BUB_FS, transparent: true, depthWrite: false, depthTest: true, fog: o.fog ?? true });
+}
 export function bubbles(st, o = {}) {
   const n = o.n || 18, at = o.at || [0, 0, 0], sp = o.spread ?? 0.12, top = o.top ?? at[1] + 2, size = o.size ?? 0.025, rate = o.rate ?? 1;
-  const mat = new THREE.MeshBasicMaterial({ color: '#eef6e8', transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, fog: false, side: THREE.DoubleSide });
-  const rim = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthWrite: false, fog: false });
-  const fillM = new THREE.MeshBasicMaterial({ color: '#dfeedd', transparent: true, opacity: 0.28, depthWrite: false, fog: false, side: THREE.DoubleSide });
-  const g = new THREE.Group(); g.userData.dynamic = true; g.renderOrder = 12; st.add(g);
+  const g = new THREE.Group(); g.userData.dynamic = true; st.add(g);
+  const geo = new THREE.SphereGeometry(1, 20, 14);
   let sd = (o.seed || 3) * 7919 + 7; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-  const list = []; for (let i = 0; i < n; i++) { const s = size * (0.5 + r() * 1.1), b = new THREE.Group();
-    const ring = new THREE.Mesh(new THREE.RingGeometry(s * 0.66, s, 18), mat), fill = new THREE.Mesh(new THREE.CircleGeometry(s * 0.66, 16), fillM); const hi = new THREE.Mesh(new THREE.CircleGeometry(s * 0.22, 8), rim); hi.position.set(-s * 0.35, s * 0.35, 0.001);
-    for (const m of [fill, ring, hi]) m.renderOrder = 20;   // after the pond's murk layers, or they swallow every bubble above the mud
-    b.add(fill, ring, hi); g.add(b); list.push({ b, s, ph: r() * 9, t0: r() * (top - at[1]) / (0.35 * rate), dx: (r() - 0.5) * sp, dz: (r() - 0.5) * sp, sp: 0.3 + r() * 0.25 }); }
+  const list = []; for (let i = 0; i < n; i++) { const s = size * (0.45 + r() * 1.1) * (r() < 0.15 ? 1.5 : 1), mat = bubbleMaterial(o), b = new THREE.Mesh(geo, mat);
+    b.renderOrder = 20; b.userData.noDepth = true; b.frustumCulled = false; g.add(b);   // after the pond's murk layers, or they swallow every bubble above the mud
+    list.push({ b, mat, s, ph: r() * 9, t0: r() * (top - at[1]) / (0.35 * rate), dx: (r() - 0.5) * sp, dz: (r() - 0.5) * sp, sp: (0.28 + r() * 0.25) * (1.15 - 0.3 * (s / size - 0.45)), wf: 7 + r() * 6, wa: 0.008 + r() * 0.012 }); }
   g.at = at; g.top = top;   // move the source each frame (g.at = mouth) if it follows someone
-  g.update = (t = 0) => { const at = g.at, H = g.top - at[1]; for (const q of list) { const life = H / (q.sp * rate), k = ((t + q.t0) % life) / life, y = at[1] + k * H;
-      q.b.position.set(at[0] + q.dx * (1 + k) + Math.sin(t * 3 + q.ph) * 0.015, y, at[2] + q.dz * (1 + k) + Math.cos(t * 2.6 + q.ph) * 0.015);
-      q.b.quaternion.copy(st.camera.quaternion); const grow = 0.7 + 0.6 * k; q.b.scale.setScalar(k > 0.97 ? grow * (1 - (k - 0.97) / 0.03) : grow); } return g; };
+  g.update = (t = 0) => { const at = g.at, H = g.top - at[1]; for (const q of list) { const life = H / (q.sp * rate), k = ((t + q.t0) % life) / life, y = at[1] + k * H, grow = 0.75 + 0.5 * k;
+      q.b.position.set(at[0] + q.dx * (1 + k) + Math.sin(t * 3 + q.ph) * q.wa * (1 + k), y, at[2] + q.dz * (1 + k) + Math.cos(t * 2.6 + q.ph) * q.wa * (1 + k));
+      const w = Math.sin(t * q.wf + q.ph) * 0.12, R = q.s * grow; q.b.scale.set(R * (1 + w), R * (1 - w) * 0.9, R * (1 + w * 0.5));   // wobble: big bubbles squash more
+      q.b.rotation.set(0, 0, Math.sin(t * 2 + q.ph) * 0.3);
+      const pop = k > 0.94 ? (k - 0.94) / 0.06 : 0, fadeIn = Math.min(1, k / 0.06); q.mat.uniforms.op.value = fadeIn * (1 - pop); if (pop) q.b.scale.multiplyScalar(1 + pop * 0.6); }
+    return g; };
   return g.update(0);
+}
+
+// splash(st, { at, t0, n, up, spread, size, life, color, ring, seed }) — 4.3.0 drops thrown up from one point of the water (a fish
+// leaving, a leg yanked under): small wet spheres fly and fall (gravity), a white foam ring spreads on the surface (ring: false to skip).
+// Pure in t: g.update(t). at = [x, surfaceY, z]; up = upward speed m/s (1.4), spread = sideways speed (0.6).
+export function splash(st, o = {}) {
+  const at = o.at || [0, 0, 0], t0 = o.t0 ?? 0, n = o.n || 16, up = o.up ?? 1.4, spread = o.spread ?? 0.6, size = o.size ?? 0.014, life = o.life ?? 0.9;
+  const g = new THREE.Group(); g.userData.dynamic = true; st.add(g);
+  let sd = (o.seed || 5) * 7919 + 11; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  const dm = new THREE.MeshStandardMaterial({ color: o.color || '#e6f0ea', roughness: 0.1, metalness: 0, emissive: '#2a3430' }), dg = new THREE.SphereGeometry(1, 10, 8);
+  const drops = Array.from({ length: n }, () => { const m = new THREE.Mesh(dg, dm), a = r() * 6.283, v = spread * (0.3 + r() * 0.7); m.castShadow = false; g.add(m); return { m, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: up * (0.5 + r() * 0.6), s: size * (0.5 + r()), d: r() * 0.08 }; });
+  const rm = new THREE.MeshBasicMaterial({ color: '#f2f8f2', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }), ring = o.ring === false ? null : new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 48), rm);
+  if (ring) { ring.rotation.x = -Math.PI / 2; ring.position.set(at[0], at[1] + 0.006, at[2]); ring.renderOrder = 4; ring.userData.noDepth = true; g.add(ring); }
+  g.update = (t = 0) => { const u = t - t0;
+    for (const q of drops) { const v = u - q.d, y = at[1] + q.vy * v - 4.9 * v * v; q.m.visible = v > 0 && v < life && y > at[1] - 0.02; if (!q.m.visible) continue; q.m.position.set(at[0] + q.vx * v, y, at[2] + q.vz * v); q.m.scale.set(q.s, q.s * 1.4, q.s); }
+    if (ring) { const k = u / 1.2; ring.visible = k > 0 && k < 1; const R = 0.05 + (o.r ?? 0.35) * Math.sqrt(Math.max(0, k)); ring.scale.set(R, R, R); rm.opacity = 0.85 * (1 - k); }
+    return g; };
+  return g.update(-1e3);
 }
 
 export function bankShadow(st, o = {}) {

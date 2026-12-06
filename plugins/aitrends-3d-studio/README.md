@@ -4,6 +4,16 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## Mới trong 4.3.0 — sửa tận gốc các lỗi của tập 1 "Mẹ dọa", tiết kiệm token
+
+- **Nhạc chỉ ở chỗ cần** (mặc định `config.music.mode: "accent"`): mở đầu, cao trào, đoạn chuyển, kết. Mỗi đoạn nhạc ghi lý do, `music=off` đóng đoạn. Kế hoạch cảnh báo khi nhạc > 45% thời lượng. `"bed"` = kiểu cũ.
+- **Jump scare** `scare=face|hand|sound`: lặng 0,8 s, cắt smash, stinger + hit (+ `scream`), máy rung `boom`. Cảnh báo khi video ma có 0 scare, khi các scare cách nhau < 60 s hoặc khi có nhạc trong 8 s trước scare.
+- **Người mực:** tóc dài nhìn từ sau tách lọn và lắc theo nhịp chạy. Mẹ quê để búi (`bunXo` = búi tuột). Gấu quần và quai dép có nét khép. Dép `sandalStyle` gồm `toOng`, `kep`, `quaiHau`: trẻ quê đi dép tổ ong, chân đất chỉ khi shot yêu cầu hoặc nhân vật ướt. Thêm mặt `angry` mới cùng `gao`, `tucGian`, `hetHot`, `hoang`, `furious`.
+- **Ao:** `caRo` tự giữ tư thế nằm (`lay`), có `flop()` để giãy và `fishJump()` để cá vọt lên. `ghostGrab()` là tay ma 3D túm cổ chân rồi giật. Bọt nước là quả cầu thật, thêm `splash()`. Hàm dùng chung của tập 1 nằm trong `engine/vn43_kit.js`.
+- **Âm Việt + nhạc cụ Việt** (19 âm, đàn tranh/bầu/sáo/mõ/trống) đã vào kit. **Short:** `tools/make_short.py` (móc → thân → đứng hình + câu hỏi), xem `references/shorts.md`.
+- **Pipeline:** mọi tool in UTF-8 nên tên có dấu không còn làm hỏng các bước sau mix. Chạy lại plan giữ nguyên các trường cũ. Thời lượng tự đồng bộ, QC lấy 0 mẫu = đỏ.
+- **Token:** chia mô hình (Opus cho việc nặng, Sonnet cho điều phối/sửa/audit, agent `runner` chạy Haiku cho việc chạy lệnh). Chuyển phiên ở 150k. Áp dụng quy tắc "sửa 1 vòng rồi dùng dự phòng" (`references/workflow-rules.md`). Auditor kiểm thêm 6 lỗi đã gặp.
+
 ## Mới trong 4.2.0 — làng quê Việt và hình nước (từ tập "Nếu Lời Mẹ Dọa Biến Thành Sự Thật?")
 
 - **Bốn set làng quê dựng trong Blender:** `aoLang` (ao làng, cầu ao bậc đá), `sanQue` (sân gạch, nhà ba gian, chum, đống rơm, chuồng gà), `buongQue` (buồng ngủ trưa/đêm/sáng, giường tre, song cửa), `bepQue` (bếp quê, mâm tối). Đáy ao: `pondBottom`, `pondSplit` (nửa trên nửa dưới, lặn).

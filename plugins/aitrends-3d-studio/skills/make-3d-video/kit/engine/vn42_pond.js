@@ -1,23 +1,27 @@
-// engine/vn42_pond.js — 4.2.0 pond things for "Nếu Lời Mẹ Dọa Biến Thành Sự Thật?" (ma da: the drowned who pull the living down).
+// engine/vn42_pond.js — 4.2.0 pond things (4.3.0: ghostGrab, a 3D hand that grabs an ankle) for "Nếu Lời Mẹ Dọa Biến Thành Sự Thật?" (ma da: the drowned who pull the living down).
 //   import { ghostHand } from '/engine/vn42_pond.js';
 //   const h = ghostHand(st, { size: 0.55, skin: '#dfe7de' }); h.place(x, y, z);  each frame: h.update(t, { grip: 0..1, reach: 0..1, sway: 1 })
 // The hand is drawn with the same pen as the people (ink line, two flat tones) on a card that faces the camera.
 // It is white-grey and bloated, the fingers too long, the nails dark; the forearm fades into the murk below.
+// 4.3.0: FAR / SILHOUETTE ONLY (a hand rising in murk, seen from afar). It cannot hold anything: to grab a leg use ghostGrab (below),
+// a real 3D hand that wraps the ankle and yanks it. The card now has room round the fingers and soft edges (no rectangle shows).
 import * as THREE from 'three';
+import { splash } from './vn42_fx.js';
 
 const INK = '#070b3e';
 const lerp = (a, b, k) => a + (b - a) * k, D = Math.PI / 180;
 
 export function ghostHand(st, o = {}) {
-  const W = 512, Hh = 896, cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
+  const W = 512, Hh = 896, PX = 96, PT = 300, CW = W + 2 * PX, CH = Hh + PT, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH;   // 4.3.0: padded, the fingers never leave the card
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const size = o.size || 0.55, skin = o.skin || '#dce5dc', shade = o.shade || '#9fb3a5', nail = o.nail || '#4f5a48';
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size * Hh / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.03, depthWrite: true, fog: o.fog ?? true, toneMapped: true }));
+  const pg = new THREE.PlaneGeometry(size * CW / W, size * CH / W); pg.translate(0, size * (PT / 2) / W, 0);   // same origin as the 4.2.0 card (callers' place() unchanged)
+  const mesh = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.03, depthWrite: true, fog: o.fog ?? true, toneMapped: true }));
   mesh.userData.noDepth = true; mesh.renderOrder = 9; mesh.frustumCulled = false; st.scene.add(mesh);
   let last = null;
   const stroke = (g, pts, w, fill, dark) => { g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.strokeStyle = INK; g.lineWidth = w + 12; g.stroke(); g.strokeStyle = dark; g.lineWidth = w; g.stroke(); g.save(); g.translate(-w * 0.12, -w * 0.06); g.strokeStyle = fill; g.lineWidth = w * 0.7; g.stroke(); g.restore(); };
   function paint(grip, reach) {
-    const g = cv.getContext('2d'); g.clearRect(0, 0, W, Hh);
+    const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, CW, CH); g.translate(PX, PT);
     const wx = 256, wy = 600 - reach * 40, pc = { x: 252, y: wy - 120 };
     // forearm: thin, fading into the murk below
     stroke(g, [{ x: 270, y: Hh + 40 }, { x: 258, y: lerp(Hh, wy, 0.55) }, { x: wx, y: wy }], 78, skin, shade);
@@ -34,8 +38,10 @@ export function ghostHand(st, o = {}) {
     // veins and wrinkles of a hand long in water
     g.strokeStyle = '#8ea395'; g.lineWidth = 4; for (const [x0, y0, x1, y1] of [[wx - 50, pc.y - 30, wx + 40, pc.y - 50], [wx - 46, pc.y + 4, wx + 30, pc.y - 6], [wx - 30, pc.y + 40, wx + 20, pc.y + 36]]) { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2, y0 + 12, x1, y1); g.stroke(); }
     g.strokeStyle = 'rgba(70,110,110,.55)'; g.lineWidth = 6; g.beginPath(); g.moveTo(262, Hh - 120); g.quadraticCurveTo(248, wy + 120, 236, wy + 10); g.stroke();
-    const fade = g.createLinearGradient(0, wy + 80, 0, Hh); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,1)'); g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = fade; g.fillRect(0, wy + 80, W, Hh); g.restore();
-    tex.needsUpdate = true;
+    const fade = g.createLinearGradient(0, wy + 80, 0, Hh); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,1)'); g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = fade; g.fillRect(-PX, wy + 80, CW, Hh); g.restore();
+    g.setTransform(1, 0, 0, 1, 0, 0); g.save(); g.globalCompositeOperation = 'destination-out';   // soft margin on all four sides: alpha 0 at the card's edge
+    for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0, 0, 40, 0, 0, 0, 40, CH], [CW, 0, CW - 40, 0, CW - 40, 0, 40, CH], [0, 0, 0, 40, 0, 0, CW, 40], [0, CH, 0, CH - 40, 0, CH - 40, CW, 40]]) { const e = g.createLinearGradient(x0, y0, x1, y1); e.addColorStop(0, 'rgba(0,0,0,1)'); e.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = e; g.fillRect(rx, ry, rw, rh); }
+    g.restore(); tex.needsUpdate = true;
   }
   const api = {
     mesh,
@@ -48,6 +54,110 @@ export function ghostHand(st, o = {}) {
     gone() { st.scene.remove(mesh); tex.dispose(); },
   };
   return api.update(0);
+}
+
+// ---------------------------------------------------------------- 4.3.0 ghostGrab: a real 3D hand that closes round an ankle
+// ghostGrab(st, { target, foot: 'L'|'R', from: 'water'|'below', size, skin, nail, leg, turn, side, above, water, splashAt, pull: [x,y,z], bodyK })
+//   A drowned hand (wrist, palm, four long 3-bone fingers, a thumb, dark nails, pale wet skin with a cold rim, the ink line of the people
+//   as a back-face hull) and a forearm that fades into the murk. It is depth-tested like any object: the fingers that cross the front of
+//   the shin draw over the inked leg, the palm and the fingertips behind it are hidden by it.
+//   const h = ghostGrab(st, { target: teo, foot: 'L', water: set.water, splashAt: 2.1 });
+//   each frame (pose the target THROUGH the hand, so the grabbed foot follows the yank):
+//     h.update(t, { reach: 0..1, grip: 0..1, pull: 0..1, pose: T.POSES3.stand })
+//   reach: comes up out of the depth along the arm (0 = 0.55 m back, fingers spread); grip: fingers wrap the ankle (solved so they
+//   lie on the leg); pull: snaps hand + foot down/back (eased with a little overshoot), the body follows by bodyK (0.6) of it.
+//   The target must be placed in init (h.base keeps that position; the hand moves it while pulling). Without q.pose the hand only
+//   follows the ankle (no yank of the leg). leg: shin radius the fingers wrap (0.062 m, the inked kid's leg); turn: degrees the palm
+//   sits round the leg from the camera side (70); side ±1 mirrors it (auto with armDir); armDir: [x,y,z] world direction the forearm runs
+//   to (where the thing comes from: the deep, the mud), also the way the hand rises in; above: grip height over the ankle joint (0.09 m: the foot stays visible under the hand).
+//   water: a pondWater api → a ring where the leg goes under at splashAt (+ drops if splashAt is given). h.group, h.hand, h.ankle().
+const GH_INK = new THREE.Color('#070b3e');
+function ghLathe(len, r0, r1, seg = 12) {   // tapered capsule from y 0 to y len
+  const P = []; for (let i = 0; i <= 5; i++) { const a = -Math.PI / 2 + (i / 5) * Math.PI / 2; P.push(new THREE.Vector2(Math.max(1e-4, Math.cos(a) * r0), Math.sin(a) * r0)); }
+  for (let i = 1; i <= 4; i++) { const k = i / 5; P.push(new THREE.Vector2(r0 + (r1 - r0) * k, len * k)); }
+  for (let i = 0; i <= 5; i++) { const a = (i / 5) * Math.PI / 2; P.push(new THREE.Vector2(Math.max(1e-4, Math.cos(a) * r1), len + Math.sin(a) * r1)); }
+  const g = new THREE.LatheGeometry(P, seg); g.computeVertexNormals(); return g;
+}
+function ghOutline(mesh, w, mat) { const o = new THREE.Mesh(mesh.geometry, mat); o.userData.ow = w; o.castShadow = false; mesh.add(o); return o; }
+export function ghostGrab(st, o = {}) {
+  const S = o.size ?? 1.7, ch = o.target, side = o.foot || 'L', R = o.leg ?? 0.062, turn = (o.turn ?? 70) * D, above = o.above ?? 0.09, bodyK = o.bodyK ?? 0.6;
+  const skin = new THREE.MeshPhysicalMaterial({ color: o.skin || '#b8c6ba', roughness: 0.55, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.18, emissive: new THREE.Color(o.glow || '#0c1410') });
+  skin.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(0.55, 0.68, 0.62) * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * 0.3;'); };
+  const nailM = new THREE.MeshStandardMaterial({ color: o.nail || '#2f382c', roughness: 0.35 });
+  const ow = (o.line ?? 0.0042) / S, line = new THREE.MeshBasicMaterial({ color: GH_INK, side: THREE.BackSide });
+  line.onBeforeCompile = (sh) => { sh.uniforms.ow = { value: ow }; sh.vertexShader = 'uniform float ow;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normal * ow;'); };
+  const add = (parent, geo, mat = skin, x = 0, y = 0, z = 0, outl = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); if (outl) ghOutline(m, ow, line); return m; };
+  // hand space: wrist at 0, fingers +y, palm faces +z, knuckle line along x (thumb at +x). Real metres, then the whole group scales by S.
+  const PW = 0.084, PL = 0.098, TH = 0.03, group = new THREE.Group(), hand = new THREE.Group(); group.add(hand); group.userData.dynamic = true; st.add(group);
+  { const g = new THREE.SphereGeometry(1, 28, 20), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = [p.getX(i), p.getY(i), p.getZ(i)].map(c => Math.sign(c) * Math.abs(c) ** 0.62); p.setXYZ(i, v[0] * PW / 2, PL / 2 + v[1] * PL / 2, v[2] * TH / 2 * (1 - 0.25 * (v[1] + 1) / 2)); } g.computeVertexNormals(); add(hand, g); }
+  add(hand, ghLathe(0.05, 0.026, 0.03, 16), skin, 0, -0.035, -0.002).scale.set(1.25, 1, 0.75);   // the heel of the hand / wrist
+  // fingers: [x, length, r0, splay°], index → pinky; ghosts' fingers are a little too long
+  const FING = [[0.03, 0.104, 0.0122, 7], [0.0105, 0.116, 0.0126, 2], [-0.0105, 0.108, 0.012, -3], [-0.03, 0.088, 0.0108, -8]], K3 = [0.46, 0.31, 0.23];
+  const chains = FING.map(([x, len, r, spl]) => { const root = new THREE.Group(); root.position.set(x, PL - 0.006, 0); hand.add(root); const segs = []; let par = root, rr = r;
+    K3.forEach((k, i) => { const s = new THREE.Group(); if (i) s.position.y = len * K3[i - 1]; par.add(s); const r1 = rr * 0.86; add(s, ghLathe(len * k, rr, r1)); if (i === 2) { const n = add(s, new THREE.SphereGeometry(1, 12, 8), nailM, 0, len * k * 0.62, -r1 * 0.7, false); n.scale.set(r1 * 0.85, len * k * 0.36, r1 * 0.32); } segs.push(s); par = s; rr = r1; });
+    return { root, segs, lens: K3.map(k => len * k), r, spl, y0: PL - 0.006, z0: 0, s: 1 }; });
+  { const root = new THREE.Group(); root.position.set(PW * 0.46, PL * 0.22, 0.008); root.rotation.z = Math.PI; hand.add(root); const segs = []; let par = root, rr = 0.0142; const L3 = [0.05, 0.036, 0.03];
+    L3.forEach((l, i) => { const s = new THREE.Group(); if (i) s.position.y = L3[i - 1]; par.add(s); const r1 = rr * 0.88; add(s, ghLathe(l, rr, r1)); if (i === 2) { const n = add(s, new THREE.SphereGeometry(1, 12, 8), nailM, 0, l * 0.6, -r1 * 0.7, false); n.scale.set(r1 * 0.9, l * 0.38, r1 * 0.32); } segs.push(s); par = s; rr = r1; });
+    chains.push({ root, segs, lens: L3, r: 0.0142, spl: 0, y0: PL * 0.22, z0: 0.008, s: -1, thumb: true }); }
+  // forearm + upper arm: they fade into the murk (dithered alpha, still depth-correct)
+  const armM = new THREE.MeshPhysicalMaterial({ color: o.skin || '#b8c6ba', roughness: 0.55, clearcoat: 0.8, clearcoatRoughness: 0.18, emissive: new THREE.Color(o.glow || '#0c1410'), vertexColors: true, alphaHash: true }); armM.onBeforeCompile = skin.onBeforeCompile;
+  const armL = new THREE.MeshBasicMaterial({ color: GH_INK, side: THREE.BackSide, vertexColors: true, alphaHash: true }); armL.onBeforeCompile = line.onBeforeCompile;
+  const arm = new THREE.Group(); hand.add(arm);
+  const limb = (len, r0, r1, a0, a1) => { const g = ghLathe(len, r0, r1, 14), p = g.attributes.position, c = new Float32Array(p.count * 4); for (let i = 0; i < p.count; i++) { const k = Math.max(0, Math.min(1, p.getY(i) / len)); c.set([1, 1, 1, a0 + (a1 - a0) * k], i * 4); } g.setAttribute('color', new THREE.BufferAttribute(c, 4)); return g; };
+  const fore = new THREE.Mesh(limb(0.27, 0.027, 0.036, 1, 0.75), armM); fore.castShadow = true; ghOutline(fore, ow, armL); arm.add(fore);
+  const upper = new THREE.Mesh(limb(0.3, 0.036, 0.045, 0.75, 0), armM); upper.position.y = 0.27; ghOutline(upper, ow, armL); fore.add(upper);
+  const dev = (o.from === 'below' ? 62 : 48) * D; arm.rotation.set(0.32, 0, Math.PI - dev);   // default: the forearm leaves the wrist downward along the leg and a little back
+  upper.rotation.set(0.25, 0, (o.from === 'below' ? -0.35 : -0.15));
+  const armDir = o.armDir ? new THREE.Vector3(...o.armDir).normalize() : null, qInv = new THREE.Quaternion(), UPY = new THREE.Vector3(0, 1, 0), NEGY = new THREE.Vector3(0, -1, 0);
+  group.scale.setScalar(S);
+  // grip solver in the hand's y-z plane: the leg axis runs along x at (PL/2, TH/2 + R/S); each segment bends just enough to touch it
+  const C = new THREE.Vector2(PL / 2, TH / 2 + R / S);
+  const solve = (ch0) => { let p = new THREE.Vector2(ch0.y0, ch0.z0), a = ch0.s > 0 ? 0 : Math.PI; const out = [];
+    ch0.lens.forEach((l, i) => { const rc = R / S + ch0.r * 0.9, end = (th) => { const b = a + ch0.s * th; return new THREE.Vector2(p.x + Math.cos(b) * l, p.y + Math.sin(b) * l); };
+      let best = 0, bd = 1e9, hit = null; for (let th = 0; th <= 2.1; th += 0.02) { const d = end(th).distanceTo(C) - rc; if (Math.abs(d) < bd) { bd = Math.abs(d); best = th; } if (d <= 0) { hit = th; break; } }
+      const th = hit ?? best; out.push(th); p = end(th); a += ch0.s * th; });
+    return out; };
+  chains.forEach(c => { c.shut = solve(c); });
+  // world frame of the grip
+  const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), n = new THREE.Vector3(), cv = new THREE.Vector3(), basis = new THREE.Matrix4(), A0 = new THREE.Vector3(), Dv = new THREE.Vector3();
+  const base = ch ? ch.position.clone() : null;
+  const backOut = (x) => { x = Math.max(0, Math.min(1, x)); const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2; };
+  const sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  const drops = o.splashAt != null && o.water ? splash(st, { at: [0, o.water.y ?? o.water.surfaceY ?? 0, 0], t0: o.splashAt, n: 18, up: 1.2, spread: 0.7, size: 0.012, r: 0.45 }) : null; let ringDone = false;
+  const ankleOf = () => { ch.updateMatrixWorld(true); const J = ch.joints()[side]; return { an: J.an, kn: J.kn }; };
+  const api = { group, hand, base, ankle: () => (ch ? ankleOf().an : null),
+    update(t = 0, q = {}) {
+      const reach = sm(q.reach ?? 1), grip = Math.max(0, Math.min(1, q.grip ?? 0)), pull = q.pull ?? 0, pk = pull > 0 ? backOut(pull) : 0;
+      // 1. where the ankle is in the target's own pose
+      if (ch && q.pose) { ch.position.copy(base); ch.pose(q.pose); }
+      const J = ch ? ankleOf() : { an: new THREE.Vector3(...(o.at || [0, 0, 0])), kn: new THREE.Vector3(...(o.at || [0, 0, 0])).add(new THREE.Vector3(0, 0.4, 0)) };
+      const frame = (an, kn) => { X.copy(kn).sub(an).normalize(); A0.copy(an).addScaledVector(X, above);
+        cv.copy(st.camera.position).sub(A0); cv.addScaledVector(X, -cv.dot(X)).normalize();
+        let mir = o.side ?? 1; if (armDir && o.side == null) { const h = armDir.clone().addScaledVector(X, -armDir.dot(X)); let best = -9; for (const m of [1, -1]) { const nn = cv.clone().applyAxisAngle(X, turn * m), yy = new THREE.Vector3().crossVectors(nn.clone().negate(), X); const d = -yy.dot(h); if (d > best) { best = d; mir = m; } } }   // the palm side that lets the forearm run toward armDir
+        n.copy(cv).applyAxisAngle(X, turn * mir); Z.copy(n).negate(); Y.crossVectors(Z, X).normalize(); Z.crossVectors(X, Y).normalize(); };
+      frame(J.an, J.kn);
+      // 2. the yank: down and toward the depth the arm comes from; the leg is pulled by IK, the body follows by bodyK
+      const armW = armDir ? armDir.clone() : new THREE.Vector3(0, -1, 0).addScaledVector(n, 0.25).addScaledVector(Y, -0.35).normalize();
+      if (o.pull) Dv.set(...o.pull); else Dv.set(0, -0.3, 0).addScaledVector(armW.clone().setY(0).normalize(), 0.16); Dv.multiplyScalar(pk);
+      if (ch && q.pose && pk > 0) { ch.position.copy(base).addScaledVector(Dv, bodyK); ch.pose(q.pose); ch.updateMatrixWorld(true);
+        const loc = ch.parts.body.worldToLocal(J.an.clone().add(Dv)); ch.pose({ ...q.pose, ['leg' + side]: { to: loc.toArray() } });
+        const J2 = ankleOf(); frame(J2.an, J2.kn); }
+      else if (pk > 0) A0.add(Dv);
+      // 3. the hand: on the leg (where the IK really put the ankle), or back in the murk along its arm while reaching
+      basis.makeBasis(X, Y, Z); group.quaternion.setFromRotationMatrix(basis);
+      if (armDir) { const l = armDir.clone().applyQuaternion(qInv.copy(group.quaternion).invert()); const a = l.angleTo(NEGY), lim = 75 * D; if (a > lim) l.lerp(NEGY, 1 - lim / a).normalize(); arm.quaternion.setFromUnitVectors(UPY, l); }
+      group.position.copy(A0).addScaledVector(Y, -PL / 2 * S).addScaledVector(Z, -(TH / 2 * S + R)).addScaledVector(armW, (1 - reach) * 0.55);
+      // 4. fingers: spread and bent back while reaching, wrapped on the leg when gripping; a tremble before the grip
+      const tr = (1 - grip) * reach * 0.06 * Math.sin(t * 23);
+      for (const c of chains) { c.root.rotation.y = 0; if (!c.thumb) c.root.rotation.z = (c.spl * D) * (1.6 - 1.4 * grip);
+        c.segs.forEach((s, i) => { const open = i === 0 ? -0.22 : 0.12, th = open + (c.shut[i] - open) * grip + tr; s.rotation.x = th; }); }
+      if (o.water && o.splashAt != null && !ringDone) { o.water.ring(A0.x, A0.z, o.splashAt); ringDone = true; }
+      if (drops) { drops.position.set(A0.x, 0, A0.z); drops.update(t); }
+      return api;
+    },
+    gone() { st.scene.remove(group); },
+  };
+  return api;
 }
 
 // pondMurk(st, o) — 4.2.0 a first murky look for the pond bottom (S2 replaces it): brown-green water, mud floor, dark weeds, no fish, no coral.

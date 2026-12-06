@@ -74,6 +74,7 @@ paths (`'/engine/core.js'`) and project files relatively (`'../cast.js'`, `'../s
 ```json
 { "title": "…", "aspect": "16:9", "resolution": "1080p", "fps": 60, "quality": "high", "style": "pearl", "palette": "dusk",
   "voiceover": "input/voiceover.mp3", "script": null, "duration": 312.4, "captions": false, "captionStyle": null,
+  // 4.2.1 "captionStyle": { "mode": "karaoke" } = phụ đề cả cụm chữ thường, Nunito đậm trắng viền tối, chữ đang đọc vàng to hơn (mẫu D); tùy chọn size, bottom, hi, color, rim
   "bars": "cine", "fadeIn": 0.5, "fadeOut": 0.8, "speechBubbles": true,
   "subscribeGag": {"enabled": true, "at": 90, "dur": 5, "label": "SUBSCRIBE", "done": "SUBSCRIBED"},
   "music": {"enabled": true, "gainDb": -15, "duckDb": -6, "releaseS": 0.16}, "sfx": {"enabled": true, "gainDb": -6},
@@ -244,3 +245,6 @@ custom page): `nodof`, `nobloom`, `noshadow`, `noenv`, `msaa=0`.
 
 ## 4.1.0 Vietnamese library
 Moved to `engine-api/vn41.md`: `/engine/vn41_kit.js` (bed, bike, money, holo gear, gestures and faces `CU_CHI`, spacing) and `/engine/vn41_props.js`, the 6 Vietnam 2006 sets, the new faces. Grep it (`grep -n "<name>" references/engine-api/vn41.md`).
+
+## 4.3.0 pond engine
+Moved to `engine-api/vn43.md`: `caRo` lays and flops by itself (`lay`, `flop`, `fishJump`), `ghostGrab` (a 3D hand that wraps an ankle and yanks it), real `bubbles` + `splash`, and `/engine/vn43_kit.js` (helpers promoted from me-doa-1). Grep it.

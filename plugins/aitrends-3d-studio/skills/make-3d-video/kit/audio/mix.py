@@ -7,12 +7,15 @@ Reads config.json and story/shots.json:
                name may also be a path to your own .wav/.mp3 relative to the project)
   shot "amb":  {"name": "rain", "gain": -20}   ambience bed looped under that shot (0.4 s fades)
   story "music": plan for audio/music.py  (or config.music.file = your own track, looped/trimmed)
+  shot "scare": {"kind": "face", "duck": 0.8} (plan.txt scare=): music and ambience drop to silence for `duck` s before the cut (voice untouched)
+  config.music.mode: "accent" (default: music only where story.music says; none given = hook + climax) | "bed" (one bed over everything)
 Ducking: music −6 dB and ambience −4 dB while the narrator speaks, recovering quickly in the pauses (config.music.duckDb / releaseS). Master: loudness-normalised to config.loudness (default −14 LUFS).
 Outputs build/mix.wav and, if the silent video exists, out/<title>.mp4 (AAC 48 kHz, 384 kb/s for quality high/max).
 --upscale (or config "export": {"upscale": "1440p"}) re-encodes the picture to 1440p/4K with lanczos: YouTube then serves
 its higher-bitrate VP9/AV1 encodes, so even 1080p viewers get a sharper image. Rendering stays at the project resolution.
 """
 import argparse, json, os, re, subprocess, sys
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 4.3.0: accented names never crash a cp1252 console
 import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
@@ -65,13 +68,19 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--project", required=True); ap.add_argument("--video"); ap.add_argument("--no-music", action="store_true"); ap.add_argument("--no-sfx", action="store_true"); ap.add_argument("--out"); ap.add_argument("--upscale", choices=["1440p", "2160p", "none"]); ap.add_argument("--encoder", choices=["auto", "x264", "nvenc"], default=None); ap.add_argument("--force", action="store_true", help="mux even if the render reported shot errors")
     a = ap.parse_args(); P = a.project
     cfg = json.load(open(os.path.join(P, "config.json"), encoding="utf-8")); story = json.load(open(os.path.join(P, "story", "shots.json"), encoding="utf-8"))
-    total = story.get("duration") or story["shots"][-1]["end"]; n = secs(total)
+    total = max(story.get("duration") or 0, story["shots"][-1]["end"]); n = secs(total)   # 4.3.0: same rule as engine/player.js
     voice = load_any(os.path.join(P, cfg["voiceover"]))
     voice = np.concatenate([voice, np.zeros((max(0, n - len(voice)), 2), np.float32)])[:n]
     v_rms = rms_db(voice[np.abs(voice).mean(1) > db(-40)]) if np.any(np.abs(voice).mean(1) > db(-40)) else -20
     mcfg0 = cfg.get("music", {}) or {}
     env = envelope(voice, rel=float(mcfg0.get("releaseS", 0.16)))
     mix = voice.copy()
+    scare_gate = np.ones((n, 1), np.float32)   # 4.3.0: 0 for `duck` s before each jump-scare cut (music + ambience), 40 ms ramps
+    scares = [s for s in story["shots"] if s.get("scare")]
+    for s in scares:
+        d = float((s["scare"] or {}).get("duck", 0.8)); a0, a1 = secs(max(0, s["start"] - d)), secs(s["start"]); r = secs(0.04)
+        scare_gate[a0:a1] = 0; scare_gate[max(0, a0 - r):a0, 0] = np.minimum(scare_gate[max(0, a0 - r):a0, 0], np.linspace(1, 0, a0 - max(0, a0 - r)))
+    if scares: print(f"scares: {len(scares)} (music + ambience silent 0.8 s before each cut)")
     # ---- music
     mcfg = cfg.get("music", {}) or {}
     if mcfg.get("enabled", True) and not a.no_music:
@@ -81,13 +90,13 @@ def main():
             k = secs(3); mus[-k:] *= np.linspace(1, 0, k)[:, None]
         else:
             path = os.path.join(P, "build", "music.wav")
-            plan = story.get("music") or MUSIC.default_plan(total)
-            print(f"generating music: {len(plan)} section(s) — " + ", ".join(f"{s['mood']}@{s.get('intensity', .5)}" for s in plan))
-            mus = MUSIC.render_score(plan, total, mcfg.get("seed", 1), mcfg.get("key")); write_wav(path, mus)
+            plan = story.get("music") or MUSIC.default_plan(total, mcfg.get("mode", "accent"), story["shots"])
+            print(f"generating music{' (instruments: ' + mcfg['instruments'] + ')' if mcfg.get('instruments') else ''}: {len(plan)} section(s) — " + ", ".join(f"{s['mood']}@{s.get('intensity', .5)}" for s in plan))
+            mus = MUSIC.render_score(plan, total, mcfg.get("seed", 1), mcfg.get("key"), mcfg.get("instruments")); write_wav(path, mus)
         mus = as_stereo(mus)[:n]; mus = np.concatenate([mus, np.zeros((n - len(mus), 2), np.float32)])
-        mus *= db(v_rms + mcfg.get("gainDb", -15) - rms_db(mus))
+        mus *= db(v_rms + mcfg.get("gainDb", -15) - MUSIC.active_rms_db(mus))   # silence between sections must not boost the music that plays
         mus *= db(float(mcfg.get("duckDb", -6)) * env)[:, None]
-        mix += mus
+        mus *= scare_gate; mix += mus
     # ---- sfx + ambience
     scfg = cfg.get("sfx", {}) or {}
     if scfg.get("enabled", True) and not a.no_sfx:
@@ -98,7 +107,7 @@ def main():
             if s.get("amb"):
                 am = s["amb"]; ln = s["end"] - s["start"]
                 key = (am["name"], am.get("seed", 1)); base = cache.get(key)
-                if base is None: base = cache[key] = SFX.make(am["name"], dur=6.0, seed=am.get("seed", 1))
+                if base is None: base = cache[key] = SFX.make(am["name"], dur=max(6.0, SFX.LIB.get(am["name"], {}).get("dur", 6.0)), seed=am.get("seed", 1))   # 2026-12-06: longer beds (ga_gay 20 s) keep their registered length
                 loop = np.concatenate([base] * int(np.ceil(ln / (len(base) / SR) + 1)))[: secs(ln)]
                 f = min(secs(0.4), len(loop) // 2); loop[:f] *= np.linspace(0, 1, f)[:, None]; loop[-f:] *= np.linspace(1, 0, f)[:, None]
                 place(bed, loop, secs(s["start"]), db(am.get("gain", -20)))
@@ -111,7 +120,7 @@ def main():
             if re.search(r"\.(wav|mp3|ogg|flac|m4a)$", nm, re.I): snd = load_any(os.path.join(P, nm))
             else: snd = SFX.make(nm, dur=c.get("dur"), seed=c.get("seed"), pitch=c.get("pitch"))
             place(hits, snd, secs(c["t"]), db(c.get("gain", -8)))
-        bed *= db(float(scfg.get("ambDuckDb", -4)) * env)[:, None]
+        bed *= db(float(scfg.get("ambDuckDb", -4)) * env)[:, None] * scare_gate
         g = db(scfg.get("gainDb", -6) + (v_rms + 18))   # SFX levels are relative to the voice level
         mix += (hits + bed) * g
         print(f"sfx: {len(cues)} cue(s), ambience on {sum(1 for s in story['shots'] if s.get('amb'))} shot(s)")

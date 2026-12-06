@@ -81,7 +81,31 @@ export function endScreen(g, t, o = {}) {
   cast.forEach((of, i) => { const k = ease.out(prog(t, 0.3 + i * 0.08, 0.7 + i * 0.08)); drawFigure(g, { x: E.W / 2 + (i - (n - 1) / 2) * gap, y: y0 + (1 - k) * 40, s: V(0.9, 1.05), facing: 1, outfit: of, pose: POSES.relaxed, expr: 'smile', alpha: k, rim: { color: rim, dir: [0, 1] } }); });
 }
 // Word-level captions (great for 9:16). Shows a 3–4 word phrase, current word highlighted.
+// 4.2.1 captionStyle { mode: 'karaoke' } (Tèo chọn mẫu D, 06/12): the whole phrase in sentence case, rounded heavy Nunito, white with a dark
+// rim, the word being said turns gold and a little bigger. Phrases break at punctuation, at ~9 words or when wider than 84% of the frame.
+let KG = null, KW = null;
+function karaokeGroups(g, words, size, maxW) {
+  if (KW === words && KG) return KG; const out = []; let cur = [];
+  const wide = (arr) => measure(g, arr.map(w => w.word.trim()).join(' '), size, FONTS.ui, 900);
+  for (let k = 0; k < words.length; k++) { const w = words[k], prev = words[k - 1];
+    if (cur.length && (prev && w.start - prev.end > 0.7 || cur.length >= 9 || wide([...cur, w]) > maxW)) { out.push(cur); cur = []; }
+    cur.push(w); if (/[.!?…;:,]["'”)]*$/.test(w.word.trim()) && cur.length >= 3 || /[.!?…]["'”)]*$/.test(w.word.trim())) { out.push(cur); cur = []; } }
+  if (cur.length) out.push(cur); KW = words; KG = out; return out;
+}
+function captionsKaraoke(g, t, o) {
+  const words = E.words, size = o.size ?? Math.round(Math.min(E.H * 0.058, E.W * 0.07)), y = o.y ?? E.H - (o.bottom ?? Math.round(E.H * 0.14)), hi = o.hi || '#ffd23f', color = o.color || '#ffffff', rim = o.rim || '#1a1206';
+  const G = karaokeGroups(g, words, size, E.W * 0.84); let gi = -1;
+  for (let k = 0; k < G.length; k++) { const a = G[k][0].start - 0.08, b = G[k][G[k].length - 1].end + 0.45, nx = G[k + 1]?.[0].start ?? Infinity; if (t >= a && t <= Math.min(b, nx - 0.08)) { gi = k; break; } }
+  if (gi < 0) return; const grp = G[gi], strs = grp.map(w => w.word.trim()); let cur = -1; for (let k = 0; k < grp.length; k++) if (t >= grp[k].start - 0.03) cur = k;
+  const fade = Math.min(1, (t - (grp[0].start - 0.08)) / 0.12); const sp = measure(g, ' ', size, FONTS.ui, 900);
+  const widths = strs.map(s => measure(g, s, size, FONTS.ui, 900)), total = widths.reduce((a, b) => a + b, 0) + sp * (strs.length - 1);
+  let x = E.W / 2 - total / 2; g.save(); g.globalAlpha *= Math.max(0, fade); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowOffsetY = size * 0.08; g.shadowBlur = size * 0.14;
+  strs.forEach((s, k) => { const on = k === cur && t <= grp[k].end + 0.25, pop = on ? 1 + 0.12 * ease.out(prog(t, grp[k].start, grp[k].start + 0.1)) : 1;
+    g.save(); g.translate(x + widths[k] / 2, y); g.scale(pop, pop); text(g, s, 0, 0, { size, font: FONTS.ui, weight: 900, color: on ? hi : color, stroke: size * 0.15, strokeColor: rim }); g.restore(); x += widths[k] + sp; });
+  g.restore();
+}
 export function captions(g, globalT, o = {}) {
+  if (o.mode === 'karaoke') { if (E.words.length) captionsKaraoke(g, globalT, o); return; }
   const words = E.words; if (!words.length) return; const { y = V(E.H - 150, E.H * 0.79), size = V(58, 74), max = 4, color = '#ffffff', hi = S().ui.gold } = o;
   let i = -1; for (let k = words.length - 1; k >= 0; k--) if (globalT >= words[k].start - 0.05) { if (globalT <= words[k].end + 0.35) i = k; break; } if (i < 0) return;
   const st = Math.floor(i / max) * max, group = words.slice(st, st + max); const strs = group.map(w => w.word.trim().toUpperCase());

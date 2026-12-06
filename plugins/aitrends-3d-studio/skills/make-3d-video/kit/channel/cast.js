@@ -78,14 +78,16 @@ export const BAN_LON_ROLE = { ...HERO, ink: null, age: 38, top: 'shirt', color: 
 
 // 4.2.0 — Vietnamese village summer (video "Nếu Lời Mẹ Dọa Biến Thành Sự Thật?"). Kids are age 10; the hero kid keeps the hero's side part.
 // States are outfit fields (engine/vn42_people.js): { ...TEO, wet: 1, mud: 0.6, marks5: 'L', welts: 3 }.
-export const TEO = { ink: 'TEO', speaker: 'TÈO', age: 10 };                      // áo ba lỗ, quần đùi, chân đất
-export const TEO_DEP = { ink: 'TEO_DEP', speaker: 'TÈO', age: 10 };              // + dép tổ ong
+// 4.3.0 footwear: roles wear what village people wore then (kids dép tổ ong, adults dép kẹp / quai hậu). Chân đất is a shot state:
+// { ...TEO, barefoot: true } (or wet ≥ 0.5, lội ao), never a role default. Hair: mothers always wear a tidy low bun (no swinging strands); 'bunXo' only as a shot option.
+export const TEO = { ink: 'TEO', speaker: 'TÈO', age: 10 };                      // áo ba lỗ, quần đùi, dép tổ ong xanh da trời
+export const TEO_DEP = { ink: 'TEO_DEP', speaker: 'TÈO', age: 10 };              // the same in white dép tổ ong
 export const TI = { ink: 'TI', speaker: 'TÍ', age: 10 };                         // đầu đinh, áo phông cũ, dép tổ ong xanh
-export const MOM_QUE = { ink: 'MOM_QUE', speaker: 'MẸ', scale: 1.06 };           // áo cánh, quần lụa đen, tóc búi
-export const MOM_QUE_XO = { ink: 'MOM_QUE_XO', speaker: 'MẸ', scale: 1.06 };     // tóc xổ, chân đất
-export const DAD_QUE = { ink: 'DAD_QUE', speaker: 'BỐ', scale: 1.12 };           // áo may ô, quần đùi
+export const MOM_QUE = { ink: 'MOM_QUE', speaker: 'MẸ', scale: 1.06 };           // áo cánh, quần lụa đen, búi thấp gọn, dép quai hậu
+export const MOM_QUE_XO = { ink: 'MOM_QUE_XO', speaker: 'MẸ', scale: 1.06 };     // búi gọn (búi xổ chỉ khi shot đặt hair:'bunXo'), dép kẹp
+export const DAD_QUE = { ink: 'DAD_QUE', speaker: 'BỐ', scale: 1.12 };           // áo may ô, quần đùi, dép tông
 // the pond double: Tèo's clothes and face, a little colder skin, always wet, never blinks, stands too straight (pose 'stiff' in vn42)
-export const DOI_KIA = { ...TEO, speaker: 'ĐỨA KIA', skin: '#e1ebe6', wet: 0.8, noBlink: true, cold: true };
+export const DOI_KIA = { ...TEO, speaker: 'ĐỨA KIA', skin: '#e1ebe6', wet: 0.8, barefoot: true, noBlink: true, cold: true };   // out of the pond: chân đất
 // ma da (approved 05/12: look B) is NOT a cast character: it is drawn by engine/vn42_pond.js —
 //   ghostWoman(st, o) the too-tall floating woman, hair over the face, optional one-eye peek; ghostHand(st, o) the white hand.
 // Only under water, far and murky; the closest shot is hair + one eye. Looks A and C were dropped.

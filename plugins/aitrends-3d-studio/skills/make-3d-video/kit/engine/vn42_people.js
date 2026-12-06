@@ -1,7 +1,8 @@
 // engine/vn42_people.js — 4.2.0 (from the video "Nếu Lời Mẹ Dọa Biến Thành Sự Thật?"): what a village summer leaves on a person.
 // Outfit fields, read by specOf (ink37_people.js) for every role, roster or not:
 //   top: 'tank'            áo ba lỗ / áo may ô: bare shoulders and arms
-//   barefoot: true         chân đất, also under trousers
+//   barefoot: true         chân đất, also under trousers. 4.3.0: a SHOT STATE, never a role default (roles wear dép: kids dép tổ ong,
+//                          adults dép kẹp / quai hậu). wet ≥ 0.5 (lội ao, just out of the pond) is barefoot too, unless barefoot: false
 //   wet: 0..1              soaked: dark wet patches, hair stuck in points, drops running off the hair, chin and hem (move with t)
 //   mud: 0..1              lấm bùn: splashes on the shins and the lower shirt
 //   marks5: 'L' | 'R'      five pale finger marks round that ankle (bare legs only)
@@ -28,7 +29,7 @@ export function tankCloth(x, skin = '#f6eee0') {
 export function extrasOf(o) {
   const out = {}, legs = [], body = [], head = [], arms = [];
   if (o.top === 'tank') { out.sleeve = 'none'; out.armhole = true; }
-  if (o.barefoot) { out.shoe = null; out.sandal = null; }
+  if (o.barefoot || (+o.wet >= 0.5 && o.barefoot !== false)) { out.shoe = null; out.sandal = null; }
   if (o.noBlink) out.noBlink = true;
   if (o.faceless) out.faceless = true;
   if (o.cold) out.blush = false;   // the double: no warm cheeks

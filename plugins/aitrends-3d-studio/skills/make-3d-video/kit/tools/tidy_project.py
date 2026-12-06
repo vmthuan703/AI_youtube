@@ -6,6 +6,7 @@ Nothing is deleted. Working files move to <studio>/<cleanup folder>/<slug>-<date
 you can check them and delete the folder yourself. Moving on the same drive is instant and does not touch the Recycle Bin.
 """
 import argparse, datetime, json, os, shutil, sys
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 4.3.0: accented names never crash a cp1252 console
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

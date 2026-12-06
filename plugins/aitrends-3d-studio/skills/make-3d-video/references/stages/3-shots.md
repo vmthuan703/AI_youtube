@@ -6,10 +6,10 @@ Shot rules: `render-qc.md` → "Shot non-negotiables". One batch at a time (they
 | 3.1 | `kit-builder` agent | every 🆕 / 🔧 row of `story/assets.md` (props, roles, faces, small sets; big Vietnamese places in Blender), checked against its details list, `_places.js`, `_kit.js`, `CHEATSHEET.md`; one still per new thing (actions: 3–4 frames), opened, then `assess.py --done "<name>=<still>" --by <id>` | 0 red, `assess.py --built` ok |
 | 3.2 | same agent, same run | `tpl_spec.py` for every B shot, `gen_shots.py --batches` | B shots 0 red, about 70% (≤ 85%) |
 | 3.3 | `shot-builder` (Sonnet), one per `m..` batch | hand-made A shots (about 18 per batch), self-check vs beat, `selfCheck` | batch 0 red, **then audited at once** (below) |
-| 3.4 | `shot-builder` with `model: opus`, one per `k..` batch | K shots; look at them **moving** (`--gif <ids>`), not only stills | 0 red and the motion reads |
-| 3.5 | main | `python tools/line_check.py --project projects/<slug>` | no verb or prop of the narration is missing |
+| 3.4 | `shot-builder` first build with Agent `model: opus`, one per `k..` batch; its fix rounds Sonnet | K shots; look at them **moving** (`--gif <ids>`), not only stills | 0 red and the motion reads |
+| 3.5 | `runner` | `python tools/line_check.py --project projects/<slug>` | no verb or prop of the narration is missing |
 | 3.6 | `shot-auditor` (Sonnet) | 4.1.0: **after each batch**, not at the end: `pipeline.py audit --only <batch ids>`, one auditor, fix in the same batch agent, re-audit the fixed ids; a last pass only for what was never audited | every audited shot passes |
-| 3.7 | main | `pipeline.py qc`: only the shots changed since the last 0-red QC (`--all` for every shot) | 0 red; ≤ 10% shots ignored |
+| 3.7 | `runner` | `pipeline.py qc`: only the shots changed since the last 0-red QC (`--all` for every shot) | 0 red; ≤ 10% shots ignored |
 
 - A brief is only: studio path, project, references folder, batch id, the user's special wishes. A red batch goes back to the same
   agent with the shot ids. Open each batch sheet once. Never read code or sheets an agent already handled.
@@ -24,5 +24,7 @@ Shot rules: `render-qc.md` → "Shot non-negotiables". One batch at a time (they
   (`_kit.js` helper, prop, rule) so the next video does not make it. Repeated fix rounds over the whole video are the thing to avoid.
 - 4.1.0 QC now also fails: a shot that crashes (SHOT ERROR), a head cut by the top edge of the subject, a subject not in frame, a foot
   sliding over 1.5 m/s; it warns on a small subject. The audit chunks mark stills that are OVEREXPOSED or TOO DARK.
-- 4.1.0 context: `pipeline.py plan|audit|qc` refuse to start past 200k tokens of context: write STATE.md, continue in a new session.
+- 4.3.0 context: hand over at 150k (`token_report.py --now` via `runner`); the main session never opens stills/sheets (auditor or `runner` looks); STATE.md head ≤ 40 lines, log in `story/LOG.md`. `pipeline.py plan|audit|qc` still refuse past 200k.
+- 4.3.0 **lean fix rounds**: one Sonnet fix agent per batch per round, one re-audit of the fixed ids only, then the planned fallback (close-up / insert); no third round. `references/workflow-rules.md`.
+- 4.3.0 audit also checks: visible action, thin props, hems and footwear, hair from behind, angry face, billboard edges, `scare=` shots (subject ≥ 40% of frame).
 - STATE.md "next: phase 4", hand over.

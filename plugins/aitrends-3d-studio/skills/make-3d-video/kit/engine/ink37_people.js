@@ -51,19 +51,58 @@ const LINES = {
   girl: smooth([[-180, -66], [-110, -52], [-84, -14], [-70, 4], [-52, 26], [-28, 44], [-6, 55], [0, 58], [6, 55], [28, 44], [52, 26], [70, 4], [84, -14], [110, -52], [180, -66]]),
   balding: smooth([[-180, -54], [-110, -44], [-86, -8], [-74, 24], [-60, 70], [60, 70], [74, 24], [86, -8], [110, -44], [180, -54]]),
 };
+// pulled back into a low bun: strands run from the crown and the temples toward the bun
+const BUN_STRANDS = [[[180, 78], [180, 40], [180, 6]], [[140, 52], [156, 22], [170, -6]], [[-140, 52], [-156, 22], [-170, -6]], [[112, 30], [138, 6], [160, -12]], [[-112, 30], [-138, 6], [-160, -12]]];
 const strandsBack = [[[180, 60], [180, 25], [180, -14]], [[145, 48], [150, 12], [156, -18]], [[-145, 48], [-150, 12], [-156, -18]]];
-// hair falling behind, `len` head radii long: drawn behind the body, or over it when the person faces away
-const mass = (len, w, c) => (g, x, over) => {
-  const { HC, R, iw, blob, thin, line } = x, d = { x: -x.up.x, y: x.up.y }, s = x.sway, P = (u, v) => ({ x: HC.x + x.rt.x * u * R + d.x * v * R + s * R * 0.04 * Math.max(0, v), y: HC.y + x.rt.y * u * R + d.y * v * R });
-  curve(g, [P(-w, -0.1), P(-w * 1.06, len * 0.55), P(-w * 0.94, len * 0.96), P(-w * 0.5, len), P(0, len * 0.97), P(w * 0.5, len), P(w * 0.94, len * 0.96), P(w * 1.06, len * 0.55), P(w, -0.1)]); blob(g, over ? c : tone(c, -0.18), iw);
-  for (const u of [-0.5, 0, 0.5]) line(g, [P(u * w, over ? -0.2 : 0.5), P(u * w * 1.05, len * 0.86)], thin, tone(c, 0.2));
+// hair falling behind, `len` head radii long: drawn behind the body, or over the head and back when the person faces away (over = true).
+// 4.3.0: a real silhouette instead of a slab: it hangs from the back of the head (shifted toward the nape in 3/4 and side views, narrower there),
+// tapers and splits into 5–7 locks at the tips, darker under-tone toward the tips, jittered light strands and dark lock partings, a crown
+// whorl from behind, and it moves: every point follows ctx.flow (run swing with lag, bob, streaming back), the tips most.
+const hrand = (i, s = 0) => { const v = Math.sin(i * 91.7 + s * 47.3 + 3.1) * 43758.5453; return v - Math.floor(v); };
+const mass = (len, w, c, o = {}) => (g, x, over) => {
+  const { HC, R, iw, thin, INK } = x, d = { x: -x.up.x, y: x.up.y }, hb = x.hb || { x: 0, y: 0, z: 1 }, side = 1 - Math.min(1, Math.abs(hb.z) * 1.3), sd = x.seed || 1;
+  const we = w * (1 - 0.4 * side), nape = { x: hb.x * R * 0.55, y: Math.max(0, hb.y) * R * 0.2 }, N = o.locks || Math.max(5, Math.min(7, Math.round(3.6 + len * 1.5))), notch = Math.min(0.32, 0.1 + len * 0.1);
+  const fl = x.flow || (() => ({ x: x.sway * R * 0.04, y: 0 }));
+  const P = (u, v, i = 0) => { const k = Math.max(0, v) / len, f = fl(k, i), a = 1 - 0.25 * Math.min(1, k); return { x: HC.x + x.rt.x * u * R + d.x * v * R + nape.x * a + f.x, y: HC.y + x.rt.y * u * R + d.y * v * R + nape.y * a + f.y }; };
+  const bw = we * 0.86;   // the tips gather a little: width at the bottom
+  const lockU = (i) => -bw + (2 * bw) * (i + 0.5) / N + (hrand(i, sd) - 0.5) * bw * 0.12, edgeU = (i) => -bw + (2 * bw) * i / N;
+  const tipV = (i) => len * (0.96 + 0.08 * hrand(i + 7, sd) - (N > 5 && (i === 0 || i === N - 1) ? 0.07 : 0)), nV = (i) => len - notch * (0.75 + 0.5 * hrand(i + 3, sd));
+  const shape = () => {
+    g.beginPath(); const s0 = P(-we, -0.15); g.moveTo(s0.x, s0.y);
+    const L1 = P(-we * 1.05, len * 0.3), L2 = P(-we * 1.0, len * 0.62), L3 = P(-bw - 0.02, len * 0.86, 0); g.quadraticCurveTo(L1.x, L1.y, (L1.x + L2.x) / 2, (L1.y + L2.y) / 2); g.quadraticCurveTo(L2.x, L2.y, L3.x, L3.y);
+    for (let i = 0; i < N; i++) { const tp = P(lockU(i), tipV(i), i), a = P(edgeU(i) + bw * 0.25 / N, len * 0.9, i), b = P(edgeU(i + 1) - bw * 0.1 / N, (tipV(i) + nV(i)) / 2, i), nx = i < N - 1 ? P(edgeU(i + 1), nV(i), i) : P(bw + 0.02, len * 0.86, i);
+      const cx = lerp2(a, tp, 0.55); g.quadraticCurveTo(cx.x, cx.y, tp.x, tp.y); g.quadraticCurveTo(b.x, b.y, nx.x, nx.y); }
+    const R2 = P(we * 1.0, len * 0.62), R1 = P(we * 1.05, len * 0.3), e = P(we, -0.15); g.quadraticCurveTo(R2.x, R2.y, (R2.x + R1.x) / 2, (R2.y + R1.y) / 2); g.quadraticCurveTo(R1.x, R1.y, e.x, e.y);
+    if (over) { const a1 = Math.atan2(e.y - HC.y, e.x - HC.x), a0 = Math.atan2(s0.y - HC.y, s0.x - HC.x); g.arc(HC.x, HC.y, R * 1.1, a1, a0, true); } else { const m = P(0, -0.35); g.quadraticCurveTo(m.x, m.y, s0.x, s0.y); }
+    g.closePath(); };
+  const base = over ? c : tone(c, -0.12), under = tone(c, -0.42), hi = tone(c, 0.3), sep = tone(c, -0.55);
+  shape(); g.fillStyle = under; g.fill(); g.strokeStyle = INK; g.lineWidth = iw * 2; g.lineJoin = 'round'; g.stroke();
+  g.save(); shape(); g.clip(); const top = P(0, -0.6), bot = P(0, len * 1.02), gr = g.createLinearGradient(top.x, top.y, bot.x, bot.y); gr.addColorStop(0, tone(base, 0.06)); gr.addColorStop(0.55, base); gr.addColorStop(0.9, under);
+  g.translate(-0.05 * R, -0.03 * R); shape(); g.fillStyle = gr; g.fill(); g.translate(0.05 * R, 0.03 * R);
+  // lock partings: dark lines up from each notch; strands: light, jittered, following the lock they end in
+  for (let i = 0; i < N - 1; i++) { const u = edgeU(i + 1), v0 = len * (0.35 + 0.25 * hrand(i + 11, sd)); x.line(g, [P(u * 0.95, v0, i), P(u, (v0 + nV(i)) / 2, i), P(u, nV(i), i)], thin * 1.1, sep); }
+  const S = 9 + N; for (let j = 0; j < S; j++) { const r = hrand(j + 20, sd), r2 = hrand(j + 40, sd), u0 = (-0.88 + 1.76 * (j + 0.5) / S + (r - 0.5) * 0.08) * we, li = Math.max(0, Math.min(N - 1, Math.floor((u0 / bw + 1) / 2 * N))), u1 = lerp(u0 * 0.95, lockU(li), 0.6);
+    const v0 = (over ? -0.35 : 0.2) + r2 * 0.5, v1 = len * (0.5 + 0.38 * hrand(j + 60, sd)); x.line(g, [P(u0, v0, li), P(lerp(u0, u1, 0.5) + (r - 0.5) * 0.1, (v0 + v1) / 2, li), P(u1, v1, li)], thin * (0.7 + 0.5 * r2), j % 3 === 2 ? sep : hi); }
+  g.restore(); shape(); g.strokeStyle = INK; g.lineWidth = iw; g.stroke();
+  if (over && !o.noCrown) { const cr = x.hpt(180, 58, 1.08); if (cr.n > 0.1) { for (const [lo, la] of [[150, 22], [168, 14], [190, 16], [208, 24], [128, 34], [232, 34]]) { const q = x.hpt(lo, la, 1.1); if (q.n > 0) x.line(g, [cr, { x: (cr.x + q.x) / 2 + (q.y - cr.y) * 0.08, y: (cr.y + q.y) / 2 - (q.x - cr.x) * 0.08 }, q], thin * 0.9, hi); }
+    g.beginPath(); g.arc(cr.x, cr.y, R * 0.07, 0.3, 4.6); g.strokeStyle = sep; g.lineWidth = thin; g.stroke(); } }
 };
+const lerp2 = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
+const lerp = (a, b, k) => a + (b - a) * k;
+// loose strands (tóc con / tóc xổ): thin tapered locks hanging from points of the head, moving with ctx.flow. list: [lon, lat, length R, curl]
+const wisps = (list, c) => (g, x) => { const { hpt, R, iw, INK } = x, fl = x.flow || (() => ({ x: 0, y: 0 })), d = { x: -x.up.x, y: x.up.y };
+  list.forEach(([lon, lat, len, curl = 0.2], i) => { const a = hpt(lon, lat, 1.04); if (a.n < -0.6) return; const pts = []; for (let k = 0; k <= 6; k++) { const u = k / 6, f = fl(u * len / 2, i + 2), side = Math.sin(u * Math.PI * 1.2) * curl * R * (i % 2 ? 1 : -1);
+      pts.push({ x: a.x + d.x * u * len * R + x.rt.x * side + f.x, y: a.y + d.y * u * len * R + x.rt.y * side + f.y }); }
+    const wd = R * 0.05; for (const [w, col] of [[wd + iw * 0.7, INK], [wd, tone(c, 0.12)]]) { for (let k = 0; k < 6; k++) x.line(g, [pts[k], pts[k + 1]], Math.max(0.6, w * (1 - k / 6.5)), col); } }); };
 const tail = (lon, lat, len, w, c) => (g, x) => {
-  const { hpt, R, iw, blob, line, thin, sway } = x, a = hpt(lon, lat, 1.02), o = hpt(lon, lat, 1.34), ox = o.x - a.x, dn = { x: o.x + ox * 0.5 + sway * R * 0.12, y: o.y + R * len }, W = w * R;
+  const { hpt, R, iw, blob, line, thin, sway } = x, a = hpt(lon, lat, 1.02), o = hpt(lon, lat, 1.34), ox = o.x - a.x, f = x.flow ? x.flow(1, 0) : { x: sway * R * 0.12, y: 0 }, dn = { x: o.x + ox * 0.5 + f.x, y: o.y + R * len + f.y }, W = w * R;   // 4.3.0 swings with the run
   g.beginPath(); g.moveTo(a.x - W * 0.5, a.y); g.bezierCurveTo(o.x - W * 1.1, o.y, o.x - W * 1.1, dn.y - R * 0.35, dn.x, dn.y); g.bezierCurveTo(o.x + W * 1.2, dn.y - R * 0.35, o.x + W * 1.2, o.y - W * 0.3, a.x + W * 0.5, a.y - W * 0.2); g.closePath(); blob(g, c, iw);
   line(g, [{ x: o.x, y: o.y + R * 0.1 }, { x: o.x + ox * 0.2, y: o.y + R * len * 0.5 }, { x: dn.x, y: dn.y - R * 0.2 }], thin, tone(c, 0.22));
 };
-const knot = (lon, lat, r, size, c) => (g, x) => { const b = x.hpt(lon, lat, r), k = x.R * size; g.beginPath(); g.ellipse(b.x, b.y, k, k * 0.9, 0, 0, 7); x.blob(g, c, x.iw); x.line(g, [{ x: b.x - k * 0.45, y: b.y - k * 0.35 }, { x: b.x + k * 0.1, y: b.y }, { x: b.x + k * 0.45, y: b.y + k * 0.35 }], x.thin, tone(c, 0.22)); };
+const knot = (lon, lat, r, size, c, messy = 0) => (g, x) => { const b = x.hpt(lon, lat, r), k = x.R * size, f = x.flow ? x.flow(0.25, 1) : { x: 0, y: 0 }; b.x += f.x * 0.4; b.y += f.y * 0.4;
+  for (let i = 0; i < messy * 4; i++) { const a = -0.6 + i * 1.1 + hrand(i, 5) * 0.5, o = { x: b.x + Math.cos(a) * k * 0.95, y: b.y + Math.sin(a) * k * 0.85 }; g.beginPath(); g.ellipse(o.x, o.y, k * 0.32, k * 0.2, a, 0, 7); x.blob(g, tone(c, -0.1), x.thin); }   // xổ: loops slipping out
+  g.beginPath(); g.ellipse(b.x, b.y, k, k * 0.9, 0, 0, 7); x.blob(g, c, x.iw); g.save(); g.beginPath(); g.ellipse(b.x, b.y, k, k * 0.9, 0, 0, 7); g.clip(); g.beginPath(); g.ellipse(b.x + k * 0.25, b.y + k * 0.3, k, k * 0.8, 0, 0, 7); g.rect(b.x - 3 * k, b.y - 3 * k, 6 * k, 6 * k); g.fillStyle = tone(c, -0.3); g.fill('evenodd'); g.restore();
+  for (const q of [-0.4, 0.05, 0.5]) x.line(g, [{ x: b.x - k * 0.75, y: b.y + k * (q - 0.25) }, { x: b.x, y: b.y + k * (q - 0.05) }, { x: b.x + k * 0.72, y: b.y + k * (q + 0.2) }], x.thin, tone(c, 0.24)); };   // 4.3.0 wrapped coils
 // a piece at (lon, lat): behind the skull when that spot faces away, in front when it faces the lens
 const parts = (list) => ({ under: (g, x) => list.forEach(([lon, lat, f]) => { if (x.hpt(lon, lat).n < 0) f(g, x); }), front: (g, x) => list.forEach(([lon, lat, f]) => { if (x.hpt(lon, lat).n >= 0) f(g, x); }) });
 const swoop = (c, lift = 1) => (g, x) => {
@@ -73,7 +112,7 @@ const swoop = (c, lift = 1) => (g, x) => {
 };
 const bowAt = (g, x, lon, lat, r, c, size) => { const p = x.hpt(lon, lat, r), k = x.R * size; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(p.x, p.y); g.quadraticCurveTo(p.x + s * k * 0.7, p.y - k * 0.9, p.x + s * k * 1.15, p.y - k * 0.45); g.quadraticCurveTo(p.x + s * k * 1.2, p.y + k * 0.5, p.x, p.y); g.closePath(); x.blob(g, c, x.thin * 1.2); } g.beginPath(); g.arc(p.x, p.y, k * 0.26, 0, 7); x.blob(g, tone(c, -0.12), x.thin); };
 // a plait over the shoulder: four knots getting smaller, a ribbon, a tuft
-const braid = (lon, c, bow) => (g, x) => { const a = x.hpt(lon, -22, 1.06), s = Math.sign(a.x - x.HC.x) || 1, R = x.R; for (let i = 4; i >= 0; i--) { const k = R * (0.15 - i * 0.008); g.beginPath(); g.ellipse(a.x + s * R * 0.02 * i + x.sway * R * 0.02 * i, a.y + R * (0.06 + i * 0.17), k, R * 0.125, s * (i % 2 ? 0.45 : -0.45), 0, 7); x.blob(g, i % 2 ? tone(c, 0.06) : c, x.iw * 0.8); } const e = { x: a.x + s * R * 0.1 + x.sway * R * 0.1, y: a.y + R * 0.95 }; g.beginPath(); g.ellipse(e.x, e.y + R * 0.12, R * 0.09, R * 0.15, 0, 0, 7); x.blob(g, c, x.iw * 0.8); g.beginPath(); g.ellipse(e.x, e.y - R * 0.02, R * 0.13, R * 0.06, 0, 0, 7); x.blob(g, bow, x.thin * 1.2); };
+const braid = (lon, c, bow) => (g, x) => { const a = x.hpt(lon, -22, 1.06), s = Math.sign(a.x - x.HC.x) || 1, R = x.R; for (let i = 4; i >= 0; i--) { const k = R * (0.15 - i * 0.008); g.beginPath(); const f = x.flow ? x.flow(i / 4, 0) : { x: x.sway * R * 0.02 * i, y: 0 }; g.ellipse(a.x + s * R * 0.02 * i + f.x, a.y + R * (0.06 + i * 0.17) + f.y, k, R * 0.125, s * (i % 2 ? 0.45 : -0.45), 0, 7); x.blob(g, i % 2 ? tone(c, 0.06) : c, x.iw * 0.8); } const fe = x.flow ? x.flow(1, 0) : { x: x.sway * R * 0.1, y: 0 }, e = { x: a.x + s * R * 0.1 + fe.x, y: a.y + R * 0.95 + fe.y }; g.beginPath(); g.ellipse(e.x, e.y + R * 0.12, R * 0.09, R * 0.15, 0, 0, 7); x.blob(g, c, x.iw * 0.8); g.beginPath(); g.ellipse(e.x, e.y - R * 0.02, R * 0.13, R * 0.06, 0, 0, 7); x.blob(g, bow, x.thin * 1.2); };
 function hairOf(o) {
   const kind = o.hair && o.hair !== 'none' ? o.hair : o.head ? 'short' : 'none';   // nobody is bald under a hat
   if (kind === 'none') return { none: true, c: '#000000', d: '#000000', s: '#000000', line: () => 90 };
@@ -88,7 +127,7 @@ function hairOf(o) {
     case 'balding': return mk('balding', [], { bald: true });
     case 'fringe': return mk('bangs', top, { back: mass(1.25, 1.0, c) });
     case 'long': return mk('bangs', top, { back: mass(2.0, 1.02, c) });
-    case 'loose': return mk('girl', [], { back: mass(2.1, 1.12, c) });   // 4.2.0 tóc xổ: let down, no fringe
+    case 'loose': return mk('girl', [], { back: mass(2.1, 1.12, c, { locks: 7 }) });   // tóc buông xõa: let down, no fringe (4.3.0: locks, sway)
     case 'bob': return mk('bangs', top, { back: mass(0.98, 1.08, c) });
     case 'ponytail': return mk('girl', [], parts([[180, 28, tail(180, 28, 1.2, 0.36, c)]]));
     case 'sidePony': return mk('girl', [], parts([[118, -2, tail(118, -2, 0.85, 0.24, c)]]));
@@ -96,7 +135,9 @@ function hairOf(o) {
     case 'bun': return mk('girl', [], parts([[180, 52, knot(180, 52, 1.28, 0.36, c)]]));
     case 'lowTail': return mk(o.bangs ? 'bangs' : 'girl', o.bangs ? top : [], parts([[180, -20, (g, x) => { tail(180, -20, 1.5, 0.34, c)(g, x); bowAt(g, x, 180, -22, 1.16, o.hairBow || '#f4f2ea', 0.26); }]]));
     case 'braids': return mk(o.bangs ? 'bangs' : 'girl', o.bangs ? top : [], parts([100, -100].map(a => [a, -22, braid(a, c, o.hairBow || '#d8322e')])));
-    case 'lowBun': return mk('girl', [], parts([[180, -14, knot(180, -14, 1.3, 0.36, c)]]));
+    case 'lowBun': return mk('girl', [], { strands: BUN_STRANDS, ...parts([[180, -14, knot(180, -14, 1.3, 0.36, c)]]), ...(o.wisps ? { back: wisps([[150, -30, 0.55, 0.15], [-128, -18, 0.6, 0.2]].slice(0, o.wisps), c) } : {}) });   // búi tóc thấp; wisps: n loose strands at the nape
+    case 'bunXo': { const tl = tail(180, -26, 1.25, 0.3, c), ws = wisps([[146, -30, 0.8, 0.04], [-160, -34, 0.65, 0.05], [-92, -8, 0.55, 0.05]], c);   // 4.3.0 búi xổ: the bun slipped low, a loose hank falling from it, a few strands
+      return mk('girl', [], { strands: BUN_STRANDS, ...parts([[180, -18, knot(180, -18, 1.3, 0.38, c, 1)]]), back: (g, x, over) => { tl(g, x); ws(g, x); } }); }   // 4.3.0 búi xổ: the bun half undone, strands falling at the nape and temples
     default: return mk('boy', top);
   }
 }
@@ -222,7 +263,7 @@ const VN = {
   BRO_2: { ...PUPIL, sandal: '#8a5a3a', hair: 'short' },
   RIVAL_2: { top: 'jacket2', color: '#3560a8', zip: true, side: '#f2f0ea', collar: '#f2f0ea', legs: '#2c4a86', shoes: '#f2f0ea', hair: 'sidePart' },
   STUDENT_1: { ...GIRL, hair: 'ponytail' }, STUDENT_2: { ...PUPIL, tie: null, top: 'shirt', hair: 'messy', sandal: '#3a3a48' }, STUDENT_3: { ...GIRL, hair: 'lowTail', bangs: true, hairBow: '#f2c24a' }, STUDENT_5: { ...GIRL, legs: null, skirt: NAVY, hair: 'pigtails' },
-  LITTLE_SIB: { top: 'dobo', color: '#f2c84a', pat: 'dots', patC: '#e8663c', legs: '#f2c84a', lashes: true, hair: 'pigtails', sandal: '#e85a7a', blush: true },
+  LITTLE_SIB: { top: 'dobo', color: '#f2c84a', pat: 'dots', patC: '#e8663c', legs: '#f2c84a', lashes: true, hair: 'pigtails', sandal: '#f29ab8', sandalStyle: 'toOng', blush: true },
   DAD: { top: 'shirt', color: '#e9ecec', tuck: true, belt: '#5a3a24', legs: SLACK, pen: true, sandal: '#5a3a24', hair: 'sidePart' },
   GRANDPA: { top: 'baba', color: '#e6dcc6', legs: '#e6dcc6', legW: 1.15, sandal: '#4a3a30', face: 'glasses', hair: 'balding', hairColor: '#8e8a94', brows: '#8e8a94', mustache: '#9a96a0' },
   GRANDMA: { top: 'baba', color: '#7a4f3c', legs: '#23212b', legW: 1.2, sandal: '#4a3a30', hair: 'lowBun', hairColor: '#8e8a94', brows: '#8e8a94', lashes: true, face: 'glasses', head: 'khanVan', headColor: '#3a2a48', scarf: null },
@@ -250,16 +291,18 @@ const VN = {
   DAD_VN: (o) => (o.age < 6 ? { top: 'tshirt', color: '#f6e7a8', hair: 'short', blush: true, legs: 'shorts:#4a6a9c', sandal: '#8a5a3a' } : o.age < 18 ? { ...PUPIL, sleeve: 'short', hair: 'sidePart', face: 'glasses' } : { top: 'shirt', color: '#e4eaf0', tuck: true, belt: '#4a3020', legs: SLACK, shoes: '#2e2a2a', hair: 'sidePart', hairColor: o.age > 55 ? '#8e8a94' : '#26242e', face: 'glasses', pen: true }),
   // extra people of a Vietnamese street: { ...WORKER, ink: 'XE_OM' }
   // 4.2.0 village summer (video "Nếu Lời Mẹ Dọa Biến Thành Sự Thật?"): samples in research/me-doa-thanh-su-that/MAU_VN.md
-  TEO: { top: 'tank', color: '#f2e3a0', rib: '#e2cf80', legs: 'shorts:#3d5a8c', barefoot: true, hair: 'sidePart', blush: true, ink: { hair: MINH.hair } },   // the hero as a kid: áo ba lỗ, quần đùi, chân đất; the hero's side part
-  TEO_DEP: { top: 'tank', color: '#f2e3a0', rib: '#e2cf80', legs: 'shorts:#3d5a8c', sandal: '#d8d2bc', hair: 'sidePart', blush: true, ink: { hair: MINH.hair } },   // + dép tổ ong (cream)
-  TI: { top: 'tshirt', color: '#9fb2b4', legs: 'shorts:#5c5444', sandal: '#4f7fb8', hair: 'buzz', blush: true },   // Tí: đầu đinh, faded old tee, blue dép tổ ong
-  MOM_QUE: { top: 'baba', color: '#d2c0a4', legs: '#22212a', legW: 1.18, sandal: '#5a3a2a', hair: 'lowBun', lashes: true },   // mẹ ở quê: áo cánh nâu nhạt, quần lụa đen, búi thấp
-  MOM_QUE_XO: { top: 'baba', color: '#d2c0a4', legs: '#22212a', legW: 1.18, barefoot: true, hair: 'loose', lashes: true },   // tóc xổ, chân đất (running out to the pond)
-  DAD_QUE: { top: 'tank', color: '#e6e8e2', legs: 'shorts:#4a4a3e', barefoot: true, hair: 'short' },   // bố: áo may ô, quần đùi
+  // 4.3.0 footwear: village kids wear dép tổ ong (white, sky blue, pink), village adults dép kẹp / quai hậu; chân đất only as a shot state
+  // ({ ...TEO, barefoot: true } or wet ≥ 0.5: lội ao), never as a role default.
+  TEO: { top: 'tank', color: '#f2e3a0', rib: '#e2cf80', legs: 'shorts:#3d5a8c', sandal: '#8cc6e8', sandalStyle: 'toOng', hair: 'sidePart', blush: true, ink: { hair: MINH.hair } },   // the hero as a kid: áo ba lỗ, quần đùi, dép tổ ong xanh da trời; the hero's side part
+  TEO_DEP: { top: 'tank', color: '#f2e3a0', rib: '#e2cf80', legs: 'shorts:#3d5a8c', sandal: '#eeeee6', sandalStyle: 'toOng', hair: 'sidePart', blush: true, ink: { hair: MINH.hair } },   // + dép tổ ong trắng
+  TI: { top: 'tshirt', color: '#9fb2b4', legs: 'shorts:#5c5444', sandal: '#4f7fb8', sandalStyle: 'toOng', hair: 'buzz', blush: true },   // Tí: đầu đinh, faded old tee, blue dép tổ ong
+  MOM_QUE: { top: 'baba', color: '#d2c0a4', legs: '#22212a', legW: 1.18, sandal: '#5a3a2a', sandalStyle: 'quaiHau', hair: 'lowBun', lashes: true },   // mẹ ở quê: áo cánh nâu nhạt, quần lụa đen, búi thấp gọn (4.3.0: mẹ luôn búi, không sợi tóc con lắc)
+  MOM_QUE_XO: { top: 'baba', color: '#d2c0a4', legs: '#22212a', legW: 1.18, sandal: '#3f5f8a', sandalStyle: 'kep', hair: 'lowBun', lashes: true },   // 4.3.0: mẹ mặc định búi gọn; 'bunXo' (búi xổ) chỉ khi shot đặt hair:'bunXo', dép kẹp; chân đất only as a shot state
+  DAD_QUE: { top: 'tank', color: '#e6e8e2', legs: 'shorts:#4a4a3e', sandal: '#3a5a8a', sandalStyle: 'kep', hair: 'short' },   // bố: áo may ô, quần đùi, dép tông
   XE_OM: { top: 'open', color: '#4f6a4a', shirt: '#e8e6dc', legs: '#3a3a46', sandal: '#4a3a30', hair: 'short', head: 'baoHiem', headColor: '#3f7a4a', mustache: '#2a2630' },
   XICH_LO: { top: 'shirt', color: '#b8a888', legs: 'shorts:#4a4438', sandal: '#4a3a30', hair: 'short', head: 'muCoi', headColor: '#7a7a48' },
-  GANH_HANG: { top: 'baba', color: '#4f8a86', legs: '#23212b', legW: 1.15, sandal: '#8a5a3a', hair: 'lowTail', lashes: true, head: 'nonLa' },
-  NONG_DAN: { top: 'baba', color: '#5a4636', legs: '#23212b', sandal: '#4a3a30', hair: 'short', head: 'nonLa' },
+  GANH_HANG: { top: 'baba', color: '#4f8a86', legs: '#23212b', legW: 1.15, sandal: '#8a5a3a', sandalStyle: 'kep', hair: 'lowTail', lashes: true, head: 'nonLa' },
+  NONG_DAN: { top: 'baba', color: '#5a4636', legs: '#23212b', sandal: '#4a3a30', sandalStyle: 'kep', hair: 'short', head: 'nonLa' },
 };
 // what stays from the role's own outfit: body, name, voice
 const bareOf = (o) => { const b = { age: o.age, kid: o.kid, scale: o.scale, girth: o.girth, belly: o.belly, speaker: o.speaker }; for (const k of EXTRA_KEYS) if (o[k] != null) b[k] = o[k]; return b; };   // 4.2.0: wet, mud, marks… ride along
@@ -271,7 +314,7 @@ export function specOf(o = {}) {
   if (own) { const ex = extrasOf(o); return Object.keys(ex).length ? { ...own, ...ex } : own; }
   const top = o.top || 'tshirt', c = hexOk(o.color, '#6a7088'), body = top === 'labcoat' ? '#f0eeea' : c, legs = o.legs ?? (top === 'scrubs' ? c : o.skirt || top === 'dress' || o.age < 4 || top === 'none' ? null : '#39456b'), shorts = /^shorts:/.test(legs || ''), girl = !!o.lashes;
   const s = { arm: [0.235, 0.215], top: body, sleeveC: hexOk(o.sleeves, body), sleeve: o.sleeve || (['tshirt', 'scrubs', 'dress', 'vest', 'shirt', 'dobo'].includes(top) ? 'short' : 'long'), armW: girl ? 0.94 : 1,
-    chest: (o.girth || 1) * (o.belly ? (o.belly + 1) / 2 : 1) * (girl ? 0.96 : 1) * (o.age < 5 ? 1.25 : 1), hem: o.tuck ? -0.09 : top === 'suit' || top === 'jacket' || top === 'baba' || top === 'dobo' ? 0.14 : 0.05, legW: o.legW, sandal: hexOk(o.sandal, null), legSide: hexOk(o.legSide, null), sleeveK: o.sleeveK, legPat: top === 'dobo' && o.pat === 'flowers' ? hexOk(o.patC, '#fbe9ee') : null, hemW: o.belly || 1,
+    chest: (o.girth || 1) * (o.belly ? (o.belly + 1) / 2 : 1) * (girl ? 0.96 : 1) * (o.age < 5 ? 1.25 : 1), hem: o.tuck ? -0.09 : top === 'suit' || top === 'jacket' || top === 'baba' || top === 'dobo' ? 0.14 : 0.05, legW: o.legW, sandal: hexOk(o.sandal, null), sandalStyle: o.sandalStyle || (o.kid || (o.age != null && o.age < 16) ? 'toOng' : 'quaiHau'), legSide: hexOk(o.legSide, null), sleeveK: o.sleeveK, legPat: top === 'dobo' && o.pat === 'flowers' ? hexOk(o.patC, '#fbe9ee') : null, hemW: o.belly || 1,
     legs: shorts ? hexOk(legs.slice(7), '#3a4a6a') : hexOk(legs, null), shorts, bare: !legs, shoe: o.sandal ? null : hexOk(o.shoes, o.age < 4 || top === 'none' ? null : '#f0eee8'), lashes: girl, blush: !!o.blush, brow: hexOk(o.brows, null), browW: girl ? 1.15 : 1.7, hair: hairOf(o),
     glasses: o.face === 'glasses' || o.face === 'sunglasses' ? o.face : null, mustache: hexOk(o.mustache, null), beard: hexOk(o.beard, null), bag: hexOk(o.bag, null), ...clothOf(o, top) };
   if (top === 'dress') s.skirt = { c, len: o.skirtLen || 1, w: 1.5 }; else if (o.skirt) s.skirt = { c: hexOk(o.skirt, '#3e3048'), len: 0.92 * (o.skirtLen || 1), w: 1.5 }; else if (top === 'labcoat') s.skirt = { c: body, len: 0.8 * (o.skirtLen || 1), w: 1.12, coat: true };

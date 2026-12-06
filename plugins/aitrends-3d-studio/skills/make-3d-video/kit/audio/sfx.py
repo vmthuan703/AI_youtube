@@ -9,6 +9,7 @@ In story/shots.json a cue looks like {"at": 0.25, "name": "whoosh", "gain": -8, 
 ("at" is seconds from the shot start; "gain" in dB; dur/seed/pitch are optional).
 """
 import argparse, os, sys
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 4.3.0: accented names never crash a cp1252 console
 import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
 from dsp import (SR, secs, t_axis, noise, lp, hp, bp, sweep_filter, env_adsr, expdec, sine, osc, stereo, as_stereo,
@@ -489,6 +490,279 @@ def bep_bed(dur=6.0, seed=64, **_):
 @sfx("BED modern work room: low 50 Hz hum, soft keys, quiet air", 6.0)
 def phonglamviec_bed(dur=6.0, seed=65, **_):
     return normalize(hum50(dur=dur) * 0.4 + roomtone(dur=dur, seed=seed) * 0.5 + ban_phim(dur=dur, seed=seed + 1) * 0.12, -18)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Vietnamese countryside: village, pond, night, ghost (added 2026-12-06 for me-doa-1, all synthesized, no downloads).
+# Beds are longer than 6 s where a 6 s loop would repeat audibly (mix.py uses the registered dur for "amb").
+# ---------------------------------------------------------------------------------------------------------------
+def _loopify(x, n, xf):
+    """x has n + xf samples: blend the tail into the head so x[:n] loops without a seam."""
+    out = x[:n].copy(); k = min(xf, n // 2); w = np.sin(np.linspace(0, np.pi / 2, k)) ** 2
+    if out.ndim == 2: w = w[:, None]
+    out[:k] = out[:k] * w + x[n:n + k] * (1 - w)
+    return out
+
+
+def _slow_env(n, seed, k=4, depth=0.6, period=None):
+    """slow random swell 1-depth..1, periodic over `period` seconds (loops) when given."""
+    t = t_axis(n); r = rng(seed); P = period or n / SR
+    acc = sum(r.uniform(0.3, 1) * np.cos(2 * np.pi * h * t / P + r.uniform(0, 6.28)) for h in range(1, k + 1))
+    acc = (acc - acc.min()) / (acc.max() - acc.min() + 1e-9)
+    return ((1 - depth) + depth * acc).astype(np.float32)
+
+
+def _bloop(f0, tau, seed=0, rise=0.8):
+    """one water bubble: resonant sine whose pitch rises as it surfaces."""
+    k = secs(tau * 5); t = t_axis(k)
+    return (sine(f0 * (1 + rise * (1 - np.exp(-t / (tau * 1.5)))), k) * np.exp(-t / tau) * np.minimum(1, t / 0.002)).astype(np.float32)
+
+
+@sfx("BED ve sau: summer-noon cicada chorus swelling and fading + faint leaves (loopable 12 s)", 12.0)
+def ve_sau(dur=12.0, seed=70, **_):
+    n = secs(dur); xf = secs(1.0); m = n + xf; t = t_axis(m); out = np.zeros(m, np.float32)
+    for i, (fc, rate, g) in enumerate([(5200, 170, 1.0), (6600, 210, 0.7), (4300, 140, 0.8), (7400, 260, 0.45)]):
+        car = bp(noise(m, seed + i), fc * 0.86, fc * 1.14) + sine(fc, m) * 0.25
+        pulse = (0.25 + 0.75 * (np.sin(2 * np.pi * rate * t) > 0.1)).astype(np.float32)
+        out += car * pulse * _slow_env(m, seed + 10 + i, 3, 0.85, period=dur) * g
+    out = lp(out, 9000) + bp(noise(m, seed + 20, "pink"), 300, 2000) * 0.08 * _slow_env(m, seed + 21, 2, 0.7)
+    return normalize(_loopify(stereo(out, 0, 1.0), n, xf), -6)
+
+
+def _rooster(seed=71, pitch=1.0):
+    """ò ó o o: four voiced syllables, rising then a long trembling fall."""
+    segs = [(0.16, 430, 640), (0.04, 0, 0), (0.24, 600, 760), (0.05, 0, 0), (0.30, 780, 800), (0.62, 790, 520)]
+    f = np.concatenate([np.full(secs(d), np.nan) if a == 0 else np.linspace(a, b, secs(d)) for d, a, b in segs]) * pitch
+    n = len(f); voiced = ~np.isnan(f); f = np.where(voiced, f, np.interp(np.arange(n), np.flatnonzero(voiced), f[voiced]))
+    t = t_axis(n); f = f * (1 + 0.012 * np.sin(2 * np.pi * 9 * t) * (t > 0.6))
+    src = osc("saw", f, n) * (0.8 + 0.4 * lp(noise(n, seed), 60) * 6)            # raspy throat
+    amp = lp(voiced.astype(np.float32), 40)
+    x = (bp(src, 700, 1500) * 1.0 + bp(src, 1900, 3400) * 0.6 + bp(noise(n, seed + 1), 1500, 4000) * 0.12) * amp
+    return x.astype(np.float32)
+
+
+def _cluck(seed=72, pitch=1.0, tac=True):
+    """cuc cuc cuc tac: three short clucks and a longer higher 'tac'."""
+    out = np.zeros(secs(1.0), np.float32); r = rng(seed); at = 0.0
+    for i in range(3 if tac else int(r.integers(2, 5))):
+        k = secs(0.06); f = 330 * pitch * (1 + 0.1 * r.random()); s = osc("saw", f, k) * np.sin(np.pi * np.linspace(0, 1, k)) ** 0.5
+        _put(out, bp(s, 600, 2600), at, 0.7); at += 0.11 + 0.04 * r.random()
+    if tac:
+        k = secs(0.24); u = np.linspace(0, 1, k); s = osc("saw", 620 * pitch * (1 - 0.15 * u), k) * np.sin(np.pi * u ** 0.6)
+        _put(out, bp(s, 700, 3000) + bp(noise(k, seed), 1500, 4000) * 0.15 * np.sin(np.pi * u), at + 0.05, 1.0)
+    return out
+
+
+@sfx("rooster crowing (ga trong gay: o o o o), close", 2.0)
+def ga_trong(dur=2.0, seed=71, pitch=1.0, **_):
+    out = np.zeros(secs(dur), np.float32); _put(out, _rooster(seed, pitch), 0.05)
+    return normalize(reverb(stereo(out, 0.1, 0.3), 1.6, 0.25, seed), -3)
+
+
+@sfx("hen clucking (ga cuc tac)", 1.0)
+def ga_cuc_tac(dur=1.0, seed=72, pitch=1.0, **_):
+    out = np.zeros(secs(dur), np.float32); _put(out, _cluck(seed, pitch), 0.02)
+    return normalize(reverb(stereo(out, -0.2, 0.2), 0.9, 0.15, seed), -4)
+
+
+@sfx("BED ga gay: village morning/afternoon, distant rooster crow, hens, small birds, soft air (loopable 20 s)", 20.0)
+def ga_gay(dur=20.0, seed=73, **_):
+    n = secs(dur); xf = secs(1.0); m = n + xf; r = rng(seed)
+    x = lp(noise(m, seed, "pink"), 900) * 0.05 + lp(noise(m, seed + 1, "brown"), 200) * 0.25
+    far = np.zeros(m, np.float32)
+    _put(far, _rooster(seed + 2, 1.0), 2.5, 0.55); _put(far, _rooster(seed + 3, 0.88), 12.5, 0.3)
+    for i, at in enumerate([6.0, 9.2, 16.5]): _put(far, _cluck(seed + 5 + i, 1.0 + 0.1 * i, tac=(i != 1)), at, 0.25)
+    for _k in range(26):                                                                # small birds (chim se) chirps
+        k = secs(0.07); u = np.linspace(0, 1, k); fb = float(r.uniform(3200, 4800))
+        _put(far, sine(fb * (1 + 0.35 * np.sin(np.pi * u)), k) * np.sin(np.pi * u) * 0.12, float(r.uniform(0, dur)))
+    far = lp(far, 5000)
+    out = reverb(stereo(far, 0.2, 0.6), 2.2, 0.4, seed) + stereo(x, 0, 1.0)
+    return normalize(_loopify(out, n, xf), -7)
+
+
+def _croak(f0, k, seed):
+    t = t_axis(k); u = np.linspace(0, 1, k)
+    s = osc("saw", f0 * (1 + 0.12 * u), k) * (0.6 + 0.4 * (np.sin(2 * np.pi * 38 * t) > 0)) * np.sin(np.pi * u) ** 0.7
+    return lp(bp(s, 150, 1400), 1200) + bp(noise(k, seed), 300, 1200) * 0.15 * np.sin(np.pi * u)
+
+
+@sfx("BED night: frogs croaking (ech nhai op op) + crickets (de) + faint night air (loopable 12 s)", 12.0)
+def night(dur=12.0, seed=74, **_):
+    n = secs(dur); xf = secs(1.0); m = n + xf; r = rng(seed); t = t_axis(m)
+    out = np.zeros((m, 2), np.float32)
+    for j, (fc, rate, per) in enumerate([(4600, 32, 0.55), (5300, 40, 0.83), (3900, 28, 1.3)]):   # crickets
+        gate = ((t % per) < per * 0.45).astype(np.float32) * (np.sin(2 * np.pi * rate * t) > 0.2)
+        c = sine(fc, m) * lp(gate, 300) * (0.25 if j < 2 else 0.15)
+        out += stereo(c, [-0.6, 0.5, 0.0][j], 0.2)
+    for _k in range(int(dur * 2.4)):                                                    # frog chorus
+        at = float(r.uniform(0, dur)); f0 = float(r.uniform(110, 210)); g = float(r.uniform(0.15, 0.6)); pan = float(r.uniform(-0.8, 0.8))
+        reps = int(r.integers(1, 4))
+        for q in range(reps): _put(out, stereo(_croak(f0, secs(0.12), int(r.integers(1e6))), pan), at + q * 0.2, g)
+    for _k in range(int(dur * 0.5)):                                                    # nhai: small frog trills
+        at = float(r.uniform(0, dur)); k = secs(0.5); tt = t_axis(k)
+        tr = sine(float(r.uniform(900, 1300)), k) * (np.sin(2 * np.pi * 22 * tt) > 0.3) * np.sin(np.pi * np.linspace(0, 1, k))
+        _put(out, stereo(lp(tr, 2500), float(r.uniform(-0.7, 0.7))), at, 0.12)
+    out = reverb(out, 1.8, 0.3, seed) + stereo(lp(noise(m, seed + 1, "brown"), 180) * 0.3, 0, 1.0)
+    return normalize(_loopify(out, n, xf), -6)
+
+
+@sfx("BED pond_under: muffled underwater, low rumble, pressure, slow bubbles (loopable 8 s)", 8.0)
+def pond_under(dur=8.0, seed=75, **_):
+    n = secs(dur); xf = secs(1.0); m = n + xf; r = rng(seed); t = t_axis(m)
+    x = lp(noise(m, seed, "brown"), 120) * 1.2 + lp(noise(m, seed + 1, "pink"), 380) * 0.25 * _slow_env(m, seed + 2, 3, 0.8, period=dur)
+    x += sine(36, m) * 0.18 * (0.7 + 0.3 * np.sin(2 * np.pi * t / dur * 2))
+    for _k in range(int(dur * 2.2)):
+        at = float(r.uniform(0, dur)); _put(x, lp(_bloop(float(r.uniform(180, 700)), float(r.uniform(0.02, 0.06))), 1400), at, float(r.uniform(0.05, 0.25)))
+    return normalize(_loopify(reverb(stereo(lp(x, 900), 0, 0.8), 2.5, 0.35, seed), n, xf), -6)
+
+
+@sfx("tom: stone/small body plops into the pond, splash + droplets", 1.2)
+def tom(dur=1.2, seed=76, pitch=1.0, **_):
+    n = secs(dur); out = np.zeros(n, np.float32); r = rng(seed)
+    _put(out, _bloop(260 * pitch, 0.07, rise=1.6), 0.0, 1.0)
+    k = secs(0.5); out[:k] += bp(noise(k, seed), 500, 6000) * np.exp(-t_axis(k) / 0.09) * np.minimum(1, t_axis(k) / 0.004) * 0.7
+    out += _thump(n, 140 * pitch, 60, 0.05, 0.0, seed) * 0.4
+    for _k in range(9): _put(out, _bloop(float(r.uniform(1300, 3000)), float(r.uniform(0.006, 0.015)), rise=0.5), float(r.uniform(0.08, 0.7)), float(r.uniform(0.15, 0.4)))
+    return normalize(reverb(stereo(out, 0, 0.3), 1.2, 0.2, seed), -2)
+
+
+@sfx("tom_to: a whole body falls into the pond (oach!), big splash, slosh and droplets", 2.2)
+def tom_to(dur=2.2, seed=77, pitch=1.0, **_):
+    n = secs(dur); out = np.zeros(n, np.float32); r = rng(seed); t = t_axis(n)
+    out += _thump(n, 110 * pitch, 45, 0.12, 0.0, seed) * 0.8
+    out += bp(noise(n, seed), 300, 5000) * (np.exp(-t / 0.3) * np.minimum(1, t / 0.008)) * 0.9
+    out += lp(noise(n, seed + 1), 700) * np.exp(-((t - 0.5) / 0.35) ** 2) * 0.4                   # slosh back
+    for _k in range(22): _put(out, _bloop(float(r.uniform(900, 3200)), float(r.uniform(0.006, 0.02)), rise=0.5), float(r.uniform(0.1, 1.6)), float(r.uniform(0.1, 0.35)))
+    for _k in range(6): _put(out, _bloop(float(r.uniform(200, 450)), float(r.uniform(0.03, 0.06))), float(r.uniform(0.0, 0.4)), 0.4)
+    return normalize(reverb(stereo(out, 0, 0.5), 1.5, 0.25, seed), -1)
+
+
+@sfx("nuoc oc: underwater gurgle/glug, water rushing into mouth, muffled bubbles", 1.6)
+def nuoc_oc(dur=1.6, seed=78, pitch=1.0, **_):
+    n = secs(dur); out = np.zeros(n, np.float32); r = rng(seed); u = np.linspace(0, 1, n)
+    at = 0.02
+    while at < dur - 0.15:
+        _put(out, _bloop(float(r.uniform(150, 520)) * pitch, float(r.uniform(0.02, 0.05)), rise=1.0), at, float(r.uniform(0.4, 1.0))); at += float(r.uniform(0.03, 0.12))
+    out += lp(noise(n, seed, "brown"), 160) * 0.8 * np.sin(np.pi * u)
+    return normalize(reverb(stereo(lp(out, 1500), 0, 0.4), 1.2, 0.3, seed), -2)
+
+
+@sfx("quat nan: palm-leaf hand fan swishing back and forth (slow, loopable-ish)", 4.0)
+def quat_nan(dur=4.0, seed=79, pitch=1.0, period=0.85, **_):
+    n = secs(dur); out = np.zeros(n, np.float32); r = rng(seed); at = 0.05; i = 0
+    while at < dur - 0.3:
+        k = secs(period * 0.55); u = np.linspace(0, 1, k); lo, hi = (280, 1500) if i % 2 == 0 else (220, 1200)
+        s = bp(noise(k, seed + i, "pink"), lo * pitch, hi * pitch) * np.sin(np.pi * u) ** 2
+        s += bp(noise(k, seed + 50 + i), 2000, 5000) * np.sin(np.pi * u) ** 3 * 0.08          # dry leaf rustle
+        _put(out, s, at, 0.8 + 0.2 * r.random()); at += period * (0.95 + 0.1 * r.random()); i += 1
+    return normalize(stereo(out, 0, 0.4), -6)
+
+
+@sfx("roi vut: rattan cane whip, fast 'vut' swish then a sharp crack", 0.6)
+def roi_vut(dur=0.6, seed=80, pitch=1.0, **_):
+    n = secs(dur); out = np.zeros(n, np.float32); k = secs(0.16); u = np.linspace(0, 1, k)
+    sw = sweep_filter(noise(k, seed), 1200 * pitch, 7500 * pitch, q=2.2, curve=0.7) * u ** 1.5
+    sw += sine(1900 * pitch * (1 - 0.45 * u), k) * u ** 2 * 0.15
+    _put(out, sw, 0.0)
+    c = secs(0.25); tc = t_axis(c)
+    crack = bp(noise(c, seed + 1), 1800, 9000) * np.exp(-tc / 0.004) * 1.2 + bp(noise(c, seed + 2), 600, 3000) * np.exp(-tc / 0.02) * 0.4 + _thump(c, 200, 90, 0.03, 0.0, seed) * 0.3
+    _put(out, crack, 0.16)
+    return normalize(reverb(stereo(out, 0, 0.3), 0.8, 0.15, seed), -1)
+
+
+@sfx("drone ma: creepy low ghost drone, beating tritone + breathy whisper texture (fades in/out)", 6.0)
+def drone_ma(dur=6.0, seed=81, pitch=1.0, **_):
+    n = secs(dur); t = t_axis(n); r = rng(seed)
+    wob = 1 + 0.009 * np.sin(2 * np.pi * 0.13 * t) + 0.004 * np.sin(2 * np.pi * 0.31 * t)
+    f = 55 * pitch * wob
+    x = sine(f, n) + sine(f * 1.007, n) * 0.8 + sine(f * 1.414, n) * 0.35 + lp(osc("saw", f * 0.5, n), 180) * 0.35
+    x += sine(f * 8.98, n) * 0.025 * _slow_env(n, seed + 1, 3, 1.0)                     # thin dissonant whistle
+    wh = bp(noise(n, seed + 2, "pink"), 900, 2400) * 0.5 + bp(noise(n, seed + 3), 3500, 7000) * 0.25
+    wh *= _slow_env(n, seed + 4, 6, 1.0) ** 2 * 0.6                                     # whisper comes and goes
+    for _k in range(4):                                                                  # 'hhhaaa' breaths
+        a = float(r.uniform(0.5, dur - 1.5)); k = secs(1.0); u = np.linspace(0, 1, k)
+        _put(wh, bp(noise(k, int(r.integers(1e6))), 700, 2600) * np.sin(np.pi * u) ** 2 * 0.5, a)
+    out = stereo(x * 0.5, 0, 0.6) + stereo(wh, float(r.uniform(-0.5, 0.5)), 1.0)
+    return normalize(fade(reverb(out, 3.5, 0.45, seed), min(1.2, dur * 0.25), min(1.5, dur * 0.3)), -2)
+
+
+@sfx("ech nhay: frog croak 'op' then a little plop into the water", 0.8)
+def ech_nhay(dur=0.8, seed=82, pitch=1.0, **_):
+    out = np.zeros(secs(dur), np.float32); _put(out, _croak(150 * pitch, secs(0.13), seed), 0.0, 1.0); _put(out, _croak(165 * pitch, secs(0.11), seed + 1), 0.17, 0.8)
+    _put(out, _bloop(420, 0.04, rise=1.4) * 0.6, 0.42); _put(out, bp(noise(secs(0.2), seed), 800, 5000) * expdec(secs(0.2), 0.04) * 0.3, 0.42)
+    return normalize(reverb(stereo(out, 0.2, 0.2), 1.0, 0.2, seed), -3)
+
+
+@sfx("giuong ket: old wooden bed creaks ('ket')", 0.8)
+def giuong_ket(dur=0.8, seed=83, pitch=1.0, **_):
+    n = secs(dur); u = np.linspace(0, 1, n); rate = (55 + 90 * np.sin(np.pi * u)) * pitch
+    ph = np.cumsum(rate) / SR; imp = np.zeros(n, np.float32); idx = np.flatnonzero(np.diff(np.floor(ph)) > 0)
+    imp[idx] = (0.6 + 0.4 * rng(seed).random(len(idx))).astype(np.float32)
+    k = secs(0.02); tk = t_axis(k); ker = (sine(620 * pitch, k) + sine(1450 * pitch, k) * 0.6 + sine(2300 * pitch, k) * 0.3) * np.exp(-tk / 0.004)
+    x = np.convolve(imp, ker)[:n] * np.sin(np.pi * u) ** 0.6
+    return normalize(reverb(stereo(x.astype(np.float32), 0, 0.2), 0.8, 0.15, seed), -3)
+
+
+@sfx("go cua: three wooden knocks on the window bars (coc. coc. coc.)", 1.6)
+def go_cua(dur=1.6, seed=84, pitch=1.0, gap=0.42, **_):
+    out = np.zeros(secs(dur), np.float32)
+    for i in range(3):
+        k = secs(0.25); tk = t_axis(k)
+        s = _thump(k, 190 * pitch, 110 * pitch, 0.04, 0.0, seed) * 0.6 + bp(noise(k, seed + i), 500, 2500) * np.exp(-tk / 0.012) + sine(240 * pitch, k) * np.exp(-tk / 0.05) * 0.4
+        _put(out, s, 0.02 + i * gap, 1.0 - 0.08 * i)
+    return normalize(reverb(stereo(out, 0, 0.2), 1.0, 0.2, seed), -2)
+
+
+@sfx("ngay: comic snore, rattling inhale then a slow breath out", 2.2)
+def ngay(dur=2.2, seed=85, pitch=1.0, **_):
+    n = secs(dur); out = np.zeros(n, np.float32)
+    k = secs(1.0); u = np.linspace(0, 1, k); t = t_axis(k)
+    flutter = (np.sin(2 * np.pi * 27 * pitch * t * (1 + 0.15 * u)) > 0.0).astype(np.float32)
+    inh = (bp(noise(k, seed, "pink"), 150, 900) * (0.3 + 0.7 * lp(flutter, 120)) + lp(osc("saw", 85 * pitch, k), 500) * 0.3 * flutter) * np.sin(np.pi * u ** 0.7) ** 1.5
+    _put(out, inh, 0.05)
+    k2 = secs(0.9); u2 = np.linspace(0, 1, k2); _put(out, bp(noise(k2, seed + 1), 400, 2500) * np.sin(np.pi * u2) ** 2 * 0.3, 1.15)
+    return normalize(stereo(out, 0, 0.2), -3)
+
+
+@sfx("ca giay: fish flopping on the bank (wet slaps, giay danh dach)", 1.6)
+def ca_giay(dur=1.6, seed=86, pitch=1.0, **_):
+    n = secs(dur); out = np.zeros(n, np.float32); r = rng(seed); at = 0.03
+    while at < dur - 0.15:
+        k = secs(0.12); tk = t_axis(k)
+        s = bp(noise(k, int(r.integers(1e6))), 700, 5000) * np.exp(-tk / 0.01) + _thump(k, 170 * pitch, 90, 0.025, 0.0, seed) * 0.5
+        _put(out, s, at, float(r.uniform(0.5, 1.0))); at += float(r.uniform(0.09, 0.22))
+    return normalize(reverb(stereo(out, 0, 0.3), 0.7, 0.12, seed), -3)
+
+
+@sfx("day dut: fishing line pulled taut then snapping ('pung'), recoil swish", 0.9)
+def day_dut(dur=0.9, seed=87, pitch=1.0, **_):
+    n = secs(dur); out = np.zeros(n, np.float32); k = secs(0.25); u = np.linspace(0, 1, k)
+    _put(out, sine(700 * pitch * (1 + 0.4 * u), k) * u ** 2 * 0.25, 0.0)                         # strain
+    c = secs(0.6); tc = t_axis(c)
+    snap = hp(noise(c, seed), 2000) * np.exp(-tc / 0.003) + sine(900 * pitch * np.exp(-tc / 0.12) + 250, c) * np.exp(-tc / 0.15) * 0.5
+    _put(out, snap, 0.25); _put(out, swish(dur=0.2, seed=seed)[:, 0] * 0.3, 0.3)
+    return normalize(reverb(stereo(out, 0, 0.3), 1.0, 0.2, seed), -2)
+
+
+@sfx("boing: comic spring wobble (cartoon bounce / double take)", 0.8)
+def boing(dur=0.8, seed=88, pitch=1.0, **_):
+    n = secs(dur); t = t_axis(n); f = 170 * pitch * (1 + 0.6 * (1 - np.exp(-t / 0.05))) * (1 + 0.12 * np.sin(2 * np.pi * 16 * t) * np.exp(-t / 0.3))
+    x = (sine(f, n) + osc("tri", f * 2, n) * 0.2) * np.exp(-t / 0.28) * np.minimum(1, t / 0.003)
+    return normalize(stereo(x), -4)
+
+
+@sfx("scream: loud short jump-scare scream sting (distorted rising shriek + noise burst; place AT the cut, gain -2..-6)", 1.3)
+def scream(dur=1.3, seed=90, pitch=1.0, **_):
+    n = secs(dur); t = t_axis(n); r = rng(seed)
+    f = (520 + 700 * np.clip(t / 0.35, 0, 1) ** 0.6 + 120 * np.sin(2 * np.pi * 7.5 * t) + 60 * (noise(n, seed) * 0.5)) * pitch   # rising shriek, wobble, rasp
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    src = np.sin(ph) + 0.6 * np.sin(2 * ph) + 0.45 * np.sin(3 * ph) + 0.3 * np.sin(5 * ph)
+    voc = bp(src, 700, 1300) * 1.0 + bp(src, 2300, 3300) * 0.8 + bp(src, 3300, 5500) * 0.4    # formant-like bands
+    voc = np.tanh(voc * 3.0)                                                                  # scream-like distortion
+    body = voc * env_adsr(n, 0.004, 0.08, 0.75, 0.35) * np.exp(-np.clip(t - 0.6, 0, None) / 0.35)
+    burst = hp(noise(n, seed + 1), 1500) * expdec(n, 0.09) * 0.8 + _thump(n, 90, 38, 0.3, 0.8, seed) * 0.7
+    out = stereo(body + burst * 0.6, 0, 0.5)
+    return normalize(fade(reverb(out, 1.6, 0.22, seed), 0.0, 0.25), -1)
 
 
 def make(name, **kw):

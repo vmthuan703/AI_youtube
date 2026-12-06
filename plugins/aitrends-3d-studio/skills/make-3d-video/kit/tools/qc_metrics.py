@@ -6,6 +6,7 @@
 Needs ffmpeg + numpy only. Picture numbers ignore letterbox bars. Short previews give rough cut and pace numbers.
 """
 import argparse, glob, json, os, re, subprocess, sys
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 4.3.0: accented names never crash a cp1252 console
 import numpy as np
 
 # name: (low, high, unit, what to do when outside). From the references, with the bars removed.

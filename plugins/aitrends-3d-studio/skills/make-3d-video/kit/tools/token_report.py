@@ -1,7 +1,7 @@
 """tools/token_report.py — 3.6.0 tokens a video really used, from the Claude Code transcripts on this computer.
 
   python tools/token_report.py --slug <slug>       per session (main + agents) -> projects/<slug>/story/token_report.md
-  python tools/token_report.py --now               context of the session that wrote last (over 200k: hand over to a new session)
+  python tools/token_report.py --now               context of the session that wrote last (over 150k: hand over to a new session)
 Counts every API call once (message id). A session counts when it names the project often, so a session shared with other work is
 counted whole: the figures are an upper bound.
 """
@@ -23,7 +23,7 @@ def calls(f):
 F = sorted(glob.glob(os.path.join(R, "*", "*.jsonl")), key=os.path.getmtime)
 if a.now:
     S = list(calls(F[-1]).values()) if F else []; c = S[-1][0] if S else 0
-    print(f"RESULT {'fail' if c > 200000 else 'ok'} context {c / 1e3:.0f}k tokens in the last session" + (": write STATE.md and hand over" if c > 200000 else "")); sys.exit()
+    print(f"RESULT {'fail' if c > 150000 else 'ok'} context {c / 1e3:.0f}k tokens in the last session" + (": write STATE.md and hand over" if c > 150000 else "")); sys.exit()
 if not a.slug: ap.error("--slug or --now")
 rows, tot = [], 0
 for f in F:

@@ -11,6 +11,7 @@ quality: draft (fast preview) · standard (CRF 18) · high (CRF 14, slow x264, l
 max (CRF 10 + 1.5x supersampling). fps 60 doubles the frames to render. --upscale makes the final MP4 1440p/4K for YouTube.
 """
 import argparse, json, os, shutil, sys
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 4.3.0: accented names never crash a cp1252 console
 sys.path.insert(0, os.path.dirname(__file__))
 from common import probe_duration, save_json
 

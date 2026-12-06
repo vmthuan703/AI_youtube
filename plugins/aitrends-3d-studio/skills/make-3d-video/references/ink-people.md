@@ -15,6 +15,22 @@ A project made before 4.0.0 renders with the new people if it is rendered again.
 - Ghosts: `ghost: 0..1` fades the drawing.
 - Skin is white and hair black on purpose. People are 1.12x so shoulders and seats fit; don't scale them again.
 
+## Rural roles: footwear, hair, hems (4.3.0)
+- **Footwear by default** (`sandal` colour + `sandalStyle`): village kids (TEO, TEO_DEP, TI, LITTLE_SIB, any role under 16 with `sandal`) wear
+  `'toOng'` dép tổ ong (thick sole, wide moulded band full of holes, heel strap) in white, sky blue or pink; village adults wear `'kep'`
+  (dép kẹp / tông: MOM_QUE_XO, DAD_QUE, NONG_DAN, GANH_HANG) or `'quaiHau'` (dép quai hậu: MOM_QUE, the default for adults).
+- **Chân đất is a shot state, never a role default**: `{ ...TEO, barefoot: true }`; `wet ≥ 0.5` (lội ao, just out of the pond) is barefoot too
+  unless `barefoot: false`. DOI_KIA (out of the pond) is barefoot.
+- **Hair**: village mothers wear a tidy low bun (`hair: 'lowBun'`, `wisps: 2` = two loose strands); `'bunXo'` (MOM_QUE_XO) = the bun slipped
+  low, a loose hank and a few strands. Long hair (`'loose'`, `'long'`, `'fringe'`, `'bob'`) hangs from the back of the head as locks with
+  split tips, darker toward the tips, light strands and a crown from behind; in 3/4 and side views it hangs behind the nape.
+  All hair (masses, tails, braids, bun strands) swings with the run a beat behind the steps (tips ≥ 0.25 R): the motion helpers' speed, or
+  the legs' stride when a shot moves the body itself. A long slab of hair from behind is a bug.
+- **Hems**: every cut end of cloth (shorts, trousers, straps: `limb` with cap `'butt'`) gets a closing ink line; sleeves, shirt hems and
+  skirts are closed outlines. Skin limbs pass `hem: false`.
+- Angry faces: `angry` (glaring lids + clenched teeth, corners down), `furious`, `gao` (quát), `tucGian` (mím), `hetHot` (hét hoảng),
+  `hoang`, `mad`. Do not use `teeth`-mouth faces for anger.
+
 ## Posing
 - Hands: `handL` / `handR`: `point`, `open`, `thumbsUp`, `peace`, `count1`..`count4`, `fist`, `relaxed`; they blend through `flow3`.
 - Arms are round tubes: a clear silhouette reads best (arms out to the side, not toward the lens).

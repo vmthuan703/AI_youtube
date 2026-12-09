@@ -79,10 +79,12 @@ function ghLathe(len, r0, r1, seg = 12) {   // tapered capsule from y 0 to y len
   const g = new THREE.LatheGeometry(P, seg); g.computeVertexNormals(); return g;
 }
 function ghOutline(mesh, w, mat) { const o = new THREE.Mesh(mesh.geometry, mat); o.userData.ow = w; o.castShadow = false; mesh.add(o); return o; }
+// 4.5.0: ghostGrab(st, { free: true, skin, nail, glow, line }) is a hand on its own (place api.group yourself; update(t, { long, fold, white, shake, grip })).
+//   Living hand (W2, mẹ siết bậc đá): { free: true, skin: '#e8c4a4', nail: '#d8a890', glow: '#1a0c06', rimC: '0.9, 0.72, 0.58', size: 1.05 }.
 export function ghostGrab(st, o = {}) {
   const S = o.size ?? 1.7, ch = o.target, side = o.foot || 'L', R = o.leg ?? 0.062, turn = (o.turn ?? 70) * D, above = o.above ?? 0.09, bodyK = o.bodyK ?? 0.6;
   const skin = new THREE.MeshPhysicalMaterial({ color: o.skin || '#b8c6ba', roughness: 0.55, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.18, emissive: new THREE.Color(o.glow || '#0c1410') });
-  skin.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(0.55, 0.68, 0.62) * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * 0.3;'); };
+  skin.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(' + (o.rimC || '0.55, 0.68, 0.62') + ') * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * 0.3;'); };
   const nailM = new THREE.MeshStandardMaterial({ color: o.nail || '#2f382c', roughness: 0.35 });
   const ow = (o.line ?? 0.0042) / S, line = new THREE.MeshBasicMaterial({ color: GH_INK, side: THREE.BackSide });
   line.onBeforeCompile = (sh) => { sh.uniforms.ow = { value: ow }; sh.vertexShader = 'uniform float ow;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normal * ow;'); };
@@ -125,9 +127,23 @@ export function ghostGrab(st, o = {}) {
   const sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
   const drops = o.splashAt != null && o.water ? splash(st, { at: [0, o.water.y ?? o.water.surfaceY ?? 0, 0], t0: o.splashAt, n: 18, up: 1.2, spread: 0.7, size: 0.012, r: 0.45 }) : null; let ringDone = false;
   const ankleOf = () => { ch.updateMatrixWorld(true); const J = ch.joints()[side]; return { an: J.an, kn: J.kn }; };
+  // 4.5.0 finger control shared by the grab and the free hand:
+  //   q.long 0..1   fingers grow one after another, index → pinky (+35 %), "ngón dài ra thấy rõ" (scene 7)
+  //   q.fold [5]    per finger 0 open .. 1 folded into the palm (index, middle, ring, pinky, thumb): counting (ACT45.dem)
+  //   q.white 0..1  knuckles whiten (a living hand gripping hard, W2); q.shake 0..1 fast small tremble
+  const skin0 = skin.color.clone(), white = new THREE.Color('#f4f1ea');
+  function fingers45(t, q, grip, reach) {
+    const tr = (1 - grip) * reach * 0.06 * Math.sin(t * 23) + (q.shake ?? 0) * (0.05 * Math.sin(t * 41) + 0.03 * Math.sin(t * 67));
+    chains.forEach((c, fi) => { c.root.rotation.y = 0; if (!c.thumb) c.root.rotation.z = (c.spl * D) * (1.6 - 1.4 * grip);
+      const L = q.long != null ? 1 + 0.35 * sm(q.long * 4.2 - fi * 0.8) : 1; if (!c.thumb) c.root.scale.set(1, L, 1);
+      const fd = q.fold ? q.fold[c.thumb ? 4 : fi] ?? 0 : null;
+      c.segs.forEach((s, i) => { const open = i === 0 ? -0.22 : 0.12; let th = open + (c.shut[i] - open) * grip + tr; if (fd != null) th = open + ((c.thumb ? [0.7, 0.6, 0.4] : [1.45, 1.6, 1.1])[i] - open) * fd + tr * 0.5; s.rotation.x = th; }); });
+    if (q.white != null) skin.color.copy(skin0).lerp(white, 0.55 * q.white);
+  }
   const api = { group, hand, base, ankle: () => (ch ? ankleOf().an : null),
     update(t = 0, q = {}) {
       const reach = sm(q.reach ?? 1), grip = Math.max(0, Math.min(1, q.grip ?? 0)), pull = q.pull ?? 0, pk = pull > 0 ? backOut(pull) : 0;
+      if (o.free) { fingers45(t, q, grip, reach); return api; }   // 4.5.0: a hand on its own — the caller places api.group (close-ups: nhìn tay, đếm, siết)
       // 1. where the ankle is in the target's own pose
       if (ch && q.pose) { ch.position.copy(base); ch.pose(q.pose); }
       const J = ch ? ankleOf() : { an: new THREE.Vector3(...(o.at || [0, 0, 0])), kn: new THREE.Vector3(...(o.at || [0, 0, 0])).add(new THREE.Vector3(0, 0.4, 0)) };
@@ -148,9 +164,7 @@ export function ghostGrab(st, o = {}) {
       if (armDir) { const l = armDir.clone().applyQuaternion(qInv.copy(group.quaternion).invert()); const a = l.angleTo(NEGY), lim = 75 * D; if (a > lim) l.lerp(NEGY, 1 - lim / a).normalize(); arm.quaternion.setFromUnitVectors(UPY, l); }
       group.position.copy(A0).addScaledVector(Y, -PL / 2 * S).addScaledVector(Z, -(TH / 2 * S + R)).addScaledVector(armW, (1 - reach) * 0.55);
       // 4. fingers: spread and bent back while reaching, wrapped on the leg when gripping; a tremble before the grip
-      const tr = (1 - grip) * reach * 0.06 * Math.sin(t * 23);
-      for (const c of chains) { c.root.rotation.y = 0; if (!c.thumb) c.root.rotation.z = (c.spl * D) * (1.6 - 1.4 * grip);
-        c.segs.forEach((s, i) => { const open = i === 0 ? -0.22 : 0.12, th = open + (c.shut[i] - open) * grip + tr; s.rotation.x = th; }); }
+      fingers45(t, q, grip, reach);
       if (o.water && o.splashAt != null && !ringDone) { o.water.ring(A0.x, A0.z, o.splashAt); ringDone = true; }
       if (drops) { drops.position.set(A0.x, 0, A0.z); drops.update(t); }
       return api;

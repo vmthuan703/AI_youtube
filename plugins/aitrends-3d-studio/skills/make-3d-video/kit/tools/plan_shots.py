@@ -16,6 +16,9 @@ story/plan.txt, one line per shot, in order (fields split by " | "; # starts a c
   4.3.0 shot options: scare=face|hand|sound  jump scare at this cut: in=smash:0.25 (flash for sound), sfx stinger+hit (+scream for face) at the cut, camera 'boom' shake,
            music and ambience drop to silence 0.8 s before the cut (voice untouched). Ghost/horror: 2-3 scares, 60 s apart, no music 8-10 s before each.
            fallback=<text>  what to show if the real shot cannot be built (kept on the shot).
+  4.5.0 sound options: hush=at:dur[:keep1+keep2][:novoice]  deliberate silence inside the shot (music, ambience, SFX to 0; keep = SFX names that
+           still play; novoice mutes the voice too).  muffle=700  ambience + SFX of the shot heard through water (low-pass Hz).
+           redub=at:from:dur[,at:from:dur]  re-use one take of a word (global seconds `from`), so a repeated "Dạ" is the same sound.
   4.4.0 risk: a hand-made shot whose beat holds a thin prop (dây, cần câu, roi…), a hand gripping a body, feet on a tray/step, a far subject, a crowd
            or fine water detail is tagged `risk` (auto from do=/props=/hands=/scene; risk=thin,grip,… sets it, risk=none clears it) and gets a default
            fallback ("close-up: <props>") when the line has none. `build=fallback` builds the shot AS its fallback from the start (use it when you already
@@ -38,7 +41,7 @@ if a.show is not None:
     print(" ".join(f"[{t_(w):.1f}]{txt(w)}" if i % 8 == 0 else txt(w) for i, w in enumerate(w for w in WJ if a.show <= t_(w) < a.show + 12))); sys.exit()
 W = [norm(txt(w)) for w in WJ]; cfg = load(os.path.join(P, "config.json")); DUR = max(cfg.get("duration") or 0, WJ[-1].get("end", 0))
 err, warn, rows, state, music, amb = [], [], [], {}, [], None
-GEN = {"id", "start", "end", "line", "scene", "set", "place", "camera", "tier", "look", "weather", "amb", "sfx", "in", "handheld", "music", "scare", "fallback", "risk", "buildFallback"}
+GEN = {"id", "start", "end", "line", "scene", "set", "place", "camera", "tier", "look", "weather", "amb", "sfx", "in", "handheld", "music", "scare", "fallback", "risk", "buildFallback", "hush", "muffle", "redub"}
 MODE = (cfg.get("music") or {}).get("mode", "accent")
 
 
@@ -95,6 +98,22 @@ for k, r in enumerate(rows):
     if o.get("in"): nm, _, d = o["in"].partition(":"); s["in"] = dict(type=nm, dur=float(d or .3))
     if o.get("hold") == "0": s["handheld"] = 0
     if o.get("fallback"): s["fallback"] = o["fallback"]
+    if o.get("hush"):   # 4.5.0
+        hs = []
+        for x in spl(o["hush"]):
+            q = x.split(":"); h = dict(at=float(q[0] or 0), dur=float(q[1]) if len(q) > 1 and q[1] else round(r["end"] - r["start"], 3))
+            for e in q[2:]:
+                if e == "novoice": h["voice"] = False
+                elif e: h["keep"] = [k for k in e.split("+") if k]
+            hs.append(h)
+        s["hush"] = hs
+    if o.get("muffle"): s["muffle"] = float(o["muffle"]) if o["muffle"] not in ("on", "1") else 700.0
+    if o.get("redub"):
+        s["redub"] = []
+        for x in spl(o["redub"]):
+            q = x.split(":")
+            if len(q) != 3: err.append(f"{r['id']}: redub={x} (at:from:dur)"); continue
+            s["redub"].append(dict(at=float(q[0]), **{"from": float(q[1])}, dur=float(q[2])))
     rk = spl(o.get("risk", "")) if o.get("risk", "") not in ("", "none") else ([] if o.get("risk") == "none" else risk_of(" ".join([o.get("do", ""), o.get("props", ""), o.get("hands", ""), r["scene"]])))
     if rk and r["tier"] != "B":
         s["risk"] = rk

@@ -4,6 +4,21 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## Mới trong 4.5.0: làm được "Mẹ dọa" tập 2
+
+| # | Thay đổi |
+|---|---|
+| 1 | **W1 cửa sổ nước** (`waterWindow` + `offscreen`): miệng chum, chậu, bát nhìn từ đáy ao, cảnh nhà hiện xuyên qua và rung theo gợn |
+| 2 | **Ma da**: người mực `maDa` (da xám xanh, không chớp mắt, gân), tay `ghostGrab` mọc dài từng ngón, gập ngón để đếm |
+| 3 | **Bà Tư**: nón mê `nonMe`, vo rau trên bậc (`ACT45.voRau`), bóng bà cụ đội nón mê trên bờ |
+| 4 | **Cảnh 58**: `fearStep` bước xuống bậc mỗi bước ≥ 2,5 s, chân lơ lửng rồi mới hạ; quạt nan run; tay siết trắng khớp (W2); sẹo bỏng ở cổ chân `scar` |
+| 5 | Bóng trên bờ: thêm dáng mẹ cầm quạt, đàn ông, bóng biết đi; mép bóng mờ và méo |
+| 6 | Đổi tông ấm/lạnh trong một shot (`toneShift`), chia khung (`panels`), mờ trắng mặt người bị quên (`fadeSpots`) |
+| 7 | Dấu chân khô dần, bùn bốc, dây cước đứt trôi, rào tre có lỗ, Tí ho bò lên bờ |
+| 8 | Âm: `hush=` lặng có giữ tiếng, `muffle=` nghe qua nước, `redub=` một câu "Dạ" nghe y hệt hai lần |
+| 9 | `shot-planner` đọc được kế hoạch chi tiết `KE_HOACH_DUNG_CANH*.md` và tra mã góc máy trong `references/camera-codes.md` |
+| 10 | Các hàm phụ của tập 1 chuyển vào plugin (`vn45_kit.js`) |
+
 ## Mới trong 4.4.0: nhanh hơn, ít token hơn, một phiên cho mỗi video
 
 | # | Thay đổi | Vì sao (đo trên "Mẹ dọa" tập 1) |

@@ -10,7 +10,7 @@ You write `P/story/plan.txt` for one video (`P` = `projects/<slug>` inside the s
 
 ## Read, once each
 1. The brief. 2. `<references>/stages/2-plan.md` (the rules: anchors, tiers, what must be seen, music accent, scares, risk, fallbacks, Shorts).
-3. The scene plan the brief names (`KE_HOACH_CANH.md`) when there is one: follow it, do not re-invent it; else the script once.
+3. The scene plan the brief names (`KE_HOACH_CANH.md`, or the detailed `KE_HOACH_DUNG_CANH*.md` with timed acting, **Máy / âm**, **Tình trạng** and **Dự phòng**) when there is one: follow it, do not re-invent it; else the script once. Map camera codes (G1–G11, M2, M6, W1, W2) with `references/camera-codes.md`; where **Tình trạng** says "Thiếu" and no engine call exists, use the **Dự phòng** and write it into `risk`. Timed acting ("3 s đứng yên", "lặng 2 s") becomes `hold`/`hush=` on the shot.
 4. `P/story/bible.md`, `P/story/assets.md` (places and props that exist). The header of `tools/plan_shots.py` for the line format.
 Never read engine code, shot files or old projects.
 

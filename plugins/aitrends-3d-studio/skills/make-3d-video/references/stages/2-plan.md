@@ -40,6 +40,6 @@ frightening subject ≥ 40% of the frame on the cut. **Fallbacks**: every risky 
 **Shorts** follow `references/shorts.md` (hook → body → freeze + open question), never a straight cut of the long video.
 4.4.0 **risk**: `plan_shots.py` tags A/K shots whose beat has a thin prop, a grip, feet on a tray/step, a far subject, a crowd or water detail (`risk`), and gives them
 `fallback="close-up: <props>"` when none is written; `build=fallback` builds the fallback from the start. The RESULT line counts them.
-4.4.0 **who writes the plan**: the `shot-planner` agent (Opus), briefed by the main session (Sonnet); it reads `KE_HOACH_CANH.md` when the script plugin made one,
+4.4.0 **who writes the plan**: the `shot-planner` agent (Opus), briefed by the main session (Sonnet); it reads `KE_HOACH_CANH.md` (or the detailed `KE_HOACH_DUNG_CANH*.md`, 4.5.0, camera codes in `references/camera-codes.md`) when the script plugin made one,
 and writes `story/shorts.md` (the 3 Shorts of the script, ready for their spec files). No stop for the user. STATE.md "next: phase 3" (head ≤ 40 lines), then
 "Đã lưu tiến độ. Gõ `/clear` rồi gõ `/make-3d-video tiếp <slug>`."

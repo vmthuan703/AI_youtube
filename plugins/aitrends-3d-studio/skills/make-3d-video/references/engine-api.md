@@ -248,3 +248,6 @@ Moved to `engine-api/vn41.md`: `/engine/vn41_kit.js` (bed, bike, money, holo gea
 
 ## 4.3.0 pond engine
 Moved to `engine-api/vn43.md`: `caRo` lays and flops by itself (`lay`, `flop`, `fishJump`), `ghostGrab` (a 3D hand that wraps an ankle and yanks it), real `bubbles` + `splash`, and `/engine/vn43_kit.js` (helpers promoted from me-doa-1). Grep it.
+
+## 4.5.0 "Mẹ dọa" tập 2
+Moved to `engine-api/vn45.md`: `/engine/vn45_kit.js` (episode 1 helpers moved into the plugin; `ACT45` khoanhTay/namThang/voRau/nhinTay/dem/hoBo; `fearStep`, `quatRun`, `mudPuff`, `dryPrints`, `cuocTroi`, `raoTre`), `/engine/vn45_window.js` (`offscreen`, W1 `waterWindow`, `panels`, `toneShift`, `fadeSpots`), `ghostGrab` free/long/fold/white, `bankShadow` old/man/momFan + walk/blur, ink `maDa`/`scar`/`nonMe`. Camera codes G1–G11, M2, M6, W1, W2 → `camera-codes.md`. Grep it.

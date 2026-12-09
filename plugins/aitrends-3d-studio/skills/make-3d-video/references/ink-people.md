@@ -45,3 +45,8 @@ A project made before 4.0.0 renders with the new people if it is rendered again.
 ## Street
 `T.W.duongPho(st, { state: 'day' | 'dusk' | 'night' })` is the modern Vietnamese street (`phoHienDai`, baked in Blender): road along x, crosswalk at x = -1.5.
 `front: false` drops the near row of houses for a high or far camera. It sets its own light: do not touch `st.sun` or `st.hemi`.
+
+## Ma da, scars, nón mê (4.5.0)
+- `maDa: 0..1` gives pale green-grey skin, no blinking, a wet look, vein and wrinkle lines, dark rings under the eyes and bare feet; set `skin` to override the colour. The double (`DOI_KIA`) stays `maDa: 0`: only its stillness gives it away (`ACT45.khoanhTay`, `namThang`).
+- `scar: 'L'|'R'` puts a burn scar on that ankle (mẹ, scene 58/59). It is visible only with bare feet or `barefoot: true`.
+- `head: 'nonMe'` is a frayed, torn nón lá. Bà Tư = GRANDMA + `top: 'baba'` (brown), `sandalStyle: 'kep'`, `hair: 'lowBun'`, no glasses, `scale: 0.92`, `ACT45.voRau`; the full recipe is in `engine-api/vn45.md`.

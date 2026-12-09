@@ -134,7 +134,7 @@ export function ghostGrab(st, o = {}) {
   const skin0 = skin.color.clone(), white = new THREE.Color('#f4f1ea');
   function fingers45(t, q, grip, reach) {
     const tr = (1 - grip) * reach * 0.06 * Math.sin(t * 23) + (q.shake ?? 0) * (0.05 * Math.sin(t * 41) + 0.03 * Math.sin(t * 67));
-    chains.forEach((c, fi) => { c.root.rotation.y = 0; if (!c.thumb) c.root.rotation.z = (c.spl * D) * (1.6 - 1.4 * grip);
+    chains.forEach((c, fi) => { c.root.rotation.y = 0; const fdS = q.fold ? q.fold[c.thumb ? 4 : fi] ?? 0 : null; if (!c.thumb) c.root.rotation.z = (c.spl * D) * (fdS != null ? 4.5 * (1 - fdS) + 0.4 : 1.6 - 1.4 * grip);   // counting: raised fingers fan out so each one reads
       const L = q.long != null ? 1 + 0.35 * sm(q.long * 4.2 - fi * 0.8) : 1; if (!c.thumb) c.root.scale.set(1, L, 1);
       const fd = q.fold ? q.fold[c.thumb ? 4 : fi] ?? 0 : null;
       c.segs.forEach((s, i) => { const open = i === 0 ? -0.22 : 0.12; let th = open + (c.shut[i] - open) * grip + tr; if (fd != null) th = open + ((c.thumb ? [0.7, 0.6, 0.4] : [1.45, 1.6, 1.1])[i] - open) * fd + tr * 0.5; s.rotation.x = th; }); });

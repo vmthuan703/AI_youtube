@@ -14,7 +14,7 @@
 //   ACT45.namThang(t, o)       lying dead straight, hands folded on the belly, chest barely moves (o.breath 0..1)
 //   ACT45.voRau(t, o)          squatting on the step, washing greens in the water, hunched (old woman)
 //   ACT45.nhinTay(t, o)        raise a hand slowly and stare at it like someone else's (o.t0, o.dur, o.side)
-//   ACT45.dem(t, o)            count on a hand: fingers fold one by one (returns { pose, fold:[5] } for ghostGrab fingers)
+//   ACT45.dem(t, o)            count on a hand: fingers rise one by one from a fist (returns { pose, fold:[5] } for ghostGrab fingers)
 //   ACT45.hoBo(ch, t, o)       cough + crawl up the steps (A42.crawlOut with cough jerks); returns pose, o.coughs = [t...]
 //   fearStep(t, o)             "sợ mà vẫn bước" (scene 58): one step down per stepDur (≥ 2.5 s), lead foot hovers ≥ 1 s over the next step,
 //                              body leans back, toes curl, the free hand grips, the other trembles. Returns { pos, pose, phase, hover, lean }
@@ -76,9 +76,11 @@ export const ACT45 = {
   // nhìn tay: the hand rises over dur, then holds; side 'R' | 'L'
   nhinTay(t, o = {}) { const k = sm((t - (o.t0 ?? 0)) / (o.dur ?? 2.4)), s = o.side || 'R', rest = P({ armL: [6, 8, 10, 0], armR: [6, 8, 10, 0], head: [4, 0, 0] }), up = { ...POSES3.nhinTay };
     if (s === 'L') { up.armL = [58, -10, 58, 0]; up.armR = [6, 8, 10, 0]; up.handL = 'open'; up.head = [12, 8, 0]; } return mixPose(rest, up, k); },
-  // đếm: fold[i] 0 open .. 1 folded, index → pinky + thumb, one finger every o.each seconds from o.t0; o.stopAt stops at that finger, half bent
-  dem(t, o = {}) { const n = o.n ?? 3, each = o.each ?? 1.6, t0 = o.t0 ?? 0, stopAt = o.stopAt ?? 99, fold = [0, 0, 0, 0, 0];
-    for (let i = 0; i < Math.min(n, 5); i++) { const k = sm((t - t0 - i * each) / 0.6); fold[i] = i === stopAt ? Math.min(k, 0.45) : k; }
+  // đếm: counted on the fingers from a fist — index, middle, ring … rise one every o.each s from o.t0 (thumb stays folded over);
+  // o.stopAt: that finger stops half-way. fold[i] 0 open .. 1 folded (index, middle, ring, pinky, thumb) for ghostGrab.update({ fold }).
+  // Shoot it from the palm side (group yaw 0 faces +z). Never fold an open hand down to one finger: from behind it reads as a rude sign.
+  dem(t, o = {}) { const n = o.n ?? 3, each = o.each ?? 1.6, t0 = o.t0 ?? 0, stopAt = o.stopAt ?? 99, fold = [1, 1, 1, 1, 1];
+    for (let i = 0; i < Math.min(n, 4); i++) { const k = sm((t - t0 - i * each) / 0.6); fold[i] = 1 - (i === stopAt ? Math.min(k, 0.45) : k); }
     return { pose: ACT45.nhinTay(t, { t0: 0, dur: 0.01, side: o.side }), fold }; },
   // ho sặc + bò lên: crawlOut with cough jerks at o.coughs (spine snaps forward, head drops)
   hoBo(ch, t, o = {}) { const p = A42.crawlOut(ch, t, o); let j = 0; for (const c of o.coughs || [0.3, 0.9, 1.7, 2.6]) { const d = t - c; if (d >= 0 && d < 0.35) j = Math.max(j, Math.sin(d / 0.35 * PI)); }
@@ -192,13 +194,21 @@ export function bitMui(ch, base, o = {}) {
 // ------------------------------------------------------------------ new small FX and props (tập 2)
 // bùn bốc lên: soft brown clouds that swell and drift up from o.at between o.t0 and o.t0 + o.dur; several puffs per pull (o.times)
 export function mudPuff(st, o = {}) {
-  const at = o.at || [0, 0, 0], n = o.n || 10, times = o.times || [o.t0 ?? 0.3], life = o.life ?? 2.6, g = new THREE.Group(), list = [];
-  const cv = document.createElement('canvas'); cv.width = cv.height = 64; { const c = cv.getContext('2d'), gr = c.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); }
-  const tex = new THREE.CanvasTexture(cv);
-  times.forEach((t0, j) => { for (let i = 0; i < n; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: o.color || '#8a7448', transparent: true, depthWrite: false, opacity: 0 })); m.userData = { t0: t0 + H(i + j * 31) * 0.35, a: H(i * 3 + j) * PI * 2, r: 0.05 + H(i * 7 + j) * 0.16, up: 0.12 + H(i * 11 + j) * 0.25, s: 0.08 + H(i * 13 + j) * 0.1 }; g.add(m); list.push(m); } });
+  // 4.5.0 fix: opaque lumpy silt (not a glowing sprite): dark brown, big, half the puffs roll low along the bottom (skirt), half rise as a column
+  const at = o.at || [0, 0, 0], n = o.n || 16, times = o.times || [o.t0 ?? 0.3], life = o.life ?? 3.2, g = new THREE.Group(), list = [], big = o.size ?? 1;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; { const c = cv.getContext('2d');
+    for (let k = 0; k < 9; k++) { const x = 64 + (H(k * 5 + 1) - 0.5) * 50, y = 64 + (H(k * 9 + 2) - 0.5) * 50, r = 22 + H(k * 13 + 3) * 22, gr = c.createRadialGradient(x, y, 1, x, y, r);
+      gr.addColorStop(0, 'rgba(255,255,255,0.75)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, 128, 128); } }
+  const tex = new THREE.CanvasTexture(cv), col = new THREE.Color(o.color || '#6e6048');
+  times.forEach((t0, j) => { for (let i = 0; i < n; i++) { const low = i % 2 === 0;
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: col, transparent: true, depthWrite: false, opacity: 0, fog: false }));
+    m.material.rotation = H(i * 17 + j) * PI * 2;
+    m.userData = { t0: t0 + H(i + j * 31) * 0.4, a: H(i * 3 + j) * PI * 2, r: (low ? 0.18 + H(i * 7 + j) * 0.3 : 0.04 + H(i * 7 + j) * 0.12) * big, up: (low ? 0.03 + H(i * 11 + j) * 0.06 : 0.2 + H(i * 11 + j) * 0.45) * big, s: (0.14 + H(i * 13 + j) * 0.16) * big, spin: (H(i * 19 + j) - 0.5) * 0.6 };
+    g.add(m); list.push(m); } });
   g.userData.dynamic = true; st.add(g);
-  g.update = (t) => { for (const m of list) { const d = m.userData, u = (t - d.t0) / life; if (u < 0 || u > 1) { m.material.opacity = 0; continue; } const e = 1 - (1 - u) ** 2;
-    m.position.set(at[0] + Math.cos(d.a) * d.r * e, at[1] + d.up * e, at[2] + Math.sin(d.a) * d.r * e); m.scale.setScalar(d.s * (0.6 + 1.6 * e)); m.material.opacity = (o.opacity ?? 0.75) * Math.sin(u * PI) * (1 - 0.4 * u); } };
+  g.update = (t) => { for (const m of list) { const d = m.userData, u = (t - d.t0) / life; if (u < 0 || u > 1) { m.material.opacity = 0; continue; } const e = 1 - (1 - u) ** 3;
+    m.position.set(at[0] + Math.cos(d.a) * d.r * e, at[1] + 0.04 + d.up * e, at[2] + Math.sin(d.a) * d.r * e); m.scale.setScalar(d.s * (0.5 + 1.9 * e));
+    m.material.opacity = (o.opacity ?? 0.9) * Math.min(1, u * 8) * (1 - u) ** 0.7; } };
   return g;
 }
 // dấu chân ướt khô dần từ mép: each print keeps a wet core that shrinks; the dried rim is a pale chalky ring. update(k 0..1)

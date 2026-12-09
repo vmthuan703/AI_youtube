@@ -231,7 +231,7 @@ EXPECTED = {
     "engine/vn42_acts.js": "7c999e07ccad6e20",
     "engine/vn42_fx.js": "7abe0c74346c26c2",
     "engine/vn42_people.js": "3ea15c3ff6cd1bd4",
-    "engine/vn42_pond.js": "ccd0a2c7570e3173",
+    "engine/vn42_pond.js": "597cfc7cf71c155e",
     "engine/vn43_kit.js": "67cee295ebbc9c5d",
     "tools/make_short.py": "8bf4ffdaea019f23",
     "tools/cardlib.py": "6a201da3903dbec3",
@@ -265,7 +265,7 @@ EXPECTED = {
     "blender/sets/bep2006.py": "251f45237f0e0527",
     "blender/sets/phongTro2014.py": "38b35e6b694563d0",
     "blender/sets/phongLamViec.py": "36ef402e5fa1b0bf",
-    "engine/vn45_kit.js": "4c2551d4c8c39e3b",
+    "engine/vn45_kit.js": "5a0cda607fd2c1f5",
     "engine/vn45_window.js": "a34a9fc2687873cf",
 }
 bad = 0

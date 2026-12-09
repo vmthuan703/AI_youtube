@@ -18,6 +18,12 @@
       "source": "./plugins/aitrends-script",
       "description": "Trợ lý viết kịch bản What If tiếng Việt: series, soát dấu hiệu AI, chống lặp, 3 Short, kế hoạch cảnh.",
       "version": "0.1.0"
+    },
+    {
+      "name": "aitrends-backup",
+      "source": "./plugins/aitrends-backup",
+      "description": "Sao lưu dữ liệu cần thiết của 2 plugin lên GitHub riêng tư và khôi phục về máy mới (đề xuất cài công cụ còn thiếu).",
+      "version": "0.1.0"
     }
   ]
 }

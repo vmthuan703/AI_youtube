@@ -1,0 +1,7 @@
+{
+  "name": "aitrends-backup",
+  "version": "0.1.0",
+  "description": "Sao lưu dữ liệu cần thiết của aitrends-3d-studio và aitrends-script lên repo GitHub riêng tư, và khôi phục về máy mới (kiểm tra và đề xuất cài Blender, ffmpeg, Node, Chromium, môi trường giọng).",
+  "author": { "name": "aiTrends" },
+  "keywords": ["backup", "sao lưu", "khôi phục", "restore", "github"]
+}

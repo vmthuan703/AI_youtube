@@ -1,0 +1,47 @@
+{
+  "_ghi_chu": "Danh sách CẦN sao lưu (chỉ chép những gì có trong 'gom', trừ những gì khớp 'bo'). Sửa file này để thêm/bớt. '~' = thư mục người dùng. Không đưa vào đây: projects/, build_voice/, build/, node_modules/, .venvs/, ảnh mẫu, ảnh xem trước, video, kịch bản cũ.",
+  "gioi_han_mb_moi_file": 50,
+  "bo_chung": ["**/__pycache__/**", "**/*.pyc", "**/.DS_Store", "**/Thumbs.db", "**/node_modules/**", "**/.venvs/**"],
+  "nhom": [
+    {
+      "ten": "studio",
+      "mo_ta": "Lõi studio 3D: engine, công cụ, âm thanh, thư viện cảnh mẫu, bối cảnh 3D, Blender, dàn nhân vật, giọng mẫu kênh",
+      "goc": "D:/aitrends-3d-studio-vn",
+      "dich": "studio",
+      "gom": [
+        "engine/**", "tools/**", "audio/**", "library/**", "sets3d/**", "blender/**",
+        "packs/**", "channel/**", "examples/**",
+        "render.mjs", "package.json", "package-lock.json", "player.html", ".gitignore"
+      ],
+      "bo": ["**/build/**", "examples/**/*.jpg", "examples/**/*.jpeg", "examples/**/*.png", "examples/**/*.mp4", "examples/**/*.webm"]
+    },
+    {
+      "ten": "kich-ban",
+      "mo_ta": "Dữ liệu trợ lý viết kịch bản: cấu hình, series, quy tắc, vân tay các tập",
+      "goc": "D:/AI_youtube/kich-ban",
+      "dich": "kich-ban",
+      "gom": ["**"]
+    },
+    {
+      "ten": "tro-ly",
+      "mo_ta": "Hướng dẫn trợ lý kịch bản",
+      "goc": "D:/AI_youtube/prompts",
+      "dich": "prompts",
+      "gom": ["TRO_LY_KICH_BAN.md"]
+    },
+    {
+      "ten": "claude",
+      "mo_ta": "Quy tắc chung, cài đặt và bộ nhớ của Claude",
+      "goc": "~/.claude",
+      "dich": "claude",
+      "gom": ["CLAUDE.md", "settings.json", "projects/D--/memory/**"]
+    },
+    {
+      "ten": "ban-giao",
+      "mo_ta": "Mẫu bàn giao giữa các phiên",
+      "goc": "D:/",
+      "dich": "o-d",
+      "gom": ["BAN_GIAO.md"]
+    }
+  ]
+}

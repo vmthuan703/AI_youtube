@@ -182,6 +182,15 @@ const HATS = {
     trace(g, q); g.closePath(); x.blob(g, '#c9b070', x.iw); g.beginPath(); g.moveTo(l.x, l.y); g.lineTo(t.x, t.y); g.lineTo(r.x, r.y); g.quadraticCurveTo((l.x + r.x) / 2, (l.y + r.y) / 2 + x.R * 0.12, l.x, l.y); g.closePath(); x.blob(g, '#ecd9a4', x.iw);
     for (const k of [0.35, 0.65]) x.line(g, [{ x: l.x + (t.x - l.x) * k, y: l.y + (t.y - l.y) * k }, { x: r.x + (t.x - r.x) * k, y: r.y + (t.y - r.y) * k }], x.thin, '#b89c5c');
   },
+  // 4.5.0 nón mê: an old, sun-darkened nón lá with a frayed, torn brim (bà Tư, tập 2). Worn a little askew: the role's head tilt does that.
+  nonMe: () => (g, x) => {
+    const q = ringPts(x, 17, 1.52).map((p, i) => ({ ...p, x: p.x + (Math.sin(i * 2.9) * 0.5) * x.R * 0.05, y: p.y + (Math.sin(i * 5.3 + 1) * 0.5 + (i % 7 === 3 ? 0.9 : 0)) * x.R * 0.06 })), t = x.hpt(0, 90, 1.46);
+    if (t.n > 0.75) { trace(g, q); g.closePath(); x.blob(g, '#b89a66', x.iw); return; }
+    let l = q[0], r = q[0]; const at = (p) => p.x * x.rt.x + p.y * x.rt.y; for (const p of q) { if (at(p) < at(l)) l = p; if (at(p) > at(r)) r = p; }
+    trace(g, q); g.closePath(); x.blob(g, '#8f7444', x.iw); g.beginPath(); g.moveTo(l.x, l.y); g.lineTo(t.x, t.y); g.lineTo(r.x, r.y); g.quadraticCurveTo((l.x + r.x) / 2, (l.y + r.y) / 2 + x.R * 0.12, l.x, l.y); g.closePath(); x.blob(g, '#c2a468', x.iw);
+    for (const k of [0.3, 0.55, 0.78]) x.line(g, [{ x: l.x + (t.x - l.x) * k, y: l.y + (t.y - l.y) * k }, { x: r.x + (t.x - r.x) * k, y: r.y + (t.y - r.y) * k }], x.thin, '#7a5e34');
+    const tear = { x: l.x + (r.x - l.x) * 0.68, y: l.y + (r.y - l.y) * 0.68 }; x.line(g, [tear, { x: tear.x + (t.x - tear.x) * 0.22, y: tear.y + (t.y - tear.y) * 0.22 }], x.thin, '#5a4426');   // a split in the leaf
+  },
 };
 // ------------------------------------------------------------ clothes, drawn on the curved front of the body: u -1..1 side to side, t 0 neck .. 1 hem
 const poly = (x, pts, c, w) => { const { g, cloth, blob, thin } = x, q = pts.map(p => cloth(...p)); if (q.filter(p => p.n > 0).length < q.length * 0.6) return; trace(g, q); g.closePath(); blob(g, c, w ?? thin * 1.2); };

@@ -42,3 +42,9 @@ Use these first in a Vietnamese video (`sfx=name@sec[:gain]`, `amb=name[:gain]` 
 - Place beds (loop under a whole place): `quannet_bed`, `pho_bed`, `ngo_bed`, `phongngu_bed`, `bep_bed`, `phonglamviec_bed`.
 Vietnamese songs only when copyright-free or licensed for video, with the source and licence written in `story/SOUND_PLAN.md`;
 unclear licence = not used.
+
+## 4.5.0 silence, muffling, the same voice twice (plan.txt)
+- `hush=at:dur[:keep1+keep2][:novoice]` drops music, ambience and SFX to silence for `dur` s (50 ms ramps). Cues named in `keep` stay (e.g. `quat_nan`); `novoice` silences the voice too. Use it for the 10 "lặng" scenes.
+- `muffle=700` (or `on`) low-passes that shot's ambience and hits, as heard from under the water (W1, scene 9/17).
+- `redub=at:from:dur[,..]` copies the voice take at `from` onto `at` (12 ms crossfades), so a line sounds identical twice (M2 "Dạ" scene 26).
+- `own_voice.py` already supports `> LẶNG Ns` in the script.

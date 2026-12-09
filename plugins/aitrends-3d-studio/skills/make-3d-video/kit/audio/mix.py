@@ -71,6 +71,31 @@ def main():
     total = max(story.get("duration") or 0, story["shots"][-1]["end"]); n = secs(total)   # 4.3.0: same rule as engine/player.js
     voice = load_any(os.path.join(P, cfg["voiceover"]))
     voice = np.concatenate([voice, np.zeros((max(0, n - len(voice)), 2), np.float32)])[:n]
+    # 4.5.0 redub: a shot re-uses one recorded take of a word, so both "Dạ" are the SAME sound (tập 2 scene 29).
+    #   shot "redub": [{"at": 3.1, "from": 61.24, "dur": 0.42}]  (at = seconds from the shot start, from = global seconds of the take)
+    src_voice = voice.copy(); nred = 0
+    for s in story["shots"]:
+        for r in s.get("redub", []) or []:
+            d = secs(float(r["dur"])); a0 = secs(s["start"] + float(r["at"])); f0 = secs(float(r["from"])); f = min(secs(0.012), d // 4)
+            if d <= 0 or a0 + d > n or f0 + d > n: continue
+            seg = src_voice[f0:f0 + d].copy(); seg[:f] *= np.linspace(0, 1, f)[:, None]; seg[-f:] *= np.linspace(1, 0, f)[:, None]
+            voice[a0:a0 + d] = seg + voice[a0:a0 + d] * np.concatenate([np.linspace(1, 0, f), np.zeros(d - 2 * f), np.linspace(0, 1, f)])[:, None]; nred += 1
+    if nred: print(f"redub: {nred} word(s) replaced by the same take")
+    # 4.5.0 hush: a deliberate silence. shot "hush": [{"at": 1.0, "dur": 3.0, "keep": ["nuoc_u"], "voice": true}]
+    #   music + ambience + SFX go to 0 (50 ms ramps) for dur; names in keep still play; "voice": false mutes the voice too.
+    hush_gate = np.ones((n, 1), np.float32); voice_gate = np.ones((n, 1), np.float32); hush_keep = []
+    def _gate(arr, a0, a1, r=secs(0.05)):
+        a0, a1 = max(0, a0), min(n, a1); arr[a0:a1] = 0
+        if a0 > 0: b0 = max(0, a0 - r); arr[b0:a0, 0] = np.minimum(arr[b0:a0, 0], np.linspace(1, 0, a0 - b0))
+        if a1 < n: b1 = min(n, a1 + r); arr[a1:b1, 0] = np.minimum(arr[a1:b1, 0], np.linspace(0, 1, b1 - a1))
+    for s in story["shots"]:
+        hs = s.get("hush"); hs = [hs] if isinstance(hs, dict) else (hs or [])
+        for h in hs:
+            a0 = secs(s["start"] + float(h.get("at", 0))); a1 = a0 + secs(float(h.get("dur", s["end"] - s["start"])))
+            _gate(hush_gate, a0, a1); hush_keep += [(a0, a1, k) for k in h.get("keep", [])]
+            if h.get("voice") is False: _gate(voice_gate, a0, a1)
+    if (hush_gate < 1).any(): print(f"hush: {float((hush_gate < 0.5).sum()) / SR:.1f}s of deliberate silence")
+    voice *= voice_gate
     v_rms = rms_db(voice[np.abs(voice).mean(1) > db(-40)]) if np.any(np.abs(voice).mean(1) > db(-40)) else -20
     mcfg0 = cfg.get("music", {}) or {}
     env = envelope(voice, rel=float(mcfg0.get("releaseS", 0.16)))
@@ -106,11 +131,11 @@ def main():
         mus = as_stereo(mus)[:n]; mus = np.concatenate([mus, np.zeros((n - len(mus), 2), np.float32)])
         mus *= db(v_rms + mcfg.get("gainDb", -15) - MUSIC.active_rms_db(mus))   # silence between sections must not boost the music that plays
         mus *= db(float(mcfg.get("duckDb", -6)) * env)[:, None]
-        mus *= scare_gate; mix += mus
+        mus *= scare_gate * hush_gate; mix += mus
     # ---- sfx + ambience
     scfg = cfg.get("sfx", {}) or {}
     if scfg.get("enabled", True) and not a.no_sfx:
-        bed = np.zeros((n, 2), np.float32); hits = np.zeros((n, 2), np.float32); cache = {}
+        bed = np.zeros((n, 2), np.float32); hits = np.zeros((n, 2), np.float32); keep = np.zeros((n, 2), np.float32); cache = {}
         cues = []
         for s in story["shots"]:
             for c in s.get("sfx", []) or []: cues.append({**c, "t": s["start"] + float(c.get("at", 0))})
@@ -129,8 +154,19 @@ def main():
             nm = c["name"]
             if re.search(r"\.(wav|mp3|ogg|flac|m4a)$", nm, re.I): snd = load_any(os.path.join(P, nm))
             else: snd = SFX.make(nm, dur=c.get("dur"), seed=c.get("seed"), pitch=c.get("pitch"))
-            place(hits, snd, secs(c["t"]), db(c.get("gain", -8)))
-        bed *= db(float(scfg.get("ambDuckDb", -4)) * env)[:, None] * scare_gate
+            ct = secs(c["t"]); kept = any(a0 - secs(0.05) <= ct < a1 and k == nm for a0, a1, k in hush_keep)
+            place(keep if kept else hits, snd, ct, db(c.get("gain", -8)))
+        bed *= db(float(scfg.get("ambDuckDb", -4)) * env)[:, None] * scare_gate * hush_gate
+        hits *= hush_gate; hits += keep
+        # 4.5.0 muffle: heard through water (shot "muffle": 700 = low-pass Hz on ambience + SFX of that shot, or {"hz": 700, "voice": false})
+        for s in story["shots"]:
+            mu = s.get("muffle")
+            if not mu: continue
+            hz = float(mu.get("hz", 700) if isinstance(mu, dict) else mu); a0, a1 = secs(s["start"]), min(n, secs(s["end"]))
+            pad = secs(0.3); b0 = max(0, a0 - pad)
+            for arr in (bed, hits):
+                seg = lp(arr[b0:a1], hz, 4); k = np.ones((a1 - b0, 1), np.float32); k[: a0 - b0, 0] = np.linspace(0, 1, a0 - b0) if a0 > b0 else k[: a0 - b0, 0]
+                arr[b0:a1] = arr[b0:a1] * (1 - k) + seg * k * 1.4
         g = db(scfg.get("gainDb", -6) + (v_rms + 18))   # SFX levels are relative to the voice level
         mix += (hits + bed) * g
         print(f"sfx: {len(cues)} cue(s), ambience on {sum(1 for s in story['shots'] if s.get('amb'))} shot(s)")

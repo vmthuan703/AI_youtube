@@ -85,25 +85,34 @@ export function splash(st, o = {}) {
 
 export function bankShadow(st, o = {}) {
   const W = 256, Hh = 512, cv = document.createElement('canvas'); cv.width = W; cv.height = Hh; const g = cv.getContext('2d');
-  g.fillStyle = '#000'; const kid = o.kind === 'kid' || o.kind === 'kidArms', arms = o.kind === 'kidArms';
+  g.fillStyle = '#000'; const kind = o.kind || 'mom', kid = kind === 'kid' || kind === 'kidArms', arms = kind === 'kidArms', old = kind === 'old', man = kind === 'man';
   // người đứng nhìn xuống ao, thấy từ dưới: đầu tròn (búi tóc với mẹ), vai, thân thuôn về chân
-  g.beginPath(); g.arc(128, 70, kid ? 44 : 38, 0, 7); g.fill(); if (!kid) { g.beginPath(); g.arc(128, 26, 20, 0, 7); g.fill(); }
-  g.beginPath(); g.moveTo(128 - (kid ? 56 : 70), 118); g.quadraticCurveTo(128, 96, 128 + (kid ? 56 : 70), 118); g.lineTo(128 + 50, 330); g.lineTo(128 + 30, 500); g.lineTo(128 - 30, 500); g.lineTo(128 - 50, 330); g.closePath(); g.fill();
+  // 4.5.0 kinds: 'old' (bà cụ còng, nón mê: a big ragged disc over a small hunched body), 'man' (short hair, broad), 'momFan' (búi + quạt nan at the thigh)
+  if (old) { g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, r = 96 + 9 * Math.sin(i * 7.3) + 6 * Math.sin(i * 13.1); i ? g.lineTo(128 + Math.cos(a) * r, 92 + Math.sin(a) * r * 0.62) : g.moveTo(128 + r, 92); } g.closePath(); g.fill(); }
+  else { g.beginPath(); g.arc(128, 70, kid ? 44 : man ? 42 : 38, 0, 7); g.fill(); if (!kid && !man) { g.beginPath(); g.arc(128, 26, 20, 0, 7); g.fill(); } }
+  const sw = kid ? 56 : man ? 80 : old ? 58 : 70, top = old ? 150 : 118;
+  g.beginPath(); g.moveTo(128 - sw, top); g.quadraticCurveTo(128, top - 22, 128 + sw, top); g.lineTo(128 + (old ? 44 : 50), 330); g.lineTo(128 + 30, 500); g.lineTo(128 - 30, 500); g.lineTo(128 - (old ? 44 : 50), 330); g.closePath(); g.fill();
   if (arms) { g.save(); g.translate(128, 205); g.rotate(-0.18); g.fillRect(-82, -18, 164, 36); g.rotate(0.36); g.fillRect(-82, -18, 164, 36); g.restore(); }   // khoanh tay trước ngực: thanh ngang lòi hai bên vai
-  else { g.fillRect(128 - 92, 130, 22, 170); g.fillRect(128 + 70, 130, 22, 170); }
+  else { g.fillRect(128 - sw - 22, top + 12, 22, 170); g.fillRect(128 + sw, top + 12, 22, 170); }
+  if (kind === 'momFan') { g.save(); g.translate(128 + sw + 11, top + 190); g.beginPath(); g.ellipse(0, 26, 30, 36, 0, 0, 7); g.fill(); g.fillRect(-4, -6, 8, 18); g.restore(); }   // quạt nan hanging from the right hand
   const tex = new THREE.CanvasTexture(cv);
-  const u = { map: { value: tex }, t: { value: 0 }, op: { value: o.opacity ?? 0.85 } };
+  const u = { map: { value: tex }, t: { value: 0 }, op: { value: o.opacity ?? 0.85 }, wav: { value: o.wave ?? 1 }, blur: { value: o.blur ?? 0 } };
   const h = o.h || 1.6, w = h * W / Hh, geo = new THREE.PlaneGeometry(w, h); geo.rotateX(Math.PI / 2);
   const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
     vertexShader: 'varying vec2 vU; varying vec3 vW; void main(){ vU = uv; vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: `uniform sampler2D map; uniform float t, op; varying vec2 vU; varying vec3 vW;
-      void main(){ vec2 p = vW.xz; vec2 q = vU + vec2(0.018*sin(p.y*6.0+t*2.1)+0.01*sin((p.x+p.y)*9.0-t*2.9), 0.015*sin(p.x*5.0-t*1.7));
-        float a = texture2D(map, q).r; a = clamp(1.0 - a, 0.0, 1.0);
+      uniform float wav, blur;
+      void main(){ vec2 p = vW.xz; vec2 q = vU + wav * vec2(0.018*sin(p.y*6.0+t*2.1)+0.01*sin((p.x+p.y)*9.0-t*2.9), 0.015*sin(p.x*5.0-t*1.7));
+        float a = 0.0; for (int i = 0; i < 5; i++) { float fi = float(i); vec2 o = blur * 0.06 * vec2(cos(fi * 1.26 + t), sin(fi * 1.26 + t)); a += texture2D(map, q + o).r; } a = clamp(1.0 - a / 5.0, 0.0, 1.0);
         float edge = smoothstep(0.0, 0.08, min(min(q.x, 1.0-q.x), min(q.y, 1.0-q.y))); gl_FragColor = vec4(vec3(0.06,0.08,0.04), a*op*edge); }` }));
   // canvas: black figure on transparent → read alpha from the red channel of an inverted copy
   g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, W, Hh); tex.needsUpdate = true;
   m.position.set(o.x || 0, (o.y ?? 2.4) - 0.01, o.z || 0); m.rotation.y = o.angle || 0; m.renderOrder = 3; m.userData.dynamic = true; m.userData.noDepth = true; st.add(m);
-  m.update = (t = 0) => { u.t.value = t; return m; };
+  // 4.5.0: walking across (o.walk = { from:[x,z], to:[x,z], t0, dur, bob }), and méo → rõ (update(t, { wave, blur, op }))
+  const WK = o.walk; m.update = (t = 0, q = {}) => { u.t.value = t;
+    if (WK) { const k = Math.max(0, Math.min(1, (t - (WK.t0 ?? 0)) / (WK.dur ?? 5))), b = (WK.bob ?? 0.03) * Math.abs(Math.sin(t * Math.PI * (WK.cad ?? 1.6)));
+      m.position.x = WK.from[0] + (WK.to[0] - WK.from[0]) * k; m.position.z = WK.from[1] + (WK.to[1] - WK.from[1]) * k + b; }
+    if (q.wave != null) u.wav.value = q.wave; if (q.blur != null) u.blur.value = q.blur; if (q.op != null) u.op.value = q.op; return m; };
   return m.update(0);
 }
 

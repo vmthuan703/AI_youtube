@@ -1,0 +1,65 @@
+{
+  "that_ech_dem": {
+    "file": "that_ech_dem.ogg", "dur": 20.0,
+    "desc": "ếch nhái và dế kêu buổi tối, bờ sông (bed)",
+    "place": "Gia Lâm, Hà Nội (gần sông Hồng)", "licence": "CC0",
+    "source": "https://freesound.org/people/bamboopurrs/sounds/136471/", "author": "bamboopurrs",
+    "cut": "phút 9:15–11:15 của bản gốc 12:38 (preview HQ MP3)",
+    "credit": "\"frogs in hanoi\" — bamboopurrs, freesound.org/s/136471 (CC0)",
+    "checked": "2026-12-10: trang gốc ghi 'frogs and crickets in Gia Lam, a neighborhood in Hanoi near the Red River'"
+  },
+  "that_ve_sau": {
+    "file": "that_ve_sau.ogg", "dur": 20.0,
+    "desc": "ve sầu kêu ran ban ngày (bed)",
+    "place": "vùng núi miền Bắc Việt Nam (không ghi tỉnh)", "licence": "CC-BY 4.0",
+    "source": "https://freesound.org/people/kevp888/sounds/440521/", "author": "kevp888",
+    "cut": "nguyên bản 1:24 (preview HQ MP3)",
+    "credit": "\"BR_016_VN_cicadas\" — kevp888, freesound.org/s/440521 (CC BY 4.0)",
+    "checked": "2026-12-10: trang gốc ghi thu ở 'mountains of north Vietnam', 09/2008"
+  },
+  "that_dong_lua": {
+    "file": "that_dong_lua.ogg", "dur": 20.0,
+    "desc": "đồng lúa yên tĩnh: châu chấu, dế, vài tiếng ve (bed)",
+    "place": "ruộng lúa vùng núi miền Bắc Việt Nam (không ghi tỉnh)", "licence": "CC-BY 4.0",
+    "source": "https://freesound.org/people/kevp888/sounds/578503/", "author": "kevp888",
+    "cut": "nguyên bản 2:20 (preview HQ MP3)",
+    "credit": "\"BR_017_VN_QuietFields\" — kevp888, freesound.org/s/578503 (CC BY 4.0)",
+    "checked": "2026-12-10: trang gốc ghi 'mountains of north Vietnam', tag rice-field, 10/2008"
+  },
+  "that_lang_que": {
+    "file": "that_lang_que.ogg", "dur": 20.0,
+    "desc": "không khí làng quê, gà gáy xa lẫn trong nền (bed)",
+    "place": "nông thôn vùng núi miền Bắc Việt Nam (không ghi tỉnh)", "licence": "CC-BY 4.0",
+    "source": "https://freesound.org/people/kevp888/sounds/440558/", "author": "kevp888",
+    "cut": "nguyên bản 1:22 (preview HQ MP3)",
+    "credit": "\"BR_013\" — kevp888, freesound.org/s/440558 (CC BY 4.0)",
+    "checked": "2026-12-10: trang gốc ghi 'Ambience in the mountains and countryside in the north of Vietnam'"
+  },
+  "that_loa_phuong": {
+    "file": "that_loa_phuong.ogg", "dur": 20.0,
+    "desc": "loa phường phát thanh ngoài phố ban ngày (bed / cue)",
+    "place": "Hà Nội theo tiêu đề; vị trí bản đồ ghi Yên Mô, Ninh Bình (cả hai ở miền Bắc)", "licence": "CC-BY 4.0",
+    "source": "https://freesound.org/people/Veridiansunrise/sounds/350722/", "author": "Veridiansunrise",
+    "cut": "nguyên bản 1:54 (preview HQ MP3, mono → stereo)",
+    "credit": "\"Hanoi Loudspeakers\" — Veridiansunrise, freesound.org/s/350722 (CC BY 4.0)",
+    "checked": "2026-12-10: trang gốc ghi 'Street loudspeakers in Hanoi during a summer day'; geotag Huyện Yên Mô, Ninh Bình"
+  },
+  "that_pho_hanoi": {
+    "file": "that_pho_hanoi.ogg", "dur": 20.0,
+    "desc": "đi bộ phố Hà Nội: xe máy, loa, tụng kinh ở đền (bed)",
+    "place": "Quận Hoàn Kiếm, Hà Nội (khớp vị trí bản đồ)", "licence": "CC-BY 4.0",
+    "source": "https://freesound.org/people/caquet/sounds/221358/", "author": "caquet",
+    "cut": "nguyên bản 2:02 (preview HQ MP3)",
+    "credit": "\"Hanoi street walking\" — caquet, freesound.org/s/221358 (CC BY 4.0)",
+    "checked": "2026-12-10: trang gốc ghi 'Walking through a street in Hanoi'; geotag Quận Hoàn Kiếm"
+  },
+  "that_mua_dem": {
+    "file": "that_mua_dem.ogg", "dur": 20.0,
+    "desc": "mưa nhỏ ban đêm, xe xa, nghe từ cửa sổ tầng cao (bed)",
+    "place": "Hà Nội (không có vị trí bản đồ)", "licence": "CC-BY 4.0",
+    "source": "https://freesound.org/people/LG/sounds/345178/", "author": "LG",
+    "cut": "2 phút đầu của bản gốc 6:54 (preview HQ MP3)",
+    "credit": "\"20140223 - Hanoi at night light rain\" — LG, freesound.org/s/345178 (CC BY 4.0)",
+    "checked": "2026-12-10: trang gốc ghi 'Hanoi, Vietnam', thu từ cửa sổ khách sạn tầng 6 ban đêm"
+  }
+}

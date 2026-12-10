@@ -158,6 +158,11 @@ def main():
             place(keep if kept else hits, snd, ct, db(c.get("gain", -8)))
         bed *= db(float(scfg.get("ambDuckDb", -4)) * env)[:, None] * scare_gate * hush_gate
         hits *= hush_gate; hits += keep
+        used = [c["name"] for c in cues] + [s["amb"]["name"] for s in story["shots"] if s.get("amb")]
+        cr = SFX.credits(used)   # 4.6.0: real field recordings (CC-BY) must be credited in the video description
+        if cr:
+            open(os.path.join(P, "story", "CREDITS_AM_THANH.txt"), "w", encoding="utf-8").write("Âm thanh thu thật (Freesound):\n" + "\n".join(cr) + "\n")
+            print(f"real recordings used: {len(cr)} -> story/CREDITS_AM_THANH.txt (paste into the video description)")
         # 4.5.0 muffle: heard through water (shot "muffle": 700 = low-pass Hz on ambience + SFX of that shot, or {"hz": 700, "voice": false})
         for s in story["shots"]:
             mu = s.get("muffle")

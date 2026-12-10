@@ -48,3 +48,18 @@ unclear licence = not used.
 - `muffle=700` (or `on`) low-passes that shot's ambience and hits, as heard from under the water (W1, scene 9/17).
 - `redub=at:from:dur[,..]` copies the voice take at `from` onto `at` (12 ms crossfades), so a line sounds identical twice (M2 "Dạ" scene 26).
 - `own_voice.py` already supports `> LẶNG Ns` in the script.
+
+## 4.6.0 real Vietnamese recordings (`that_*`, audio/real/)
+Real field recordings, each checked on its source page: recorded in Vietnam (Hà Nội / the north first), licence CC0 or CC-BY only (NC rejected).
+Use them before the synthesised beds of the same kind: `amb=that_ve_sau:-22`, `sfx=that_ech_dem@3.0:-18` (a cue takes a slice of `dur`, `seed` moves it).
+`python audio/sfx.py --list` shows them as `[THẬT]` with place and licence; `audio/real/real.json` holds source, author, cut and the check.
+- `that_ve_sau` ve sầu ban ngày (mountains of north VN) — sân trưa, bờ ao trưa.
+- `that_ech_dem` ếch nhái + dế buổi tối (Gia Lâm, Hà Nội) — ao/sân lúc chạng vạng và đêm.
+- `that_dong_lua` đồng lúa yên: châu chấu, dế, ve (north VN) — bờ ao, cánh đồng ban ngày.
+- `that_lang_que` làng quê, gà gáy xa (north VN) — sân, ngõ làng ban ngày.
+- `that_loa_phuong` loa phường ban ngày (Hà Nội / Ninh Bình) — phố, ngõ, cảnh thời bao cấp–2000s.
+- `that_pho_hanoi` phố Hoàn Kiếm: xe máy, loa, tụng kinh ở đền — phố cổ ban ngày.
+- `that_mua_dem` mưa nhỏ đêm Hà Nội, xe xa — phòng ngủ/phố đêm mưa.
+CC-BY needs a credit: `mix.py` writes the lines to `story/CREDITS_AM_THANH.txt`; paste them into the video description.
+Not found with a commercial licence yet (keep the synthesised ones): tiếng rao, chuông chùa, mõ, trống trường, chó sủa, tắc kè, tàu hỏa, tiếng chim miền Bắc (xeno-canto: all NC).
+Adding one: real place on the source page + CC0/CC-BY → OGG in audio/real/ + an entry in real.json (desc, place, licence, source, author, cut, credit, checked).

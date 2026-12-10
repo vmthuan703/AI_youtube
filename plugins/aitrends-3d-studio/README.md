@@ -4,6 +4,11 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## Mới trong 4.6.0: âm thanh thu thật ở Việt Nam
+- Kho `audio/real/`: bản thu thật, đã kiểm nơi thu (Việt Nam, ưu tiên miền Bắc) và giấy phép (chỉ CC0/CC-BY) trên trang gốc.
+- Gọi bằng tên như mọi tiếng khác: `that_ve_sau`, `that_ech_dem`, `that_dong_lua`, `that_lang_que` (dùng cho "Mẹ dọa" tập 2).
+- `mix.py` tự ghi dòng ghi nguồn vào `story/CREDITS_AM_THANH.txt` để dán vào mô tả video.
+
 ## Mới trong 4.5.0: làm được "Mẹ dọa" tập 2
 
 | # | Thay đổi |

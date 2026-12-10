@@ -765,6 +765,40 @@ def scream(dur=1.3, seed=90, pitch=1.0, **_):
     return normalize(fade(reverb(out, 1.6, 0.22, seed), 0.0, 0.25), -1)
 
 
+# ------------------------------------------------------------------ 4.6.0 real Vietnamese field recordings (audio/real/real.json)
+# Each entry is a real recording, verified as made in Vietnam (place + licence read on the source page), CC0 or CC-BY only.
+# Same names work as sfx cues and as amb beds. dur picks a slice (seed moves the start), with 0.3 s fades; no dur = the whole file.
+# CC-BY entries need their "credit" line in the video description: tools/plan_shots.py and mix.py print it (story/CREDITS.txt).
+REAL_DIR = os.path.join(os.path.dirname(__file__), "real")
+REAL = {}
+def _real_loader(meta):
+    cache = {}
+    def fn(dur=None, seed=1, **_):
+        if "x" not in cache:
+            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools")); from common import load_audio
+            cache["x"] = load_audio(os.path.join(REAL_DIR, meta["file"]), SR, mono=False).astype(np.float32)
+        x = cache["x"]; n = len(x)
+        if dur and secs(dur) < n:
+            m = secs(dur); st = int(rng(seed or 1).uniform(0, n - m)); x = x[st: st + m].copy()
+        else: x = x.copy()
+        f = min(secs(0.3), len(x) // 4); x[:f] *= np.linspace(0, 1, f)[:, None]; x[-f:] *= np.linspace(1, 0, f)[:, None]
+        pk = float(np.abs(x).max()) or 1.0
+        return x * (10 ** (meta.get("peak_db", -1) / 20) / pk)
+    return fn
+if os.path.exists(os.path.join(REAL_DIR, "real.json")):
+    import json as _json
+    for _k, _m in _json.load(open(os.path.join(REAL_DIR, "real.json"), encoding="utf-8")).items():
+        if not os.path.exists(os.path.join(REAL_DIR, _m["file"])): continue
+        REAL[_k] = _m; LIB[_k] = {"fn": _real_loader(_m), "desc": "[THẬT] " + _m["desc"] + f" — {_m['place']} ({_m['licence']})", "dur": _m["dur"]}
+
+def credits(names):
+    """Credit lines for the real recordings among names (CC-BY needs them in the video description)."""
+    out = []
+    for k in dict.fromkeys(names):
+        if k in REAL: out.append(REAL[k]["credit"])
+    return out
+
+
 def make(name, **kw):
     if name not in LIB: raise KeyError(f"unknown sfx '{name}'. Available: {', '.join(LIB)}")
     k = {"dur": LIB[name]["dur"], **{a: b for a, b in kw.items() if b is not None}}

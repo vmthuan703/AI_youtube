@@ -17,7 +17,7 @@ EXPECTED = {
     "tools/sheet_images.py": "f7a433bfb51f0f28",
     "audio/mix.py": "9e8678a6ca2bdbaa",
     "audio/music.py": "c67cff9bf7cd0376",
-    "audio/real/real.json": "547ef5f58428ab28",
+    "audio/real/real.json": "1653e7e9bb61de11",
     "audio/sfx.py": "660ea58585b7ecbb",
     "blender/_run.py": "e47fdf07202ed5b7",
     "blender/bl_kit.py": "fd97f2e8daa81a92",

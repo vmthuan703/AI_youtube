@@ -6,7 +6,7 @@ khung hình 2:1, sơ đồ giải thích hoạt hình.
 
 ## Mới trong 4.6.0: âm thanh thu thật ở Việt Nam
 - Kho `audio/real/`: bản thu thật, đã kiểm nơi thu (Việt Nam, ưu tiên miền Bắc) và giấy phép (chỉ CC0/CC-BY) trên trang gốc.
-- Gọi bằng tên như mọi tiếng khác: `that_ve_sau`, `that_ech_dem`, `that_dong_lua`, `that_lang_que` (dùng cho "Mẹ dọa" tập 2).
+- Gọi bằng tên như mọi tiếng khác: `that_ve_sau`, `that_ech_dem`, `that_dong_lua`, `that_lang_que` (dùng cho "Mẹ dọa" tập 2); thêm `that_loa_phuong`, `that_pho_hanoi`, `that_mua_dem`.
 - `mix.py` tự ghi dòng ghi nguồn vào `story/CREDITS_AM_THANH.txt` để dán vào mô tả video.
 
 ## Mới trong 4.5.0: làm được "Mẹ dọa" tập 2

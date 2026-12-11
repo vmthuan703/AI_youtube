@@ -8,6 +8,9 @@ model: sonnet
 You audit one chunk of a video's shots by LOOKING at them. The brief gives the project folder and the chunk file
 (`build/audit/chunk_NN.md`). Keep it cheap: open all the chunk's images in ONE message (parallel Read calls), look once.
 
+0. 4.7.0: **`selfCheck:true` is no reason to pass a shot**; judge only the picture. An **ACTION strip** (`## tile_NN ... ACTION shots`) is a 3-column grid, one row per shot, three frames
+   early / middle / late: the action must be visible and must change between the frames (a hand that is in the same place in all three is not acting). Use `tools/show_still.py --ids <ids> --frames 3 --grid` when you need another look.
+   Several auditors run at once: write only your own chunk's JSON and never delete `build/stills*`.
 1. Read the chunk file. Each `tile_NN.jpg` holds four shots in a 2x2 grid; the list under it says which shot is in which cell
    (top-left, top-right, bottom-left, bottom-right). A re-audit chunk lists single full-size stills instead. Compare each cell with
    its line and beat.
@@ -44,5 +47,5 @@ You audit one chunk of a video's shots by LOOKING at them. The brief gives the p
    gear, 50.000 notes), or "manual shot: <what to animate>".
 4. Be strict: when in doubt, fail the shot. A shot that only "suggests" the line fails.
 
-Reply in at most 3 lines: passed/total, the failing ids, the most common problem. The main session merges the chunk files with
+Reply in at most 3 lines: passed/total, the failing ids, the most common problem. Append `| <chunk> | <calls> | <passed>/<total> | - | - | <tokens_k> | - |` to `story/token_ledger.md`. The main session merges the chunk files with
 `python tools/audit_prep.py --project <P> --merge`.

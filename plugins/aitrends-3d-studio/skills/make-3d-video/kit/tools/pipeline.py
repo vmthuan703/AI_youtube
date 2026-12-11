@@ -53,7 +53,7 @@ def steps(a):
                 ("beats", [PY, "tools/beats.py", "--project", P], True)]
     if a.stage == "audit":   # 3.3.0: stills per shot for the shot-auditor agent
         return [("assess", [PY, "tools/assess.py", "--project", P, "--built"], True),
-                ("audit stills", [PY, "tools/audit_prep.py", "--project", P] + (["--only", a.only] if getattr(a, "only", None) else []) + (["--all"] if getattr(a, "all", False) else []) + (["--merge"] if getattr(a, "merge", False) else []), True)]
+                ("audit stills", [PY, "tools/audit_prep.py", "--project", P] + (["--only", a.only] if getattr(a, "only", None) else []) + (["--all"] if getattr(a, "all", False) else []) + (["--merge"] if getattr(a, "merge", False) else []) + (["--ids", a.ids] if getattr(a, "ids", None) else []) + (["--tag", a.tag] if getattr(a, "tag", None) else []), True)]
     if a.stage == "qc":
         return [("assess", [PY, "tools/assess.py", "--project", P, "--built"], True),
                 ("qc", ["node", "render.mjs", "--project", P, "--qc"] + ([] if getattr(a, "all", False) else ["--changed-qc"]), True), ("line check", [PY, "tools/line_check.py", "--project", P], True)]   # 3.3.0
@@ -116,8 +116,8 @@ def summary(name, out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["start", "match", "voice", "project", "plan", "qc", "audit", "final"])
-    ap.add_argument("--only", help="audit: shot ids to re-check"); ap.add_argument("--all", action="store_true", help="audit: every shot"); ap.add_argument("--merge", action="store_true", help="audit: merge the chunk verdicts")
-    ap.add_argument("--slug", required=True)
+    ap.add_argument("--only", help="audit: shot ids to re-check"); ap.add_argument("--all", action="store_true", help="audit: every shot"); ap.add_argument("--ids", help="4.7.0 audit: exactly these shot ids (a batch just built)"); ap.add_argument("--tag", help="4.7.0 audit: own build folders (parallel-safe)"); ap.add_argument("--merge", action="store_true", help="audit: merge the chunk verdicts")
+    ap.add_argument("--slug", "--project", dest="slug", required=True, help="slug (me-doa-2) or path (projects/me-doa-2)")
     ap.add_argument("--script"); ap.add_argument("--title"); ap.add_argument("--voices", help="speaker=voice list; default: the channel narrator (Chatterbox am_puck / VieNeu channel clone)")
     ap.add_argument("--lang", default=BRAND_LANG, choices=["en", "vi"], help="vi: VieNeu voice, Vietnamese project")
     ap.add_argument("--lexicon"); ap.add_argument("--preview", type=int)
@@ -127,6 +127,7 @@ def main():
     a = ap.parse_args()
     if a.stage in ("start", "match", "voice", "project") and not a.script:
         ap.error("--script is needed for " + a.stage)
+    a.slug = os.path.basename(a.slug.rstrip("/\\"))   # 4.7.0: a path is accepted too
     proj = os.path.join(ROOT, "projects", a.slug)
     logdir = os.path.join(proj, "build") if os.path.isdir(proj) else os.path.join(ROOT, "build_voice", a.slug)
     os.makedirs(logdir, exist_ok=True)
@@ -138,6 +139,15 @@ def main():
             print(over.replace("RESULT fail", "context over 150k:"))
             print(f"RESULT fail {a.stage} {a.slug}: context over 150k, write story/STATE.md, then the user types /clear and /make-3d-video tiếp {a.slug} (same session)")
             sys.exit(3)
+    if a.stage == "final" and not a.dry and not a.force_context:
+        # 4.7.0 go/no-go: a merged audit under 70% passing needs the user's decision (story/gate_ok.txt holds it) before the long render
+        try:
+            au = json.load(open(os.path.join(proj, "story", "audit.json"), encoding="utf-8"))
+            rate = sum(1 for v in au.values() if v.get("ok")) / max(1, len(au))
+            if rate < 0.7 and not os.path.exists(os.path.join(proj, "story", "gate_ok.txt")):
+                print(f"RESULT fail final {a.slug}: audit passes {rate * 100:.0f}% (under 70%): ask the user (render as is / replan / rebuild kit); when they say render, write their words to story/gate_ok.txt and run again")
+                sys.exit(4)
+        except (OSError, ValueError): pass
     if a.stage == "final" and not a.dry:
         msg = stop_old_renders(a.slug)
         if msg: notes.append("old renders: " + msg); log.write(msg + "\n")

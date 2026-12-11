@@ -40,7 +40,7 @@
     "upscale": "2160p",
     "captions": false
   },
-  "speechBubbles": true,
+  "speechBubbles": false,
   "subscribeGag": {
     "enabled": true,
     "at": 90,

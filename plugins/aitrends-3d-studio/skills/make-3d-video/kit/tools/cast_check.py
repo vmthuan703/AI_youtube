@@ -77,6 +77,36 @@ for name, expr in local.items():
     ok = base_ok(expr)
     if not ok: bad += 1
     print(f"{'PASS' if ok else 'FAIL'}  {name:<14} {expr[:70].replace(chr(10), ' ')}")
+# 4.7.0 (me-doa-2: Tèo and the kid looked alike, two Tí versions had different hair): two characters of one video that share hair style, top and a near hair colour
+# are warned as look-alikes; give one a different hair style, a head item (hat, scarf, glasses) or a clearly different top colour.
+def _props(expr, seen=()):
+    d = {}
+    m = re.match(r"\{\s*\.\.\.\s*(\w+)", expr.strip())
+    if m:
+        b = m.group(1)
+        if b in local and b not in seen: d.update(_props(local[b], seen + (b,)))
+        elif b in imp and imp[b][1] == "/channel/cast.js":
+            mm = re.search(r"^export const %s\s*=\s*(\{.*?\});" % re.escape(imp[b][0]), roster_src, re.M | re.S)
+            if mm: d.update(_props(mm.group(1), seen + (b,)))
+    for k in ("hair", "hairColor", "top", "color", "head", "glasses", "scale"):
+        mm = re.search(r"\b%s:\s*('([^']*)'|[\d.]+)" % k, re.sub(r"^\{\s*\.\.\.\s*\w+", "", expr.strip()))
+        if mm: d[k] = (mm.group(2) if mm.group(2) is not None else mm.group(1))
+    return d
+def _col(h):
+    try: h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    except Exception: return None
+_pr = {n: _props(e) for n, e in local.items() if not e.lstrip().startswith("[")}
+_names = sorted(_pr); look_alikes = []
+for i, x in enumerate(_names):
+    for y in _names[i + 1:]:
+        A, B = _pr[x], _pr[y]
+        if not A.get("hair") or A.get("hair") != B.get("hair") or A.get("top") != B.get("top"): continue
+        if A.get("head") != B.get("head") or A.get("glasses") != B.get("glasses"): continue
+        ca, cb = _col(A.get("hairColor", "")), _col(B.get("hairColor", ""))
+        if ca and cb and sum(abs(p - q) for p, q in zip(ca, cb)) > 90: continue
+        if abs(float(A.get("scale", 1)) - float(B.get("scale", 1))) >= 0.15: continue
+        look_alikes.append((x, y))
+for x, y in look_alikes: print(f"WARN  {x} and {y} look alike (same hair style, top and nearly the same hair colour, no head item, same size): change one hair style, add a hat/scarf/glasses, or a clearly different top colour")
 print(f"{len(local) - bad}/{len(local)} characters come from the roster." + ("" if not bad else "  Dress the FAIL ones from a roster role (references/engine-api/characters.md, Role roster)."))
 if PROJECT_ROLES: print(f"{len(PROJECT_ROLES)} project role(s) from roles_new.js: {', '.join(sorted(PROJECT_ROLES))} (promote.py offers them to the roster after the video)")
 sys.exit(1 if bad or bad_new else 0)

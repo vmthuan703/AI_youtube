@@ -26,6 +26,12 @@ a long main context times many small Opus turns (stills, QC, file checks, relayi
    decision four times, ~30 relay messages).
 6. 4.4.0 **approvals in groups**: one numbered sheet per group (`tools/sheet_images.py`) and one question; the user answers by number.
 
+## 4.7.0 gates (readability-4-7.md)
+- **Review stop A** after the kit still sheet and **review stop B** after the 60–90 s sample: the user decides at the desk (not by Remote Control). Never build the full video past them.
+- Audit each batch when it ends (`audit_prep.py --ids ... --tag <bid>`); action shots on three frames; `selfCheck` is not a pass.
+- After the single fix round: `audit_prep.py --merge` prints `GATE` under 70%: stop and ask the user (render / replan / rebuild kit). `tools/yield_report.py` after every fix agent; two runs under 0.5 shots per 100k tokens end the round.
+- Fix only `framing`, `physics`, `light`; `action`, `prop`, `role`, `scare`, `face` go to the planned fallback.
+
 ## Lean fix rounds (default)
 One Sonnet fix agent per batch per round → one re-audit of only the fixed ids → the planned fallback (close-up / insert / cutaway). **No third round.**
 Every risky shot has its fallback written at plan time (`fallback=` in `plan.txt`; `plan_shots.py` tags `risk` and adds a default). The cause of each error becomes a helper, prop or rule.

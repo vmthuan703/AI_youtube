@@ -16,6 +16,8 @@ Never read engine code, shot files or old projects.
 
 ## Do
 - One line per shot, anchored to the first words said (`python tools/plan_shots.py --project P --show <sec>` prints the words).
+- 4.7.0 readability (`references/readability-4-7.md`): no `micro` detail (scar, fingers, slats, goosebumps, toes, thin line) without a BIG sign or its own prop; every risky shot has a `fallback=` that keeps the story meaning (`plan_shots.py` fails
+  on the default text); a feeling passage over 4 s gets a small repeated action in `do=`; a sentence with no single frame is `none`.
 - Every A/K line: `who= do= props=` (+ `face=`, `hands=` when the line names them). Risky beats (thin props, grips, feet on trays/steps,
   far subjects, crowds, water detail) get a concrete `fallback=`; when the full shot clearly cannot read (a hand action far away),
   write `build=fallback`.

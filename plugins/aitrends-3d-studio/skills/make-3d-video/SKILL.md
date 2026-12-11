@@ -21,6 +21,9 @@ LESSONS.md) is never overwritten. References (by need only): `references/stages/
 Check the plugin agents exist in this session: `aitrends-3d-studio:shot-planner`, `kit-builder`, `shot-builder`, `shot-auditor`, `runner`. If one is missing, say so at once and tell the user
 to restart the app; do not fall back to general-purpose agents reading `agents/*.md` (it cost more).
 
+## 4.7.0 two review stops (details: `references/readability-4-7.md`)
+After the kit's still sheet (A) and after a 60–90 s audited sample (B) the video waits for the user, at the desk. Not in Remote Control, not auto-run. If `shot-auditor` / `shot-builder` are not offered as agent types, brief a general-purpose agent with `references/audit-brief.md` / `builder-brief.md` / `fix-brief.md`.
+
 ## One session per video, on Sonnet (4.4.0; details: `references/workflow-rules.md`)
 The user opens ONE session per video and picks **Sonnet** for it. Opus work goes to agents, never to the main session. Between phases (and whenever
 the context passes 150k) write STATE.md, then tell the user, in Vietnamese, exactly: **"Đã lưu tiến độ. Gõ `/clear` rồi gõ `/make-3d-video tiếp <slug>`."**

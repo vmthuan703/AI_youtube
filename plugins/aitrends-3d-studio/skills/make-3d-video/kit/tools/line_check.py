@@ -74,7 +74,10 @@ def screen_text(P):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--project', required=True); ap.add_argument('--json', action='store_true'); a = ap.parse_args()
-    P = a.project; S = json.load(open(os.path.join(P, 'story', 'shots.json'), encoding='utf-8')); shots = S['shots']
+    P = a.project
+    _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if not os.path.isdir(P) and os.path.isdir(os.path.join(_root, 'projects', P)): P = os.path.join(_root, 'projects', P)   # 4.7.0: slug or path
+    S = json.load(open(os.path.join(P, 'story', 'shots.json'), encoding='utf-8')); shots = S['shots']
     extra = os.path.join(P, 'story', 'line_check.json')
     if os.path.exists(extra):
         x = json.load(open(extra, encoding='utf-8')); ACTIONS.update(x.get('actions', {})); PROPS.update(x.get('props', {}))
@@ -118,7 +121,7 @@ def main():
             tpl = sh.get('tpl') or {}; cast = {c.get('id') for c in tpl.get('cast', [])}; dos = {(c.get('do') or {}).get('name') for c in tpl.get('cast', [])}
             names = {norm((c.get('hold') or {}).get('name')) for c in tpl.get('cast', [])} | {norm((tpl.get('prop') or {}).get('name'))}
             for w in bt.get('who', []):
-                if w not in cast: miss.append((sh['id'], 'who', w, 'put the character in the shot'))
+                if w not in cast and norm(w) not in [norm(x) for x in sh.get('shows', [])]: miss.append((sh['id'], 'who', w, 'put the character in the shot (or "shows": ["%s"] after looking at the still)' % w))   # 4.7.0: shows clears who
             for d in bt.get('do', []):
                 if not beat_do_ok(d, tpl, bt, sh): miss.append((sh['id'], 'do', d, 'cast do={"name": "%s"} or a manual shot' % d))
             for pr in bt.get('props', []):

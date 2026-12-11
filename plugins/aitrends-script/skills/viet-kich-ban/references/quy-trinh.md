@@ -7,6 +7,17 @@
 - Lưu tiến độ vào `research/<ten-chu-de>/` (`PHONG_VAN.md`, `KICH_BAN_v1.md`, …) để phiên sau làm tiếp. Đầu `PHONG_VAN.md` ghi đang ở bước nào.
 
 ## Các bước
+### 0. Số liệu tập trước và kiểm gói (0.2.0)
+- Trước khi viết tập tiếp của một series, hỏi số liệu YouTube Studio của tập trước: số lần hiển thị, CTR, thời gian xem trung bình, giữ chân ở giây 30, giây rớt mạnh đầu tiên. Ghi vào `research/<chu-de>/SO_LIEU_TAP_TRUOC.md`.
+- Không có số liệu thì nói rõ tập mới đang dựa vào phỏng đoán, rồi mới đi tiếp; không chặn.
+- Hiển thị thấp (gần như không ai thấy) là lỗi **gói**, không phải lỗi truyện: soát lại tiêu đề, ảnh bìa, 3 giây đầu của tập trước theo bảng dưới và rút 1–2 điều trước khi viết tập mới.
+
+| Kiểm gói | Đạt khi |
+|---|---|
+| Tiêu đề | Theo công thức của series (hồ sơ series), một câu hỏi "Nếu" riêng của tập, đọc là hiểu, không cần xem tập trước |
+| Ảnh bìa | Một hình, một ý, đọc được ở cỡ nhỏ trên điện thoại; khớp khung đầu video |
+| 3 giây đầu | Đúng lời hứa của tiêu đề và ảnh bìa, có hình động, không mở bằng logo hay chào kênh |
+
 ### 1. Đối chiếu video trước
 - Đọc `kich-ban/van-tay-cac-tap.md` trước (vân tay mọi tập đã làm), rồi kịch bản các video gần nhất (tối đa 5): `research/*/`, `D:\aitrends-3d-studio-vn\scripts\`, `D:\aitrends-3d-studio-vn\build_voice\*\script.txt`.
 - Nêu ngắn cấu trúc, xung đột, cú lật, cảm xúc kết, bối cảnh đã dùng và nên tránh. Nêu riêng những thứ đã lặp từ 2 tập trở lên (mục "Đã dùng nhiều" trong file vân tay): tập mới không dùng lại.
@@ -33,7 +44,8 @@ Câu gợi ý (đổi theo chủ đề, không đọc máy móc):
 - Ghi ngày lấy. Gợi ý tìm kiếm **không phải** lượng tìm kiếm và không chứng minh tỉ lệ bấm.
 
 ### 4. Tiêu đề và ảnh bìa
-- Đề xuất khoảng 10 tiêu đề, lọc còn 3.
+- Theo công thức tiêu đề của hồ sơ series (series truyện ma: "Sẽ Ra Sao Nếu …?" với câu hỏi "Nếu" riêng mỗi tập).
+- Đề xuất khoảng 10 tiêu đề, lọc còn 3. Cả gói (tiêu đề, ảnh bìa, 3 giây đầu) qua bảng kiểm gói ở bước 0.
 - Mỗi tiêu đề kèm: dựa trên **dữ liệu** nào, hay là **phỏng đoán**.
 - Ảnh bìa chỉ mô tả bằng một câu, không dựng hình.
 - Nhắc giữ 2 tiêu đề dự phòng để thử A/B sau khi đăng.
@@ -41,16 +53,20 @@ Câu gợi ý (đổi theo chủ đề, không đọc máy móc):
 ### 5. Hướng kể
 - Đưa 3 hướng khác hẳn nhau và khác các video ở bước 1.
 - Mỗi hướng: tóm tắt vài dòng, chi tiết thật nào được dùng, điểm mạnh, rủi ro, và vân tay dự kiến (kiểu mở đầu, cấu trúc, kiểu cú lật, kiểu kết, nơi chốn chính). Hướng nào trùng tập cũ ở 3 mục trở lên thì thay.
+- Mỗi hướng ghi thêm: dàn vai, các không gian chính, kiểu chuyển, các vật dấu hiệu dự kiến. Hướng nào vượt giới hạn vai/không gian của series thì gọn lại trước khi đưa (`quy-tac/hinh-doc-duoc.md` mục 4).
 
 ### 6. Viết
 - Dàn ý trước, được duyệt rồi mới viết đủ.
 - Mời người dùng tự viết 3 đoạn: câu mở đầu, cảnh cảm xúc nhất, câu kết. Nếu họ muốn, viết nháp để họ sửa.
 - Gợi ý (không ép): khung đầu khớp ảnh bìa; câu hỏi của tiêu đề đến sớm; mức độ tăng dần; có điểm kéo lại quanh 25% và 45%; hình diễn được lời; kết gọn.
-- Viết theo các file trong `kich-ban/quy-tac/` (MrBeast, chất Việt, khung Lạnh ruột Tèo, 3 Short) và hồ sơ series đang dùng.
-- Trước khi đưa bất kỳ bản nháp nào cho người dùng: chạy `kich-ban/quy-tac/tranh-dau-hieu-ai.md` (công cụ `tools/soat_ai.py`).
+- Viết theo các file trong `kich-ban/quy-tac/` (MrBeast, chất Việt, khung Lạnh ruột Tèo, 3 Short, hình đọc được) và hồ sơ series đang dùng.
+- Dàn ý đã có `[DÀN VAI]`, mỗi mục một `[KHÔNG GIAN]`, và danh sách câu chìa khoá kèm vật dấu hiệu. Khi viết đủ: gắn `[DẤU HIỆU …]`, `[NHỊP: …]`, `[THOẠI THUẦN]` theo `quy-tac/hinh-doc-duoc.md`.
+- Trước khi đưa bất kỳ bản nháp nào cho người dùng: chạy `kich-ban/quy-tac/tranh-dau-hieu-ai.md` (công cụ `tools/soat_ai.py`) và `tools/soat_hinh.py`; không còn lỗi "chặn".
 
 ### 7. Kiểm tra
-**Điều kiện chặn:** tiêu đề đọc là hiểu; 10 giây đầu đúng lời hứa; cuối video trả lời được; đúng khán giả của series (từ tuổi teen, trong luật YouTube); dựng được; qua vòng A–C của quy tắc tránh dấu hiệu AI (vòng D khi có sự kiện thật); có đủ 3 đoạn `[SHORT]`; vân tay khác các tập cũ.
+**Điều kiện chặn:** tiêu đề đọc là hiểu; 10 giây đầu đúng lời hứa; cuối video trả lời được; đúng khán giả của series (từ tuổi teen, trong luật YouTube); dựng được; qua vòng A–C của quy tắc tránh dấu hiệu AI (vòng D khi có sự kiện thật); có đủ 3 đoạn `[SHORT]`; vân tay khác các tập cũ; `soat_hinh.py` không còn lỗi "chặn".
+
+**Cổng "một câu = một khoảnh khắc nhìn thấy được" (soát tay, 0.2.0):** đi từng câu, ghi khung hình duy nhất của nó (ai, làm gì, vật gì, ở đâu). Câu không ghi được thì viết lại hoặc gắn `[THOẠI THUẦN]`. Báo số câu đã viết lại và tỉ lệ `[THOẠI THUẦN]`. Điểm "hình diễn được lời" chấm theo cổng này.
 
 **Chấm điểm (100):** ý tưởng 20, mở đầu 20, leo thang 15, giữ chân giữa 15, hình diễn được lời 10, chất Việt 10, cái kết 10.
 
@@ -71,24 +87,51 @@ Câu gợi ý (đổi theo chủ đề, không đọc máy móc):
 |---|---|---|
 | 1 | Viết/sửa theo ngân sách tiếng | Mốc đếm theo tiếng đạt, qua vòng A–C quy tắc AI |
 | 2 | Chấm, soát; nói rõ nếu chỉ tự chấm | ≥80, không mâu thuẫn |
-| 3 | Người dùng đọc to, tự viết đoạn muốn giữ giọng | Người dùng đồng ý |
-| 4 | Tạo giọng thử (hỏi trước), đo mốc thật | Mốc đạt trên giọng |
-| 5 | Nghe, sửa chữ đọc sai, đoạn đều, thiếu khoảng lặng | Nghe một lượt không gợn |
-| 6 | Khoá kịch bản, sinh kế hoạch cảnh, thêm vân tay tập này vào `kich-ban/van-tay-cac-tap.md` | Người dùng duyệt |
-| 7 | Dựng: ảnh tĩnh trước, render sau | Duyệt ảnh |
+| 3 | Phần chỉ người dùng làm được (xem dưới), người dùng đọc to | Đủ 4 việc, người dùng đồng ý |
+| 4 | Storyboard tĩnh: đề nghị plugin 3D dựng 3–4 ảnh tĩnh mỗi mục từ kit, để thấy câu nào chưa có hình; viết lại các câu đó (việc dựng thuộc plugin 3D, ở đây chỉ đề nghị và nhận kết quả) | Người dùng xem ảnh, câu thiếu hình đã sửa hoặc gắn `[THOẠI THUẦN]` |
+| 5 | Khoá kịch bản, cổng trước thu giọng (xem dưới) | `lam_sach.py` RESULT ok |
+| 6 | Thu giọng, nghe, sửa chỗ vấp và chữ nhận sai | Nghe một lượt không gợn; mọi sửa chữ đã vào `GHI_CHU_SUA.md` |
+| 7 | Sinh kế hoạch cảnh, thêm vân tay tập này vào `kich-ban/van-tay-cac-tap.md` | Người dùng duyệt |
+| 8 | Dựng, có hai điểm dừng duyệt (xem dưới) | Duyệt cả hai điểm |
 
 Lỗi bắt ở bước càng rẻ càng tốt.
 
+### Phần chỉ người dùng làm được (trước khi thu giọng, không để sau)
+Nhắc rõ từng việc, đánh dấu xong/chưa ở đầu `PHONG_VAN.md`:
+1. Tự sửa câu mở đầu.
+2. Tự sửa cảnh xúc động nhất.
+3. Tự sửa câu kết.
+4. Phỏng vấn ít nhất 2 kỷ niệm thật và đưa vào kịch bản (đánh dấu chỗ dùng).
+Người dùng được bỏ qua việc nào, nhưng phải nói ra; ghi "bỏ qua" chứ không im lặng đi tiếp.
+
+### Cổng trước thu giọng
+Chạy `python -X utf8 tools/lam_sach.py <KICH_BAN.md> --out-dir research/<chu-de>/thu-giong --cast D:/aitrends-3d-studio-vn/channel/cast.js D:/aitrends-3d-studio-vn/projects/<slug>/scenes` rồi kiểm:
+- **Bản sạch** `KICH_BAN_SACH.md`: `*(...)*` đã thành `(...)` (own_voice đọc là ghi chú người nói và giọng, dấu `*` từng làm nó đọc thành câu rỗng); không còn nhãn dựng hình, `[SHORT]`, dòng `[HÌNH]`. Đây là bản duy nhất đưa vào `own_voice`.
+- **Người nói** `NGUOI_NOI.txt`: danh sách người nói chốt cuối (tên phải bằng `speaker` trong `cast.js` hoặc file vai của dự án) và mỗi câu thoại chưa rõ người nói có một dòng `<số dòng>=<TÊN>` (mẫu của `own_voice --speakers`). Ghi chú khớp tên vai ("bố", "bà Tư") được điền sẵn; "nó", "thằng bé" để `=?` cho người dùng chọn. Còn dòng `=?` thì chưa đạt. Sau khi thu, không đổi tên người nói.
+- **Từ dễ nhận sai** `TU_DE_NHAM.txt`: câu ngắn ("Dạ", "Ừ", "Hả"), tên riêng, từ địa phương. Dùng khi sửa `whisper.json` và đưa vào gợi ý cho Whisper nếu công cụ hỗ trợ.
+- Thu theo từng mục, mỗi vai một lượt; vấp thì nói câu hiệu "đọc lại" rồi đọc lại cả câu, để dễ cắt.
+
+### Sau khi thu: ghi chú sửa
+Mọi sửa chữ sau khi đã thu đi qua `research/<chu-de>/GHI_CHU_SUA.md`, không sửa im:
+`| Ngày | Dòng | Cũ | Mới | Lý do | Thu lại? | Sửa kế hoạch cảnh? |`
+Sửa xong thì chạy lại `lam_sach.py` và sửa cả kế hoạch cảnh.
+
+### Hai điểm dừng duyệt khi dựng (gửi cho plugin 3D)
+- **(a) Bộ ảnh thử của kit mới**: mọi vật `[DẤU HIỆU]` và vai mới, ở đúng cỡ khung dùng thật, trước khi dựng cả tập.
+- **(b) Đoạn mẫu 60–90 giây** (hook và một cảnh giật) được audit đạt rồi mới dựng toàn tập.
+- Nhắc người dùng duyệt hai điểm này ở máy bàn, không qua Remote Control (không mở được ảnh, video).
+- Không bỏ hai điểm dừng kể cả khi người dùng nói "làm tự động"; chỉ bỏ khi người dùng nói rõ bỏ điểm dừng.
+
 ## Ngân sách tiếng
-Giọng đo được 207-214 tiếng/phút (2 video); tính **210**. Đo lại khi đổi giọng.
+Tính theo giọng người đọc của từng video (`quy-tac/do-dai-va-doc-ban.md`): giọng Tèo đo 145 tiếng/phút ở tập 1, mục tiêu 165 ở tập 2. Số **210** chỉ dành cho giọng máy. Đo lại sau mỗi lần thu.
 
 | Điều kiện | Giới hạn |
 |---|---|
 | Đúng cảnh ảnh bìa | trong tiếng 1-35 |
-| Hỏi xong câu tiêu đề | trước tiếng 80 (khoảng 0:23) |
+| Hỏi xong câu tiêu đề | trước tiếng 80 (khoảng 0:29 ở 165 tiếng/phút) |
 | Kéo lại lần 1 | khoảng 25% |
 | Kéo lại lần 2 | khoảng 45% |
-| Tổng (video 8-9 phút) | 1.700-1.900 tiếng |
+| Tổng | tốc độ giọng × số phút mục tiêu (165 × 12 phút ≈ 2.000 tiếng) |
 
 Mốc 25%/45% là gợi ý, chưa kiểm chứng trên kênh.
 
@@ -107,4 +150,4 @@ Mốc 25%/45% là gợi ý, chưa kiểm chứng trên kênh.
 - Bộ "mức Sâu" (`MUC_SAU_VIET_SCRIPT.md`) chỉ chạy khi được yêu cầu.
 
 ## Sau khi đăng
-Khi người dùng đưa số liệu: ghi tỉ lệ bấm, thời gian xem, giây rớt mạnh, nguồn người xem, kết quả A/B; rút 1–2 điều cho video sau.
+Khi người dùng đưa số liệu: ghi số lần hiển thị, tỉ lệ bấm, thời gian xem, giây rớt mạnh, nguồn người xem, kết quả A/B; rút 1–2 điều cho video sau. Chưa có số liệu thì bước 0 của tập sau hỏi lại.

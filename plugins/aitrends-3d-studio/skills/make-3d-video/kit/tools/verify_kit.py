@@ -310,7 +310,7 @@ EXPECTED = {
     "tools/parse_script.py": "7e9c81df84dd93bd",
     "tools/pipeline.py": "5e5fc0830e505fd4",
     "tools/plan_shots.py": "ee3bb11833510fee",
-    "tools/promote.py": "b07635e78262315d",
+    "tools/promote.py": "282eaffd5e5bce9b",
     "tools/qc_metrics.py": "0e4360b690debe96",
     "tools/readiness.py": "b5290a862f43613c",
     "tools/retro.mjs": "835fed5e469c95f0",

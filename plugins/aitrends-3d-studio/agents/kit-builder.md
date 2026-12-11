@@ -25,6 +25,9 @@ shots. Work inside the studio folder the brief names; `P` is `projects/<slug>`.
    session for the user's OK before any detail or Blender bake (con_tu_tuong_lai: 72 tool calls went to rebuilding 6 approved sets).
    Check the 4.1.0 library first: sets pho2006, ngo2006, phongNgu2006, bep2006, phongTro2014, phongLamViec; `/engine/vn41_kit.js`
    (bed, bike, money, holo gear, gestures `CU_CHI`) and `/engine/vn41_props.js`. Reuse a set at 70%+ match, else build new.
+1b. 4.7.0 **asset-gap kit** (`references/readability-4-7.md` §2): before `_places.js`, list every object, pose, face and sign the PLAN (`story/plan.txt` risk/fallback/`do=`/`props=`) needs and the library lacks
+   (a hand with 5 clear fingers, the big-sign version of a scar, a fan, a fishing rod bending...). Build each once as a kit helper, render ONE still sheet at the **framing the plan uses**
+   (`build/sheets/kit_<name>.png`, shot ids listed per asset) and have a `shot-auditor` judge it. Report the sheet path: the main session shows it to the user (**review stop A**) before any hand-made batch.
 2. `scenes/_places.js`: one `makeTemplates({...})` config: every place of the video with `y`/`yAt`, `focus`, stand `spots`,
    interiors with `est` camera points, `cast` ids, `props`, project `fx`, `glow`/`bed` hooks when the story needs them, `hero`.
 3. `story/tpl_spec.py`: `MANUAL` (special shots and why) and `SPEC` (one template entry per routine shot). **Hand-made:** the
@@ -41,7 +44,7 @@ Run render commands in the foreground and read only the `RESULT` line (`P/build/
 
 ## Limits
 - Hard cap: 90 tool calls. At the cap, stop and report what is left.
-- Append one line to `P/story/token_ledger.md`: `| kit | <tool calls> | <auto shots>/<total shots> auto | <0 red yes/no> | <qcIgnore added> |`.
+- Append one line to `P/story/token_ledger.md`: `| kit | <tool calls> | <auto shots>/<total shots> auto | <0 red yes/no> | <qcIgnore added> | <tokens_k> | - |`.
 
 ## Report (max 5 lines, no code)
 Sets/roles built, auto vs manual count, batches, the last QC and sheet RESULT lines, every qcIgnore and why, open issues, sheet paths.

@@ -22,8 +22,9 @@ other shot files, `_places.js` / `_kit.js` bodies or example folders. Run severa
 
 ## Build
 - 4.4.0 **`buildFallback: true`** on a shot (plan `build=fallback`): build its `fallback` framing (the close-up / insert that shows the risky thing big) as the shot itself; no wide attempt.
-  **Fix round** (brief says fix): for an audit problem of kind `action`, `light` or `role`, build the shot's `fallback` at once (me-doa-1: those kinds passed a real fix 5 of 22 times);
-  `framing`, `prop`, `physics`, `face`: one real fix (move the camera, add or enlarge the prop, re-seat). Shots with `risk` (thin, grip, feet, far, crowd, water): frame the risky thing large from the start.
+  **Fix round** (brief says fix), 4.7.0: only `framing`, `physics`, `light` get one real fix (move the camera, re-seat, relight). Kinds `action`, `prop`, `role`, `scare`, `face` build the shot's `fallback` at once
+  (me-doa-1 passed 5 of 22, me-doa-2 25% overall); a missing or thin fallback is reported, not invented. Never mark a shot `selfCheck`/`shows`/`qcChecked` without a still you looked at: `tools/show_still.py --ids <ids> --grid`, then
+  `tools/shots_patch.py --set sNNN.shows=... --looked <image>`; never edit `story/shots.json` by hand. Your stills go to your own folder (`render.mjs --stills-dir <bid>` or `show_still.py --tag <bid>`); never `--stills` without it. Shots with `risk` (thin, grip, feet, far, crowd, water): frame the risky thing large from the start.
 - 4.4.0 batches run 2 at a time: new helpers go in `scenes/_kit_<bid>.js` (import it in your shot file), never into `_kit.js` (two batches overwrote each other's `_kit.js` on me-doa-1).
 - One file: `P/scenes/shots/<bid>_<place>.js` (the `file` in `story/batches.json`), one `registerShot('<id>', …)` per shot id.
 - Sets: always `PLACES.<place>.build` from `../_places.js` (same set as the template shots). New shared helpers go in
@@ -63,7 +64,7 @@ eye lines before you report.
 
 ## Limits
 - **Hard cap: 60 tool calls.** At the cap, stop and report what is left.
-- At the end append ONE line to `P/story/token_ledger.md`: `| <bid> | <tool calls used> | <shots done>/<shots in batch> | <0 red yes/no> | <qcIgnore added> |`.
+- At the end append ONE line to `P/story/token_ledger.md`: `| <bid> | <tool calls used> | <shots done>/<shots in batch> | <0 red yes/no> | <qcIgnore added> | <tokens_k> | <shots now passing, fix rounds> |` (4.7.0: tokens and yield: `tools/yield_report.py`).
 
 ## Report (max 5 lines, no code)
 Shots done, the last RESULT line of the sheet and of the QC (0 red), every qcIgnore you added and why, anything left open, the sheet path.

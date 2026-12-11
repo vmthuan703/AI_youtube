@@ -43,3 +43,6 @@ frightening subject ≥ 40% of the frame on the cut. **Fallbacks**: every risky 
 4.4.0 **who writes the plan**: the `shot-planner` agent (Opus), briefed by the main session (Sonnet); it reads `KE_HOACH_CANH.md` (or the detailed `KE_HOACH_DUNG_CANH*.md`, 4.5.0, camera codes in `references/camera-codes.md`) when the script plugin made one,
 and writes `story/shorts.md` (the 3 Shorts of the script, ready for their spec files). No stop for the user. STATE.md "next: phase 3" (head ≤ 40 lines), then
 "Đã lưu tiến độ. Gõ `/clear` rồi gõ `/make-3d-video tiếp <slug>`."
+
+## 4.7.0 readability budget
+Before the plan is accepted: no `micro` detail without a big sign (`references/readability-4-7.md` §1), every risky shot has a story-keeping `fallback=`, long feeling passages carry a small repeated action, a sentence with no single frame is `none`. `plan_shots.py` enforces the first two. Defaults: `speechBubbles` off, no automatic `scream`, subscribe gag off scare/key shots.

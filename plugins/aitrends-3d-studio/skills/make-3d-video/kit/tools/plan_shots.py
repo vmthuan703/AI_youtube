@@ -13,7 +13,7 @@ story/plan.txt, one line per shot, in order (fields split by " | "; # starts a c
   4.1.0: 17-21 shots/min (over 22 fails unless --pace-ok); template share target 70% (soft, only where the template shows the whole beat)
   "@ key=value ..." sets what follows: look=, weather=, music=mood:intensity:reason (4.3.0: a section starts here and ends at the next music= line;
            music=off closes it: silence with a 1.5 s fade; config.music.mode "accent" (default) = music only at hook/climax/turns/ending, "bed" = old contiguous), amb=name[:gain] (amb=off)
-  4.3.0 shot options: scare=face|hand|sound  jump scare at this cut: in=smash:0.25 (flash for sound), sfx stinger+hit (+scream for face) at the cut, camera 'boom' shake,
+  4.3.0 shot options: scare=face|hand|sound  jump scare at this cut: in=smash:0.25 (flash for sound), sfx stinger+hit at the cut (4.7.0: scream=1 adds the scream; it is no longer added by default), camera 'boom' shake,
            music and ambience drop to silence 0.8 s before the cut (voice untouched). Ghost/horror: 2-3 scares, 60 s apart, no music 8-10 s before each.
            fallback=<text>  what to show if the real shot cannot be built (kept on the shot).
   4.5.0 sound options: hush=at:dur[:keep1+keep2][:novoice]  deliberate silence inside the shot (music, ambience, SFX to 0; keep = SFX names that
@@ -31,6 +31,7 @@ import argparse, json, os, re, sys, unicodedata
 sys.stdout.reconfigure(encoding="utf-8")
 ap = argparse.ArgumentParser(); ap.add_argument("--project", required=True); ap.add_argument("--show", type=float); ap.add_argument("--lead", type=float, default=.12)
 ap.add_argument("--max-template", type=float, default=85); ap.add_argument("--template-target", type=float, default=70)
+ap.add_argument("--allow-auto-fallback", action="store_true", help="4.7.0: accept the generated 'close-up: ...' fallback for risky shots")
 ap.add_argument("--pace-ok", action="store_true", help="4.1.0: allow more than 22 shots/min (the user asked for fast cuts)"); a = ap.parse_args(); P = a.project
 norm = lambda w: re.sub(r"[^\w]", "", unicodedata.normalize("NFC", w).lower())
 load = lambda p: json.load(open(p, encoding="utf-8-sig"))
@@ -41,7 +42,7 @@ if a.show is not None:
     print(" ".join(f"[{t_(w):.1f}]{txt(w)}" if i % 8 == 0 else txt(w) for i, w in enumerate(w for w in WJ if a.show <= t_(w) < a.show + 12))); sys.exit()
 W = [norm(txt(w)) for w in WJ]; cfg = load(os.path.join(P, "config.json")); DUR = max(cfg.get("duration") or 0, WJ[-1].get("end", 0))
 err, warn, rows, state, music, amb = [], [], [], {}, [], None
-GEN = {"id", "start", "end", "line", "scene", "set", "place", "camera", "tier", "look", "weather", "amb", "sfx", "in", "handheld", "music", "scare", "fallback", "risk", "buildFallback", "hush", "muffle", "redub"}
+GEN = {"id", "start", "end", "line", "scene", "set", "place", "camera", "tier", "look", "weather", "amb", "sfx", "in", "handheld", "music", "scare", "fallback", "fallbackAuto", "risk", "buildFallback", "hush", "muffle", "redub"}
 MODE = (cfg.get("music") or {}).get("mode", "accent")
 
 
@@ -82,7 +83,10 @@ RISK = {"thin": r"dây|cần câu|cần tre|roi|kim|chỉ|sợi|đũa|que|tăm|l
         "feet": r"mâm|chiếu|ngồi bệt|ngồi xổm|bậc|trèo|leo|squat|tray",
         "far": r"xa mờ|đằng xa|tít xa|in the distance|far away",
         "crowd": r"đám đông|cả làng|cả lớp|crowd",
-        "water": r"cá (giãy|quẫy)|bọt nước|tóe nước|gợn|ripple|splash"}
+        "water": r"cá (giãy|quẫy)|bọt nước|tóe nước|gợn|ripple|splash",
+        # 4.7.0 (me-doa-2: audit 36% on the first pass): detail the engine cannot show readably at 1080p in about 2 s. Replace it with a BIG sign
+        # (white bandage for a scar, a large shadow of the hand for finger counting) or give the shot its own prop, and always write fallback=.
+        "micro": r"sẹo|móng (tay|chân)|gót|ngón chân|đếm ngón|khớp (ngón|tay)|nổi gai|da gà|vân tay|nếp nhăn|gân xanh|mắt đỏ|cắn môi|ngoáy mũi|hạt đỗ|lông mày|mi mắt|scar|goosebump|fingernail|toenail|knuckle"}
 risk_of = lambda t: [k for k, rx in RISK.items() if re.search(rx, t.lower())]
 for k, r in enumerate(rows):
     e = T[k + 1] if k + 1 < len(rows) else DUR; wi = rows[k + 1]["w"] if k + 1 < len(rows) else len(WJ)
@@ -115,9 +119,13 @@ for k, r in enumerate(rows):
             if len(q) != 3: err.append(f"{r['id']}: redub={x} (at:from:dur)"); continue
             s["redub"].append(dict(at=float(q[0]), **{"from": float(q[1])}, dur=float(q[2])))
     rk = spl(o.get("risk", "")) if o.get("risk", "") not in ("", "none") else ([] if o.get("risk") == "none" else risk_of(" ".join([o.get("do", ""), o.get("props", ""), o.get("hands", ""), r["scene"]])))
+    if "micro" in rk and r["tier"] == "B": err.append(f"{r['id']}: micro-detail ({risk_of(r['scene'] + ' ' + o.get('do', '') + ' ' + o.get('props', '') + ' ' + o.get('hands', ''))}) in a template shot: make it tier A/K with a big sign, or risk=none if it is not needed to read")
     if rk and r["tier"] != "B":
         s["risk"] = rk
-        if not s.get("fallback"): s["fallback"] = "close-up: " + (o.get("props") or o.get("do") or r["scene"])[:60]
+        # 4.7.0: a risky shot needs a fallback WRITTEN BY THE PLANNER that keeps the story meaning (me-doa-2: many risky shots had none, fix agents rebuilt blind)
+        if not o.get("fallback") and not s.get("fallback"):
+            s["fallback"] = "close-up: " + (o.get("props") or o.get("do") or r["scene"])[:60]; s["fallbackAuto"] = True
+            if not a.allow_auto_fallback: err.append(f"{r['id']}: risky ({','.join(rk)}) with no fallback=<text>; write the shot that still carries the meaning (--allow-auto-fallback to accept the default)")
     if o.get("build") == "fallback":
         if not s.get("fallback"): err.append(f"{r['id']}: build=fallback needs fallback=<close-up|insert|cutaway: what>")
         else: s["buildFallback"] = True
@@ -127,7 +135,7 @@ for k, r in enumerate(rows):
         else:
             s["scare"] = dict(kind=kd, shake="boom", duck=0.8)
             if not o.get("in"): s["in"] = dict(type="flash" if kd == "sound" else "smash", dur=0.25)
-            s.setdefault("sfx", []).extend([dict(at=0.0, name="stinger", gain=-5.0), dict(at=0.0, name="hit", gain=-3.0)] + ([dict(at=0.02, name="scream", gain=-4.0)] if kd == "face" else []))
+            s.setdefault("sfx", []).extend([dict(at=0.0, name="stinger", gain=-5.0), dict(at=0.0, name="hit", gain=-3.0)] + ([dict(at=0.02, name="scream", gain=-4.0)] if kd == "face" and o.get("scream") not in (None, "", "0", "none") else []))
     shots.append(s); beats[s["id"]] = dict(none=True) if r["none"] else dict(who=spl(o.get("who", "")), do=spl(o.get("do", "")), props=spl(o.get("props", "")), face=spl(o.get("face", "")), hands=spl(o.get("hands", "")), place=r["place"], must=r["scene"])
     if r["music"]:
         mo, _, v = r["music"].partition(":"); v, _, why = v.partition(":")
@@ -161,7 +169,7 @@ if len(scares) > 3: warn.append(f"{len(scares)} scares (2-3 is the rule)")
 for sc in scares:
     if any(m["start"] < sc["start"] and m["end"] > sc["start"] - 8 for m in M): warn.append(f"music plays within 8 s before scare {sc['id']} (close it with music=off before)")
 gtxt = " ".join(str(x) for x in [cfg.get("genre"), J.get("genre"), cfg.get("tags"), J.get("tags")] if x)
-if re.search(r"ghost|horror|ma|truyen ma|truyện ma|kinh dị|kinh di|mystery|bí ẩn", gtxt, re.I) and not scares: warn.append("ghost/horror/mystery video with 0 scares: add 2-3 scare=face|hand|sound at reveal moments")
+if re.search(r"ghost|horror|\bma\b|truyen ma|truyện ma|kinh dị|kinh di|mystery|bí ẩn", gtxt, re.I) and not scares: warn.append("ghost/horror/mystery video with 0 scares: add 2-3 scare=face|hand|sound at reveal moments")
 if any(not (v.get("none") or v["who"] or v["props"] or v["do"]) for v in beats.values()): warn.append("no who/do/props: " + " ".join(k for k, v in beats.items() if not (v.get("none") or v["who"] or v["props"] or v["do"])))
 hook = [s["id"] for s in b if s["start"] < 10]; bad = []
 if hook: bad.append("template shots in the 10 s hook: " + " ".join(hook))
@@ -170,7 +178,7 @@ if hook: bad.append("template shots in the 10 s hook: " + " ".join(hook))
 G = cfg.get("subscribeGag") or {}
 if G.get("enabled"):
     at, gd = float(G.get("at", 90)), float(G.get("dur", 5)); under = [x for x in shots if x["start"] < at + gd and x["end"] > at]
-    if any(x["tier"] == "K" or not re.search(r"wide|establish|aerial|drone", str(x.get("camera", "")), re.I) for x in under):
+    if any(x["tier"] == "K" or x.get("scare") or not re.search(r"wide|establish|aerial|drone", str(x.get("camera", "")), re.I) for x in under):
         alt = [x for x in shots if 60 <= x["start"] <= 150 and x["tier"] != "K" and re.search(r"wide|establish|aerial|drone", str(x.get("camera", "")), re.I) and x["end"] - x["start"] >= min(gd, 3)]
         warn.append(f"subscribe gag at {at:.0f} s is over a close or key shot" + (f": set config subscribeGag.at to {alt[0]['start']:.1f} ({alt[0]['id']}, {alt[0]['camera']})" if alt else ": no wide shot between 1:00 and 2:30"))
 if pm > 22 and not a.pace_ok: bad.append(f"{pm:.1f} shots/min: merge shots to 17-21 (about {round(19 * DUR / 60)} shots); words stay as they are (--pace-ok if the user wants fast cuts)")

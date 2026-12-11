@@ -4,6 +4,17 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## Mới trong 4.7.0: đọc được trước khi dựng (rút từ Mẹ dọa tập 2)
+Tập 2 audit lần đầu chỉ đạt 36%, sau một vòng sửa 52%: kế hoạch đòi chi tiết quá nhỏ (sẹo, ngón tay, nan quạt, da nổi gai) mà engine không vẽ nổi ở 2 giây. 12 thay đổi:
+- **Ngân sách đọc được** trong `plan_shots.py`: chi tiết `micro` phải có dấu hiệu LỚN; shot rủi ro bắt buộc có `fallback=` giữ nghĩa truyện; cảnh tĩnh dài có hành động nhỏ lặp lại.
+- **Kit trước shot**: `kit-builder` liệt kê tài sản thiếu, dựng một lần, ảnh thử ở đúng khung. **Hai điểm dừng duyệt** (ảnh kit; đoạn mẫu 60–90 s) ở máy bàn.
+- **Audit theo batch** (`audit_prep.py --ids … --tag …`), shot hành động chấm **3 khung**; `selfCheck` không còn là lý do bỏ qua.
+- **Cổng 70%** (`GATE`, `pipeline.py final` dừng), chỉ sửa thật `framing/physics/light`, còn lại về fallback; `yield_report.py` dừng khi dưới 0,5 shot/100k token.
+- **QC cứng**: đầu cách mép trên ≥ 6%, mặt bị che ≥ 80%, nhân vật chính ≥ 25% chiều cao khung.
+- **Mặc định**: `speechBubbles` tắt, không tự thêm `scream`, subscribe gag tránh cảnh giật.
+- **Công cụ chạy song song**: `render.mjs --stills-dir`, `shots_patch.py` (khoá, `--looked`), `show_still.py`, `--project` nhận slug hoặc đường dẫn, `shows` cũng thoả `who`.
+- `cast_check.py` cảnh báo hai nhân vật giống nhau; file `references/audit-brief.md`, `builder-brief.md`, `fix-brief.md` khi agent plugin không hiện. Chi tiết: `skills/make-3d-video/references/readability-4-7.md`.
+
 ## Mới trong 4.6.0: âm thanh thu thật ở Việt Nam
 - Kho `audio/real/`: bản thu thật, đã kiểm nơi thu (Việt Nam, ưu tiên miền Bắc) và giấy phép (chỉ CC0/CC-BY) trên trang gốc.
 - Gọi bằng tên như mọi tiếng khác: `that_ve_sau`, `that_ech_dem`, `that_dong_lua`, `that_lang_que` (dùng cho "Mẹ dọa" tập 2); thêm `that_loa_phuong`, `that_pho_hanoi`, `that_mua_dem`.

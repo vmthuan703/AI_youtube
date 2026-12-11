@@ -2,7 +2,7 @@
 //   node render.mjs --project projects/my-video                      full video  -> build/video_silent.mp4
 //   node render.mjs --project P --from 30 --to 45 --scale 0.5         preview a range
 //   node render.mjs --project P --sheet                               one still per shot -> build/sheets/*.png
-//   node render.mjs --project P --stills 3.5,12,40                    stills at times -> build/stills
+//   node render.mjs --project P --stills 3.5,12,40 [--stills-dir NAME] stills at times -> build/stills (or build/stills_NAME, safe for parallel agents)
 //   node render.mjs --project P --styles cinematic,ink,toon,golden,neon,noir --at 3.5,12,40   style comparison grid
 //   node render.mjs --project P --bench                               time this machine (GPU or CPU) and estimate the full render
 // --legacy renders with the 0.2.x look (before/after comparisons).
@@ -54,6 +54,8 @@ if (args.ages && args.project) { const pv = path.join(path.resolve(args.project)
   fs.writeFileSync(path.join(pv, 'story', 'shots.json'), JSON.stringify({ title: 'ages', duration: ids.length * 2, shots: ids.map((id, i) => ({ id, start: i * 2, end: i * 2 + 2, line: '', camera: 'manual' })) }, null, 1));
   args.project = pv; args.sheet = true; }
 if (!args.project) { console.error('usage: node render.mjs --project projects/<name> [options]'); process.exit(1); }
+// 4.7.0: --project accepts a slug (me-doa-2) or a path (projects/me-doa-2); me-doa-2 agents lost minutes to the mismatch
+if (typeof args.project === 'string' && !fs.existsSync(path.resolve(args.project)) && fs.existsSync(path.join(ROOT, 'projects', args.project))) args.project = path.join(ROOT, 'projects', args.project);
 const PROJECT = path.resolve(args.project);
 const BUILD = path.join(PROJECT, 'build'); fs.mkdirSync(BUILD, { recursive: true });
 // 2.2: --only id,id and --changed limit --sheet / --qc / --gif to some shots, so a fix is checked on a small sheet instead of all of them.
@@ -317,7 +319,11 @@ async function contactSheet(browser, items, outFile, cols = 4, cellW = 480) {
 }
 async function renderStills() {
   const browser = await launch(); const styles = args.styles ? String(args.styles).split(',') : [args.style || null];
-  const dir = path.join(BUILD, args.styles ? 'styles' : args.sheet ? 'sheets' : 'stills'); if (!args.only) fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  // 4.7.0: parallel agents shared build/stills and wiped each other's. --stills-dir NAME writes to build/stills_NAME (own folder, own result file);
+  // plain --stills with files already in build/stills and no --only refuses unless --wipe.
+  const dir = path.join(BUILD, args.styles ? 'styles' : args.sheet ? 'sheets' : args['stills-dir'] ? 'stills_' + String(args['stills-dir']).replace(/[^\w-]/g, '') : 'stills');
+  if (!args.sheet && !args.styles && !args['stills-dir'] && !args.only && !args.wipe && fs.existsSync(dir) && fs.readdirSync(dir).length) { RESULT = 'fail build/stills already has files and would be wiped: add --stills-dir <name> (own folder) or --wipe'; console.log(RESULT); process.exitCode = 1; return; }
+  if (!args.only) fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
   const all = [], errs = [];
   for (const st of styles) {
     const page = await openPlayer(browser, st); const fps = FPS;
@@ -330,7 +336,7 @@ async function renderStills() {
   if (args.styles) { const n = all.length / styles.length; await contactSheet(browser, all, path.join(dir, 'style_grid.png'), n, 420); }
   const sheets = [];
   if (args.styles) sheets.push(path.join(dir, 'style_grid.png'));
-  else if (PARTIAL) { const f = path.join(dir, `sheet_${args.changed ? 'changed' : 'only'}.png`); if (all.length) { await contactSheet(browser, all, f, Math.min(4, all.length), +(args.cell || 440)); sheets.push(f); } }
+  else if (PARTIAL) { const f = path.join(dir, `sheet_${args.changed ? 'changed' : 'only'}${args.tag ? '_' + String(args.tag).replace(/[^\w-]/g, '') : ''}.png`); if (all.length) { await contactSheet(browser, all, f, Math.min(4, all.length), +(args.cell || 440)); sheets.push(f); } }
   else { const per = 24; for (let i = 0; i < all.length; i += per) { const f = path.join(dir, `sheet_${String(i / per + 1).padStart(2, '0')}.png`); await contactSheet(browser, all.slice(i, i + per), f, Math.min(4, all.length), +(args.cell || 440)); sheets.push(f); } }
   if (args.sheet && !args.catalog) fs.writeFileSync(STAMP, new Date().toISOString());
   await browser.close(); console.log(`Wrote ${all.length} stills + contact sheet(s) to ${dir}`);
@@ -404,4 +410,4 @@ try { if (args.bench) await bench(); else if (args.qc) { const q = await runQC()
       fs.copyFileSync(path.join(BUILD, 'sheets', 'sheet_01.png'), to); RESULT = RESULT.replace(/->.*?(;|$)/, `-> build/sheets/roles.png$1`); } } else await renderVideo(); }
 catch (e) { console.error('RENDER FAILED:', e.message); process.exitCode = 1; RESULT = 'fail ' + e.message; }
 finally { server.close(); const line = 'RESULT ' + (RESULT || (process.exitCode ? 'fail' : 'ok'));
-  console.log(line); try { fs.writeFileSync(path.join(BUILD, 'last_result.txt'), line + '\n'); } catch {} }
+  console.log(line); try { fs.writeFileSync(path.join(BUILD, args['stills-dir'] ? 'last_result_' + String(args['stills-dir']).replace(/[^\w-]/g, '') + '.txt' : 'last_result.txt'), line + '\n'); } catch {} }

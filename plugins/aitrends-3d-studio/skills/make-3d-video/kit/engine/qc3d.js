@@ -90,7 +90,12 @@ export function probe(stg, opts = {}) {
       const P = (v) => v.clone().project(cam), hd = P(J.head), top = P(J.head.clone().add(new THREE.Vector3(0, 0.3 * J.k, 0))), feet = P(new THREE.Vector3((J.L.an.x + J.R.an.x) / 2, Math.min(J.L.an.y, J.R.an.y), (J.L.an.z + J.R.an.z) / 2));
       const inF = (n) => n.z <= 1 && Math.abs(n.x) <= 1 && Math.abs(n.y) <= 1; if (inF(hd) || inF(P(J.pelvis))) vis.push(ch);
       if (inF(hd) && hd.y > 0.55 && top.y > 1.02) out.issues.push({ kind: 'frame', sev, msg: `${who}: head cut by the top edge` });
+      // 4.7.0 (me-doa-2: heads touching the top edge in the audit): under 6% of the frame height above the head is red for everyone, not only the subject
+      else if (inF(hd) && hd.y > 0.55 && top.y > 0.88) out.issues.push({ kind: 'frame', sev: 'red', msg: `${who}: head within ${Math.max(0, Math.round((1 - top.y) * 50))}% of the top edge (keep 6% or more)` });
       if (inF(hd) && hd.z <= 1 && Math.abs(hd.y - feet.y) < 0.22 && !ch.userData.seated && !opts.wide) out.issues.push({ kind: 'frame', sev: 'amber', msg: `${who}: small in frame (${Math.round(Math.abs(hd.y - feet.y) * 50)}% of the height)` }); }
+    // 4.7.0: the subject of a non-wide shot must fill at least a quarter of the frame height (me-doa-2: tiny Tí in a close shot)
+    if (opts.subject && !opts.wide) for (const ch of subj) { if (!ch.visible || ch.userData.noFrameCheck || ch.userData.seated || !ch.parts?.head?.visible) continue; const J = ch.joints(), P = (v) => v.clone().project(cam), hd = P(J.head), feet = P(new THREE.Vector3((J.L.an.x + J.R.an.x) / 2, Math.min(J.L.an.y, J.R.an.y), (J.L.an.z + J.R.an.z) / 2));
+      if (Math.abs(hd.x) <= 1 && hd.z <= 1 && Math.abs(hd.y - feet.y) < 0.5 && Math.abs(hd.y - feet.y) >= 0.22) out.issues.push({ kind: 'frame', sev: 'red', msg: `${opts.subject}: the subject is only ${Math.round(Math.abs(hd.y - feet.y) * 50)}% of the frame height (needs 25% or more, or mark the shot wide)` }); }
     if (opts.subject && subj.length && !vis.length) out.issues.push({ kind: 'frame', sev: 'red', msg: `${opts.subject}: the subject is not in frame` }); }
   for (const ch of subj) {
     const J = ch.joints(), h = J.head, ndc = h.clone().project(cam); if (ndc.z > 1 || Math.abs(ndc.x) > 0.95 || Math.abs(ndc.y) > 0.95) continue;
@@ -99,7 +104,7 @@ export function probe(stg, opts = {}) {
     let blocked = 0;
     for (const p of face) { const d = p.clone().sub(cam.position), L = d.length(); RAY.set(cam.position, d.normalize()); RAY.near = 0.02; RAY.far = L - 0.02;
       const hit = RAY.intersectObjects(others, false).find(x => { for (let q = x.object; q; q = q.parent) if (q === ch) return false; return true; }); if (hit) blocked++; }
-    if (blocked >= 3) out.issues.push({ kind: 'occluded', sev: opts.subject ? 'red' : 'amber', msg: `${ch.userData.label || ch.userData.speaker || 'character'}: face ${Math.round(blocked / 5 * 100)}% hidden` });
+    if (blocked >= 3) out.issues.push({ kind: 'occluded', sev: opts.subject || blocked >= 4 ? 'red' : 'amber', msg: `${ch.userData.label || ch.userData.speaker || 'character'}: face ${Math.round(blocked / 5 * 100)}% hidden` });
   }
   // 3.3.0 support: a body whose pelvis is low (sitting, kneeling, lying) needs a surface right under the pelvis; standing feet need
   // the floor under them. Catches "sitting on air", "lying above the bed", "standing in mid-air" in any set, not only known ones.

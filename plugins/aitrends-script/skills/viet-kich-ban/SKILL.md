@@ -1,8 +1,8 @@
 ---
 name: viet-kich-ban
-description: "Trợ lý viết kịch bản cho kênh What If tiếng Việt (series hiện tại: truyện ma, truyền thuyết Việt, gia đình và tuổi thơ). Dùng khi người dùng nói \"Chốt chủ đề: …\", \"viết kịch bản\", \"đổi series\", \"soát dấu hiệu AI\", \"so trùng kịch bản cũ\", \"sinh kế hoạch cảnh\", \"cập nhật vân tay\", hoặc muốn đổi quy tắc viết. Phỏng vấn, nghiên cứu, tiêu đề, hướng kể, viết, soát (quy tắc tránh dấu hiệu AI, chống lặp), 3 Short, kế hoạch cảnh cho plugin 3D."
+description: "Trợ lý viết kịch bản cho kênh What If tiếng Việt (series hiện tại: truyện ma, truyền thuyết Việt, gia đình và tuổi thơ). Dùng khi người dùng nói \"Chốt chủ đề: …\", \"viết kịch bản\", \"đổi series\", \"soát dấu hiệu AI\", \"so trùng kịch bản cũ\", \"soát hình\", \"làm sạch kịch bản\", \"chuẩn bị thu giọng\", \"sinh kế hoạch cảnh\", \"cập nhật vân tay\", hoặc muốn đổi quy tắc viết. Số liệu và kiểm gói, phỏng vấn, nghiên cứu, tiêu đề, hướng kể, viết, soát (quy tắc tránh dấu hiệu AI, hình đọc được, chống lặp), 3 Short, cổng trước thu giọng, kế hoạch cảnh cho plugin 3D."
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: aiTrends
 ---
 
@@ -18,10 +18,12 @@ Phần cố định (quy trình, công cụ) nằm trong skill này. Phần hay 
 ## Lệnh
 | Người dùng nói | Làm |
 |---|---|
-| "Chốt chủ đề: …" / "viết kịch bản" | `references/quy-trinh.md`, từ bước 1. Có `research/<chu-de>/PHONG_VAN.md` thì làm tiếp từ bước ghi ở đầu file |
+| "Chốt chủ đề: …" / "viết kịch bản" | `references/quy-trinh.md`, từ bước 0 (số liệu tập trước, kiểm gói). Có `research/<chu-de>/PHONG_VAN.md` thì làm tiếp từ bước ghi ở đầu file |
 | "đổi series …" / "series mới" | Hỏi ngắn: hướng, khán giả, kho đề tài, điều cấm, hình. Viết `kich-ban/series/<ten>.md` theo mẫu series đang có, đổi dòng "Series đang dùng" trong `CAU_HINH.md`, ghi `LICH_SU.md` |
 | "đổi quy tắc …" | Tóm tắt thay đổi, chờ đồng ý, sửa file trong `kich-ban/quy-tac/`, ghi `LICH_SU.md` |
 | "soát AI <file>" | `python tools/soat_ai.py <file>` (vòng A, B), rồi tự soát vòng C và 4 cổng cụ thể hoá |
+| "soát hình <file>" | `python tools/soat_hinh.py <file> --cau-hinh <CAU_HINH.md>`, rồi tự soát cổng "một câu = một khoảnh khắc" (`quy-tac/hinh-doc-duoc.md`) |
+| "làm sạch <file>" / "chuẩn bị thu giọng" | `python tools/lam_sach.py <file> --out-dir research/<chu-de>/thu-giong --cast D:/aitrends-3d-studio-vn/channel/cast.js D:/aitrends-3d-studio-vn/projects/<slug>/scenes`; nhắc 4 việc chỉ người dùng làm được (quy trình, "Phần chỉ người dùng làm được") nếu chưa xong |
 | "so trùng <file>" | `python tools/so_trung.py <file> --cau-hinh <CAU_HINH.md>` |
 | "sinh kế hoạch cảnh" | `python tools/ke_hoach_canh.py --script <file> [--words <words.json>]`, rồi điền các cột theo `quy-tac/ke-hoach-canh.md` |
 | "cập nhật vân tay" | Thêm một dòng tập vừa khoá vào `kich-ban/van-tay-cac-tap.md`, sửa mục "Đã dùng nhiều" |

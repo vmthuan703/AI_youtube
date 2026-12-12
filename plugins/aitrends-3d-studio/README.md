@@ -4,6 +4,12 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## 4.8.0
+- Mới `tools/nang_luc.py`: phiếu **năng lực 3D** cho người viết kịch bản. Hỏi "dựng được không?" cho từng vật, vai, bối cảnh, hành động và trả 🟢 dựng được / 🟡 xem ảnh tĩnh trước / 🔴 chưa khớp. Sinh `NANG_LUC_3D.md` và `SO_GHI_LOI_HINH.md`; `--hoi "<vật>"…` để hỏi nhanh.
+- Nguồn dữ liệu: catalog, roster `channel/cast.js`, bối cảnh dựng riêng (`sets3d/`, `projects/*/scenes/sets/`), **kit riêng của từng video** (`projects/*/scenes/_kit.js`), sổ lỗi `lessons.json`.
+- Chi tiết nhỏ (sẹo, đếm ngón, chớp mắt, giọt nước…) luôn bị đánh 🟡 kèm gợi ý thay bằng dấu hiệu lớn (băng trắng, bóng bàn tay…); trùng chữ chỉ là gợi ý, không coi là khớp.
+- Tài liệu: `references/nang-luc.md`. Cặp với plugin kịch bản 0.3.0 (hợp đồng hình: nhãn `[Ý]`, `[B]`, `[GIỮ]`, `[CẢNH KHÓ]`).
+
 ## 4.7.2
 - Sửa lỗi của 4.7.1: `channel/cast.js` báo "Cannot access 'PARENT' before initialization" (vai `NGUOI_LANG_2_ROLE` đứng trước `PARENT`), làm hỏng roster của mọi dự án.
 - `promote.py --apply-role` giờ đặt vai mới sau vai gốc của nó, không còn chèn trước.

@@ -76,6 +76,7 @@ class Capability:
         self.wish = SM.load_json(os.path.join(self.root, "channel", "set_wishlist.json"), {}).get("items", [])
         self.roles = self._roles()
         self.own = self._own_sets()
+        self.pkit = self._project_kit()
         self.kind_hits = self._kind_hits()
 
     # ---- roster (channel/cast.js)
@@ -121,6 +122,36 @@ class Capability:
                 found[q["name"]]["queue"] = q.get("status", "")
         return found
 
+    # ---- helpers each video kept in its own kit (projects/<slug>/scenes/_kit.js): `export const HOLE = ...; // ô nước tròn không bèo`
+    def _project_kit(self):
+        out = []
+        for f in glob.glob(os.path.join(self.root, "projects", "*", "scenes", "_kit.js")):
+            proj = os.path.basename(os.path.dirname(os.path.dirname(f)))
+            try:
+                lines = open(f, encoding="utf-8").read().split("\n")
+            except OSError:
+                continue
+            for i, ln in enumerate(lines):
+                m = re.match(r"export (?:const|function|async function) (\w+)", ln)
+                if not m:
+                    continue
+                com = ln.split("//", 1)[1] if "//" in ln else ""
+                j = i - 1
+                while j >= 0 and lines[j].lstrip().startswith("//") and j > i - 4:
+                    com = lines[j].lstrip()[2:] + " " + com
+                    j -= 1
+                out.append({"name": m.group(1), "proj": proj, "text": norm(com + " " + SM.camel_words(m.group(1)))})
+        return out
+
+    def _kit_match(self, t):
+        nt = " ".join(w for w in norm(t).split() if w not in ("cai", "chiec", "ngon", "mot", "cac"))
+        if len(nt.split()) < 2 and len(nt) < 4:
+            return None
+        for k in self.pkit:
+            if (" " + nt + " ") in (" " + k["text"] + " "):
+                return k
+        return None
+
     # ---- lessons: which kinds of shot failed in >= 2 videos
     def _kind_hits(self):
         n = {}
@@ -152,6 +183,7 @@ class Capability:
                 nearest = (kind, e)   # word overlap only: Vietnamese syllables collide ("ô nước" ~ "ô" umbrella), so it is a hint, never a match
         role = self._role_match(t)
         ohit = [o for o in self.own.values() if (" " + norm(SM.camel_words(o["id"])) + " ") in nt0]
+        khit = self._kit_match(t)
         qhit = [q for q in self.queue if norm(q.get("name", "")) and norm(q["name"]) in norm(t)]
         if ohit and not (role and len(norm(role["speaker"] or "")) >= len(norm(SM.camel_words(ohit[0]["id"])))):
             o = ohit[0]
@@ -169,6 +201,10 @@ class Capability:
                 out["status"] = A
                 out["why"] += "; loại lỗi hay gặp: " + ", ".join(KINDS[k][0] for k in rk)
                 out["use"] = KINDS[rk[0]][2]
+        elif khit:
+            used = any(v.get("project") == khit["proj"] for v in self.lessons)
+            out.update(status=G if used else A, kind="Kit riêng của video", match=f"K.{khit['name']} ({khit['proj']})",
+                       why=f"đã có trong kit của video {khit['proj']}" + (", video đó đã làm xong" if used else ", video đó chưa ghi sổ") + "; dùng được trong studio, chưa vào plugin")
         elif qhit:
             out.update(status=A, kind="Dựng riêng", match=qhit[0]["name"],
                        why=f"đã dựng trong video {qhit[0].get('project', '?')}, chưa vào plugin (trạng thái {qhit[0].get('status', '?')})")

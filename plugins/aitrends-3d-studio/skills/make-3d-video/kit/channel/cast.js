@@ -112,8 +112,6 @@ export const BA_TU_ROLE = { ...GRANDMA, ink: {}, speaker: 'BÀ TƯ', age: 70, to
 
 export const NGUOI_LANG_ROLE = { ...WORKER, ink: 'NONG_DAN', speaker: null };   // 2.2 from video me-doa-2: người làng đội nón lá, phe phẩy nón
 
-export const NGUOI_LANG_2_ROLE = { ...PARENT, ink: 'GANH_HANG', speaker: null };   // 2.2 from video me-doa-2: người đàn bà làng đi qua bậc đá
-
 export const ROLES = {
   NGUOI_LANG_2_ROLE: ['người đàn bà làng đi qua bậc đá'],
   NGUOI_LANG_ROLE: ['người làng đội nón lá', 'phe phẩy nón'],
@@ -142,6 +140,7 @@ export const FRIEND = BRO;
 export const GIRL = CLASSMATE;
 export const GIRL2 = BESTIE;
 export const PARENT = { top: 'dress', color: '#3f6a58', scarf: '#9c7a3a', hair: 'bun', hairColor: '#4a3226', scale: 1.08 };
+export const NGUOI_LANG_2_ROLE = { ...PARENT, ink: 'GANH_HANG', speaker: null };   // 2.2 from video me-doa-2: người đàn bà làng đi qua bậc đá
 export const TEACHER = { top: 'suit', color: '#5f6a2e', shirt: '#d8d0bc', tie: '#6e2c30', hair: 'sidePart', hairColor: '#5c5660', face: 'glasses', scale: 1.08 };
 export const STRANGER = SHADY;
 

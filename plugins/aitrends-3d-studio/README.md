@@ -4,6 +4,10 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## 4.7.2
+- Sửa lỗi của 4.7.1: `channel/cast.js` báo "Cannot access 'PARENT' before initialization" (vai `NGUOI_LANG_2_ROLE` đứng trước `PARENT`), làm hỏng roster của mọi dự án.
+- `promote.py --apply-role` giờ đặt vai mới sau vai gốc của nó, không còn chèn trước.
+
 ## 4.7.1
 - `promote.py --apply-role` chép đủ vai viết nhiều dòng (trước đây chỉ chép dòng đầu và làm hỏng `cast.js`).
 - Roster có thêm 10 vai của Mẹ dọa tập 2: TEO_ROLE, TI_ROLE, MOM_QUE_ROLE, DAD_QUE_ROLE, DOI_KIA_ROLE, TEO_MA_ROLE, MOM_QUE_CHAN_ROLE, BA_TU_ROLE, NGUOI_LANG_ROLE, NGUOI_LANG_2_ROLE.

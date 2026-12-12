@@ -111,9 +111,11 @@ const ANGLE = { win32: 'd3d11', darwin: 'metal', linux: 'gl' }[process.platform]
 const LAUNCH = { args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage',
   ...(GPU_MODE ? ['--enable-gpu', '--enable-gpu-rasterization', `--use-angle=${args.angle || ANGLE}`] : ['--use-angle=swiftshader'])] };
 if (GPU_MODE && !args.chrome && !process.env.CHROME_PATH) LAUNCH.channel = 'chromium';
+const OPEN = new Set();   // 4.9: browsers still open when a run fails; closed at the end, or node hangs until it is killed
 async function launch() {
-  try { return await chromium.launch(LAUNCH); }
-  catch (e) { if (!LAUNCH.channel) throw e; delete LAUNCH.channel; return chromium.launch(LAUNCH); }   // full Chromium missing -> headless shell
+  const keep = b => { OPEN.add(b); b.on('disconnected', () => OPEN.delete(b)); return b; };
+  try { return keep(await chromium.launch(LAUNCH)); }
+  catch (e) { if (!LAUNCH.channel) throw e; delete LAUNCH.channel; return keep(await chromium.launch(LAUNCH)); }   // full Chromium missing -> headless shell
 }
 // Encoder: x264 (CPU, best quality per bit) or NVENC (NVIDIA hardware encoder; frees the CPU when frames render on the GPU).
 // --encoder / config.json "encoder": auto (NVENC when the GPU renders and ffmpeg has it) | x264 | nvenc
@@ -427,5 +429,5 @@ try { if (args.bench) await bench(); else if (args.qc) { const q = await runQC()
     if (ROLES_SRC && fs.existsSync(path.join(BUILD, 'sheets', 'sheet_01.png'))) { const to = path.join(ROLES_SRC, 'build', 'sheets', 'roles.png'); fs.mkdirSync(path.dirname(to), { recursive: true });
       fs.copyFileSync(path.join(BUILD, 'sheets', 'sheet_01.png'), to); RESULT = RESULT.replace(/->.*?(;|$)/, `-> build/sheets/roles.png$1`); } } else await renderVideo(); }
 catch (e) { console.error('RENDER FAILED:', e.message); process.exitCode = 1; RESULT = 'fail ' + e.message; }
-finally { server.close(); const line = 'RESULT ' + (RESULT || (process.exitCode ? 'fail' : 'ok'));
+finally { for (const b of [...OPEN]) await b.close().catch(() => {}); server.close(); const line = 'RESULT ' + (RESULT || (process.exitCode ? 'fail' : 'ok'));
   console.log(line); try { fs.writeFileSync(path.join(BUILD, args['stills-dir'] ? 'last_result_' + String(args['stills-dir']).replace(/[^\w-]/g, '') + '.txt' : 'last_result.txt'), line + '\n'); } catch {} }

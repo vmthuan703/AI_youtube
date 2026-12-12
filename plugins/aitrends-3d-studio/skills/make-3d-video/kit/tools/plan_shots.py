@@ -88,16 +88,16 @@ RISK = {"thin": r"dây|cần câu|cần tre|roi|kim|chỉ|sợi|đũa|que|tăm|l
         # (white bandage for a scar, a large shadow of the hand for finger counting) or give the shot its own prop, and always write fallback=.
         "micro": r"sẹo|móng (tay|chân)|gót|ngón chân|đếm ngón|khớp (ngón|tay)|nổi gai|da gà|vân tay|nếp nhăn|gân xanh|mắt đỏ|cắn môi|ngoáy mũi|hạt đỗ|lông mày|mi mắt|scar|goosebump|fingernail|toenail|knuckle"}
 risk_of = lambda t: [k for k, rx in RISK.items() if re.search(rx, t.lower())]
-# 4.9 P6: village sets (by set name or scene words) and the town sounds they must not get
-RURAL = re.compile(r"(?i)que|lang|ruong|dong ?lua|dongLua|ao(lang|chieu|Lang|Chieu)|sanDem|sanQue|nhaBa|bepRom|gieng|luyTre|dinh|chua|vuon|làng|quê|ruộng|cánh đồng|đồng lúa|ao làng|giếng|lũy tre|đình|chùa|vườn")
-URBAN = {"coi_xe", "moto_no", "moto_qua", "carpass", "city", "pho_bed", "ngo_bed", "cua_cuon", "that_mua_dem", "that_pho_hanoi"}
+# 4.9 P6: village sets and the town sounds they must not get: audio/rural.py (shared with mix.py)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "audio"))
+from rural import town_sounds
 # 4.9 P6: action words -> the sound that sells them (first match per sound)
 ACT_SFX = [(r"vuốt tóc", "vuot_toc"), (r"xoa đầu|xoa tóc", "xoa_dau"), (r"mở cửa|đẩy cửa|cửa gỗ|cánh cửa", "cua_go_ket"), (r"võng", "vong_ket"),
            (r"vung nồi|mở nồi|nồi cơm|nấu cơm", "vung_noi"), (r"bếp rơm|nhóm bếp|bếp củi|thổi lửa", "bep_rom"), (r"lật vở|lật trang|giở vở|giở sách", "lat_vo"),
            (r"xe đạp|chuông xe", "chuong_xe_dap"), (r"thạch sùng|tắc kè", "thach_sung"), (r"chó sủa|tiếng chó", "cho_sua_xa"), (r"muỗi|đập muỗi", "muoi"),
-           (r"chuông gió", "chuong_gio"), (r"mõ|chùa|niệm phật", "mo_chua"), (r"mái ngói", "mua_mai_ngoi"), (r"mái tôn", "mua_mai_ton"), (r"mưa", "mua_la"),
-           (r"giọt nước|nhỏ giọt|dột", "giot_nuoc"), (r"ôm|vỗ về|kéo áo|giũ áo|mặc áo|cởi áo|quàng", "vai_sot_soat"), (r"dép|bước ra|đi ra|chạy ra", "dep_lop_cop"),
-           (r"gà gáy|sáng sớm", "ga_gay"), (r"quạt nan|phe phẩy", "quat_nan"), (r"roi|vụt", "roi_vut"), (r"gõ cửa", "go_cua"), (r"ngáy", "ngay")]
+           (r"chuông gió", "chuong_gio"), (r"gõ mõ|tiếng mõ|chùa|niệm phật", "mo_chua"), (r"mái ngói", "mua_mai_ngoi"), (r"mái tôn", "mua_mai_ton"), (r"mưa", "mua_la"),
+           (r"giọt nước|nhỏ giọt|dột", "giot_nuoc"), (r"ôm|vỗ về|kéo áo|giũ áo|mặc áo|cởi áo|quàng", "vai_sot_soat"), (r"(đi|xỏ|lê|kéo|xách) dép|dép[^,.;:]{0,20}bước|bước ra|đi ra|chạy ra|chạy qua", "dep_lop_cop"),
+           (r"gà gáy|sáng sớm", "ga_gay"), (r"phe phẩy|phẩy quạt|quạt (cho|đều|chậm|nhẹ|phẩy)|(đang|ngồi) quạt", "quat_nan"), (r"roi|vụt", "roi_vut"), (r"gõ cửa", "go_cua"), (r"ngáy", "ngay")]
 for k, r in enumerate(rows):
     e = T[k + 1] if k + 1 < len(rows) else DUR; wi = rows[k + 1]["w"] if k + 1 < len(rows) else len(WJ)
     keep = {x: v for x, v in old.get(r["id"], {}).items() if x not in GEN}
@@ -110,12 +110,12 @@ for k, r in enumerate(rows):
         s["sfx"] = []
         for x in spl(o["sfx"]): nm, _, at = x.partition("@"); at, _, g = at.partition(":"); s["sfx"].append(dict(at=float(at or .1), name=nm, gain=float(g or -10)))
     # 4.9 P6: a village set never gets traffic (no car horn, motorbike or Hà Nội street / rain bed: the 2026-12-12 demo had horns in a village)
-    if RURAL.search(str(r["place"]) + " " + r["scene"]):
-        bad = [x for x in [s.get("amb", {}).get("name")] + [q["name"] for q in s.get("sfx", [])] if x and x in URBAN]
-        if bad: err.append(f"{r['id']}: village set {r['place']} with town sounds {','.join(bad)}: use mua_mai_ngoi / mua_la / that_lang_que / night instead")
+    bad = town_sounds({**s, "place": r["place"], "scene": r["scene"]})
+    if bad: err.append(f"{r['id']}: village set {r['place']} with town sounds {','.join(bad)}: use mua_mai_ngoi / mua_la / that_lang_que / night instead")
     # 4.9 P6: SFX the action asks for and the plan did not give (hint only; written as sfxHint, the sound pass adds them)
     have = {q["name"] for q in s.get("sfx", [])} | {s.get("amb", {}).get("name")}
-    hint = [nm for rx, nm in ACT_SFX if nm not in have and re.search(rx, " ".join([o.get("do", ""), o.get("props", ""), o.get("hands", ""), r["scene"]]).lower())]
+    said = " ".join([o.get("do", ""), o.get("props", ""), o.get("hands", ""), re.split(r"Góc:", r["scene"])[0]]).lower()   # the camera note after "Góc:" is not an action
+    hint = [nm for rx, nm in ACT_SFX if nm not in have and re.search(rf"(?<!\w)(?:{rx})(?!\w)", said)]   # whole words: "cuocTroi" is not a roi
     if hint: s["sfxHint"] = list(dict.fromkeys(hint))
     if o.get("in"): nm, _, d = o["in"].partition(":"); s["in"] = dict(type=nm, dur=float(d or .3))
     if o.get("hold") == "0": s["handheld"] = 0

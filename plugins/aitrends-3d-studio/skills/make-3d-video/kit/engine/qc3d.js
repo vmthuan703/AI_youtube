@@ -63,13 +63,16 @@ export function contrast(stg, canvas) {
   const out = []; if (!canvas || !stg?.scene || !stg.camera) return out; const W = canvas.width, H = canvas.height, cam = stg.camera;
   const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
   CV = CV || document.createElement('canvas'); CV.width = 5; CV.height = 5; const g = CV.getContext('2d', { willReadFrequently: true });
-  for (const ch of chars(stg.scene)) { const sp = ch.userData.inkSpec; if (!sp?.color || ch.userData.lying) continue;
+  for (const ch of chars(stg.scene)) { const sp = ch.userData.inkSpec; if (!sp?.top || ch.userData.lying) continue;   /* specOf() keeps the shirt in .top */
     const J = ch.joints(), scr = (v) => { const p = v.clone().project(cam); return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H, z: p.z }; };
     const c = scr(J.chest), top = scr(J.head), bot = scr(J.pelvis); if (c.z > 1 || c.x < 0 || c.x > W || c.y < 0 || c.y > H || Math.abs(bot.y - top.y) < H * 0.12) continue;
     const off = J.k * 0.5, pts = [-1, 1].map(s => scr(J.chest.clone().addScaledVector(right, s * off))).filter(p => p.x > 2 && p.x < W - 3 && p.y > 2 && p.y < H - 3);
     if (!pts.length) continue;
-    const shirt = hex3(sp.color), dE = Math.max(...pts.map(p => { g.drawImage(canvas, Math.round(p.x) - 2, Math.round(p.y) - 2, 5, 5, 0, 0, 5, 5); const d = g.getImageData(0, 0, 5, 5).data;   /* 5×5 only: copying the whole frame each sample was slow */ let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } const n = d.length / 4; return deltaE(shirt, [r / n, gg / n, b / n]); }));
-    if (dE < 25) out.push({ kind: 'contrast', sev: 'red', msg: `${ch.userData.label || ch.userData.speaker || 'character'}: shirt ${sp.color} vs the set beside it ΔE ${dE.toFixed(0)} < 25 (melts into the set: change the shirt colour or the light)` }); }
+    const px = (p) => { g.drawImage(canvas, Math.round(p.x) - 2, Math.round(p.y) - 2, 5, 5, 0, 0, 5, 5); const d = g.getImageData(0, 0, 5, 5).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } const n = d.length / 4; return [r / n, gg / n, b / n]; };   // 5×5 only: copying the whole frame each sample was slow
+    // night light darkens the pen people: when the chest pixel is the paint times one factor, judge that darker shirt, else the paint itself (something covers the chest)
+    const paint = hex3(sp.top), seen = px(scr(J.chest.clone().lerp(J.pelvis, 0.35))), lum = (q) => q[0] * 0.3 + q[1] * 0.59 + q[2] * 0.11, f = Math.min(1, lum(seen) / (lum(paint) || 1));
+    const shirt = deltaE(seen, paint.map(v => v * f)) < 12 ? seen : paint, dE = Math.max(...pts.map(p => deltaE(shirt, px(p))));
+    if (dE < 25) out.push({ kind: 'contrast', sev: 'red', msg: `${ch.userData.label || ch.userData.speaker || 'character'}: shirt ${sp.top} vs the set beside it ΔE ${dE.toFixed(0)} < 25 (melts into the set: change the shirt colour or the light)` }); }
   return out;
 }
 

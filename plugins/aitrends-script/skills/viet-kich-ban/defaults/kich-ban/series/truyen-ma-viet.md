@@ -12,6 +12,7 @@ Tèo chốt 2026-12-06.
 - Tối đa 5 vai có mặt trên hình trong một tập (kể cả ma, không tính người kể).
 - Tối đa 3 không gian chính trong một tập; mỗi mục một không gian.
 - Kiểu chuyển: W1 (cửa sổ nước), bóng trên mặt nước, cắt thẳng.
+- Bối cảnh dựng sẵn: ao=aoLang, sân=sanQue, buồng=buongQue, bếp=bepQue, hiên nhà bà Tư=nhaBaTu, nhà bà Tư=nhaBaTu
 - Tối đa 6 vật dấu hiệu khác nhau trong một tập.
 
 ## Thương hiệu (Tèo chốt 2026-12-10, nhắc lại 2026-12-11)

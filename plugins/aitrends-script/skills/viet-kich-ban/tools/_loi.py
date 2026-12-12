@@ -1,7 +1,8 @@
 """Lấy phần lời đọc từ một file kịch bản (.md/.txt): bỏ tiêu đề, dòng [HÌNH], ghi chú *(…)*, dấu nhịp // /, tiền tố NARRATOR:,
-và các nhãn dựng hình (0.2.0): [DẤU HIỆU …], [NHỊP: …], [THOẠI THUẦN], [KHÔNG GIAN: …], [CHUYỂN: …], [DÀN VAI: …]."""
+và các nhãn dựng hình (0.2.0): [DẤU HIỆU …], [NHỊP: …], [THOẠI THUẦN], [KHÔNG GIAN: …], [CHUYỂN: …], [DÀN VAI: …];
+(0.3.0, hợp đồng hình): [Ý: …], [B: …], [GIỮ: …], [CẢNH KHÓ: …]."""
 import re, unicodedata
-NHAN = r'\[(?:DẤU HIỆU|NHỊP|THOẠI THUẦN|KHÔNG GIAN|CHUYỂN|DÀN VAI)[^\]]*\]'
+NHAN = r'\[(?:DẤU HIỆU|NHỊP|THOẠI THUẦN|KHÔNG GIAN|CHUYỂN|DÀN VAI|(?:Ý|B|GIỮ|CẢNH KHÓ)\s*:)[^\]]*\]'
 NHAN_RX = re.compile(NHAN)
 def nfc(s):
     return unicodedata.normalize('NFC', s)

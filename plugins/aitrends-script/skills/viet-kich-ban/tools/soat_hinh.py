@@ -27,7 +27,7 @@ def tach_vai(s):   # tách theo dấu phẩy ngoài ngoặc
     return out
 
 ap = argparse.ArgumentParser(); ap.add_argument('script'); ap.add_argument('--cau-hinh'); ap.add_argument('--tpm', type=float, default=165)
-ap.add_argument('--max-vai', type=int); ap.add_argument('--max-khong-gian', type=int); ap.add_argument('--max-dau-hieu', type=int); a = ap.parse_args()
+ap.add_argument('--max-vai', type=int); ap.add_argument('--max-khong-gian', type=int); ap.add_argument('--max-dau-hieu', type=int); ap.add_argument('--khong-hop-dong', action='store_true', help='bỏ kiểm nhãn [Ý] [B] (kịch bản cũ trước 0.3.0)'); a = ap.parse_args()
 
 # giới hạn từ hồ sơ series
 gh = {'vai': 5, 'kg': 3, 'dh': 6}; chuyen_ok = []
@@ -129,12 +129,34 @@ for m in muc:
             run.append(i); start = start or i; words += len(tu(s)); feel |= set(co(CAM_GIAC, s))
     xet()
 
+# 6. nhãn hợp đồng hình (0.3.0, quy-tac/HOP_DONG_HINH.md): mỗi [DẤU HIỆU] và [CẢNH KHÓ] cần [Ý: …] ngay sau (cùng dòng hoặc ≤5 dòng sau)
+def cua_so(i):   # i: số dòng (1 = đầu); lấy dòng đó và các dòng sau tới dấu hiệu kế tiếp hoặc mục kế tiếp
+    out = [L[i - 1]]
+    for j in range(i, min(i + 5, len(L))):
+        if '[DẤU HIỆU' in L[j] or '[CẢNH KHÓ' in L[j] or L[j].startswith('## '): break
+        out.append(L[j])
+    return ' '.join(out)
+CK = [(i, m.group(1).strip()) for i, l in enumerate(L, 1) for m in re.finditer(r'\[CẢNH KHÓ\s*:\s*([^\]]*)\]', l)]
+if not a.khong_hop_dong:
+    for i, k, v in DH:
+        if not re.search(r'\[Ý\s*:\s*[^\]\s][^\]]*\]', cua_so(i)): CHAN.append(f'dòng {i}: [DẤU HIỆU {k}: {v}] thiếu [Ý: điều người xem phải cảm thấy] ngay sau')
+    for i, v in CK:
+        if not v: CHAN.append(f'dòng {i}: [CẢNH KHÓ: …] để trống')
+        elif not re.search(r'\[Ý\s*:\s*[^\]\s][^\]]*\]', cua_so(i)): CHAN.append(f'dòng {i}: [CẢNH KHÓ: {v}] thiếu [Ý: …] ngay sau')
+    co_b = {fold(v) for i, k, v in DH if re.search(r'\[B\s*:\s*[^\]\s]', cua_so(i))}
+    thieu_b = sorted({v for _, _, v in DH if fold(v) not in co_b})
+    if thieu_b: XEM.append(f'{len(thieu_b)} vật dấu hiệu chưa có [B: hình dự phòng] ở lần nào: {"; ".join(thieu_b)} (soat_dung_duoc sẽ chặn nếu vật là 🟡 hoặc 🔴)')
+    n_giu = len(re.findall(r'\[GIỮ\s*:', raw))
+    if n_giu > 6: XEM.append(f'{n_giu} chỗ [GIỮ], nên tối đa khoảng 6: giữ quá nhiều thì bên dựng không còn chỗ nhượng bộ')
+    if len(re.findall(r'\[GIỮ\s*:\s*\]', raw)): CHAN.append('có [GIỮ: ] để trống: ghi lý do ngắn')
+
 # 3. tỉ lệ thoại thuần
 n_cau = sum(len(cau(p)) for p in loi(raw)); n_tt = raw.count('[THOẠI THUẦN]')
 if n_cau and n_tt / n_cau > 0.15: XEM.append(f'[THOẠI THUẦN] {n_tt}/{n_cau} câu ({100 * n_tt / n_cau:.0f}%), nên ≤15%: kịch bản đang kể thay vì cho thấy')
 
+N_Y, N_B, N_GIU = (len(re.findall(r'\[' + t + r'\s*:', raw)) for t in ('Ý', 'B', 'GIỮ'))
 for x in CHAN: print('CHẶN  ' + x)
 for x in XEM: print('XEM   ' + x)
 print(f'RESULT {"ok" if not CHAN else "fail"} soat_hinh: {len(muc) - 1} mục, {len(kgs)} không gian, {len(DH)} dấu hiệu ({len(vat)} vật), '
-      f'{n_tt} thoại thuần / {n_cau} câu; {len(CHAN)} chặn, {len(XEM)} xem lại. Giới hạn: vai {gh["vai"]}, không gian {gh["kg"]}, vật {gh["dh"]}. '
+      f'{n_tt} thoại thuần / {n_cau} câu; {N_Y} [Ý], {N_B} [B], {N_GIU} [GIỮ]; {len(CHAN)} chặn, {len(XEM)} xem lại. Giới hạn: vai {gh["vai"]}, không gian {gh["kg"]}, vật {gh["dh"]}. '
       f'Cổng "một câu = một khoảnh khắc": soát tay.')

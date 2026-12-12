@@ -10,6 +10,7 @@
 - Truyện ma / bí ẩn: 2–3 cảnh `scare=mặt|tay|tiếng` ở chỗ lộ bí mật, cách nhau ≥ 60 giây, mỗi cảnh có 8–10 giây không nhạc ngay trước. Cảnh `scare` là cảnh làm tay, vật gây sợ chiếm ≥ 40% khung hình khi cắt. Cảnh giật chỉ có tiếng hét khi kịch bản ghi rõ.
 - Cột Dự phòng: mọi cảnh rủi ro (cảnh khó, vật mảnh, đám đông, hiệu ứng) **bắt buộc** có sẵn phương án cận cảnh / chèn / cắt ngang, viết ngay lúc lập kế hoạch, và phải giữ nguyên ý truyện của câu (không đổi sang cảnh khác).
 - Nhãn hình đọc được (0.2.0, `hinh-doc-duoc.md`): công cụ chép `[KHÔNG GIAN]` vào cột Nền, `[DẤU HIỆU …]`, `[NHỊP]`, `[THOẠI THUẦN]` vào cột Hình. Cảnh có `[DẤU HIỆU]` là cảnh chìa khoá: vật dấu hiệu chiếm phần lớn khung khi cắt. Cảnh `[THOẠI THUẦN]` dùng khung mặt hoặc nhịp lặng.
+- Nhãn hợp đồng hình (0.3.0): `[Ý: …]` và `[GIỮ: …]` chép vào cột Hình (đầu cảnh), `[B: …]` vào cột Dự phòng; trong `KE_HOACH_DUNG_CANH` thì `[Ý]` thành "Ý phải toát lên" và `[B]` thành "Dự phòng". Cảnh 🟡 và 🔴 trong phiếu `PHIEU_DUNG_DUOC_TAP<n>.md` ghi tình trạng "Ghép" hoặc "Thiếu".
 - Đoạn `[SHORT]` theo `references/shorts.md` của plugin 3D: mở đầu → thân → khung dừng + câu hỏi mở; không cắt thẳng từ video dài.
 - Plugin 3D đọc thẳng file này ở phase 2 để lập `plan.txt` (khi plugin đã có công cụ nhập). Sửa lời thì sửa cả kế hoạch cảnh.
 - Khung bảng sinh bằng công cụ: `python <skill>/tools/ke_hoach_canh.py --script <KICH_BAN.md> [--words <timeline/words.json>] [--tpm 165]`, rồi điền cột Hình, Góc máy, Tình trạng, Dự phòng.

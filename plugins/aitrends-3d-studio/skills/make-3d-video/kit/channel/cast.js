@@ -92,7 +92,39 @@ export const DOI_KIA = { ...TEO, speaker: 'ĐỨA KIA', skin: '#e1ebe6', wet: 0.
 //   ghostWoman(st, o) the too-tall floating woman, hair over the face, optional one-eye peek; ghostHand(st, o) the white hand.
 // Only under water, far and murky; the closest shot is hair + one eye. Looks A and C were dropped.
 
+export const TEO_ROLE = { ...HERO, ink: 'TEO', speaker: 'TÈO', age: 10 };   // 2.2 from video me-doa-2: Tèo thật (hồi tưởng), áo ba lỗ, quần đùi, dép tổ ong
+
+export const TI_ROLE = { ...HERO, ink: 'TI', speaker: 'TÍ', age: 10 };   // 2.2 from video me-doa-2: Tí, đầu đinh, áo phông cũ, dép tổ ong xanh
+
+export const MOM_QUE_ROLE = { ...MOM, ink: 'MOM_QUE', speaker: 'MẸ', scale: 1.06, scar: 'L' };   // 2.2 from video me-doa-2: mẹ ở quê, áo cánh, tóc búi; sẹo bỏng cũ cổ chân trái (gieo #17, #43)
+
+export const DAD_QUE_ROLE = { ...DAD, ink: 'DAD_QUE', speaker: 'BỐ', scale: 1.12 };   // 2.2 from video me-doa-2: bố ở quê, áo may ô
+
+export const DOI_KIA_ROLE = { ...HERO, ink: 'TEO', age: 10, speaker: 'ĐỨA KIA', skin: '#e1ebe6', wet: 0.8, noBlink: true, cold: true };   // 2.2 from video me-doa-2: đứa kia (kẻ thế chỗ), như tập 1
+
+export const TEO_MA_ROLE = { ...HERO, ink: 'TEO', speaker: 'TÈO', age: 10, maDa: 1, wet: 1, barefoot: true, weed: 0.3 };   // 2.2 from video me-doa-2: Tèo ma da dưới đáy ao (hồn, không thở): da trắng xanh, nhăn, ướt, chân đất
+
+export const MOM_QUE_CHAN_ROLE = { ...MOM, ink: 'MOM_QUE', speaker: 'MẸ', scale: 1.06, scar: 'L', barefoot: true };   // 2.2 from video me-doa-2: mẹ chân đất xuống bậc đá (#60–64), sẹo thấy rõ ở #62
+
+export const BA_TU_ROLE = { ...GRANDMA, ink: {}, speaker: 'BÀ TƯ', age: 70, top: 'baba', color: '#6e5a48', shirt: null, buttons: null, skirt: null, skirtLen: null,
+  legs: '#2a2830', legW: 1.2, shoes: null, sandal: '#4a3a30', sandalStyle: 'kep', hair: 'lowBun', hairColor: '#9a96a0', brows: '#9a96a0', lashes: true,
+  face: null, head: 'nonMe', headColor: null, scale: 0.96 };   // 2.2 from video me-doa-2: bà Tư nhà bên, người già, nón mê đội lệch, rổ rau muống (#19–25)
+
+export const NGUOI_LANG_ROLE = { ...WORKER, ink: 'NONG_DAN', speaker: null };   // 2.2 from video me-doa-2: người làng đội nón lá, phe phẩy nón
+
+export const NGUOI_LANG_2_ROLE = { ...PARENT, ink: 'GANH_HANG', speaker: null };   // 2.2 from video me-doa-2: người đàn bà làng đi qua bậc đá
+
 export const ROLES = {
+  NGUOI_LANG_2_ROLE: ['người đàn bà làng đi qua bậc đá'],
+  NGUOI_LANG_ROLE: ['người làng đội nón lá', 'phe phẩy nón'],
+  BA_TU_ROLE: ['bà Tư nhà bên', 'người già', 'nón mê đội lệch', 'rổ rau muống (#19–25)'],
+  MOM_QUE_CHAN_ROLE: ['mẹ chân đất xuống bậc đá (#60–64)', 'sẹo thấy rõ ở #62'],
+  TEO_MA_ROLE: ['Tèo ma da dưới đáy ao (hồn', 'không thở): da trắng xanh', 'nhăn', 'ướt', 'chân đất'],
+  DOI_KIA_ROLE: ['đứa kia (kẻ thế chỗ)', 'như tập 1'],
+  DAD_QUE_ROLE: ['bố ở quê', 'áo may ô'],
+  MOM_QUE_ROLE: ['mẹ ở quê', 'áo cánh', 'tóc búi; sẹo bỏng cũ cổ chân trái (gieo #17', '#43)'],
+  TI_ROLE: ['Tí', 'đầu đinh', 'áo phông cũ', 'dép tổ ong xanh'],
+  TEO_ROLE: ['Tèo thật (hồi tưởng)', 'áo ba lỗ', 'quần đùi', 'dép tổ ong'],
   BAN_LON_ROLE: ['bố làm IT', 'người lớn áo sơ mi', 'ban lon', 'dân văn phòng'],
   BESTIE: ['best friend', 'bestie'], BRO: ['buddy', 'bro'], RIVAL: ['rival', 'bully'], CLASSMATE: ['classmate', 'crush', 'popular girl'],
   CLASSMATE_2: ['new girl', 'second girl'], CLASSMATE_3: ['lab partner', 'third girl'], BRO_2: ['second boy', 'teammate'], RIVAL_2: ['third boy'], STUDENTS: ['students', 'kids', 'crowd'],

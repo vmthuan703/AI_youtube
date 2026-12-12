@@ -41,14 +41,24 @@ def norm(s):
 
 
 def roles_in(P):
+    """roles_new.js: name -> {base, role, line}. 4.7.1: a role may span several lines (up to the line that ends with '};')."""
     f = os.path.join(P, "scenes", "roles_new.js")
     out = {}
     if os.path.exists(f):
-        for line in open(f, encoding="utf-8").read().splitlines():
-            m = re.match(r"export const (\w+)\s*=\s*\{\s*\.\.\.\s*(\w+)", line)
-            if m:
-                r = re.search(r"//\s*role:\s*([^|]+)", line)
-                out[m.group(1)] = {"base": m.group(2), "role": r.group(1).strip() if r else m.group(1).lower(), "line": line.strip()}
+        lines = open(f, encoding="utf-8").read().splitlines()
+        i = 0
+        while i < len(lines):
+            m = re.match(r"export const (\w+)\s*=\s*\{\s*\.\.\.\s*(\w+)", lines[i])
+            if not m:
+                i += 1
+                continue
+            j = i
+            while j < len(lines) - 1 and not re.search(r"\}\s*;", re.sub(r"//.*$", "", lines[j])):
+                j += 1
+            block = chr(10).join(lines[i:j + 1])
+            r = re.search(r"//\s*role:\s*([^|" + chr(10) + r"]+)", block)
+            out[m.group(1)] = {"base": m.group(2), "role": r.group(1).strip() if r else m.group(1).lower(), "line": block.strip()}
+            i = j + 1
     return out
 
 
@@ -144,7 +154,7 @@ def main():
             return
         if not re.search(r"^export const " + r["base"] + r"\s*=", src, re.M):
             sys.exit(f"base role {r['base']} is not in {a.to}")
-        line = re.sub(r"//\s*role:.*$", "", r["line"]).rstrip() + f"   // 2.2 from video {os.path.basename(P)}: {r['role']}"
+        line = re.sub(r"//\s*role:.*$", "", r["line"], flags=re.M).rstrip() + f"   // 2.2 from video {os.path.basename(P)}: {r['role']}"
         words = [w.strip() for w in (a.words or r["role"]).split(",") if w.strip()]
         i = src.index("export const ROLES = {")
         src = src[:i] + line + "\n\n" + src[i:]

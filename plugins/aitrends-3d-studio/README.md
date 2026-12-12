@@ -4,6 +4,10 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## 4.7.1
+- `promote.py --apply-role` chép đủ vai viết nhiều dòng (trước đây chỉ chép dòng đầu và làm hỏng `cast.js`).
+- Roster có thêm 10 vai của Mẹ dọa tập 2: TEO_ROLE, TI_ROLE, MOM_QUE_ROLE, DAD_QUE_ROLE, DOI_KIA_ROLE, TEO_MA_ROLE, MOM_QUE_CHAN_ROLE, BA_TU_ROLE, NGUOI_LANG_ROLE, NGUOI_LANG_2_ROLE.
+
 ## Mới trong 4.7.0: đọc được trước khi dựng (rút từ Mẹ dọa tập 2)
 Tập 2 audit lần đầu chỉ đạt 36%, sau một vòng sửa 52%: kế hoạch đòi chi tiết quá nhỏ (sẹo, ngón tay, nan quạt, da nổi gai) mà engine không vẽ nổi ở 2 giây. 12 thay đổi:
 - **Ngân sách đọc được** trong `plan_shots.py`: chi tiết `micro` phải có dấu hiệu LỚN; shot rủi ro bắt buộc có `fallback=` giữ nghĩa truyện; cảnh tĩnh dài có hành động nhỏ lặp lại.

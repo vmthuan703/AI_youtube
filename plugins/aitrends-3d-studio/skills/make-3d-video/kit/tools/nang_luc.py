@@ -26,7 +26,7 @@ G, A, R = "🟢", "🟡", "🔴"
 
 # kept in step with RISK["micro"] in plan_shots.py (4.7.0): detail the engine cannot show readably at 1080p in about 2 s
 MICRO = (r"sẹo|móng (tay|chân)|gót|ngón chân|đếm ngón|khớp (ngón|tay)|nổi gai|da gà|vân tay|nếp nhăn|gân xanh|mắt đỏ|cắn môi|ngoáy mũi|hạt đỗ|lông mày|mi mắt"
-         r"|scar|goosebump|fingernail|toenail|knuckle|chớp mắt|nháy mắt|giọt nước mắt|giọt lệ|giọt mắt|mồ hôi|lông tơ")
+         r"|vết bỏng|da bỏng|mảng bỏng|vết thâm|vết xước|scar|goosebump|fingernail|toenail|knuckle|chớp mắt|nháy mắt|giọt nước mắt|giọt lệ|giọt mắt|mồ hôi|lông tơ")
 # what to show instead (references/readability-4-7.md, section 1)
 BIG_SIGN = [
     (r"sẹo|vết bỏng|scar|bruise|vết thâm", "băng trắng hoặc mảng tối to, cho thấy ở cận cảnh chèn"),
@@ -190,7 +190,7 @@ class Capability:
         for r in self.roles:
             for c in r["calls"] + [r["id"].replace("_ROLE", "").replace("_", " ")]:
                 nc = norm(c)
-                if len(nc) >= 2 and (" " + nc + " ") in nt and (best is None or len(nc) > best[0]):
+                if len(nc) >= 2 and (" " + nc + " ") in nt and len(nc.split()) / max(1, len(nt.split())) >= 0.6 and (best is None or len(nc) > best[0]):
                     best = (len(nc), r)
         return best[1] if best else None
 

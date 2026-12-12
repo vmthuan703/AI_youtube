@@ -32,6 +32,9 @@ Thước đo chung: **một thứ chỉ "có" trên hình khi đọc ra được
 - Mỗi vai phụ có ít nhất một đặc điểm hình dáng đủ lớn ghi trong `[DÀN VAI]` (đồ, tóc, dáng đứng, vật cầm), không trùng nhau, và không dùng chung biểu cảm (mồ hôi, mặt sợ) với vai chính.
 - Mô tả tóc, màu áo trong kịch bản phải khớp hồ sơ vai trong kho dựng; khác thì ghi "mới" và đề xuất.
 
+## 6. Hợp đồng hình (0.3.0)
+Nhãn thêm sau câu chìa khoá, theo `quy-tac/HOP_DONG_HINH.md`: `[Ý: …]` (bắt buộc sau mỗi `[DẤU HIỆU]` và `[CẢNH KHÓ]`), `[B: …]` (hình dự phòng cùng Ý; bắt buộc khi vật là 🟡 hoặc 🔴), `[GIỮ: …]` (chỗ Tèo không cho đổi), `[CẢNH KHÓ: …]`. Trạng thái 🟢🟡🔴 do `tools/soat_dung_duoc.py` quyết từ `NANG_LUC_3D.md`, không phải người viết.
+
 ## Nhãn và công cụ
-- Các nhãn `[DẤU HIỆU …]`, `[NHỊP: …]`, `[THOẠI THUẦN]`, `[KHÔNG GIAN: …]`, `[CHUYỂN: …]`, `[DÀN VAI: …]` không phải lời đọc: `soat_ai.py`, `so_trung.py` bỏ qua; `lam_sach.py` bỏ khi làm bản thu giọng; `ke_hoach_canh.py` chép chúng vào cột Nền và Hình.
+- Các nhãn `[DẤU HIỆU …]`, `[NHỊP: …]`, `[THOẠI THUẦN]`, `[KHÔNG GIAN: …]`, `[CHUYỂN: …]`, `[DÀN VAI: …]`, `[Ý: …]`, `[B: …]`, `[GIỮ: …]`, `[CẢNH KHÓ: …]` không phải lời đọc: `soat_ai.py`, `so_trung.py` bỏ qua; `lam_sach.py` bỏ khi làm bản thu giọng; `ke_hoach_canh.py` chép chúng vào cột Nền và Hình.
 - `soat_hinh.py` báo: câu có chi tiết vi mô mà không có dấu hiệu, dấu hiệu là vật nhỏ, đoạn cảm giác dài thiếu NHỊP, quá số vai/không gian, mục thiếu KHÔNG GIAN, kiểu chuyển lạ, vai thiếu đặc điểm. Lỗi "chặn" phải sửa trước khi đưa bản nháp; lỗi "xem lại" thì tự soát bằng mắt.

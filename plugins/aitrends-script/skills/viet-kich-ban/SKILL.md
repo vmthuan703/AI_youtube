@@ -12,7 +12,7 @@ Phần cố định (quy trình, công cụ) nằm trong skill này. Phần hay 
 
 ## Bắt đầu mỗi lần
 1. Tìm `kich-ban/CAU_HINH.md` (mặc định `D:/AI_youtube/kich-ban/`). Không có thì chép `defaults/kich-ban/` của skill này sang gốc repo và báo người dùng.
-2. Đọc `CAU_HINH.md`, rồi hồ sơ series và các file quy tắc nó trỏ tới. Chỉ đọc `quy-tac/QUY_TAC_TRANH_DAU_HIEU_AI.md` (bản đầy đủ) khi soát.
+2. Đọc `CAU_HINH.md`, rồi hồ sơ series và các file quy tắc nó trỏ tới. Chỉ đọc `quy-tac/QUY_TAC_TRANH_DAU_HIEU_AI.md` (bản đầy đủ) khi soát. Khi viết, đọc thêm `NANG_LUC_3D.md` và `SO_GHI_LOI_HINH.md` nếu có (hợp đồng hình, `quy-tac/HOP_DONG_HINH.md`).
 3. Làm theo lệnh bên dưới. Lời với người dùng: theo mục xưng hô trong `CAU_HINH.md`.
 
 ## Lệnh
@@ -23,6 +23,8 @@ Phần cố định (quy trình, công cụ) nằm trong skill này. Phần hay 
 | "đổi quy tắc …" | Tóm tắt thay đổi, chờ đồng ý, sửa file trong `kich-ban/quy-tac/`, ghi `LICH_SU.md` |
 | "soát AI <file>" | `python tools/soat_ai.py <file>` (vòng A, B), rồi tự soát vòng C và 4 cổng cụ thể hoá |
 | "soát hình <file>" | `python tools/soat_hinh.py <file> --cau-hinh <CAU_HINH.md>`, rồi tự soát cổng "một câu = một khoảnh khắc" (`quy-tac/hinh-doc-duoc.md`) |
+| "soát dựng được <file>" | `python tools/soat_dung_duoc.py <file> --cau-hinh <CAU_HINH.md> --out research/<chu-de>/PHIEU_DUNG_DUOC_TAP<n>.md` (cần plugin 3D từ 4.8.0). Đọc phiếu, điền đề xuất cho cảnh 🔴, chờ người dùng chọn |
+| "cập nhật năng lực 3D" | chạy `nang_luc.py` của plugin 3D với `--root D:/aitrends-3d-studio-vn --out kich-ban` (sinh `NANG_LUC_3D.md`, `SO_GHI_LOI_HINH.md`) |
 | "làm sạch <file>" / "chuẩn bị thu giọng" | `python tools/lam_sach.py <file> --out-dir research/<chu-de>/thu-giong --cast D:/aitrends-3d-studio-vn/channel/cast.js D:/aitrends-3d-studio-vn/projects/<slug>/scenes`; nhắc 4 việc chỉ người dùng làm được (quy trình, "Phần chỉ người dùng làm được") nếu chưa xong |
 | "so trùng <file>" | `python tools/so_trung.py <file> --cau-hinh <CAU_HINH.md>` |
 | "sinh kế hoạch cảnh" | `python tools/ke_hoach_canh.py --script <file> [--words <words.json>]`, rồi điền các cột theo `quy-tac/ke-hoach-canh.md` |

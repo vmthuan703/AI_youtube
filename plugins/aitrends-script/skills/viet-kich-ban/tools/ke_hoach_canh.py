@@ -29,16 +29,17 @@ mm = lambda t: f'{int(t // 60)}:{int(t % 60):02d}'
 # nhãn hình đọc được (0.2.0): [KHÔNG GIAN] -> cột Nền; [DẤU HIỆU], [NHỊP], [THOẠI THUẦN] -> cột Hình, gắn vào câu đứng ngay trước (THOẠI THUẦN: câu ngay sau)
 NH, KG, kg_now, last, cho_tt = [], [], '', None, False
 for l in nfc(raw).splitlines():
+    if l.lstrip().startswith('#'): continue   # dòng tiêu đề/ghi chú đầu file có thể nhắc tên nhãn ("[KHÔNG GIAN]") mà không phải nhãn thật
     tags = NHAN_RX.findall(l); body = [c for p in loi(l) for c in cau(p)]
     for t in tags:
-        if t.startswith('[KHÔNG GIAN'): kg_now = t[1:-1].split(':', 1)[1].strip()
+        if t.startswith('[KHÔNG GIAN:'): kg_now = t[1:-1].split(':', 1)[1].strip()
     if body:
         for c in body: KG.append((c[-20:], kg_now))
         if '[THOẠI THUẦN]' in l or cho_tt: NH.append((body[0][:20], '[THOẠI THUẦN]', 'dau')); cho_tt = False
         last = body[-1]
     elif '[THOẠI THUẦN]' in tags: cho_tt = True
     for t in tags:
-        if t.startswith(('[DẤU HIỆU', '[NHỊP')) and last: NH.append((last[-20:], t, 'cuoi'))
+        if t.startswith(('[DẤU HIỆU', '[NHỊP', '[Ý', '[GIỮ', '[CẢNH KHÓ', '[B:')) and last: NH.append((last[-20:], t, 'cuoi'))
 def nhan_canh(s):
     txt = ' '.join(s); return [t for k, t, _ in NH if k and k in txt]
 def nen_canh(s):
@@ -49,8 +50,9 @@ for i, s in enumerate(S):
     tag = ''
     for pos_, t in sh.items():
         if s[0][:20] and s[0][:20] in raw[pos_:pos_ + 400] and raw.find(s[0][:20], pos_) - pos_ < 60: tag = f' {t}'
-    nh = ' '.join(dict.fromkeys(nhan_canh(s)))
-    rows.append(f'| {i + 1} | {mm(start[i])} | {dur[i]:.1f} | {nen_canh(s)} | (lời: {" ".join(s)[:70]}){tag}{" " + nh if nh else ""} |  |  |  |')
+    tags_ = list(dict.fromkeys(nhan_canh(s)))   # 0.3.0: [B: …] đi vào cột Dự phòng, nhãn khác vào cột Hình
+    nh = ' '.join(t for t in tags_ if not t.startswith('[B:')); du = ' '.join(t[3:-1].strip() for t in tags_ if t.startswith('[B:'))
+    rows.append(f'| {i + 1} | {mm(start[i])} | {dur[i]:.1f} | {nen_canh(s)} | (lời: {" ".join(s)[:70]}){tag}{" " + nh if nh else ""} |  |  | {du} |')
 tot = start[-1] + dur[-1]
 txt = f'# Kế hoạch cảnh (khung tự sinh)\n\n{len(S)} cảnh, {tot / 60:.1f} phút, {len(S) / (tot / 60):.1f} cảnh/phút. Mốc theo {"giọng thật" if a.words else f"ước tính {a.tpm:.0f} tiếng/phút"}.\n\n' + '\n'.join(rows) + '\n'
 open(a.out, 'w', encoding='utf-8').write(txt) if a.out else print(txt)

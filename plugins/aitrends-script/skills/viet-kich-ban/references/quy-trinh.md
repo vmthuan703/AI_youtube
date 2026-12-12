@@ -56,15 +56,16 @@ Câu gợi ý (đổi theo chủ đề, không đọc máy móc):
 - Mỗi hướng ghi thêm: dàn vai, các không gian chính, kiểu chuyển, các vật dấu hiệu dự kiến. Hướng nào vượt giới hạn vai/không gian của series thì gọn lại trước khi đưa (`quy-tac/hinh-doc-duoc.md` mục 4).
 
 ### 6. Viết
+- **Trước khi viết (0.3.0, hợp đồng hình):** đọc `kich-ban/NANG_LUC_3D.md` và `kich-ban/SO_GHI_LOI_HINH.md` (plugin 3D từ 4.8.0 sinh bằng `python <plugin 3D>/skills/make-3d-video/kit/tools/nang_luc.py --root D:/aitrends-3d-studio-vn --out kich-ban`; không có thì chạy lệnh đó hoặc ghi "chưa có bảng năng lực"). Dấu hiệu chính chọn vật 🟢 hoặc 🟡; muốn dùng 🔴 thì ghi sẵn `[B]`. Hỏi nhanh một vật: `nang_luc.py --hoi "<tên>"`.
 - Dàn ý trước, được duyệt rồi mới viết đủ.
 - Mời người dùng tự viết 3 đoạn: câu mở đầu, cảnh cảm xúc nhất, câu kết. Nếu họ muốn, viết nháp để họ sửa.
 - Gợi ý (không ép): khung đầu khớp ảnh bìa; câu hỏi của tiêu đề đến sớm; mức độ tăng dần; có điểm kéo lại quanh 25% và 45%; hình diễn được lời; kết gọn.
 - Viết theo các file trong `kich-ban/quy-tac/` (MrBeast, chất Việt, khung Lạnh ruột Tèo, 3 Short, hình đọc được) và hồ sơ series đang dùng.
-- Dàn ý đã có `[DÀN VAI]`, mỗi mục một `[KHÔNG GIAN]`, và danh sách câu chìa khoá kèm vật dấu hiệu. Khi viết đủ: gắn `[DẤU HIỆU …]`, `[NHỊP: …]`, `[THOẠI THUẦN]` theo `quy-tac/hinh-doc-duoc.md`.
-- Trước khi đưa bất kỳ bản nháp nào cho người dùng: chạy `kich-ban/quy-tac/tranh-dau-hieu-ai.md` (công cụ `tools/soat_ai.py`) và `tools/soat_hinh.py`; không còn lỗi "chặn".
+- Dàn ý đã có `[DÀN VAI]`, mỗi mục một `[KHÔNG GIAN]`, và danh sách câu chìa khoá kèm vật dấu hiệu. Khi viết đủ: gắn `[DẤU HIỆU …]`, `[NHỊP: …]`, `[THOẠI THUẦN]` theo `quy-tac/hinh-doc-duoc.md`, và (0.3.0) với mỗi cảnh chìa khoá (khoảng 10–15, không phải mọi câu) `[Ý: điều người xem phải cảm thấy]`, `[B: hình dự phòng cùng Ý]`, `[CẢNH KHÓ: …]` cho cảnh khó không có dấu hiệu; `[GIỮ: lý do]` ở chỗ Tèo không cho đổi (câu mở, cảnh xúc động nhất, câu kết; tối đa khoảng 6). Chi tiết: `quy-tac/HOP_DONG_HINH.md`.
+- Trước khi đưa bất kỳ bản nháp nào cho người dùng: chạy `kich-ban/quy-tac/tranh-dau-hieu-ai.md` (công cụ `tools/soat_ai.py`), `tools/soat_hinh.py` và (0.3.0) `tools/soat_dung_duoc.py <file> --cau-hinh <CAU_HINH.md> --out research/<chu-de>/PHIEU_DUNG_DUOC_TAP<n>.md`; không còn lỗi "chặn". Cảnh 🔴 thì đọc dòng "trùng chữ với" (công cụ chỉ so chữ, có thể đã có dưới tên khác), rồi điền 2–3 đề xuất viết lại cùng Ý để người dùng chọn; chỉ sửa lời khi người dùng đồng ý.
 
 ### 7. Kiểm tra
-**Điều kiện chặn:** tiêu đề đọc là hiểu; 10 giây đầu đúng lời hứa; cuối video trả lời được; đúng khán giả của series (từ tuổi teen, trong luật YouTube); dựng được; qua vòng A–C của quy tắc tránh dấu hiệu AI (vòng D khi có sự kiện thật); có đủ 3 đoạn `[SHORT]`; vân tay khác các tập cũ; `soat_hinh.py` không còn lỗi "chặn".
+**Điều kiện chặn:** tiêu đề đọc là hiểu; 10 giây đầu đúng lời hứa; cuối video trả lời được; đúng khán giả của series (từ tuổi teen, trong luật YouTube); dựng được; qua vòng A–C của quy tắc tránh dấu hiệu AI (vòng D khi có sự kiện thật); có đủ 3 đoạn `[SHORT]`; vân tay khác các tập cũ; `soat_hinh.py` và `soat_dung_duoc.py` không còn lỗi "chặn", mọi cảnh 🔴 đã được người dùng quyết.
 
 **Cổng "một câu = một khoảnh khắc nhìn thấy được" (soát tay, 0.2.0):** đi từng câu, ghi khung hình duy nhất của nó (ai, làm gì, vật gì, ở đâu). Câu không ghi được thì viết lại hoặc gắn `[THOẠI THUẦN]`. Báo số câu đã viết lại và tỉ lệ `[THOẠI THUẦN]`. Điểm "hình diễn được lời" chấm theo cổng này.
 
@@ -103,6 +104,9 @@ Nhắc rõ từng việc, đánh dấu xong/chưa ở đầu `PHONG_VAN.md`:
 3. Tự sửa câu kết.
 4. Phỏng vấn ít nhất 2 kỷ niệm thật và đưa vào kịch bản (đánh dấu chỗ dùng).
 Người dùng được bỏ qua việc nào, nhưng phải nói ra; ghi "bỏ qua" chứ không im lặng đi tiếp.
+
+### Ảnh tĩnh các cảnh 🟡 và 🔴 (0.3.0, trước khi thu giọng)
+Chỉ khi người dùng đồng ý xem: dựng ảnh tĩnh (hình A và hình B) cho cảnh 🟡 và 🔴 bằng plugin 3D, người dùng duyệt ở máy bàn (không qua Remote Control). Không duyệt thì quyết bằng chữ: đổi sang hình B hoặc viết lại cùng Ý. Chỉ ảnh tĩnh chứng minh được hình đọc được; công cụ chỉ so chữ.
 
 ### Cổng trước thu giọng
 Chạy `python -X utf8 tools/lam_sach.py <KICH_BAN.md> --out-dir research/<chu-de>/thu-giong --cast D:/aitrends-3d-studio-vn/channel/cast.js D:/aitrends-3d-studio-vn/projects/<slug>/scenes` rồi kiểm:
@@ -148,6 +152,9 @@ Mốc 25%/45% là gợi ý, chưa kiểm chứng trên kênh.
 - Giữ giọng của người dùng khi sửa.
 - Không hứa chắc YouTube sẽ không đánh giá lặp lại.
 - Bộ "mức Sâu" (`MUC_SAU_VIET_SCRIPT.md`) chỉ chạy khi được yêu cầu.
+
+## Sau video (0.3.0)
+Lỗi hình ghi vào sổ của plugin 3D (`channel/lessons.json`); chạy lại `nang_luc.py` để `NANG_LUC_3D.md` và `SO_GHI_LOI_HINH.md` mới; vật mới dựng xong đưa vào catalog (`promote.py`) thì lần sau thành 🟢.
 
 ## Sau khi đăng
 Khi người dùng đưa số liệu: ghi số lần hiển thị, tỉ lệ bấm, thời gian xem, giây rớt mạnh, nguồn người xem, kết quả A/B; rút 1–2 điều cho video sau. Chưa có số liệu thì bước 0 của tập sau hỏi lại.

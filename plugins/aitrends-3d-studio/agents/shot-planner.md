@@ -22,6 +22,7 @@ Never read engine code, shot files or old projects.
   far subjects, crowds, water detail) get a concrete `fallback=`; when the full shot clearly cannot read (a hand action far away),
   write `build=fallback`.
 - Music: `music=mood:intensity:reason` only at hook, climax, turns, ending; `music=off` elsewhere. Ghost videos: 2–3 `scare=`.
+- Breathing space: `tho=1.5`–`3` on the shot where a thought lands (2–3 a minute), `tho=5`–`8` after a sad line; never inside a chase or a scare run-up.
 - When the script has Shorts (3 per script from `viet-kich-ban`): write `story/shorts.md` with, per Short, the hook line, the segment
   times (from the plan) and the two end cards, ready for `projects/<slug>-short/story/short<N>.json` (`references/shorts.md`).
 - `python tools/pipeline.py plan --slug <slug>` until `RESULT ok`; fix every warning you can.

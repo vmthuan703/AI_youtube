@@ -18,7 +18,7 @@ If a ghost/horror/mystery video has 0 scares, `plan_shots` warns.
 
 **SFX cues** (per shot `"sfx": [{"at": 0.3, "name": "whoosh", "gain": -8}]`, where `at` is seconds from the shot start; optional `dur`, `seed`, `pitch`; `name` can also be a path to the user's own WAV/MP3). Library (`python audio/sfx.py --list`, audition all with `--demo build/sfx_demo`):
 `whoosh, swish, impact, hit, riser, slowmo, freeze, tick, clock, heartbeat, pop, blip, counter, ding, shimmer, stinger, footstep, kick, whistle, carpass, phonebuzz, phonering, cheer, applause, murmur, rain, thunder, wind, roomtone, city, hum, powerup, glitch, flash, buzz`.
-Conventions: `whoosh`/`swish` on camera whips and fast moves. `pop`/`blip` when graphics appear, `counter` under ticking numbers. `riser` 1–2 s before a big reveal, then `impact`/`stinger` on it. `slowmo` going into slow motion, `freeze` on time-stop. `ding`/`shimmer` for realisations and powers. `hit`/`kick`/`footstep` on contact. Gains: subtle UI −12 to −16, normal −6 to −10, big moments −3 to −6. Don't stack more than ~2 cues at the same instant, and leave dialogue clear.
+Conventions: `whoosh`/`swish` on fast moves only, never just to mark a cut. `pop`/`blip` when graphics appear, `counter` under ticking numbers. `riser` 1–2 s before a big reveal, then `impact`/`stinger` on it. `slowmo` going into slow motion, `freeze` on time-stop. `ding`/`shimmer` for realisations and powers. `hit`/`kick`/`footstep` on contact. Gains: subtle UI −12 to −16, normal −6 to −10, big moments −3 to −6. Don't stack more than ~2 cues at the same instant, and leave dialogue clear.
 
 **Ambience beds** (per shot `"amb": {"name": "rain", "gain": -20}`; looped with 0.4 s fades): `rain, wind, city, roomtone, murmur, hum`. Use them on most shots for a continuous world, at −18 to −28.
 
@@ -73,3 +73,26 @@ Adding one: real place on the source page + CC0/CC-BY → OGG in audio/real/ + a
   `bep_rom`, `lat_vo`, `chuong_xe_dap`, `thach_sung`, `cho_sua_xa`, `muoi`, `chuong_gio`, `mo_chua`.
 - **SFX from the actions:** plan_shots writes `sfxHint` on a shot when the action words ask for a sound the row did not give (vuốt tóc ->
   vuot_toc, mở cửa -> cua_go_ket, võng -> vong_ket, thạch sùng -> thach_sung, mưa -> mua_la…). The sound pass adds them (about -14 dB, at the action).
+
+## 4.10.0: village beds by time of day, steps on the gait, no whoosh on a plain cut (approved 2026-12-12)
+- **Village beds are automatic.** Give a village shot NO `amb=`: `plan_shots.py` writes the bed of its time of day — morning `that_lang_que`
+  (distant rooster), noon `that_ve_sau`, afternoon `chieu_que` (bamboo wind + birds), night `that_ech_dem`, unknown `that_dong_lua`, under water
+  `pond_under`, rain `mua_la` / `mua_mai_ngoi`; indoors 6 dB quieter. The time comes from `gio=sang|trua|chieu|toi|dem`, the set name (`…Dem`),
+  `look=`, or the scene words (before "Góc:"), and carries on until another shot names one. Put `gio=` on flashbacks and night scenes whose words
+  do not say it. `amb=name` still wins (the plan warns when it says the wrong time); `amb=off` = silent.
+- **Beds run on across cuts**: `mix.py` plays one timeline per bed (no restart or dip at a cut), 0.5 s cross-fade where the bed changes.
+- **Footsteps follow the feet.** `render.mjs --qc` writes `build/steps.json` from `T.walkTo`; `mix.py` puts one `dep_buoc` on each heel strike
+  (the 2 nearest walkers, quieter with distance) and drops the loose `dep_lop_cop` / `dep_cham` / `dep_gian` / `footstep` loop of that shot.
+  `dep_gian` keeps the hard step. Walks posed with `walkPose3` alone give no steps. Off: `config.sfx.autoSteps: false`.
+- **No whoosh on a cut.** `mix.py` drops `whoosh` / `swish` in the first or last 0.25 s of a shot unless the scene shows a fast movement
+  (chạy, lao, vụt, ném, vung, nhảy, ngã, đuổi…). Write cues on actions, never one per cut.
+
+### Breathing space and one theme (A2, A3, approved 2026-12-12)
+- **`tho=SEC` on a plan line**: the voice pauses at least SEC after that shot's words (2-3 a minute, 1.5-3 s; 5-8 s after a sad line).
+  `plan_shots.py` inserts the silence (`input/voiceover_tho.wav`), shifts words / lines / sentences / duration and keeps the originals in
+  `timeline/orig/`, so re-planning never doubles it and removing every `tho=` restores the voice. Plan BEFORE QC and render: the shots get longer.
+- **Pauses lift the sound**: in every narrator pause of 1.2 s or more `mix.py` raises music 5 dB and ambience 4 dB, back down before the next word
+  (`config.music.swellDb` / `config.sfx.swellDb`, 0 = off).
+- **One theme per episode** (`instruments: "vn"`): every music section plays the same tune in one key, `config.music.theme` 1, 2 or 3 (default 1,
+  `false` = the old free melody). The mood picks the instrument and scale: calm = dan tranh, wonder / hopeful / playful = sao truc, sad / mystery /
+  dark / tension = dan bau. Keep one theme number for a whole series.

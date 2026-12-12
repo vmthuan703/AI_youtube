@@ -178,20 +178,32 @@ const fmtT = s => `${Math.floor(s / 60)}m${String(Math.round(s % 60)).padStart(2
 
 // --qc (1.0.2): motion QC over sampled frames (engine/qc3d.js) → build/qc_motion.json + a table. Red issues block the full render
 // (renderVideo runs this first) unless --force. --every S sets the sampling step (default 0.5 s), --from/--to a range.
+// 4.10.0 A4: a sampled shot replaces its old entry (also when it no longer walks); shots not sampled keep theirs
+function writeSteps(seen, walks) {
+  const file = path.join(BUILD, 'steps.json'); let all = {};
+  try { all = JSON.parse(fs.readFileSync(file, 'utf8')).shots || {}; } catch {}
+  for (const id of seen) delete all[id];
+  for (const [id, m] of walks) { const l = [...m.values()]; all[id] = { dur: l[0].dur, walks: l.map(w => ({ who: w.who, run: w.run, dist: w.dist, times: w.times })) }; }
+  fs.mkdirSync(BUILD, { recursive: true }); fs.writeFileSync(file, JSON.stringify({ shots: all }));
+}
 async function runQC(quiet = false) {
   const qcStart = new Date();
   const browser = await launch(); const page = await openPlayer(browser); const fps = FPS, total = await page.evaluate('window.TOTAL_FRAMES');
   await page.waitForFunction('typeof window.qcSample === "function"', null, { timeout: 20000 });
   const step = Math.max(1, Math.round((+args.every || 0.5) * fps)), f0 = Math.max(1, Math.round((+args.from || 0) * fps)), f1 = Math.min(total - 2, args.to ? Math.round(+args.to * fps) : total - 2);
   const groups = new Map(); let n = 0;
+  const walks = new Map(), seen = new Set();   // 4.10.0 A4: foot strikes seen while sampling -> build/steps.json (audio/mix.py)
   const ranges = args.only ? (await page.evaluate('window.SHOT_LIST')).filter(s => args.only.has(s.id)).map(s => [Math.round(s.start * fps), Math.round(s.end * fps)]) : null;
   for (let f = f0; f <= f1; f += step) { if (ranges && !ranges.some(([a, b]) => f >= a && f < b)) continue; const r = await page.evaluate(i => window.qcSample(i), f); n++;
+    if (r.shot) seen.add(r.shot);
+    for (const w of await page.evaluate('window.takeSteps ? window.takeSteps() : []')) { const m = walks.get(w.shot) || walks.set(w.shot, new Map()).get(w.shot), h = m.get(w.key); if (!h || w.dist < h.dist) m.set(w.key, w); }
     for (const is of r.issues) { const k = `${r.shot}|${is.kind}|${is.msg.replace(/[\d.]+/g, '#')}`; const g = groups.get(k) || { shot: r.shot, kind: is.kind, sev: is.sev, msg: is.msg, times: [] };
       if (is.sev === 'red') g.sev = 'red'; g.times.push(r.t); groups.set(k, g); } }
   // 4.1.0: a shot that throws (SHOT ERROR / IMPORT ERROR) is red: before, QC said 0 red while 7 shots crashed (bedFix is not defined)
   for (const e of await page.evaluate('window.ERRORS || []')) { const m = /^(\S+?)@([\d.]+):\s*(.*)$/.exec(e), shot = m ? m[1] : 'import', msg = 'crash: ' + (m ? m[3] : e);
     const k = `${shot}|error|${msg}`; const g = groups.get(k) || { shot, kind: 'error', sev: 'red', msg, times: [] }; g.times.push(m ? +m[2] : 0); groups.set(k, g); }
   await browser.close();
+  writeSteps(seen, walks);
   // 4.3.0: 0 samples is not "0 red": the range or the duration was wrong and nothing was checked
   if (n === 0) groups.set('qc|samples', { shot: 'qc', kind: 'samples', sev: 'red', msg: `0 frames sampled (frames ${f0}..${f1} of ${total}${args.only ? ', filtered by --only' : ''}): check story.duration, --from/--to`, times: [0] });
   const issues = [...groups.values()].sort((a, b) => (a.sev === b.sev ? 0 : a.sev === 'red' ? -1 : 1) || a.times[0] - b.times[0]);

@@ -192,6 +192,27 @@ function rampT(shot, lt) {
   }
   return acc;
 }
+// 4.10.0 A4: which shot and animation time walkTo is being asked for (engine/motion3d.js noteSteps)
+const clock = (shot, at) => { globalThis.E3D_CLOCK = { id: shot.id, t: at }; };
+// animation time -> shot-local time (undoes shots.json "ramp")
+function unramp(shot, at) { const dur = shot.end - shot.start; if (!Array.isArray(shot.ramp) || !shot.ramp.length) return at;
+  let lo = 0, hi = dur; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (rampT(shot, m) < at) lo = m; else hi = m; } return (lo + hi) / 2; }
+// the walks seen since the last call: [{shot, who, run, dist (to the camera, m), times (shot-local s)}]
+window.takeSteps = () => {
+  const list = globalThis.E3D_STEPS; if (!list || !list.size) return [];
+  const cur = window.CUR3D, cam = cur?.stg?.camera, out = [];
+  for (const [key, w] of list) {
+    if (!cur || cur.shot.id !== w.shot || w.warped) continue;
+    let shown = true; for (let o = w.ch; o; o = o.parent) if (o.visible === false) shown = false;
+    if (!shown || !cam) continue;
+    w.ch.updateWorldMatrix(true, false); const e = w.ch.matrixWorld.elements;
+    const shot = cur.shot, dur = shot.end - shot.start;
+    const times = w.strikes.map(s => unramp(shot, s - w.off)).filter(x => x >= 0 && x < dur).map(x => Math.round(x * 1000) / 1000);
+    out.push({ key, shot: w.shot, who: w.who, run: w.run, dist: Math.round(Math.hypot(cam.position.x - e[12], cam.position.y - e[13] - 1, cam.position.z - e[14]) * 100) / 100, dur: Math.round(dur * 1000) / 1000, times });
+  }
+  list.clear();
+  return out;
+};
 function drawShot(buf, shot, lt, opts = {}) {
   const g = buf.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none';
   g.fillStyle = '#000'; g.fillRect(0, 0, buf.width, buf.height); g.setTransform(E.PX, 0, 0, E.PX, 0, 0);
@@ -207,12 +228,13 @@ function drawShot(buf, shot, lt, opts = {}) {
       // a light hand-held drift on every 3D shot (config.handheld, shots.json/shot "handheld"), added only for the render
       const hh = shot.handheld ?? def.handheld ?? E.cfg.handheld ?? 0.35, cam = stg.camera, hseed = 1 + Math.round(shot.start * 7) % 97;
       const render = (gt) => { let sv = null; if (hh && cam && three.handheld) { sv = [cam.position.clone(), cam.quaternion.clone()]; three.handheld(cam, gt, hh, hseed); cam.updateMatrixWorld(); } stg.render(); if (sv) { cam.position.copy(sv[0]); cam.quaternion.copy(sv[1]); cam.updateMatrixWorld(); } };
-      if (nb <= 1) { const a = performance.now(); const at = rampT(shot, lt); def.draw(st, at, info, three); stg.tick?.(at); const b = performance.now(); render(shot.start + lt); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(glCanvas, 0, 0, buf.width, buf.height); g.restore(); PROF.anim = b - a; PROF.gl = performance.now() - b; PROF.calls = stg.calls; PROF.tris = stg.tris; }
+      if (nb <= 1) { const a = performance.now(); const at = rampT(shot, lt); clock(shot, at); def.draw(st, at, info, three); stg.tick?.(at); const b = performance.now(); render(shot.start + lt); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(glCanvas, 0, 0, buf.width, buf.height); g.restore(); PROF.anim = b - a; PROF.gl = performance.now() - b; PROF.calls = stg.calls; PROF.tris = stg.tris; }
       else {   // motion blur: average nb sub-frames across a 180° shutter
         const ax = accA.getContext('2d'); ax.globalAlpha = 1;
-        for (let k = 0; k < nb; k++) { const st_ = Math.max(0, lt - (shutter / E.fps) * (1 - k / (nb - 1))), at = rampT(shot, st_); def.draw(st, at, { ...info, globalT: shot.start + st_ }, three); stg.tick?.(at); render(shot.start + st_); ax.globalAlpha = 1 / (k + 1); ax.drawImage(glCanvas, 0, 0, accA.width, accA.height); }
+        for (let k = 0; k < nb; k++) { const st_ = Math.max(0, lt - (shutter / E.fps) * (1 - k / (nb - 1))), at = rampT(shot, st_); clock(shot, at); def.draw(st, at, { ...info, globalT: shot.start + st_ }, three); stg.tick?.(at); render(shot.start + st_); ax.globalAlpha = 1 / (k + 1); ax.drawImage(glCanvas, 0, 0, accA.width, accA.height); }
         ax.globalAlpha = 1; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(accA, 0, 0, buf.width, buf.height); g.restore();
       }
+      globalThis.E3D_CLOCK = null;
       if (def.overlay && !opts.noOverlay) { g.save(); def.overlay(g, lt, info, st); g.restore(); }
       if (!opts.noOverlay) { g.save(); drawHuds(g, shot, lt, st, stg); g.restore(); }
       if (!opts.noOverlay) drawBubble(g, shot, lt, st, stg, def, info);

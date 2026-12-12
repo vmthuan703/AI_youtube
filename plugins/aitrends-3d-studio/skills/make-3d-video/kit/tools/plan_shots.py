@@ -13,6 +13,8 @@ story/plan.txt, one line per shot, in order (fields split by " | "; # starts a c
   4.1.0: 17-21 shots/min (over 22 fails unless --pace-ok); template share target 70% (soft, only where the template shows the whole beat)
   "@ key=value ..." sets what follows: look=, weather=, music=mood:intensity:reason (4.3.0: a section starts here and ends at the next music= line;
            music=off closes it: silence with a 1.5 s fade; config.music.mode "accent" (default) = music only at hook/climax/turns/ending, "bed" = old contiguous), amb=name[:gain] (amb=off)
+           tho=SEC (4.10.0: breathing space; the voice pauses at least SEC after this shot's words; 1.5-3, after a sad line 5-8)
+           gio=sang|trua|chieu|toi|dem (4.10.0: time of day; a village shot with no amb= gets the bed of that time, amb=auto forces it)
   4.3.0 shot options: scare=face|hand|sound  jump scare at this cut: in=smash:0.25 (flash for sound), sfx stinger+hit at the cut (4.7.0: scream=1 adds the scream; it is no longer added by default), camera 'boom' shake,
            music and ambience drop to silence 0.8 s before the cut (voice untouched). Ghost/horror: 2-3 scares, 60 s apart, no music 8-10 s before each.
            fallback=<text>  what to show if the real shot cannot be built (kept on the shot).
@@ -35,14 +37,17 @@ ap.add_argument("--allow-auto-fallback", action="store_true", help="4.7.0: accep
 ap.add_argument("--pace-ok", action="store_true", help="4.1.0: allow more than 22 shots/min (the user asked for fast cuts)"); a = ap.parse_args(); P = a.project
 norm = lambda w: re.sub(r"[^\w]", "", unicodedata.normalize("NFC", w).lower())
 load = lambda p: json.load(open(p, encoding="utf-8-sig"))
-wj = load(os.path.join(P, "timeline", "words.json")); WJ = wj.get("words", wj) if isinstance(wj, dict) else wj
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "audio"))
+import breath as BREATH   # 4.10.0 A2: tho= pauses; anchors and times always start from the original timeline
+wj = load(BREATH.original(P)); WJ = wj.get("words", wj) if isinstance(wj, dict) else wj
 txt = lambda w: w.get("word") or w.get("w") or ""
 t_ = lambda w: w.get("start", w.get("s"))
 if a.show is not None:
     print(" ".join(f"[{t_(w):.1f}]{txt(w)}" if i % 8 == 0 else txt(w) for i, w in enumerate(w for w in WJ if a.show <= t_(w) < a.show + 12))); sys.exit()
-W = [norm(txt(w)) for w in WJ]; cfg = load(os.path.join(P, "config.json")); DUR = max(cfg.get("duration") or 0, WJ[-1].get("end", 0))
+W = [norm(txt(w)) for w in WJ]; cfg = load(os.path.join(P, "config.json")); BST = BREATH.state(P)
+DUR = max((BST.get("duration") if BST else cfg.get("duration")) or 0, WJ[-1].get("end", 0))
 err, warn, rows, state, music, amb = [], [], [], {}, [], None
-GEN = {"id", "start", "end", "line", "scene", "set", "place", "camera", "tier", "look", "weather", "amb", "sfx", "in", "handheld", "music", "scare", "fallback", "fallbackAuto", "risk", "buildFallback", "sfxHint", "hush", "muffle", "redub"}
+GEN = {"id", "start", "end", "line", "scene", "set", "place", "camera", "tier", "look", "weather", "amb", "sfx", "in", "handheld", "music", "scare", "fallback", "fallbackAuto", "risk", "buildFallback", "sfxHint", "hush", "muffle", "redub", "gio", "ambAuto", "tho"}
 MODE = (cfg.get("music") or {}).get("mode", "accent")
 
 
@@ -74,6 +79,14 @@ for r in rows:
 if err or not rows:
     for e in err[:15]: print("  " + e)
     print(f"RESULT fail plan: {len(err) or 'no shots in plan.txt'} problem(s)"); sys.exit(1)
+# 4.10.0 A2: tho=SEC = the pause after this shot's last word lasts at least SEC (silence is inserted into the voice)
+wants = {}
+for k, r in enumerate(rows):
+    v = {**r["st"], **r["o"]}.get("tho") if r["o"].get("tho") else None
+    if v: wants[(rows[k + 1]["w"] if k + 1 < len(rows) else len(WJ)) - 1] = float(v)
+CUTS = BREATH.pause_cuts(WJ, None, wants, DUR)
+if CUTS:
+    WJ = BREATH.shift_tree(WJ, CUTS); DUR = round(DUR + sum(x for _, x in CUTS), 3)
 sp = os.path.join(P, "story", "shots.json"); J = load(sp) if os.path.exists(sp) else {}; old = {s["id"]: s for s in J.get("shots", [])}
 T = [max(0.0, round(t_(WJ[r["w"]]) - a.lead, 3)) for r in rows]; T[0] = 0.0; shots, beats, M = [], {}, []
 spl = lambda v: [x.strip() for x in v.split(",") if x.strip()]
@@ -90,7 +103,8 @@ RISK = {"thin": r"dây|cần câu|cần tre|roi|kim|chỉ|sợi|đũa|que|tăm|l
 risk_of = lambda t: [k for k, rx in RISK.items() if re.search(rx, t.lower())]
 # 4.9 P6: village sets and the town sounds they must not get: audio/rural.py (shared with mix.py)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "audio"))
-from rural import town_sounds
+from rural import town_sounds, time_of_day, village_bed, bed_clash
+TOD = None   # 4.10.0: the story's time of day, carried until a shot names another one
 # 4.9 P6: action words -> the sound that sells them (first match per sound)
 ACT_SFX = [(r"vuốt tóc", "vuot_toc"), (r"xoa đầu|xoa tóc", "xoa_dau"), (r"mở cửa|đẩy cửa|cửa gỗ|cánh cửa", "cua_go_ket"), (r"võng", "vong_ket"),
            (r"vung nồi|mở nồi|nồi cơm|nấu cơm", "vung_noi"), (r"bếp rơm|nhóm bếp|bếp củi|thổi lửa", "bep_rom"), (r"lật vở|lật trang|giở vở|giở sách", "lat_vo"),
@@ -105,10 +119,18 @@ for k, r in enumerate(rows):
     o = {**r["st"], **r["o"]}
     for x in ("look", "weather"):
         if o.get(x) and o[x] != "off": s[x] = o[x]
-    if o.get("amb") and o["amb"] != "off": nm, _, g = o["amb"].partition(":"); s["amb"] = dict(name=nm, gain=float(g or -26))
+    if o.get("amb") and o["amb"] not in ("off", "auto"): nm, _, g = o["amb"].partition(":"); s["amb"] = dict(name=nm, gain=float(g or -26))
     if o.get("sfx"):
         s["sfx"] = []
         for x in spl(o["sfx"]): nm, _, at = x.partition("@"); at, _, g = at.partition(":"); s["sfx"].append(dict(at=float(at or .1), name=nm, gain=float(g or -10)))
+    if o.get("gio"): s["gio"] = o["gio"]
+    named = time_of_day(s); TOD = named or TOD
+    # 4.10.0 A1: a village shot with no amb gets the bed of its time of day (amb=off keeps it silent, amb=name wins)
+    if o.get("amb") in (None, "", "auto"):
+        bed = village_bed(s, TOD)
+        if bed: s["amb"] = bed; s["ambAuto"] = True
+    elif s.get("amb") and named and bed_clash(s["amb"]["name"], named):
+        warn.append(f"{r['id']}: amb={s['amb']['name']} at a '{named}' shot (day/night do not match; drop amb= to get the right bed)")
     # 4.9 P6: a village set never gets traffic (no car horn, motorbike or Hà Nội street / rain bed: the 2026-12-12 demo had horns in a village)
     bad = town_sounds({**s, "place": r["place"], "scene": r["scene"]})
     if bad: err.append(f"{r['id']}: village set {r['place']} with town sounds {','.join(bad)}: use mua_mai_ngoi / mua_la / that_lang_que / night instead")
@@ -129,13 +151,14 @@ for k, r in enumerate(rows):
                 elif e: h["keep"] = [k for k in e.split("+") if k]
             hs.append(h)
         s["hush"] = hs
+    if r["o"].get("tho"): s["tho"] = float(r["o"]["tho"])
     if o.get("muffle"): s["muffle"] = float(o["muffle"]) if o["muffle"] not in ("on", "1") else 700.0
     if o.get("redub"):
         s["redub"] = []
         for x in spl(o["redub"]):
             q = x.split(":")
             if len(q) != 3: err.append(f"{r['id']}: redub={x} (at:from:dur)"); continue
-            s["redub"].append(dict(at=float(q[0]), **{"from": float(q[1])}, dur=float(q[2])))
+            s["redub"].append(dict(at=float(q[0]), **{"from": BREATH.shift(float(q[1]), CUTS)}, dur=float(q[2])))   # from= is in original voice seconds
     rk = spl(o.get("risk", "")) if o.get("risk", "") not in ("", "none") else ([] if o.get("risk") == "none" else risk_of(" ".join([o.get("do", ""), o.get("props", ""), o.get("hands", ""), r["scene"]])))
     if "micro" in rk and r["tier"] == "B": err.append(f"{r['id']}: micro-detail ({risk_of(r['scene'] + ' ' + o.get('do', '') + ' ' + o.get('props', '') + ' ' + o.get('hands', ''))}) in a template shot: make it tier A/K with a big sign, or risk=none if it is not needed to read")
     if rk and r["tier"] != "B":
@@ -170,6 +193,9 @@ else:
     nowhy = [m for m in M if m["mood"] != "off" and not m["why"]]
     M = [m for m in M if m["mood"] != "off"]
     if nowhy: warn.append("music section without a one-word reason (music=mood:intensity:reason) at " + ", ".join(f"{m['start']:.0f}s" for m in nowhy))
+long_ = sum(1 for i in range(len(WJ) - 1) if WJ[i + 1].get("start", WJ[i + 1].get("s")) - WJ[i].get("end", WJ[i].get("e")) >= 1.5)
+if DUR > 120 and long_ < DUR / 60 * 1.5:
+    warn.append(f"breathing: {long_} pause(s) of 1.5 s+ in {DUR / 60:.0f} min (aim 2-3 a minute, 5-8 s after a sad line): add tho= to shots")
 J.update(title=J.get("title") or cfg.get("title"), duration=DUR, shots=shots)
 if M: J["music"] = M
 else: J.pop("music", None)
@@ -195,7 +221,7 @@ if hook: bad.append("template shots in the 10 s hook: " + " ".join(hook))
 # 4.1.0: the subscribe gag covers the bottom-right corner: put it on a wide shot with no face (it sat on faces in con_tu_tuong_lai)
 G = cfg.get("subscribeGag") or {}
 if G.get("enabled"):
-    at, gd = float(G.get("at", 90)), float(G.get("dur", 5)); under = [x for x in shots if x["start"] < at + gd and x["end"] > at]
+    at, gd = BREATH.shift(float((BST or {}).get("gagAt") or G.get("at", 90)), CUTS), float(G.get("dur", 5)); under = [x for x in shots if x["start"] < at + gd and x["end"] > at]
     if any(x["tier"] == "K" or x.get("scare") or not re.search(r"wide|establish|aerial|drone", str(x.get("camera", "")), re.I) for x in under):
         alt = [x for x in shots if 60 <= x["start"] <= 150 and x["tier"] != "K" and re.search(r"wide|establish|aerial|drone", str(x.get("camera", "")), re.I) and x["end"] - x["start"] >= min(gd, 3)]
         warn.append(f"subscribe gag at {at:.0f} s is over a close or key shot" + (f": set config subscribeGag.at to {alt[0]['start']:.1f} ({alt[0]['id']}, {alt[0]['camera']})" if alt else ": no wide shot between 1:00 and 2:30"))
@@ -204,6 +230,8 @@ if pm > 22 and not a.pace_ok: bad.append(f"{pm:.1f} shots/min: merge shots to 17
 if share < a.template_target: warn.append(f"template share {share:.0f}% (target {a.template_target:.0f}%: make a routine shot B when a template shows its whole beat)")
 if share > a.max_template: bad.append(f"{share:.0f}% template shots (max {a.max_template:.0f}%)")
 if not any(s["tier"] == "K" for s in shots): bad.append("no K shot: mark the hook, the climax and the emotional peak")
+added = BREATH.commit(P, CUTS)
+if added: print(f"breathing: {len(CUTS)} pause(s) stretched, +{added:.1f} s of silence in the voice ({BREATH.OUT})")
 for d, p in ((J, sp), (beats, os.path.join(P, "story", "visual_beats.json"))): json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 for w in bad + warn: print("  " + w)
 print(f"RESULT {'fail' if bad else 'ok'} plan: {n} shots, {pm:.1f}/min, median {sorted(D)[n // 2]:.2f} s, A {sum(s['tier'] == 'A' for s in shots)} B {len(b)} ({share:.0f}%) K {sum(s['tier'] == 'K' for s in shots)}, {len(M)} music sections ({MODE}, {cov:.0f}% of runtime), {len(scares)} scare(s), {sum(bool(s.get('risk')) for s in shots)} risky ({sum(bool(s.get('buildFallback')) for s in shots)} fallback-first), {len(warn)} warning(s)")

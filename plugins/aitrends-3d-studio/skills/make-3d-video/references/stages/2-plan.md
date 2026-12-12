@@ -35,6 +35,7 @@ asked for fast cuts), at least three skies (`look`), an establishing shot per ne
 mắt rưng, bĩu môi…) and `hands=` (3 ngón, like, đập tay, nhún vai…): the builders frame and pose from these (`K.CU_CHI` in
 `/engine/vn41_kit.js`). The plan also warns when the subscribe gag sits on a close or key shot and names a wide shot to move it to.
 4.3.0 plan rules: **music** only at hook, climax, turns and ending, each with a reason word (`music=<reason>`); `music=off` everywhere else (`config.music.mode` "accent", the default).
+**Breathing space (4.10.0)**: `tho=SEC` where a thought lands, 2-3 a minute (1.5-3 s; after a sad line 5-8 s). It lengthens the voice and the video, so it is set in the plan, before QC.
 **Ghost / mystery videos**: 2–3 beats `scare=face|hand|sound` at reveal moments, at least 60 s apart, each preceded by 8–10 s with no music; a `scare=` shot is a hand-made A or K shot with the
 frightening subject ≥ 40% of the frame on the cut. **Fallbacks**: every risky shot (K, effects, thin props, crowds) gets `fallback=<close-up|insert|cutaway>` written now; lean fix rounds end there.
 **Shorts** follow `references/shorts.md` (hook → body → freeze + open question), never a straight cut of the long video.

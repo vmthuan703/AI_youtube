@@ -271,10 +271,38 @@ def _melody(r, scale, root, lo, hi, beats, beat, rhythm, start=None, end_on=(0, 
     return out
 
 
-def render_section_vn(mood, intensity, dur, seed=0, key=None, stems=False):
+# 4.10.0 A3: the theme. One original tune per episode (config.music.theme 1..3, one key), played by a different instrument
+# and in the scale of each mood, so a sad and a happy section are heard as the same story. (degree, beats); degree 5 =
+# the tonic an octave up; each half is 8 beats and ends with room to breathe.
+THEMES = {
+    1: (((5, 1.5), (6, .5), (7, 2), (6, 1), (5, 1), (3, 2)), ((5, 1), (7, 1), (8, 1.5), (7, .5), (6, 1), (5, 3))),
+    2: (((3, 1), (5, 1), (6, 2), (8, 1), (7, 1), (5, 2)), ((7, 1), (6, .5), (5, .5), (3, 2), (2, 1), (3, 1), (5, 2))),
+    3: (((7, 2), (5, 1), (6, 1), (3, 1.5), (5, .5), (6, 2)), ((8, 1), (7, 1), (6, 1), (5, 1), (6, 1), (5, 3))),
+}
+THEME_KEY = "D"
+# who plays what, phrase by phrase: (instrument, half of the theme 0 | 1) or None = accompaniment only
+THEME_LEAD = {
+    "calm": [("tranh", 0), ("tranh", 1), None], "wonder": [("sao", 0), ("sao", 1), None], "hopeful": [("sao", 0), ("sao", 1), None],
+    "playful": [("sao", 0), ("sao", 1), ("tranh", 0)], "sad": [("bau", 0), ("bau", 1), None], "mystery": [("bau", 0), ("tranh", 1), None],
+    "dark": [("bau_lo", 0), ("bau_lo", 1), None], "tension": [("bau_lo", 0), None, ("bau_lo", 1), None],
+    "action": [("sao", 0), ("tranh_run", None), ("sao", 1), ("tranh_run", None)], "triumph": [("sao", 0), ("tranh", 1)], "epic": [("bau", 0), ("sao", 1)],
+}
+
+
+def theme_phrase(theme, half, scale, root, beat):
+    """[(t, midi, dur)] of one half of the theme in a scale."""
+    t, out = 0.0, []
+    for d, beats in THEMES[theme][half]:
+        out.append((t * beat, root + 12 * (d // 5) + scale[d % 5], beats * beat)); t += beats
+    return out
+
+
+def render_section_vn(mood, intensity, dur, seed=0, key=None, stems=False, theme=None):
     M = MOODS.get(mood, MOODS["calm"]); V = VN_MOODS.get(mood, VN_MOODS["calm"]); r = rng(seed); I = float(np.clip(intensity, 0, 1))
+    theme = int(theme) if theme else None
+    if theme and theme not in THEMES: raise ValueError(f"config.music.theme {theme}: choose one of {sorted(THEMES)}")
     scale = VN_SCALES[V["scale"]]; beat = 60 / M["bpm"]; bar = 4 * beat; phrase = 2 * bar
-    tail = 3.0; n = secs(dur + tail); root = NOTE[key or M["key"]] + 48
+    tail = 3.0; n = secs(dur + tail); root = NOTE[key or (THEME_KEY if theme else M["key"])] + 48
     T = {k: np.zeros(n, np.float32) for k in ["tranh", "acc", "bau", "sao", "perc", "drone"]}
     pan = {"tranh": -0.3, "acc": 0.25, "bau": 0.15, "sao": -0.1, "perc": 0.1}
     # drone: tonic + fifth (dark: low beating saw), slow swell
@@ -284,9 +312,22 @@ def render_section_vn(mood, intensity, dur, seed=0, key=None, stems=False):
         if mood in ("dark", "tension"): d += lp(osc("saw", midi_hz(root - 24), n), 220) * 0.6 + sine(midi_hz(root - 12) * 1.006, n) * 0.6
         T["drone"] += lp(d, 600).astype(np.float32) * sw * V["drone"] * 0.12
     for pi_, ps in enumerate(np.arange(0, dur, phrase)):
-        lead = V["lead"][pi_ % len(V["lead"])]
+        lead = V["lead"][pi_ % len(V["lead"])]; half = None
+        if theme:
+            turn = THEME_LEAD.get(mood, THEME_LEAD["calm"]); lead, half = turn[pi_ % len(turn)] or (None, None)
         # ---- lead phrase (leave the last beat or two free: breathing room)
-        if lead in ("sao",):
+        if half is not None:
+            mel = theme_phrase(theme, half, scale, root, beat)
+            if lead == "sao":
+                place(T["sao"], sao_phrase([(a, m + 12, d) for a, m, d in mel], seed + pi_, 0.8), secs(ps))
+            elif lead in ("bau", "bau_lo"):
+                down = 12 if lead == "bau_lo" else 0
+                place(T["bau"], bau_phrase([(a, m - down, d) for a, m, d in mel], seed + pi_, 0.9), secs(ps))
+            else:
+                for a, m, d in mel:
+                    bend = 2.0 if (d >= 2 * beat and r.random() < 0.3) else 0.0
+                    place(T["tranh"], tranh_note(m, min(3.0, d + 1.4), seed + secs(ps + a), 0.8, bend, 1.0 if d > beat else 0.0, tau=1.2), secs(ps + a))
+        elif lead in ("sao",):
             mel = _melody(r, scale, root + 12, 3, 11, 6 + int(r.integers(0, 2)), beat, [1, 1, 2, 0.5, 0.5, 1.5] if mood != "playful" else [0.5, 0.5, 1])
             place(T["sao"], sao_phrase(mel, seed + pi_, 0.8), secs(ps))
         elif lead in ("bau", "bau_lo"):
@@ -312,7 +353,7 @@ def render_section_vn(mood, intensity, dur, seed=0, key=None, stems=False):
             if at >= dur: break
             if V["acc"] == "arp":
                 pat = [0, 3, 5, 3] if b % 2 == 0 else [0, 2, 5, 3]
-                for h in range(2):
+                for h in range(1 if theme else 2):   # with the theme the tranh only marks the beat, so the tune stays clear
                     dd = pat[(b * 2 + h) % 4]; m = root - 12 + 12 * (dd // 5) + scale[dd % 5] + 12
                     place(T["acc"], tranh_note(m, 1.6, seed + b * 7 + h + secs(ps), 0.3 + 0.08 * (h == 0) + 0.15 * I, tau=0.9), secs(at + h * beat / 2))
             elif V["acc"] == "bass" and b % 2 == 0:
@@ -346,7 +387,7 @@ def render_section_vn(mood, intensity, dur, seed=0, key=None, stems=False):
     return reverb(out, 2.4, 0.3, seed).astype(np.float32)
 
 
-def render_score(plan, total, seed=1, key=None, instruments=None):
+def render_score(plan, total, seed=1, key=None, instruments=None, theme=None):
     """sections may leave gaps (silence). mood "off" = silence. Fade 1.5 s next to silence, cross-fade ~2 s between touching sections."""
     n = secs(total + 0.5); out = np.zeros((n, 2), np.float32); xf = 2.0; FD = 1.5
     plan = sorted(plan, key=lambda s: s["start"])
@@ -357,7 +398,8 @@ def render_score(plan, total, seed=1, key=None, instruments=None):
         st, en = max(0, s["start"]), min(total, s["end"])
         if en - st < 0.5: continue
         prev_t = i > 0 and touch(plan[i - 1], s); next_t = i < len(plan) - 1 and touch(s, plan[i + 1])
-        y = (render_section_vn if instruments == "vn" else render_section)(s.get("mood", "mystery"), s.get("intensity", 0.5), en - st + xf, seed + i * 101, key)
+        args = (s.get("mood", "mystery"), s.get("intensity", 0.5), en - st + xf, seed + i * 101, key)
+        y = render_section_vn(*args, theme=theme) if instruments == "vn" else render_section(*args)
         fin = secs(xf if prev_t else FD); y[:fin] *= (np.sin(np.linspace(0, np.pi / 2, fin)) ** 2)[:, None]
         if next_t:
             y = y[:secs(en - st + xf)]; fo = secs(xf)
@@ -389,6 +431,7 @@ def default_plan(total, mode="accent", shots=None):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--project"); ap.add_argument("--mood"); ap.add_argument("--intensity", type=float, default=0.6)
+    ap.add_argument("--theme", type=int, help="1..3: the episode theme (vn instruments)")
     ap.add_argument("--dur", type=float, default=30); ap.add_argument("--out"); ap.add_argument("--list", action="store_true"); ap.add_argument("--seed", type=int, default=1); ap.add_argument("--key"); ap.add_argument("--instruments", help="vn = Vietnamese instruments (dan tranh, dan bau, sao truc, trong, mo)")
     a = ap.parse_args()
     if a.list:
@@ -401,8 +444,9 @@ if __name__ == "__main__":
         plan = story.get("music") or default_plan(total, cfgm.get("mode", "accent"), story.get("shots"))
         out = a.out or os.path.join(a.project, "build", "music.wav")
         inst = a.instruments or ((json.load(open(os.path.join(a.project, "config.json"), encoding="utf-8")).get("music") or {}).get("instruments"))
-        x = render_score(plan, total, a.seed, a.key, inst)
+        theme = a.theme or (json.load(open(os.path.join(a.project, "config.json"), encoding="utf-8")).get("music") or {}).get("theme", 1)
+        x = render_score(plan, total, a.seed, a.key, inst, theme)
     else:
-        x = render_score([{"start": 0, "end": a.dur, "mood": a.mood or "mystery", "intensity": a.intensity}], a.dur, a.seed, a.key, a.instruments)
+        x = render_score([{"start": 0, "end": a.dur, "mood": a.mood or "mystery", "intensity": a.intensity}], a.dur, a.seed, a.key, a.instruments, a.theme)
         out = a.out or f"music_{a.mood}.wav"
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True); write_wav(out, x); print(f"wrote {out}  ({len(x) / SR:.1f}s)")

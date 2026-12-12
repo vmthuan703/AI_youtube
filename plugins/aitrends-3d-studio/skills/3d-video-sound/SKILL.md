@@ -20,7 +20,9 @@ Work inside `aitrends-3d-studio/` on the active project. Read `../make-3d-video/
 - No music lines at all: `audio/mix.py` plays a default accent plan (hook + the last key shot) instead of a full bed.
   `config.music.mode`: `"accent"` (default) or `"bed"` (old: one mood over the whole video, only when the user asks for it).
 - Moods: `mystery, tension, action, wonder, hopeful, sad, triumph, playful, calm, dark, epic`, or `off` (silence); intensity 0–1.
-  `config.music.instruments = "vn"`: Vietnamese instruments (đàn tranh, đàn bầu, sáo trúc, trống, mõ).
+  `config.music.instruments = "vn"`: Vietnamese instruments (đàn tranh, đàn bầu, sáo trúc, trống, mõ). With it, every section
+  plays one theme (`config.music.theme` 1–3, `false` = free melody; audition: `python audio/music.py --instruments vn --theme 2 --mood sad`).
+- Breathing space: `tho=SEC` on a plan.txt shot (4.10.0, sound-design.md); music and ambience rise in the narrator's pauses by themselves.
 - Audition: `python audio/music.py --mood tension --intensity 0.7 --dur 20 --out build/test_tension.wav` (send the WAV
   if the user wants to listen).
 - User's own track: copy into `projects/<slug>/input/`, then `config.json` → `"music": {"enabled": true, "file":
@@ -31,7 +33,9 @@ Work inside `aitrends-3d-studio/` on the active project. Read `../make-3d-video/
   `name` may be a WAV/MP3 path inside the project) and `"amb": {"name": "rain|wind|city|roomtone|murmur|hum", "gain": -22}`.
 - `python audio/sfx.py --list`; audition with `python audio/sfx.py --demo build/sfx_demo`.
 - Cues on actions: `whoosh`/`swish` for speed and whips, `carpass` for cars, `pop`/`blip` for graphics and grabs,
-  `riser` → `impact`/`stinger` on reveals, `slowmo`/`freeze` for time effects, `hit`/`kick`/`footstep` on contact.
+  `riser` → `impact`/`stinger` on reveals, `slowmo`/`freeze` for time effects, `hit`/`kick` on contact. Never a `whoosh` only to mark a cut.
+- Village beds and walking footsteps are automatic (4.10.0, `../make-3d-video/references/sound-design.md`): no `amb=` on village shots
+  unless the scene needs a special one; no footstep loop on a shot whose character walks on screen.
   Never stack more than ~2 cues at one instant; keep dialogue clear.
 
 ## 2b. Jump scares (ghost / mystery videos: 2-3 of them)

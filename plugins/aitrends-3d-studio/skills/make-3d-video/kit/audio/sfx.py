@@ -922,6 +922,31 @@ def mo_chua(dur=4.0, seed=117, pitch=1.0, gap=0.7, **_):
     return normalize(reverb(stereo(out, 0, 0.2), 2.2, 0.35, seed), -5)
 
 
+@sfx("one dep to ong step (placed by mix.py on the real gait, 4.10.0)", 0.22)
+def dep_buoc(dur=0.22, seed=41, pitch=1.0, **_):
+    out = np.zeros(secs(dur), np.float32); _put(out, _dep_step(seed, pitch), 0.004)
+    return normalize(stereo(out, 0, 0.1), -4)
+
+
+@sfx("BED chieu que: late afternoon, wind through bamboo, leaves rustling, a few small birds (loopable 20 s)", 20.0)
+def chieu_que(dur=20.0, seed=120, **_):
+    n = secs(dur); xf = secs(1.0); m = n + xf; r = rng(seed)
+    gust = _slow_env(m, seed + 1, 4, 0.85, period=dur)
+    leaves = bp(noise(m, seed + 2), 2200, 7000) * 0.10 * gust ** 2
+    air = bp(noise(m, seed + 3, "pink"), 150, 900) * 0.35 * gust + lp(noise(m, seed + 4, "brown"), 160) * 0.2
+    far = np.zeros(m, np.float32)
+    for _k in range(9):                                                                 # a few birds going home
+        at = float(r.uniform(0, dur)); fb = float(r.uniform(2600, 4200))
+        for q in range(int(r.integers(2, 4))):
+            k = secs(0.09); u = np.linspace(0, 1, k)
+            _put(far, sine(fb * (1 + 0.25 * np.sin(np.pi * u) - 0.1 * u), k) * np.sin(np.pi * u) * 0.09, at + q * 0.15)
+    for _k in range(5):                                                                 # bamboo stems knocking in the wind
+        at = float(r.uniform(0, dur)); k = secs(0.14); t = t_axis(k)
+        _put(far, (sine(float(r.uniform(380, 620)), k) * np.exp(-t / 0.025)).astype(np.float32), at, 0.10)
+    out = reverb(stereo(far, -0.2, 0.6), 2.0, 0.35, seed) + stereo(leaves + air, 0, 1.0)
+    return normalize(_loopify(out, n, xf), -7)
+
+
 # ------------------------------------------------------------------ 4.6.0 real Vietnamese field recordings (audio/real/real.json)
 # Each entry is a real recording, verified as made in Vietnam (place + licence read on the source page), CC0 or CC-BY only.
 # Same names work as sfx cues and as amb beds. dur picks a slice (seed moves the start), with 0.3 s fades; no dur = the whole file.

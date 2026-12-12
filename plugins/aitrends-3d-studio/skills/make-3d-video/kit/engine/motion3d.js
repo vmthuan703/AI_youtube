@@ -37,7 +37,7 @@ export function walkTo(ch, t, o = {}) {
   else if (t < t0) yaw = startYaw;
   if (t > t1) yaw = o.yaw1 != null ? angLerp(endYaw, o.yaw1, ease.inOut(prog(t, t1, t1 + 0.4))) : endYaw;
   ch.rotation.y = yaw;
-  if (ch.userData.build === 2) return walk2(ch, t, o, { T, a, vmax, tau, v, t0, t1 });
+  if (ch.userData.build === 2) return walk2(ch, t, o, { T, a, vmax, tau, v, t0, t1, L });
   // cadence from distance: nominal stride per cycle (walk 1.45 m, run 2.85 m, sprint 4.7 m) adapted to the speed asked for
   const cad = o.sprint ? 1.9 : o.run ? 1.4 : 0.92, nominal = (o.sprint ? 4.7 : o.run ? 2.85 : 1.45) * sc;
   const stride = clamp(vmax / cad, nominal * 0.6, nominal * 1.5);
@@ -46,6 +46,7 @@ export function walkTo(ch, t, o = {}) {
   const vAt = (u) => u <= 0 || u >= T ? 0 : u < a ? vmax * u / a : u < T - a ? vmax : vmax * (T - u) / a;
   let phase = 0; { const dt = 1 / 120; for (let u = 0; u < tau; u += dt) { const h = Math.min(dt, tau - u), vv = vAt(u + h / 2), kb = ease.inOut(clamp((vv / Math.max(vmax, 1e-3)) * 1.6)); phase += vv * h / (stride * Math.max(0.35, kb)); } phase *= Math.PI * 2; }
   ch.userData.mo = { ...(ch.userData.mo || {}), v, phase };   // 1.0: drives hair / strings / bag swing in pose()
+  noteSteps(ch, t, o, { T, t0, t1, L, vmax, vAt, offset: Math.PI / 2, start: 0, rate: (vv) => vv / (stride * Math.max(0.35, ease.inOut(clamp((vv / Math.max(vmax, 1e-3)) * 1.6)))) });   // old body: heel strike at thigh fully forward
   const gait = walkPose3(phase, { v2: false, run: o.run, sprint: o.sprint, lean: (o.lean ?? 1) * clamp(v / Math.max(vmax, 1e-3)) });
   const idle = getPose(o.idle || 'stand'), end = getPose(o.end || o.idle || 'stand');
   const k = clamp((v / Math.max(vmax, 1e-3)) * 1.6);
@@ -53,11 +54,29 @@ export function walkTo(ch, t, o = {}) {
   return blendPose3(t < t0 + T / 2 ? idle : end, gait, ease.inOut(k));
 }
 
+// 4.10.0 A4: the foot strikes of this walk, for the sound. The player sets E3D_CLOCK while it draws a shot; window.takeSteps()
+// (player.js) hands the list to render.mjs, which writes build/steps.json for audio/mix.py. Nothing here changes the picture.
+function noteSteps(ch, t, o, w) {
+  const clock = globalThis.E3D_CLOCK; if (!clock || !(w.L > 0.15) || o.silent) return;
+  const off = t - clock.t, list = (globalThis.E3D_STEPS ||= new Map());
+  const who = ch.userData.label || ch.name || ch.uuid;
+  const key = [clock.id, who, w.t0, w.t1, w.L.toFixed(2)].join('|');
+  const had = list.get(key);
+  if (had) { had.ch = ch; if (Math.abs(had.off - off) > 0.05) had.warped = true; return; }   // a frozen or scaled walk clock: no steps
+  const strikes = [], dt = 1 / 120; let cyc = w.start, last = Math.floor((cyc * Math.PI * 2 - w.offset) / Math.PI), prev = -1;
+  for (let u = 0; u < w.T; u += dt) {
+    const h = Math.min(dt, w.T - u); cyc += w.rate(w.vAt(u + h / 2)) * h;
+    const n = Math.floor((cyc * Math.PI * 2 - w.offset) / Math.PI);
+    if (n > last) { last = n; const at = w.t0 + u + h; if (at - prev > 0.2) { strikes.push(at); prev = at; } }
+  }
+  list.set(key, { shot: clock.id, who, off, run: !!(o.run || o.sprint), strikes, ch, warped: false });
+}
+
 // 2.0.1 walkTo for the new body: placed feet (rig3d walkPose2). The stride follows the speed (cadence rises before the stride
 // grows too long for the legs). The first step starts with the left foot lifting (no slide), a small lean into the start and a
 // settle back at the stop. The legs never blend toward a swinging idle: they shrink their stride instead.
 function walk2(ch, t, o, w) {
-  const { T, a, vmax, tau, v, t0, t1 } = w, sc = (ch.scale?.y || 1) * (ch.userData.bodyScale || 1), Lg = BODY2.thigh + BODY2.shin;
+  const { T, a, vmax, tau, v, t0, t1, L } = w, sc = (ch.scale?.y || 1) * (ch.userData.bodyScale || 1), Lg = BODY2.thigh + BODY2.shin;
   const cad = o.sprint ? 2.25 : o.run ? 1.75 : 1.45, nominal = (o.sprint ? 3.4 : o.run ? 2.4 : 1.3) * Lg * sc, beta = o.sprint ? 0.27 : o.run ? 0.32 : 0.6;
   // a long stride first; past it the cadence rises; only a very fast 'walk' (a jog, really) stretches the stride further
   const stride = clamp(vmax / cad, nominal * 0.55, clamp(vmax / (o.sprint ? 3 : o.run ? 2.6 : 1.9), nominal * 1.12, nominal * 1.5));
@@ -65,6 +84,7 @@ function walk2(ch, t, o, w) {
   const amp = (vv) => Math.max(0.3, ease.inOut(clamp((vv / Math.max(vmax, 1e-3)) * 1.5)));
   let phase = 0; { const dt = 1 / 120; for (let u = 0; u < tau; u += dt) { const h = Math.min(dt, tau - u), vv = vAt(u + h / 2); phase += vv * h / (stride * amp(vv)); } phase = (phase + beta) * Math.PI * 2; }
   ch.userData.mo = { ...(ch.userData.mo || {}), v, phase };
+  noteSteps(ch, t, o, { T, t0, t1, L, vmax, vAt, offset: 0, start: beta, rate: (vv) => vv / (stride * amp(vv)) });   // placed feet: a heel lands every half cycle
   const k = clamp((v / Math.max(vmax, 1e-3)) * 1.6), kk = ease.inOut(k);
   const gait = walkPose3(phase, { v2: true, run: o.run, sprint: o.sprint, lean: (o.lean ?? 1) * clamp(v / Math.max(vmax, 1e-3)), stride: stride * amp(v) / sc, amp: amp(v) });
   const idle = getPose(o.idle || 'stand'), end = getPose(o.end || o.idle || 'stand');

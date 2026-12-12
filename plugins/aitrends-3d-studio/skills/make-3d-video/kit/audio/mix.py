@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from dsp import SR, secs, db, rms_db, place, write_wav, as_stereo, lp
 from common import load_audio
 import sfx as SFX
+import cues as CUES
 import music as MUSIC
 
 
@@ -100,6 +101,7 @@ def main():
     mcfg0 = cfg.get("music", {}) or {}
     env = envelope(voice, rel=float(mcfg0.get("releaseS", 0.16)))
     mix = voice.copy()
+    sw = CUES.swell(voice, n)   # 4.10.0 A2: music and ambience rise in the narrator's pauses (>= 1.2 s)
     scare_gate = np.ones((n, 1), np.float32)   # 4.3.0: 0 for `duck` s before each jump-scare cut (music + ambience), 40 ms ramps
     scares = [s for s in story["shots"] if s.get("scare")]
     for s in scares:
@@ -121,38 +123,46 @@ def main():
             # when the plan, length, seed, key, instruments and audio/music.py are unchanged (build/music.key); --no-music-cache rebuilds.
             import hashlib
             src = open(MUSIC.__file__, "rb").read()
-            key = hashlib.sha1(json.dumps([plan, round(total, 3), mcfg.get("seed", 1), mcfg.get("key"), mcfg.get("instruments"), SR], sort_keys=True, default=str).encode() + src).hexdigest()
+            theme = mcfg.get("theme", 1)   # 4.10.0 A3: one tune for the whole episode (vn instruments); false = the old free walk
+            key = hashlib.sha1(json.dumps([plan, round(total, 3), mcfg.get("seed", 1), mcfg.get("key"), mcfg.get("instruments"), theme, SR], sort_keys=True, default=str).encode() + src).hexdigest()
             kpath = path[:-4] + ".key"
             if not a.no_music_cache and os.path.exists(path) and os.path.exists(kpath) and open(kpath).read().strip() == key:
                 print("music unchanged: re-using build/music.wav"); mus = load_any(path)
             else:
-                mus = MUSIC.render_score(plan, total, mcfg.get("seed", 1), mcfg.get("key"), mcfg.get("instruments")); write_wav(path, mus)
+                mus = MUSIC.render_score(plan, total, mcfg.get("seed", 1), mcfg.get("key"), mcfg.get("instruments"), theme); write_wav(path, mus)
                 open(kpath, "w").write(key); mus = load_any(path)   # same samples whether cached or not
         mus = as_stereo(mus)[:n]; mus = np.concatenate([mus, np.zeros((n - len(mus), 2), np.float32)])
         mus *= db(v_rms + mcfg.get("gainDb", -15) - MUSIC.active_rms_db(mus))   # silence between sections must not boost the music that plays
         mus *= db(float(mcfg.get("duckDb", -6)) * env)[:, None]
+        mus *= db(float(mcfg.get("swellDb", 5)) * sw)
         mus *= scare_gate * hush_gate; mix += mus
     # ---- sfx + ambience
     scfg = cfg.get("sfx", {}) or {}
     if scfg.get("enabled", True) and not a.no_sfx:
         bed = np.zeros((n, 2), np.float32); hits = np.zeros((n, 2), np.float32); keep = np.zeros((n, 2), np.float32); cache = {}
-        cues = []
+        cues, shots, dropped, nsteps = [], [], [], 0
+        steps = CUES.load_steps(P) if scfg.get("autoSteps", True) else {}
         # 4.9 P6: village shots never get traffic (horns, motorbikes, the Ha Noi street / rain beds): dropped here with a line, even if a plan asked
         from rural import URBAN, town_sounds
         for s in story["shots"]:
             drop = town_sounds(s)
             if drop:
-
                 print(f"  village shot {s['id']}: town sound(s) {', '.join(drop)} dropped"); s = {**s, "sfx": [c for c in s.get("sfx", []) or [] if c.get("name") not in URBAN]}
                 if s.get("amb") and s["amb"].get("name") in URBAN: s.pop("amb")
-            for c in s.get("sfx", []) or []: cues.append({**c, "t": s["start"] + float(c.get("at", 0))})
-            if s.get("amb"):
-                am = s["amb"]; ln = s["end"] - s["start"]
-                key = (am["name"], am.get("seed", 1)); base = cache.get(key)
-                if base is None: base = cache[key] = SFX.make(am["name"], dur=max(6.0, SFX.LIB.get(am["name"], {}).get("dur", 6.0)), seed=am.get("seed", 1))   # 2026-12-06: longer beds (ga_gay 20 s) keep their registered length
-                loop = np.concatenate([base] * int(np.ceil(ln / (len(base) / SR) + 1)))[: secs(ln)]
-                f = min(secs(0.4), len(loop) // 2); loop[:f] *= np.linspace(0, 1, f)[:, None]; loop[-f:] *= np.linspace(1, 0, f)[:, None]
-                place(bed, loop, secs(s["start"]), db(am.get("gain", -20)))
+            shots.append(s)
+            own, cut = CUES.split_cut_whoosh(s); dropped += [s["id"]] * len(cut)          # 4.10.0 A5
+            own, k = CUES.step_cues(s, steps.get(s["id"]), own); nsteps += k             # 4.10.0 A4
+            for c in own: cues.append({**c, "t": s["start"] + float(c.get("at", 0))})
+        if dropped: print(f"  whoosh on a plain cut dropped: {len(dropped)} (" + ", ".join(dropped[:8]) + (" …" if len(dropped) > 8 else "") + ")")
+        if nsteps: print(f"  footsteps on the gait: {nsteps} step(s)")
+        elif not steps and scfg.get("autoSteps", True): print("  footsteps: no build/steps.json (run render.mjs --qc to sync steps with the walking)")
+        for run in CUES.bed_runs(shots):                                                  # 4.10.0 A1: one bed runs on across cuts
+            key = (run["name"], run["seed"]); base = cache.get(key)
+            if base is None:   # 2026-12-06: longer beds (ga_gay 20 s) keep their registered length
+                base = SFX.make(run["name"], dur=max(6.0, SFX.LIB.get(run["name"], {}).get("dur", 6.0)), seed=run["seed"])
+                base = cache[key] = CUES.seamless(base)
+            a0, seg = CUES.bed_track(run, base, n)
+            bed[a0:a0 + len(seg)] += seg
         for c in story.get("sfx", []) or []: cues.append({**c, "t": float(c["t"])})
         gag = cfg.get("subscribeGag") or {}
         if gag.get("enabled") and cfg.get("aspect") != "9:16":   # the subscribe gag's own small sounds (engine/gag.js timing)
@@ -163,9 +173,9 @@ def main():
             else: snd = SFX.make(nm, dur=c.get("dur"), seed=c.get("seed"), pitch=c.get("pitch"))
             ct = secs(c["t"]); kept = any(a0 - secs(0.05) <= ct < a1 and k == nm for a0, a1, k in hush_keep)
             place(keep if kept else hits, snd, ct, db(c.get("gain", -8)))
-        bed *= db(float(scfg.get("ambDuckDb", -4)) * env)[:, None] * scare_gate * hush_gate
+        bed *= db(float(scfg.get("ambDuckDb", -4)) * env)[:, None] * db(float(scfg.get("swellDb", 4)) * sw) * scare_gate * hush_gate
         hits *= hush_gate; hits += keep
-        used = [c["name"] for c in cues] + [s["amb"]["name"] for s in story["shots"] if s.get("amb")]
+        used = [c["name"] for c in cues] + [s["amb"]["name"] for s in shots if s.get("amb")]
         cr = SFX.credits(used)   # 4.6.0: real field recordings (CC-BY) must be credited in the video description
         if cr:
             open(os.path.join(P, "story", "CREDITS_AM_THANH.txt"), "w", encoding="utf-8").write("Âm thanh thu thật (Freesound):\n" + "\n".join(cr) + "\n")
@@ -181,7 +191,7 @@ def main():
                 arr[b0:a1] = arr[b0:a1] * (1 - k) + seg * k * 1.4
         g = db(scfg.get("gainDb", -6) + (v_rms + 18))   # SFX levels are relative to the voice level
         mix += (hits + bed) * g
-        print(f"sfx: {len(cues)} cue(s), ambience on {sum(1 for s in story['shots'] if s.get('amb'))} shot(s)")
+        print(f"sfx: {len(cues)} cue(s), ambience on {sum(1 for s in shots if s.get('amb'))} shot(s)")
     # ---- master: gentle high-pass, soft clip, loudness normalise with ffmpeg
     mix = mix - lp(mix, 25)
     peak = np.abs(mix).max()

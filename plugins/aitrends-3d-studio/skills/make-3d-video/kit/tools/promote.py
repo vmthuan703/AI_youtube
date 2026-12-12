@@ -157,6 +157,15 @@ def main():
         line = re.sub(r"//\s*role:.*$", "", r["line"], flags=re.M).rstrip() + f"   // 2.2 from video {os.path.basename(P)}: {r['role']}"
         words = [w.strip() for w in (a.words or r["role"]).split(",") if w.strip()]
         i = src.index("export const ROLES = {")
+        mb = re.search(r"^export const " + re.escape(r["base"]) + r"\s*=", src, re.M)
+        if mb and mb.start() > i:   # 4.7.2: the base role is defined AFTER ROLES: the new role goes after the base's statement, never before it (TDZ error)
+            e = mb.start()
+            while e < len(src):
+                nl = src.find(chr(10), e); nl = len(src) if nl < 0 else nl
+                if re.sub(r"//.*$", "", src[e:nl]).rstrip().endswith(";"):
+                    break
+                e = nl + 1
+            i = min(len(src), (src.find(chr(10), e) if src.find(chr(10), e) >= 0 else len(src)) + 1)
         src = src[:i] + line + "\n\n" + src[i:]
         src = src.replace("export const ROLES = {\n", "export const ROLES = {\n  " + a.apply_role + ": [" + ", ".join(repr(w) for w in words) + "],\n", 1)
         open(a.to, "w", encoding="utf-8").write(src)

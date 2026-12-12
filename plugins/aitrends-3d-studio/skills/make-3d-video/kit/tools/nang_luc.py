@@ -15,7 +15,7 @@ It only compares words with the catalogue. A green is "the kit has it and no err
 Reads: engine/catalog.json, channel/cast.js, channel/lessons.json, channel/LESSONS.md, channel/set_wishlist.json, channel/promote_queue.json
 (missing files are skipped, so it runs inside the plugin kit as well as in the studio).
 """
-import argparse, datetime, json, os, re, sys
+import argparse, datetime, glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -65,7 +65,8 @@ def norm(s):
 
 
 class Capability:
-    def __init__(self, root=None):
+    def __init__(self, root=None, show_wish=False):
+        self.show_wish = show_wish
         self.root = os.path.abspath(root or SM.ROOT)
         SM.ROOT = self.root
         SM.CAT_PATH = os.path.join(self.root, "engine", "catalog.json")
@@ -74,6 +75,7 @@ class Capability:
         self.queue = SM.load_json(os.path.join(self.root, "channel", "promote_queue.json"), {}).get("items", [])
         self.wish = SM.load_json(os.path.join(self.root, "channel", "set_wishlist.json"), {}).get("items", [])
         self.roles = self._roles()
+        self.own = self._own_sets()
         self.kind_hits = self._kind_hits()
 
     # ---- roster (channel/cast.js)
@@ -99,6 +101,26 @@ class Capability:
             out.append({"id": name, "speaker": (sp.group(1) if sp else ""), "calls": phrases, "desc": desc, "scar": "scar:" in body, "noBlink": "noBlink" in body})
         return out
 
+    # ---- sets built for a video that the catalogue does not list yet (sets3d/<id>, projects/*/scenes/sets/<id>.js)
+    def _own_sets(self):
+        ids = {e["id"] for e in self.cat["sets"]} | {e["id"].split(".")[0] for e in self.cat["sets"]}
+        found = {}
+        for pat in (os.path.join(self.root, "sets3d", "*"), os.path.join(self.root, "projects", "*", "scenes", "sets", "*.js")):
+            for f in glob.glob(pat):
+                name = os.path.splitext(os.path.basename(f))[0]
+                if name in ids or name.startswith("_"):
+                    continue
+                proj = os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(f)))) if pat.endswith(".js") else ""
+                found.setdefault(name, {"id": name, "videos": [], "project": proj})
+        for v in self.lessons:
+            for n in v.get("sets", []):
+                if n in found and v.get("project") not in found[n]["videos"]:
+                    found[n]["videos"].append(v.get("project"))
+        for q in self.queue:
+            if q.get("kind") == "set" and q.get("name") in found:
+                found[q["name"]]["queue"] = q.get("status", "")
+        return found
+
     # ---- lessons: which kinds of shot failed in >= 2 videos
     def _kind_hits(self):
         n = {}
@@ -120,6 +142,7 @@ class Capability:
         big = [b for rx, b in BIG_SIGN if re.search(rx, t.lower())]
         micro = bool(re.search(MICRO, t.lower()))
         found, nearest = None, None
+        nt0 = " " + norm(t) + " "
         for kind in ("sets", "props", "actions", "fx"):
             st, e, alts = SM.match_need({"name": t, "desc": ""}, kind, self.cat, vn=True)
             if st == "have" and e is not None:
@@ -128,8 +151,15 @@ class Capability:
             if st == "near" and e is not None and nearest is None:
                 nearest = (kind, e)   # word overlap only: Vietnamese syllables collide ("ô nước" ~ "ô" umbrella), so it is a hint, never a match
         role = self._role_match(t)
+        ohit = [o for o in self.own.values() if (" " + norm(SM.camel_words(o["id"])) + " ") in nt0]
         qhit = [q for q in self.queue if norm(q.get("name", "")) and norm(q["name"]) in norm(t)]
-        if role:
+        if ohit and not (role and len(norm(role["speaker"] or "")) >= len(norm(SM.camel_words(ohit[0]["id"])))):
+            o = ohit[0]
+            used = len(o["videos"])
+            out.update(status=G if used else A, kind="Bối cảnh dựng riêng", match=o["id"],
+                       why=(f"đã dựng và dùng ở {used} video ({', '.join(o['videos'])})" if used else "đã dựng trong studio, chưa thấy video nào ghi sổ dùng nó")
+                       + ", dùng được trong studio, chưa vào catalog plugin")
+        elif role:
             out.update(status=G, kind="Vai", match=role["id"], why="vai có sẵn: " + (role["desc"] or ", ".join(role["calls"][:2])))
         elif found:
             kind, e = found
@@ -220,11 +250,19 @@ class Capability:
             L.append(f"| {A if rk else G} {e.get('vi', e['id'])} | {'; '.join(KINDS[k][0] for k in rk)} |")
         L += ["", "## 7. Thời tiết và hiệu ứng", ", ".join(e.get("vi", e["id"]) for e in self.cat["fx"]), ""]
         q = [x for x in self.queue if x.get("kind") != "role"]
-        L += [f"## 8. Đã dựng riêng trong video trước, chưa vào plugin ({A})"]
-        L += [f"- {x.get('kind', '?')}: {x.get('name')} (từ {x.get('project', '?')}, {x.get('status', '?')})" for x in q] or ["- không có"]
+        L += [f"## 8. Đã dựng riêng trong video trước, chưa vào catalog plugin",
+              f"{G} đã dùng trong ít nhất một video đã render (chạy được trong studio); {A} chưa dùng hoặc đang chờ đưa vào plugin.", ""]
+        for o in sorted(self.own.values(), key=lambda x: x["id"]):
+            L.append(f"- {G if o['videos'] else A} bối cảnh `{o['id']}` ({SM.camel_words(o['id'])}): " + (f"dùng ở {', '.join(o['videos'])}" if o["videos"] else "chưa dùng") + (f", hàng đợi: {o['queue']}" if o.get("queue") else ""))
+        L += [f"- {A} {x.get('kind', '?')}: {x.get('name')} (từ {x.get('project', '?')}, {x.get('status', '?')})" for x in q]
+        if not self.own and not q:
+            L.append("- không có")
         w = [x for x in self.wish if x.get("status") == "wanted"]
-        L += ["", f"## 9. Đã có người cần nhưng catalog chưa có ({R})"]
-        L += [f"- {x.get('name')} (video: {', '.join(x.get('videos', []))})" for x in w[:40]] or ["- không có"]
+        if self.show_wish:
+            L += ["", f"## 9. Đã có người cần nhưng catalog chưa có ({R}, mọi video)"]
+            L += [f"- {x.get('name')} (video: {', '.join(x.get('videos', []))})" for x in w] or ["- không có"]
+        else:
+            L += ["", f"({len(w)} thứ video khác từng cần mà catalog chưa có: `--wishlist` để in, hoặc xem `channel/set_wishlist.json`.)"]
         L += ["", "Giới hạn số vai, không gian, vật dấu hiệu, kiểu chuyển của series: `kich-ban/series/<series>.md`."]
         return "\n".join(L) + "\n"
 
@@ -260,8 +298,9 @@ def main():
     ap.add_argument("--out", help="folder to write NANG_LUC_3D.md and SO_GHI_LOI_HINH.md into")
     ap.add_argument("--hoi", nargs="+", help="status of single things")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--wishlist", action="store_true", help="also list everything other videos wanted and the catalogue lacks")
     a = ap.parse_args()
-    cap = Capability(a.root)
+    cap = Capability(a.root, a.wishlist)
     if a.hoi:
         res = [cap.classify(t) for t in a.hoi]
         if a.json:

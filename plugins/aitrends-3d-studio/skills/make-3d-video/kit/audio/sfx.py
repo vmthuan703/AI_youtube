@@ -765,6 +765,163 @@ def scream(dur=1.3, seed=90, pitch=1.0, **_):
     return normalize(fade(reverb(out, 1.6, 0.22, seed), 0.0, 0.25), -1)
 
 
+# ------------------------------------------------------------------ 4.9 Vietnamese village sounds (proposal P6, approved 2026-12-12)
+# Quiet, close, everyday: rain on a tile / tin roof and on leaves, drips, cloth, a hand on hair, wooden doors, the hammock, the pot lid,
+# a straw stove, an exercise book, the bicycle bell, the house gecko, a far dog, a mosquito, wind chimes, the temple wooden fish.
+# None of them has traffic in it: village scenes never get horns or motorbikes (tools/plan_shots.py refuses them).
+def _drops(n, rate, seed, f_lo, f_hi, tau=0.006, vel=(0.2, 1.0)):
+    r = rng(seed); out = np.zeros(n, np.float32); k = secs(0.05); tk = t_axis(k)
+    for at in np.sort(r.uniform(0, n / SR, int(rate * n / SR))):
+        f = float(r.uniform(f_lo, f_hi)); s = (sine(f * np.exp(-tk / 0.03), k) * 0.6 + bp(noise(k, int(r.integers(1e6))), f * 0.7, min(f * 2.2, 18000)) * 0.6) * np.exp(-tk / tau)
+        _put(out, s, float(at), float(r.uniform(*vel)))
+    return out
+
+
+@sfx("mua mai ngoi: rain on a clay tile roof heard from inside (dense soft patter + gutter trickle; bed)", 8.0)
+def mua_mai_ngoi(dur=8.0, seed=100, heavy=0.5, **_):
+    n = secs(dur); bed = lp(bp(noise(n, seed, "pink"), 300, 5000), 3500) * 0.5 * (0.6 + heavy)
+    x = bed + _drops(n, 140 + 260 * heavy, seed + 1, 900, 2600, 0.008, (0.1, 0.5)) * 0.6 + lp(bp(noise(n, seed + 2, "brown"), 120, 700), 500) * 0.25 * _slow_env(n, seed, 3, 0.5)
+    return normalize(reverb(stereo(x, 0, 0.7, seed), 0.9, 0.18, seed), -4)
+
+
+@sfx("mua la: rain on banana / bamboo leaves outside (big slow taps on leaves + hiss; bed)", 8.0)
+def mua_la(dur=8.0, seed=101, heavy=0.5, **_):
+    n = secs(dur); hiss = hp(noise(n, seed, "pink"), 1500) * 0.25 * (0.5 + heavy)
+    x = hiss + _drops(n, 25 + 50 * heavy, seed + 1, 350, 900, 0.02, (0.3, 1.0)) * 0.8 + _drops(n, 200, seed + 2, 2500, 6000, 0.003, (0.05, 0.25))
+    return normalize(reverb(stereo(x, 0, 0.8, seed), 1.4, 0.25, seed), -4)
+
+
+@sfx("mua mai ton: rain drumming on a tin roof (bright metallic rattle; bed, use for the pump house / quán nước)", 8.0)
+def mua_mai_ton(dur=8.0, seed=102, heavy=0.6, **_):
+    n = secs(dur); r = rng(seed); out = np.zeros(n, np.float32); k = secs(0.08); tk = t_axis(k)
+    for at in np.sort(r.uniform(0, dur, int((300 + 500 * heavy) * dur))):
+        f = float(r.uniform(1800, 4200)); s = (sine(f, k) + sine(f * 1.51, k) * 0.5 + sine(f * 2.3, k) * 0.3) * np.exp(-tk / 0.02); _put(out, s, float(at), float(r.uniform(0.05, 0.4)))
+    x = out + bp(noise(n, seed + 3), 800, 6000) * 0.15
+    return normalize(reverb(stereo(x, 0, 0.7, seed), 0.8, 0.15, seed), -4)
+
+
+@sfx("giot nuoc: water dripping from the eaves into a puddle / basin (tóc... tóc..., slow)", 4.0)
+def giot_nuoc(dur=4.0, seed=103, pitch=1.0, rate=1.6, **_):
+    n = secs(dur); r = rng(seed); out = np.zeros(n, np.float32); at = 0.1
+    while at < dur - 0.2:
+        k = secs(0.25); tk = t_axis(k); f = float(r.uniform(900, 1500)) * pitch
+        s = sine(f * (1 + 0.8 * np.exp(-tk / 0.01)), k) * np.exp(-tk / 0.04) + bp(noise(k, int(r.integers(1e6))), 2000, 6000) * np.exp(-tk / 0.003) * 0.3
+        _put(out, s, at, float(r.uniform(0.6, 1.0))); at += float(r.uniform(0.6, 1.4)) / rate
+    return normalize(reverb(stereo(out, 0, 0.3), 1.2, 0.3, seed), -3)
+
+
+@sfx("vai sot soat: clothes rustle as someone moves (short soft brush of cotton)", 0.7)
+def vai_sot_soat(dur=0.7, seed=104, pitch=1.0, **_):
+    n = secs(dur); u = np.linspace(0, 1, n); x = bp(noise(n, seed, "pink"), 600 * pitch, 5000) * np.sin(np.pi * u) ** 1.5 * (0.7 + 0.3 * np.sin(2 * np.pi * 9 * u))
+    return normalize(stereo(x, 0, 0.3), -6)
+
+
+@sfx("vuot toc: a hand stroking hair, slow and gentle (soft long brush, 2 strokes)", 1.6)
+def vuot_toc(dur=1.6, seed=105, strokes=2, **_):
+    n = secs(dur); out = np.zeros(n, np.float32); L = dur / max(1, strokes)
+    for i in range(strokes):
+        k = secs(L * 0.85); u = np.linspace(0, 1, k); _put(out, hp(bp(noise(k, seed + i, "pink"), 1200, 9000), 900) * np.sin(np.pi * u) ** 2.5, i * L + 0.05, 1.0 - 0.15 * i)
+    return normalize(stereo(out, 0, 0.2), -8)
+
+
+@sfx("xoa dau: patting / rubbing a child's head (two soft pats then a short rub)", 1.2)
+def xoa_dau(dur=1.2, seed=106, **_):
+    out = np.zeros(secs(dur), np.float32)
+    for i in range(2): k = secs(0.12); _put(out, lp(noise(k, seed + i, "pink"), 900) * expdec(k, 0.02) + _thump(k, 160, 90, 0.03, 0.0, seed) * 0.3, 0.05 + 0.22 * i)
+    k = secs(0.6); u = np.linspace(0, 1, k); _put(out, bp(noise(k, seed + 5, "pink"), 900, 6000) * np.sin(np.pi * u) * (0.6 + 0.4 * np.sin(2 * np.pi * 6 * u)) * 0.6, 0.5)
+    return normalize(stereo(out, 0, 0.2), -6)
+
+
+@sfx("cua go ket: an old wooden door creaking open slowly (két... két)", 2.0)
+def cua_go_ket(dur=2.0, seed=107, pitch=1.0, **_):
+    n = secs(dur); u = np.linspace(0, 1, n); rate = (30 + 70 * np.sin(np.pi * u) + 25 * np.sin(2 * np.pi * 1.3 * u)) * pitch
+    ph = np.cumsum(rate) / SR; imp = np.zeros(n, np.float32); idx = np.flatnonzero(np.diff(np.floor(ph)) > 0); imp[idx] = (0.5 + 0.5 * rng(seed).random(len(idx))).astype(np.float32)
+    k = secs(0.03); tk = t_axis(k); ker = (sine(380 * pitch, k) + sine(910 * pitch, k) * 0.6 + sine(1650 * pitch, k) * 0.3) * np.exp(-tk / 0.006)
+    x = np.convolve(imp, ker)[:n] * np.sin(np.pi * u) ** 0.5
+    return normalize(reverb(stereo(x.astype(np.float32), 0, 0.2), 1.3, 0.25, seed), -3)
+
+
+@sfx("vong ket: a hammock swinging, rope creak at each end of the swing (kẽo kẹt, loops)", 6.0)
+def vong_ket(dur=6.0, seed=108, period=2.4, **_):
+    out = np.zeros(secs(dur), np.float32); at = 0.1; i = 0
+    while at < dur - 0.6: _put(out, giuong_ket(dur=0.55, seed=seed + i, pitch=0.75 + 0.1 * (i % 2))[:, 0] * 0.8, at); at += period / 2; i += 1
+    return normalize(reverb(stereo(out, 0, 0.3), 1.0, 0.2, seed), -4)
+
+
+@sfx("vung noi: pot lid lifted and put back on an aluminium pot (clink + rattle)", 1.2)
+def vung_noi(dur=1.2, seed=109, pitch=1.0, **_):
+    out = np.zeros(secs(dur), np.float32); k = secs(0.5); tk = t_axis(k)
+    ring = lambda f: (sine(f, k) + sine(f * 2.76, k) * 0.5 + sine(f * 5.4, k) * 0.25) * np.exp(-tk / 0.12)
+    _put(out, ring(1150 * pitch), 0.02, 0.6)
+    for i, g in enumerate([1.0, 0.5, 0.3]): _put(out, ring(980 * pitch) + hp(noise(k, seed + i), 3000) * np.exp(-tk / 0.004), 0.55 + 0.06 * i, g)
+    return normalize(reverb(stereo(out, 0, 0.3), 0.8, 0.2, seed), -3)
+
+
+@sfx("bep rom: straw fire in a village kitchen stove (crackle + soft roar; bed)", 6.0)
+def bep_rom(dur=6.0, seed=110, **_):
+    n = secs(dur); r = rng(seed); out = np.zeros(n, np.float32)
+    for at in r.uniform(0, dur, int(18 * dur)):
+        k = secs(0.02); _put(out, hp(noise(k, int(r.integers(1e6))), 1500) * expdec(k, 0.002), float(at), float(r.uniform(0.2, 1.0)))
+    x = lp(out, 6000) * 0.35 + lp(noise(n, seed + 1, "brown"), 400) * 0.8 * _slow_env(n, seed, 4, 0.5)
+    return normalize(stereo(x, 0, 0.5, seed), -5)
+
+
+@sfx("lat vo: turning a page of a school exercise book (quick paper flip)", 0.6)
+def lat_vo(dur=0.6, seed=111, **_):
+    n = secs(dur); u = np.linspace(0, 1, n); x = bp(noise(n, seed), 1500, 9000) * np.exp(-((u - 0.35) / 0.15) ** 2) + hp(noise(n, seed + 1), 4000) * np.exp(-((u - 0.62) / 0.03) ** 2) * 0.6
+    return normalize(stereo(x, 0, 0.3), -6)
+
+
+@sfx("chuong xe dap: old bicycle bell, two rings (kính coong)", 1.5)
+def chuong_xe_dap(dur=1.5, seed=112, pitch=1.0, rings=2, **_):
+    out = np.zeros(secs(dur), np.float32); k = secs(0.9); tk = t_axis(k)
+    for i in range(rings):
+        f = 2350 * pitch; s = (sine(f, k) + sine(f * 1.47, k) * 0.7 + sine(f * 2.09, k) * 0.4) * np.exp(-tk / 0.25) * (1 + 0.3 * np.sin(2 * np.pi * 22 * tk))
+        _put(out, s + hp(noise(k, seed + i), 5000) * np.exp(-tk / 0.003) * 0.5, 0.02 + i * 0.22, 1.0 - 0.2 * i)
+    return normalize(reverb(stereo(out, 0, 0.2), 1.2, 0.2, seed), -3)
+
+
+@sfx("thach sung: house gecko call on the wall at night (chặc chặc chặc, 5-7 clicks)", 1.6)
+def thach_sung(dur=1.6, seed=113, pitch=1.0, **_):
+    out = np.zeros(secs(dur), np.float32); r = rng(seed); k = secs(0.04); tk = t_axis(k)
+    for i in range(int(r.integers(5, 8))):
+        s = (bp(noise(k, seed + i), 2500 * pitch, 6000 * pitch) + sine(3200 * pitch, k) * 0.4) * np.exp(-tk / 0.006); _put(out, s, 0.05 + i * 0.13, 1.0 - 0.07 * i)
+    return normalize(reverb(stereo(out, 0.2, 0.1), 1.5, 0.3, seed), -6)
+
+
+@sfx("cho sua xa: a dog barking far across the village at night (2-4 barks, distant, echo)", 3.0)
+def cho_sua_xa(dur=3.0, seed=114, pitch=1.0, **_):
+    out = np.zeros(secs(dur), np.float32); r = rng(seed); at = 0.1
+    for i in range(int(r.integers(2, 5))):
+        k = secs(0.22); tk = t_axis(k); u = np.linspace(0, 1, k); f = 420 * pitch * (1 + 0.5 * np.sin(np.pi * u))
+        s = (lp(osc("saw", f, k), 1400) + bp(noise(k, seed + i), 400, 1800) * 0.5) * np.sin(np.pi * u) ** 0.6
+        _put(out, s, at, float(r.uniform(0.6, 1.0))); at += float(r.uniform(0.3, 0.6))
+    return normalize(reverb(stereo(lp(out, 1600), 0, 0.5), 2.5, 0.45, seed), -8)
+
+
+@sfx("muoi: a mosquito whining past the ear (thin buzz that swells and fades)", 2.5)
+def muoi(dur=2.5, seed=115, pitch=1.0, **_):
+    n = secs(dur); u = np.linspace(0, 1, n); t = t_axis(n); f = 560 * pitch * (1 + 0.04 * np.sin(2 * np.pi * 3 * t) + 0.03 * noise(n, seed, "brown"))
+    x = (osc("saw", f, n) * 0.5 + sine(f * 2, n) * 0.3) * np.sin(np.pi * u) ** 2
+    return normalize(stereo(bp(x, 400, 4000), 0, 0.2), -10)
+
+
+@sfx("chuong gio: wind chime under the eaves, a few soft random notes", 5.0)
+def chuong_gio(dur=5.0, seed=116, **_):
+    out = np.zeros(secs(dur), np.float32); r = rng(seed); notes = [74, 77, 79, 81, 84, 86]; k = secs(2.0); tk = t_axis(k)
+    for at in np.sort(r.uniform(0, dur - 0.5, int(r.integers(5, 10)))):
+        f = midi_hz(int(r.choice(notes))); _put(out, (sine(f, k) + sine(f * 2.76, k) * 0.2) * np.exp(-tk / 0.7) * np.minimum(1, tk / 0.002), float(at), float(r.uniform(0.3, 0.8)))
+    return normalize(reverb(stereo(out, 0, 0.6, seed), 1.8, 0.3, seed), -6)
+
+
+@sfx("mo chua: wooden fish (mõ) from the village temple, steady slow knocks", 4.0)
+def mo_chua(dur=4.0, seed=117, pitch=1.0, gap=0.7, **_):
+    out = np.zeros(secs(dur), np.float32); k = secs(0.35); tk = t_axis(k); at = 0.05
+    while at < dur - 0.3:
+        s = (sine(520 * pitch, k) + sine(1180 * pitch, k) * 0.35) * np.exp(-tk / 0.06) + bp(noise(k, seed), 800, 3000) * np.exp(-tk / 0.004) * 0.5; _put(out, s, at); at += gap
+    return normalize(reverb(stereo(out, 0, 0.2), 2.2, 0.35, seed), -5)
+
+
 # ------------------------------------------------------------------ 4.6.0 real Vietnamese field recordings (audio/real/real.json)
 # Each entry is a real recording, verified as made in Vietnam (place + licence read on the source page), CC0 or CC-BY only.
 # Same names work as sfx cues and as amb beds. dur picks a slice (seed moves the start), with 0.3 s fades; no dur = the whole file.

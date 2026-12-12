@@ -54,6 +54,7 @@ export function rodPickup(r, ch, from, u, aimGround, aimHeld, bend = 0.05) {
 }
 export function solidCard(card, order = 9) { const m = card.mesh; m.userData.noDepth = false; m.userData.dynamic = true; m.material.transparent = false; m.material.depthWrite = true; m.material.depthTest = true; m.material.alphaTest = 0.4; m.renderOrder = order; m.material.needsUpdate = true; return card; }
 export function nightTint(st, k = [0.24, 0.34, 0.62], sky = '#070b1c') {
+  st.inkNight = k;   // 4.9: the pen people darken with the set (ink37 lightTint), they used to stay in daylight
   st.scene.traverse((o) => { if (!o.isMesh || o.userData.nt) return; const ms = Array.isArray(o.material) ? o.material : [o.material];
     const nm = ms.map((m) => { if (!m || !m.color || (m.transparent && m.opacity < 0.9) || m.isShaderMaterial) return m; const c = m.clone(); c.color.setRGB(c.color.r * k[0], c.color.g * k[1], c.color.b * k[2]); if (c.lightMapIntensity) c.lightMapIntensity *= 0.6; return c; });
     o.material = Array.isArray(o.material) ? nm : nm[0]; o.userData.nt = 1; });

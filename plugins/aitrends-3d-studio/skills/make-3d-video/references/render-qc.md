@@ -170,3 +170,12 @@ Watch the motion itself with `--gif` (build/gifs/<shot>.gif, 10 fps): stills can
 - Expect about half the frame rate of the `pearl` style. Drafts: `--scale 0.5` or `--legacy` (old picture, old speed).
 - QC additions: the sun is not behind the camera in openings, no lamp cone or headlight washes the frame, wet roads show reflections,
   the weather named in shots.json is visible in the frame, faces are not darker than the background.
+
+## 4.9.0 additions
+- Motion QC `contrast` (red): a pen person's shirt vs the set right beside the chest, ΔE < 25 on both sides. Fix the colour or the light;
+  `qcIgnore: ["contrast"]` only for a deliberate silhouette.
+- `--turn360 ROLE,ROLE`: the 360 sheet + 3 close-ups per role (see ink-people.md). Look at it before the first still of a new role.
+- 2D inserts (P5): `engine/khoi2d.js` (handKhoi, bustTeo, bustMe: angular planes, thick outline) and `engine/tay2d.js` (handCanvas / handCard:
+  a painted hand as a card inside a 3D shot). Use 2D for a hand or a face detail the 3D body cannot show at 1080p (a hand stroking hair, a tear,
+  a scar); keep people moving through a place in 3D. Rule of thumb per shot: action of the whole body or a place -> 3D; one hand, one face
+  detail, a memory flash -> 2D insert, 1–2 s, cut back to 3D.

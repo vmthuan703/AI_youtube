@@ -153,6 +153,20 @@ const strip = (g, x, lo, hi, c, r = 1.1) => {
 const disc = (g, x, lat, r, c) => { trace(g, ringPts(x, lat, r)); g.closePath(); x.blob(g, c, x.iw); };
 const dome = (lat) => (g, x, c) => x.cover(g, () => lat, 1.13, c, tone(c, -0.25));
 const visor = (g, x, c, lat = 22, at = 0) => { if (x.hpt(at, 0).n < -0.35) return; const q = []; for (let a = -58; a <= 58; a += 6) q.push(x.hpt(a + at, lat - 3 - 15 * Math.cos(a / 58 * 1.5708), 1.12 + 0.36 * Math.cos(a / 58 * 1.5708))); const m = x.hpt(at, lat + 6, 1.1); trace(g, q); g.quadraticCurveTo(m.x, m.y, q[0].x, q[0].y); g.closePath(); x.blob(g, c, x.iw); };
+// 4.9 nón seen from above / below: from above the brim shows its rings and ribs around the peak; from below the dark inside of the brim
+const nonView = (g, x, q, t, top, rim, under, rib) => {
+  const c = { x: q.reduce((a, p) => a + p.x, 0) / q.length, y: q.reduce((a, p) => a + p.y, 0) / q.length };
+  if (t.n > 0.55) { trace(g, q); g.closePath(); x.blob(g, rim, x.iw);
+    g.save(); trace(g, q); g.closePath(); g.clip(); const sh = { x: t.x + (t.x - c.x) * 0.2 + x.R * 0.35, y: t.y + (t.y - c.y) * 0.2 + x.R * 0.3 }; const gr = g.createRadialGradient(sh.x, sh.y, x.R * 0.1, sh.x, sh.y, x.R * 1.6); gr.addColorStop(0, 'rgba(60,40,20,.35)'); gr.addColorStop(1, 'rgba(60,40,20,0)'); g.fillStyle = gr; g.fillRect(c.x - x.R * 3, c.y - x.R * 3, x.R * 6, x.R * 6); g.restore();
+    for (const k of [0.25, 0.5, 0.75]) { g.beginPath(); q.forEach((p, i) => { const X = t.x + (p.x - t.x) * k, Y = t.y + (p.y - t.y) * k; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.strokeStyle = rib; g.lineWidth = x.thin; g.stroke(); }
+    for (let i = 0; i < q.length; i += 2) x.line(g, [t, { x: t.x + (q[i].x - t.x) * 0.96, y: t.y + (q[i].y - t.y) * 0.96 }], x.thin * 0.8, rib);
+    g.beginPath(); g.arc(t.x, t.y, x.R * 0.06, 0, 7); g.fillStyle = rib; g.fill(); return true; }
+  if (t.n < -0.08) { let l = q[0], r = q[0]; const at = (p) => p.x * x.rt.x + p.y * x.rt.y; for (const p of q) { if (at(p) < at(l)) l = p; if (at(p) > at(r)) r = p; }
+    g.beginPath(); g.moveTo(l.x, l.y); g.lineTo(t.x, t.y); g.lineTo(r.x, r.y); g.closePath(); x.blob(g, top, x.iw);   // the cone above the brim still hides the top of the head
+    trace(g, q); g.closePath(); x.blob(g, under, x.iw);
+    for (let i = 0; i < q.length; i += 2) x.line(g, [{ x: c.x + (q[i].x - c.x) * 0.55, y: c.y + (q[i].y - c.y) * 0.55 }, { x: c.x + (q[i].x - c.x) * 0.95, y: c.y + (q[i].y - c.y) * 0.95 }], x.thin * 0.8, rib);
+    return true; }
+  return false; };
 const HATS = {
   headband: (c) => (g, x) => strip(g, x, 26, 38, c, 1.1),
   cap: (c) => (g, x) => { dome(24)(g, x, c); visor(g, x, tone(c, -0.2)); },
@@ -177,7 +191,7 @@ const HATS = {
   bangDo: (c) => (g, x) => strip(g, x, 38, 48, c, 1.1),
   // nón lá: a straw cone
   nonLa: () => (g, x) => {
-    const q = ringPts(x, 17, 1.56), t = x.hpt(0, 90, 1.5); if (t.n > 0.75) { disc(g, x, 17, 1.56, '#ecd9a4'); return; }
+    const q = ringPts(x, 17, 1.56), t = x.hpt(0, 90, 1.5); if (nonView(g, x, q, t, '#ecd9a4', '#e2cc90', '#9c824a', '#b89c5c')) return;
     let l = q[0], r = q[0]; const at = (p) => p.x * x.rt.x + p.y * x.rt.y; for (const p of q) { if (at(p) < at(l)) l = p; if (at(p) > at(r)) r = p; }
     trace(g, q); g.closePath(); x.blob(g, '#c9b070', x.iw); g.beginPath(); g.moveTo(l.x, l.y); g.lineTo(t.x, t.y); g.lineTo(r.x, r.y); g.quadraticCurveTo((l.x + r.x) / 2, (l.y + r.y) / 2 + x.R * 0.12, l.x, l.y); g.closePath(); x.blob(g, '#ecd9a4', x.iw);
     for (const k of [0.35, 0.65]) x.line(g, [{ x: l.x + (t.x - l.x) * k, y: l.y + (t.y - l.y) * k }, { x: r.x + (t.x - r.x) * k, y: r.y + (t.y - r.y) * k }], x.thin, '#b89c5c');
@@ -185,7 +199,7 @@ const HATS = {
   // 4.5.0 nón mê: an old, sun-darkened nón lá with a frayed, torn brim (bà Tư, tập 2). Worn a little askew: the role's head tilt does that.
   nonMe: () => (g, x) => {
     const q = ringPts(x, 17, 1.52).map((p, i) => ({ ...p, x: p.x + (Math.sin(i * 2.9) * 0.5) * x.R * 0.05, y: p.y + (Math.sin(i * 5.3 + 1) * 0.5 + (i % 7 === 3 ? 0.9 : 0)) * x.R * 0.06 })), t = x.hpt(0, 90, 1.46);
-    if (t.n > 0.75) { trace(g, q); g.closePath(); x.blob(g, '#b89a66', x.iw); return; }
+    if (nonView(g, x, q, t, '#c2a468', '#b89a66', '#6a5232', '#7a5e34')) return;
     let l = q[0], r = q[0]; const at = (p) => p.x * x.rt.x + p.y * x.rt.y; for (const p of q) { if (at(p) < at(l)) l = p; if (at(p) > at(r)) r = p; }
     trace(g, q); g.closePath(); x.blob(g, '#8f7444', x.iw); g.beginPath(); g.moveTo(l.x, l.y); g.lineTo(t.x, t.y); g.lineTo(r.x, r.y); g.quadraticCurveTo((l.x + r.x) / 2, (l.y + r.y) / 2 + x.R * 0.12, l.x, l.y); g.closePath(); x.blob(g, '#c2a468', x.iw);
     for (const k of [0.3, 0.55, 0.78]) x.line(g, [{ x: l.x + (t.x - l.x) * k, y: l.y + (t.y - l.y) * k }, { x: r.x + (t.x - r.x) * k, y: r.y + (t.y - r.y) * k }], x.thin, '#7a5e34');
@@ -302,12 +316,12 @@ const VN = {
   // 4.2.0 village summer (video "Nếu Lời Mẹ Dọa Biến Thành Sự Thật?"): samples in research/me-doa-thanh-su-that/MAU_VN.md
   // 4.3.0 footwear: village kids wear dép tổ ong (white, sky blue, pink), village adults dép kẹp / quai hậu; chân đất only as a shot state
   // ({ ...TEO, barefoot: true } or wet ≥ 0.5: lội ao), never as a role default.
-  TEO: { top: 'tank', color: '#f2e3a0', rib: '#e2cf80', legs: 'shorts:#3d5a8c', sandal: '#8cc6e8', sandalStyle: 'toOng', hair: 'sidePart', blush: true, ink: { hair: MINH.hair } },   // the hero as a kid: áo ba lỗ, quần đùi, dép tổ ong xanh da trời; the hero's side part
-  TEO_DEP: { top: 'tank', color: '#f2e3a0', rib: '#e2cf80', legs: 'shorts:#3d5a8c', sandal: '#eeeee6', sandalStyle: 'toOng', hair: 'sidePart', blush: true, ink: { hair: MINH.hair } },   // + dép tổ ong trắng
-  TI: { top: 'tshirt', color: '#9fb2b4', legs: 'shorts:#5c5444', sandal: '#4f7fb8', sandalStyle: 'toOng', hair: 'buzz', blush: true },   // Tí: đầu đinh, faded old tee, blue dép tổ ong
-  MOM_QUE: { top: 'baba', color: '#d2c0a4', legs: '#22212a', legW: 1.18, sandal: '#5a3a2a', sandalStyle: 'quaiHau', hair: 'lowBun', lashes: true },   // mẹ ở quê: áo cánh nâu nhạt, quần lụa đen, búi thấp gọn (4.3.0: mẹ luôn búi, không sợi tóc con lắc)
-  MOM_QUE_XO: { top: 'baba', color: '#d2c0a4', legs: '#22212a', legW: 1.18, sandal: '#3f5f8a', sandalStyle: 'kep', hair: 'lowBun', lashes: true },   // 4.3.0: mẹ mặc định búi gọn; 'bunXo' (búi xổ) chỉ khi shot đặt hair:'bunXo', dép kẹp; chân đất only as a shot state
-  DAD_QUE: { top: 'tank', color: '#e6e8e2', legs: 'shorts:#4a4a3e', sandal: '#3a5a8a', sandalStyle: 'kep', hair: 'short' },   // bố: áo may ô, quần đùi, dép tông
+  TEO: { top: 'tank', color: '#f6d43c', rib: '#d8b42a', legs: 'shorts:#2f5aa8', sandal: '#5fb4e8', sandalStyle: 'toOng', hair: 'sidePart', blush: true, ink: { hair: MINH.hair } },   // the hero as a kid: áo ba lỗ, quần đùi, dép tổ ong xanh da trời; the hero's side part
+  TEO_DEP: { top: 'tank', color: '#f6d43c', rib: '#d8b42a', legs: 'shorts:#2f5aa8', sandal: '#eeeee6', sandalStyle: 'toOng', hair: 'sidePart', blush: true, ink: { hair: MINH.hair } },   // + dép tổ ong trắng
+  TI: { top: 'tshirt', color: '#5fb0aa', legs: 'shorts:#3c5a90', sandal: '#4f7fb8', sandalStyle: 'toOng', hair: 'buzz', blush: true },   // Tí: đầu đinh, faded old tee, blue dép tổ ong
+  MOM_QUE: { top: 'baba', color: '#8a74b8', legs: '#22212a', legW: 1.18, sandal: '#3f5f8a', sandalStyle: 'quaiHau', hair: 'lowBun', lashes: true },   // mẹ ở quê: áo cánh nâu nhạt, quần lụa đen, búi thấp gọn (4.3.0: mẹ luôn búi, không sợi tóc con lắc)
+  MOM_QUE_XO: { top: 'baba', color: '#8a74b8', legs: '#22212a', legW: 1.18, sandal: '#3f5f8a', sandalStyle: 'kep', hair: 'lowBun', lashes: true },   // 4.3.0: mẹ mặc định búi gọn; 'bunXo' (búi xổ) chỉ khi shot đặt hair:'bunXo', dép kẹp; chân đất only as a shot state
+  DAD_QUE: { top: 'tank', color: '#eef1ec', legs: 'shorts:#4f6e52', sandal: '#3a5a8a', sandalStyle: 'kep', hair: 'short' },   // bố: áo may ô, quần đùi, dép tông
   XE_OM: { top: 'open', color: '#4f6a4a', shirt: '#e8e6dc', legs: '#3a3a46', sandal: '#4a3a30', hair: 'short', head: 'baoHiem', headColor: '#3f7a4a', mustache: '#2a2630' },
   XICH_LO: { top: 'shirt', color: '#b8a888', legs: 'shorts:#4a4438', sandal: '#4a3a30', hair: 'short', head: 'muCoi', headColor: '#7a7a48' },
   GANH_HANG: { top: 'baba', color: '#4f8a86', legs: '#23212b', legW: 1.15, sandal: '#8a5a3a', sandalStyle: 'kep', hair: 'lowTail', lashes: true, head: 'nonLa' },

@@ -50,3 +50,22 @@ A project made before 4.0.0 renders with the new people if it is rendered again.
 - `maDa: 0..1` gives pale green-grey skin, no blinking, a wet look, vein and wrinkle lines, dark rings under the eyes and bare feet; set `skin` to override the colour. The double (`DOI_KIA`) stays `maDa: 0`: only its stillness gives it away (`ACT45.khoanhTay`, `namThang`).
 - `scar: 'L'|'R'` puts a burn scar on that ankle (mẹ, scene 58/59). It is visible only with bare feet or `barefoot: true`.
 - `head: 'nonMe'` is a frayed, torn nón lá. Bà Tư = GRANDMA + `top: 'baba'` (brown), `sandalStyle: 'kep'`, `hair: 'lowBun'`, no glasses, `scale: 0.92`, `ACT45.voRau`; the full recipe is in `engine-api/vn45.md`.
+
+## 4.9.0: Miko look, palette, 360 sheet, lying (approved 2026-12-12)
+- **Face (P1):** the round Miko face is the default: style `veTay` (the new `channel/brand.json` default) turns on `inkMiko` (thick dark-side outline,
+  warm mid tone, violet shadow, cool bounce under the jaw, a light rim). `cine` keeps the old flat face. Per role or per stage:
+  `{ miko: false }` / `st.inkMiko = false`; `facet: true` (angular head) stays a trial option, never the default.
+- **Palette (P2):** shirts are strong and the set stays calm: TÈO yellow `#f6d43c` + blue shorts, TÍ teal `#5fb0aa`, MẸ QUÊ violet `#8a74b8`,
+  BỐ QUÊ off-white `#eef1ec` + green shorts, BÀ TƯ indigo `#3f4f80`. Motion QC now reds a shirt that melts into the set beside it
+  (`contrast`: ΔE < 25): change the shirt or the light, or `qcIgnore: ["contrast"]` for a deliberate silhouette.
+- **360 sheet (P3) + close-ups (P4):** `node render.mjs --project P --turn360 TEO_ROLE,MOM_QUE_ROLE` (roster or the project's roles_new.js) ->
+  `P/build/turn360/<ROLE>/` 15 PNG: 8 turns every 45°, high (~28°), from above (~50°, never straight down), low (~12°), lying, and three face
+  close-ups sợ / khóc / giận, plus `<ROLE>_360.jpg`. Use it to check a new role before building shots, and as 2D reference for inserts.
+- **Cool shadow (P7):** with the Miko face the shadow side of arms, legs and clothes leans violet like the face. The body shape is unchanged
+  (a muscled, folded body was tried and rejected: keep the simple body).
+- **Night (P8):** `nightTint(st, k)` (vn43_kit) also darkens the pen people (`st.inkNight`, 60% of the set's tint so they still read).
+- **Lying (P9):** `ch.userData.lying = true` with `POSES3.lie` (legs straight, a little apart, arms loose at the sides): shirt over the trousers,
+  a soft shadow under the pelvis and the shoulders, feet falling outward with the sandal under them. Set `ch.userData.noHat = true` too: a nón on a
+  lying head hides the face. Frame a lying body from above with the body across the frame (camera over the midpoint of head and hips).
+- **Nón from above / below (P9):** from above the brim shows its rings and ribs around the peak; from below the cone still covers the head and the
+  dark underside shows. Keep high views at 25–50°, low views at about 12°.

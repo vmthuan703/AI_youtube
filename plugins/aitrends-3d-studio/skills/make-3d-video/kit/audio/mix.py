@@ -137,7 +137,16 @@ def main():
     if scfg.get("enabled", True) and not a.no_sfx:
         bed = np.zeros((n, 2), np.float32); hits = np.zeros((n, 2), np.float32); keep = np.zeros((n, 2), np.float32); cache = {}
         cues = []
+        # 4.9 P6: village shots never get traffic (horns, motorbikes, the Ha Noi street / rain beds): dropped here with a line, even if a plan asked
+        import re as _re
+        RURAL = _re.compile(r"(?i)que|lang|ruong|dongLua|aoLang|aoChieu|sanDem|sanQue|nhaBa|bepRom|gieng|luyTre|làng|quê|ruộng|cánh đồng|đồng lúa|ao làng|giếng|lũy tre")
+        URBAN = {"coi_xe", "moto_no", "moto_qua", "carpass", "city", "pho_bed", "ngo_bed", "cua_cuon", "that_mua_dem", "that_pho_hanoi"}
         for s in story["shots"]:
+            if RURAL.search(str(s.get("place") or s.get("set") or "") + " " + str(s.get("scene", ""))):
+                drop = [c["name"] for c in s.get("sfx", []) or [] if c.get("name") in URBAN] + ([s["amb"]["name"]] if s.get("amb") and s["amb"].get("name") in URBAN else [])
+                if drop:
+                    print(f"  village shot {s['id']}: town sound(s) {', '.join(drop)} dropped"); s = {**s, "sfx": [c for c in s.get("sfx", []) or [] if c.get("name") not in URBAN]}
+                    if s.get("amb") and s["amb"].get("name") in URBAN: s.pop("amb")
             for c in s.get("sfx", []) or []: cues.append({**c, "t": s["start"] + float(c.get("at", 0))})
             if s.get("amb"):
                 am = s["amb"]; ln = s["end"] - s["start"]

@@ -111,7 +111,7 @@ export const POSES3 = {
   liftSquat: P({ y: -0.25, spine: [30, 0, 0], head: [-16, 0, 0], legL: [60, 12, 90, 0], legR: [60, 12, 90, 0], armL: { to: [0.3, 0.55, 0.35] }, armR: { to: [-0.3, 0.55, 0.35] }, handL: 'fist', handR: 'fist' }),
   liftOverhead: P({ spine: [-6, 0, 0], legL: [10, 14, 10, 0], legR: [-6, 14, 10, 0], armL: { to: [0.3, 2.0, 0.05] }, armR: { to: [-0.3, 2.0, 0.05] }, handL: 'fist', handR: 'fist' }),
   pushHeavy: P({ spine: [34, 0, 0], head: [-24, 0, 0], legL: [40, 6, 40, 0], legR: [-30, 6, 10, 0], armL: { to: [0.22, 1.2, 0.6] }, armR: { to: [-0.22, 1.2, 0.6] }, handL: 'open', handR: 'open' }),
-  lie: P({ y: -0.5, hips: [-90, 0, 0], armL: [10, 30, 10, 0], armR: [10, 30, 10, 0], legL: [0, 4, 4, 0], legR: [0, 4, 4, 0] }),
+  lie: P({ y: -0.5, hips: [-90, 0, 0], armL: [6, 30, 12, 0], armR: [6, 30, 12, 0], legL: [2, 9, 4, -18], legR: [2, 9, 4, 18] }),   // 4.9: lying on the back: legs straight and a little apart, feet fall outward, arms loose at the sides
   jump: P({ y: 0.22, spine: [-6, 0, 0], armL: [145, 65, 20, 0], armR: [145, 65, 20, 0], legL: [40, 8, 70, 0], legR: [20, 8, 90, 0] }),
   fall: P({ y: -0.1, spine: [-25, 0, 10], armL: [120, 80, 30, 0], armR: [130, 70, 20, 0], handL: 'open', handR: 'open', legL: [40, 15, 30, 0], legR: [10, 15, 50, 0] }),
   superLand: P({ y: -0.3, spine: [35, 0, 0], head: [-25, 0, 0], armL: [60, -10, 10, 0], armR: [30, 60, 20, 0], handL: 'open', handR: 'fist', legL: [80, 12, 120, 0], legR: [-20, 15, 120, 0] }),

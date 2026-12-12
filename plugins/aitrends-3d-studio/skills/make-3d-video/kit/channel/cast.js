@@ -106,7 +106,7 @@ export const TEO_MA_ROLE = { ...HERO, ink: 'TEO', speaker: 'TÈO', age: 10, maDa
 
 export const MOM_QUE_CHAN_ROLE = { ...MOM, ink: 'MOM_QUE', speaker: 'MẸ', scale: 1.06, scar: 'L', barefoot: true };   // 2.2 from video me-doa-2: mẹ chân đất xuống bậc đá (#60–64), sẹo thấy rõ ở #62
 
-export const BA_TU_ROLE = { ...GRANDMA, ink: {}, speaker: 'BÀ TƯ', age: 70, top: 'baba', color: '#6e5a48', shirt: null, buttons: null, skirt: null, skirtLen: null,
+export const BA_TU_ROLE = { ...GRANDMA, ink: {}, speaker: 'BÀ TƯ', age: 70, top: 'baba', color: '#3f4f80', shirt: null, buttons: null, skirt: null, skirtLen: null,
   legs: '#2a2830', legW: 1.2, shoes: null, sandal: '#4a3a30', sandalStyle: 'kep', hair: 'lowBun', hairColor: '#9a96a0', brows: '#9a96a0', lashes: true,
   face: null, head: 'nonMe', headColor: null, scale: 0.96 };   // 2.2 from video me-doa-2: bà Tư nhà bên, người già, nón mê đội lệch, rổ rau muống (#19–25)
 

@@ -3,7 +3,7 @@
 > 3.0: complex actions (`T.act3`), film cameras (`T.cam3`), ages/builds/costumes/creatures (`T.ppl`), 23 topic sets (`T.topic`),
 > metaphors (`T.meta`), baked physics (`T.phys`), mocap (`T.mocap`) and CC0 models (`T.assets`): see `references/engine-3.0.md`.
 
-## 2.0 film picture (style `cine`, the channel default)
+## 2.0 film picture (style `cine`; 4.9: `veTay` = cine + cel sets + ink edges + the Miko face, the channel default)
 Every `T.stage({ mood })` is now a film stage: the mood (and the shot's `"look"` / `"weather"` in shots.json) picks a **look** that sets the
 sun, sky, ambient light, haze, god rays, bloom, exposure and the lens grade. Rooms are found by themselves (rays from the camera hit a
 ceiling) and keep their own lamps; they only gain contact shadows and the lens. `--legacy`, `?nocine`, `cine: false` on a stage or the

@@ -17,7 +17,7 @@
       "name": "aitrends-script",
       "source": "./plugins/aitrends-script",
       "description": "Trợ lý viết kịch bản What If tiếng Việt: series, soát dấu hiệu AI, soát hình đọc được, chống lặp, 3 Short, cổng trước thu giọng, kế hoạch cảnh.",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "name": "aitrends-backup",

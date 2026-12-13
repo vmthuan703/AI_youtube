@@ -210,7 +210,10 @@ export const phongLamViec = (st, o = {}) => { const state = roomState(st, o, 'ni
 // 4.2.0 ao làng giữa trưa (Blender) + the water surface drawn live (engine/vn42_pond.js pondWater): ripples, sun glints, rings.
 // r.pond = { cx, cz, ax, az, y }, r.steps (top / bottom of the brick steps), r.water.ring(x, z) starts a spreading ring (a bubble, a cast line).
 import { pondWater } from './vn42_pond.js';
+import { quatNan } from './vn42_props.js';
 export const aoLang = (st, o = {}) => { const r = place(st, 'aoLang', o); r.water = pondWater(st, { ...r.pond, ...(o.water || {}) }); return r; };
 export const sanQue = (st, o = {}) => place(st, 'sanQue', o);   // 4.2.0 sân nhà quê Bắc Bộ giữa trưa: nhà ba gian, hiên, sân gạch, cây rơm, chum, nhà ngang, chuồng gà, rào sang nhà Tí (Blender)
-export const buongQue = (st, o = {}) => { const state = roomState(st, o, 'night', 'morning', 'day'); return room(place(st, 'buongQue', { ...o, state }), o); };   // 4.2.0 buồng ngủ nhà quê: giường tre chiếu cói, cửa sổ chấn song, mái lộ kèo; trưa / đêm / sáng (Blender)
+// 5.2.0: the hand-drawn quạt nan lies on the mat ({ fan: false } = none: somebody is holding it)
+export const buongQue = (st, o = {}) => { const state = roomState(st, o, 'night', 'morning', 'day'), r = place(st, 'buongQue', { ...o, state });
+  if (o.fan !== false) { const f = quatNan({ r: 0.175, phang: true }), q = new THREE.Group(); f.rotation.x = -Math.PI / 2; f.position.z = 0.33; q.add(f); for (const [z, w, h] of [[0.02, 0.4, 0.36], [0.3, 0.07, 0.24]]) { const b = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: '#3a2016', transparent: true, opacity: 0.22, depthWrite: false })); b.rotation.x = -Math.PI / 2; b.scale.set(w, h, 1); b.position.set(0.012, -0.004, z + 0.012); b.userData.noDepth = true; b.renderOrder = 2; q.add(b); } q.position.set(-1.07, 0.517, -0.7); q.rotation.y = 0.52; r.root.add(q); r.bedFan = q; } return room(r, o); };   // 4.2.0 buồng ngủ nhà quê: giường tre chiếu cói, cửa sổ chấn song, mái lộ kèo; trưa / đêm / sáng (Blender)
 export const bepQue = (st, o = {}) => { const state = roomState(st, o, 'night', 'night', 'day'); return room(place(st, 'bepQue', { ...o, state }), o); };   // 4.2.0 bếp nhà quê: kiềng ba chân, nồi đất, đống rơm, chạn tre, góc kẹt, chiếu (mâm: K.mamCom ở r.tray); trưa / tối (Blender)

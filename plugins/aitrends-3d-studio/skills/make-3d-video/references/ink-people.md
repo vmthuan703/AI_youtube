@@ -46,6 +46,17 @@ The user rejected the first 2D scenes: "tư thế ngồi chưa chuẩn, tư th�
 - **Check:** `--qc` has the kind `pose` (seat gap, lying along the lens, front squat, head beside the pillow). `qcIgnore: ["pose"]` or `ch.userData.noPoseCheck = true` only for a joke that needs it.
   `node render.mjs --project P --poses` renders the 18 low poses from 6 directions: pick the angle there before writing a special shot.
 
+## 5.2.0: hand-drawn lying, seated legs, hands, quạt nan (user, 2026-12-13)
+The user: "tư thế nằm trên giường chưa đúng, yêu cầu vẽ tay lại, tư thế ngồi trên ghế cũng thế / tay xương, cái quạt cũng cần vẽ tay lại".
+- **Lying = one whole drawing** (`engine/nguoi2d_nam.js`), laid along hips → neck. Kinds: `ngua` (on the back, one knee up), `thang` (straight; folded arms put both hands on the belly),
+  `nghieng` (on the side, facing us), `lung` (back to us). It picks itself from the pose; force one with `ch.userData.namKieu = 'nghieng'`.
+  Seen from straight above, face down, or along the body it falls back to the jointed body: keep the camera 50–90° to the body.
+- **Seated legs** are one soft tube with a knee fold; idle hands lie on the thighs. Between fanning and stroking, drop the arm: `armL: [34, 4, 56, 0], handL: 'relaxed'`.
+- **Hands** are closed outlines with two or three short inner lines. Never go back to separate finger sticks. A hand that holds something closes on the exact grip point.
+- **`quatNan()`** is a drawn card that turns its face to the camera; `quatNan({ phang: true })` lies flat. Keep it off both faces: hand target about 0.5–0.6 m above the sleeper's head.
+- **buongQue** has no fan baked in. It puts one on the mat by itself; pass `set: { fan: false }` when somebody holds the fan, so there is only one in the room.
+- A finger at the nose or lips of a lying person: `handR: 'point'` near the head is enough, the drawing places it.
+
 # Inked people (4.0.0–4.9.0: drawn with `"people": "miko"` or style `cine`)
 
 Flat ink-drawn figures standing in the 3D sets. The old 3D figures (stick body, modelled hair and clothes) were removed in 4.0.0; there is no

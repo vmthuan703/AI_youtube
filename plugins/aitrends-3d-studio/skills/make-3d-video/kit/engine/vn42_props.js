@@ -13,6 +13,8 @@
 //                               (k 0..1 theo thứ tự), update(k, dry) khô dần (dry 0..1).
 import * as THREE from 'three';
 import { splash } from './vn42_fx.js';
+import { E } from './core.js';
+import { bu } from './nguoi2d.js';
 const SRGB = THREE.SRGBColorSpace;
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o });
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); q.castShadow = true; q.receiveShadow = true; return q; };
@@ -235,11 +237,34 @@ export function canCau(o = {}) {
   g.tipWorld = () => { g.updateMatrixWorld(true); return tip.getWorldPosition(new THREE.Vector3()); };
   return g.update({});
 }
+// 5.2.0: drawn by hand after photos of village fans: a leaf-shaped face with a blunt tip, woven strips, one red band, ribs that meet at a braided handle
+export function veQuat(c, W, H, mau = (x) => x) {
+  const N = mau('#173e5a'), u = W / 200; c.clearRect(0, 0, W, H); c.save(); c.scale(u, u); c.lineJoin = c.lineCap = 'round';
+  const la = () => { c.beginPath(); c.moveTo(100, 6); c.bezierCurveTo(118, 22, 166, 34, 186, 78); c.bezierCurveTo(204, 122, 172, 164, 132, 172); c.bezierCurveTo(118, 175, 112, 180, 108, 190); c.lineTo(92, 190); c.bezierCurveTo(88, 180, 82, 175, 68, 172); c.bezierCurveTo(28, 164, -4, 122, 14, 78); c.bezierCurveTo(34, 34, 82, 22, 100, 6); c.closePath(); };
+  // handle: split bamboo wrapped with a strip
+  c.beginPath(); c.moveTo(92, 172); c.lineTo(94, 292); c.quadraticCurveTo(100, 300, 106, 292); c.lineTo(108, 172); c.closePath(); c.fillStyle = mau('#b9853f'); c.fill(); c.lineWidth = 4; c.strokeStyle = N; c.stroke();
+  la(); c.fillStyle = mau('#ecd08c'); c.fill(); c.save(); la(); c.clip();
+  const cung = (r, w, m) => { c.beginPath(); c.arc(100, 196, r, Math.PI * 1.03, Math.PI * 1.97); c.lineWidth = w; c.strokeStyle = mau(m); c.stroke(); };
+  cung(112, 17, '#d2543b'); cung(88, 6, '#d2543b');
+  for (let r = 30; r < 200; r += 13) { c.globalAlpha = 0.55; cung(r, 1.6, '#a3742f'); c.globalAlpha = 1; }
+  for (let i = -8; i <= 8; i++) { const a = i * 0.148; c.beginPath(); c.moveTo(100 + Math.sin(a) * 14, 196 - Math.cos(a) * 14); c.lineTo(100 + Math.sin(a) * 210, 196 - Math.cos(a) * 210); c.globalAlpha = 0.75; c.lineWidth = 2.1; c.strokeStyle = mau('#a06f2c'); c.stroke(); c.globalAlpha = 1; }
+  c.beginPath(); c.moveTo(186, 70); c.bezierCurveTo(196, 120, 160, 156, 122, 166); c.lineTo(150, 190); c.lineTo(210, 120); c.closePath(); c.fillStyle = 'rgba(150,100,40,.16)'; c.fill(); c.restore();
+  la(); c.lineWidth = 5; c.strokeStyle = N; c.stroke();
+  for (const y of [186, 194, 202]) { c.beginPath(); c.moveTo(91, y); c.quadraticCurveTo(100, y + 4, 109, y - 1); c.lineWidth = 2.6; c.stroke(); }
+  c.restore();
+}
+const quatTex = {};
+// quatNan({ r, phang }): drawn with the people's pen (an ink card: no paint smear, no lines of the room through it). The face turns around its handle toward the camera
+// (a drawn fan seen edge-on is only a stick); phang: true = lying flat, never turns. The grip is at 0,0,0, the face along +y.
 export function quatNan(o = {}) {
-  const r = o.r || 0.15, wv = M('#ffffff', { map: weave(), side: THREE.DoubleSide, roughness: 0.85 }), rim = M('#8a7a40'), g = grp();
-  const face = cyl(r, r, 0.006, wv, 0, 0.1 + r, 0, 28); face.rotation.x = Math.PI / 2; g.add(face);
-  const t = mesh(new THREE.TorusGeometry(r, 0.006, 6, 32), rim, 0, 0.1 + r, 0); g.add(t);
-  g.add(box(0.022, 0.24 + r, 0.012, rim, 0, (0.24 + r) / 2 - 0.12, 0.006));
+  const r = (o.r || 0.15) * 1.12, g = grp(), len = !!E.style?.lens, t = (quatTex[len] ??= tex(512, 768, (c, W, H) => veQuat(c, W, H, len ? bu : (x) => x))), k = r / 100;
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(200 * k, 300 * k), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, transparent: true, alphaTest: 0.04, fog: false, toneMapped: false })), v = new THREE.Vector3(), m = new THREE.Matrix4();
+  f.geometry.translate(0, 112 * k, 0); f.renderOrder = 9.7; f.frustumCulled = false; f.userData.noDepth = f.userData.dynamic = true; g.userData.dynamic = true; g.add(f);
+  const P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), w = () => f.matrixWorld.decompose(P, Q, S), hien = () => { for (let q = f; q; q = q.parent) if (!q.visible) return false; return true; };
+  const the = { userData: {}, get visible() { return hien(); }, get position() { w(); return P; }, get quaternion() { w(); return Q; }, get scale() { w(); return S; } }; let reg = null;
+  f.onBeforeRender = (_r, sc, cam) => { if (!cam.isPerspectiveCamera) return; const st = sc.userData.stage; if (st?.inkScene && reg !== st) { reg = st; const d = new THREE.Mesh(f.geometry, new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, colorWrite: false, side: THREE.DoubleSide })); d.frustumCulled = false; st.inkScene.add(d); st.inkCards.push([the, d]); }
+    const n = st?.inkCards?.find((c) => c[0].isMesh && c[0].visible); if (n) f.material.color.copy(n[0].material.color);
+    if (!o.phang) { v.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(m.copy(g.matrixWorld).invert()); let a = Math.atan2(v.x, v.z); if (a > Math.PI / 2) a -= Math.PI; if (a < -Math.PI / 2) a += Math.PI; f.rotation.y = a * 0.85; f.updateMatrix(); f.matrixWorld.multiplyMatrices(g.matrixWorld, f.matrix); } };
   return g;
 }
 

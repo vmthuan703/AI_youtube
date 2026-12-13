@@ -54,9 +54,9 @@ def build():
     box(.26, .08, 1.0, D(), 2.3, 2.08, .9, bev=.006, solid=False)
     with at(2.05, .5, -PI / 2 + 1.1): box(.88, 2.0, .04, W(), .44, 1.0, 0, bev=.005, solid=False)
     box(3.0, .1, 5.0, G, 3.8, -.05, .9, uv='floor', bev=0, solid=False); box(.2, 3.0, 5.0, WL, 5.3, 1.5, .9, uv='wall', bev=0, solid=False)
-    # giường tre, gối, chăn do engine; quạt nan trên chiếu
+    # giường tre, gối, chăn, quạt do engine
     with at(BX, BZ): giuong_tre(BW, BD)
-    with at(BX + .35, BZ + .4, .5, .52): quat_nan()
+    # 5.2.0: quạt nan không nướng vào bộ nữa, engine đặt quạt vẽ tay lên chiếu (baked35.js buongQue)
     # góc sau phải: đinh treo cuộn cước + lưỡi, cần câu ngọn tre dựng góc, dao cùn trên hòm
     with at(2.05, -2.38, 0, 1.85): cuon_cuoc()
     with at(1.95, -2.15, -.3): can_cau_tre(3.0)

@@ -4,6 +4,12 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## 5.2.0 — vẽ tay lại dáng nằm, dáng ngồi ghế, bàn tay, quạt nan
+- Người nằm là một hình vẽ tay liền (ngửa, ngửa tay xếp bụng, nghiêng, quay lưng), không còn ghép từ khớp.
+- Ngồi ghế: đùi và ống chân là một nét cong mềm, có nếp gối; tay nghỉ trên đùi.
+- 12 kiểu bàn tay vẽ lại đầy đặn, bớt xương. Tay cầm đồ nắm đúng chỗ cầm.
+- Quạt nan vẽ tay (nan đan, sọc đỏ, cán tre), luôn xoay mặt về máy quay. Buồng quê nướng lại, quạt trên giường là đồ rời: `{ fan: false }` để bỏ.
+
 ## 5.1.0 — dáng ngồi, nằm tự nhiên
 - Nhân vật 2D ngồi xổm, bó gối, xếp bằng, ngồi ghế, nằm theo đúng dáng người thật; hông chạm ghế, đầu nằm trên gối, tay nghỉ trên đùi, có bóng dưới người nằm.
 - Luật góc máy cho dáng thấp (bảng trong `references/ink-people.md`): dáng nào khó đọc thì đổi góc hoặc đổi cảnh, không để người trông gượng.

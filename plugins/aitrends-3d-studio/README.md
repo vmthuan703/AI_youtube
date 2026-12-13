@@ -4,6 +4,10 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## 5.0.0 — bộ nhân vật 2D làng quê là mặc định
+- Chín nhân vật đã duyệt (Tèo, Tí, mẹ, bố, bà Tư, đứa kia, Tèo ma da, bác nông dân, cô gánh hàng) vẽ 2D thật, đứng trong cảnh 3D. Vai khác tự ra cùng nét vẽ.
+- Cách viết cảnh không đổi. Muốn dùng người cũ: `"people": "miko"` trong `config.json` của dự án. Dự án cũ kiểu `cine` giữ nguyên.
+
 ## 4.8.0
 - Mới `tools/nang_luc.py`: phiếu **năng lực 3D** cho người viết kịch bản. Hỏi "dựng được không?" cho từng vật, vai, bối cảnh, hành động và trả 🟢 dựng được / 🟡 xem ảnh tĩnh trước / 🔴 chưa khớp. Sinh `NANG_LUC_3D.md` và `SO_GHI_LOI_HINH.md`; `--hoi "<vật>"…` để hỏi nhanh.
 - Nguồn dữ liệu: catalog, roster `channel/cast.js`, bối cảnh dựng riêng (`sets3d/`, `projects/*/scenes/sets/`), **kit riêng của từng video** (`projects/*/scenes/_kit.js`), sổ lỗi `lessons.json`.

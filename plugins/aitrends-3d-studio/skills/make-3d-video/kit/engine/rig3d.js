@@ -167,23 +167,23 @@ Object.assign(POSES3, agePoses(P));   // 3.4.0: baby, toddler, carry poses
 // shoulder a beat behind the legs, elbows trailing. o.stride = metres per cycle in body units (walkTo sets it from the speed).
 const ARMH = {};
 export function walkPose2(ph, o = {}) {
-  const B = BODY2, Lg = B.thigh + B.shin, sprint = !!o.sprint, run = sprint || !!o.run;
+  const B = o.body || BODY2, Lg = B.thigh + B.shin, kl = Lg / 0.68, sprint = !!o.sprint, run = sprint || !!o.run;
   const beta = sprint ? 0.27 : run ? 0.32 : 0.6, stride = o.stride ?? (sprint ? 3.4 : run ? 2.4 : 1.3) * Lg, D = stride * beta;
-  const am = clamp(o.amp ?? 1, 0.3, 1), lift = (sprint ? 0.3 : run ? 0.24 : 0.075) * (run ? am * am : am), toeOff = (run ? 38 : 30) * am, heel = (run ? 6 : 15) * am, zc = run ? (sprint ? 0.22 : 0.2) - D / 2 : 0;   // a runner lands just ahead of the hips and pushes off far behind   // amp < 1: shorter, flatter steps while speeding up / slowing down
-  const raise = (a) => a < 0 ? 0.12 * Math.sin(-a * D2R) : 0.095 * Math.sin(a * D2R);
+  const am = clamp(o.amp ?? 1, 0.3, 1), lift = kl * (sprint ? 0.3 : run ? 0.24 : 0.075) * (run ? am * am : am), toeOff = (run ? 38 : 30) * am, heel = (run ? 6 : 15) * am, zc = run ? (sprint ? 0.22 : 0.2) * kl - D / 2 : 0;   // a runner lands just ahead of the hips and pushes off far behind   // amp < 1: shorter, flatter steps while speeding up / slowing down
+  const raise = (a) => kl * (a < 0 ? 0.12 * Math.sin(-a * D2R) : 0.095 * Math.sin(a * D2R));
   const leg = (q, s) => {
     const u = ((q / (2 * Math.PI)) % 1 + 1) % 1; let z, y, pitch, st = 0, g = 1;   // g: how much this foot limits the hips (on the floor 1, mid-swing 0)
     if (u < beta) { const v = u / beta; st = Math.sin(Math.PI * v); z = zc + D * (0.5 - v);
       pitch = run ? heel * (1 - smooth(v / 0.25)) - toeOff * smooth((v - 0.45) / 0.55) : heel * (1 - smooth(v / 0.16)) - toeOff * smooth((v - 0.55) / 0.45);
       y = B.ankleY + raise(pitch); }
     else { const v = (u - beta) / (1 - beta), e = 0.5 - 0.5 * Math.cos(Math.PI * v); g = Math.max(1 - smooth(v / 0.3), smooth((v - 0.75) / 0.25));
-      z = zc + D * (e - 0.5) - (run ? 0.18 * am * am * Math.sin(Math.PI * Math.min(1, v * 1.5)) * (1 - v) : 0);
+      z = zc + D * (e - 0.5) - (run ? 0.18 * kl * am * am * Math.sin(Math.PI * Math.min(1, v * 1.5)) * (1 - v) : 0);
       pitch = lerp(-toeOff, heel, smooth(v * 1.2)) + (run ? 0 : 6 * Math.sin(Math.PI * v));
       y = B.ankleY + raise(pitch) + lift * Math.pow(Math.sin(Math.PI * (1 - Math.pow(1 - v, run ? 1.45 : 1.25))), 1.3); }
-    return { x: s * (run ? 0.072 : 0.09), y, z, pitch, st, g };
+    return { x: s * (run ? 0.72 : 0.9) * B.hipX, y, z, pitch, st, g };
   };
   const fL = leg(ph, 1), fR = leg(ph + Math.PI, -1), stMax = Math.max(fL.st, fR.st);
-  let H = B.hipY - (run ? 0.035 + 0.04 * stMax - 0.035 * (1 - stMax) : 0.008);
+  let H = B.hipY - kl * (run ? 0.035 + 0.04 * stMax - 0.035 * (1 - stMax) : 0.008);
   for (const [f, s] of [[fL, 1], [fR, -1]]) { const dx = f.x - s * B.hipX, r2 = (0.972 * Lg) ** 2 - dx * dx - f.z * f.z; H = smin(H, f.y + Math.sqrt(Math.max(r2, 0)) + (1 - f.g) * 0.6, 0.012); }
   const fz = (fL.z - fR.z) / Math.max(D, 0.05), w = fL.st - fR.st;
   // arms: a beat behind the legs (shoulder 0.3 rad, elbow 0.6 rad)
@@ -197,7 +197,7 @@ export function walkPose2(ph, o = {}) {
   // hand swings from the hip pocket to chest height (not the chin), more behind the body than in front
   const arm = (a, b) => run ? [(sprint ? 8 : 4) + (sprint ? 46 : 40) * a, 10 - 4 * a, 84 + 14 * b, 0]
     : [-2 + 18 * a, 6 - 2 * a, 20 + 11 * b, 0];
-  return P({ y: H - B.hipY, sx: (run ? 0.008 : 0.02) * w,
+  return P({ gait: { ph, o }, y: H - B.hipY, sx: (run ? 0.008 : 0.02) * w,
     hips: [run ? 4 : 1, -6 * fz * (run ? 1.3 : 1), (run ? 2.5 : 4) * w],
     spine: [lean + (run ? 0 : 1.2 * Math.cos(2 * ph)), 10 * fz * (run ? 1.3 : 1), -2.5 * w],
     head: [-lean * 0.7 - 2, -4 * fz, -1.2 * w],
@@ -305,7 +305,7 @@ export function blendPose3(a, b, k) {
   a = typeof a === 'string' ? POSES3[a] : a; b = typeof b === 'string' ? POSES3[b] : b; const o = {};
   for (const kk of new Set([...Object.keys(a), ...Object.keys(b)])) {
     const va = a[kk] ?? b[kk], vb = b[kk] ?? a[kk];
-    if (kk === 'inkHand') continue; if (kk === 'handL' || kk === 'handR') { if (va !== vb) (o.inkHand ??= {})[kk] = [va, vb, Math.min(1, Math.max(0, k))]; }
+    if (kk === 'inkHand' || kk === 'gait') continue; if (kk === 'handL' || kk === 'handR') { if (va !== vb) (o.inkHand ??= {})[kk] = [va, vb, Math.min(1, Math.max(0, k))]; }
     if (typeof va === 'number' || (Array.isArray(va) && Array.isArray(vb))) o[kk] = mixVal(va, vb, k);
     else if (va && vb && va.to && vb.to) o[kk] = { ...vb, to: mixVal(va.to, vb.to, k), pole: va.pole && vb.pole ? mixVal(va.pole, vb.pole, k) : vb.pole };
     else if (/^(arm|leg)[LR]$/.test(kk) && va && vb) o[kk] = k <= 0 ? va : k >= 1 ? vb : { mix: [va, vb], k };   // 1.0.1: angle <-> IK limbs blend smoothly
@@ -365,7 +365,7 @@ export function character(outfit = {}, opts = {}) {
   const V2 = build2(outfit), B0 = V2 ? BODY2 : BODY;   // 2.0.1
   const AK = outfit.arms ?? S().arms ?? (LEGACY ? 1 : V2 ? 1.2 : 1.25);   // 1.0.2: arm length factor (1.25 = a raised hand clears the big head)
   const B = { ...(AK === 1 ? B0 : { ...B0, upperArm: B0.upperArm * AK, foreArm: B0.foreArm * AK }), ...(AG ? AG.body : {}), ...(outfit.body || {}) };   // 3.0: outfit.body overrides proportions (ages, builds)
-  root.userData.build = V2 ? 2 : 1; root.userData.bodyScale = scale;
+  root.userData.build = V2 ? 2 : 1; root.userData.bodyScale = scale; if (outfit.nvUnit) root.userData.body2d = B;   // 5.0.0: walks and turns use the drawn legs
   // 2.0.1 waist: every top narrows toward the hem and fills out at the chest (x and z scaled by height); hem bands and rows follow
   const waist = (y) => V2 ? 0.9 + 0.15 * smooth((y + 0.08) / 0.46) : 1;
   const warp = (geo) => { if (!V2) return geo; const ps = geo.attributes.position; for (let i = 0; i < ps.count; i++) { const f = waist(ps.getY(i)); ps.setX(i, ps.getX(i) * f); ps.setZ(i, ps.getZ(i) * f); } geo.computeVertexNormals(); return geo; };
@@ -535,7 +535,8 @@ export function character(outfit = {}, opts = {}) {
     seated(p);
     // 2.0.1: hips lower than a crouch (sitting, kneeling, lying) keep their old height above the floor, so chairs, beds and desks
     // still fit; standing poses rise with the longer legs. Built-in hand targets (rel) move up with the body when standing.
-    const dH = B.hipY - BODY.hipY, kSeat = V2 ? smooth((-(p.y || 0) - 0.06) / 0.08) : 0, yy = (p.y || 0) - dH * kSeat, up2 = dH * (1 - kSeat);
+    if (outfit.nvUnit && p.gait && !p.gait.o.body) { const q = walkPose2(p.gait.ph, { ...p.gait.o, body: B }); p = { ...p, gait: q.gait, y: q.y, sx: q.sx, legL: q.legL, legR: q.legR, footL: q.footL, footR: q.footR }; }   // 5.0.0: a walk made without the character (T.walkPose3) is re-paced for these legs
+    const dH = B.hipY - BODY.hipY, kSeat = V2 && !(p.gait && outfit.nvUnit) ? smooth((-(p.y || 0) - 0.06) / 0.08) : 0, yy = (p.y || 0) - dH * kSeat, up2 = dH * (1 - kSeat);
     if (V2 && up2 > 1e-4) { const sh = (a) => !a || Array.isArray(a) ? a : a.mix ? { ...a, mix: a.mix.map(sh) } : a.rel && a.to ? { ...a, to: [a.to[0], a.to[1] + up2, a.to[2]], pole: a.pole && [a.pole[0], a.pole[1] + up2, a.pole[2]] } : a; p = { ...p, armL: sh(p.armL), armR: sh(p.armR) }; }
     pelvis.position.set(V2 ? p.sx || 0 : 0, B.hipY + yy, 0); pelvis.rotation.copy(eul(p.hips || [0, 0, 0]));
     chest.rotation.copy(eul(p.spine || [0, 0, 0])); head.rotation.copy(eul(p.head || [0, 0, 0]));
@@ -545,7 +546,8 @@ export function character(outfit = {}, opts = {}) {
     body.updateMatrixWorld(true);
     if (V2 && kSeat > 0) {   // floor guard: longer legs must not sink through the floor (kneeling, crouching, squatting)
       let low = 1; for (const [side, s] of [['L', 1], ['R', -1]]) { const lg = p['leg' + side] || [0, 3, 2, 0]; if (!Array.isArray(lg) && !lg.mix) continue; const [kn, an] = legPts(lg, toBody(pelvis, new THREE.Vector3(s * B.hipX, 0, 0)), s); low = Math.min(low, kn.y - 0.06, an.y - B.ankleY); }
-      if (low < 0) { pelvis.position.y -= low * kSeat; body.updateMatrixWorld(true); } }
+      if (low < 0) { pelvis.position.y -= low * kSeat; body.updateMatrixWorld(true); }
+      else if (outfit.nvUnit && low > 0 && low < 0.3 && ['L', 'R'].every(q => Array.isArray(p['leg' + q]) && p['leg' + q][2] >= 105)) { pelvis.position.y -= low * kSeat; body.updateMatrixWorld(true); } }   // 5.0.0: the drawn people have shorter legs: a squat comes down until the feet stand
     for (const [side, s] of [['L', 1], ['R', -1]]) {
       const shL = new THREE.Vector3(s * (chunky ? B.shoulderX + 0.02 : B.shoulderX), B.shoulderY, 0), cl = p['clav' + side];   // 3.0 clavicle: clavL/R [up, fwd] -1..1
       if (cl) shL.add(new THREE.Vector3(0, clamp(cl[0] || 0, -1, 1) * 0.05, clamp(cl[1] || 0, -1, 1) * 0.05));
@@ -556,6 +558,7 @@ export function character(outfit = {}, opts = {}) {
       else if (Array.isArray(a)) { const [d, dd] = fkArm(a, s); const bq = body.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(chest.getWorldQuaternion(new THREE.Quaternion())); d.applyQuaternion(bq); dd.applyQuaternion(bq); el = sh.clone().addScaledVector(d, B.upperArm); wr = el.clone().addScaledVector(dd, B.foreArm); d2 = dd; }
       else { const T = new THREE.Vector3(...a.to); el = ik(sh, T, B.upperArm, B.foreArm, a.pole ? new THREE.Vector3(...a.pole) : sh.clone().add(new THREE.Vector3(s * 0.4, -0.3, -0.5))); wr = el.clone().add(T.clone().sub(el).setLength(B.foreArm)); d2 = wr.clone().sub(el).normalize(); }
       if (outfit.rest !== false && !p.noRest) { const r = restHand(el, wr, sh); if (r) { [el, wr] = r; d2 = wr.clone().sub(el).normalize(); } }   // 1.0.3
+      { const to = (q) => (q?.mix ? q.mix.some(to) : !!q && !Array.isArray(q)); (root.userData.armTo ??= {})[side] = to(a); }   // 5.0.0: a hand with a target must land on it in the 2D drawing too
       place(L['up' + side], sh, el, L['up' + side].r); place(L['lo' + side], el, wr, L['lo' + side].r);
       { const hk = 'hand' + side, m = p.inkHand?.[hk], now = p[hk] || 'relaxed'; (root.userData.hand ??= {})[side] = m && (m[2] < 0.5 ? m[0] : m[1]) === now ? m : [now, now, 0]; }   // 3.7.0: the pen grows fingers with the blend
       setHand(hands[side], p['hand' + side] || 'relaxed', el, wr, s);
@@ -567,10 +570,12 @@ export function character(outfit = {}, opts = {}) {
       if (V2 && Array.isArray(lg) && p.plant !== false) {   // 2.0.1: a standing leg keeps its foot on the floor: the knee gives instead
         plant = smooth((0.1 - Math.abs(p.y || 0)) / 0.04) * smooth((32 - Math.abs(lg[0])) / 10) * smooth((50 - lg[2]) / 12);
         if (plant > 0.001) { const goal = an.clone(); goal.y = lerp(an.y, B.ankleY, plant); kn = ik(hp, goal, B.thigh, B.shin, kn.clone().add(new THREE.Vector3(s * 0.05, 0, 0.5))); an = kn.clone().add(goal.clone().sub(kn).setLength(B.shin)); ld2 = an.clone().sub(kn).normalize(); } }
+      if (outfit.nvUnit && kSeat > 0 && Array.isArray(lg) && lg[0] > 55 && lg[2] > 50 && lg[2] < 105 && Math.abs((p.hips || [0])[0]) < 30) {   // 5.0.0: on a chair the feet reach for the floor when it is close
+        const gap = an.y - B.ankleY, k = kSeat * smooth((0.2 - gap) / 0.06); if (gap > 0.002 && k > 0) { const goal = an.clone(); goal.y -= gap * k; kn = ik(hp, goal, B.thigh, B.shin, kn.clone().add(new THREE.Vector3(0, 0.1, 0.5))); an = kn.clone().add(goal.clone().sub(kn).setLength(B.shin)); ld2 = an.clone().sub(kn).normalize(); } }
       place(L['th' + side], hp, kn, L['th' + side].r); place(L['sh' + side], kn, an, L['sh' + side].r);
       JB[side] = { sh: sh.clone(), el: el.clone(), wr: wr.clone(), hp: hp.clone(), kn: kn.clone(), an: an.clone() };
       const yaw = (p.hips?.[1] || 0) + (Array.isArray(lg) ? s * (lg[3] || 0) : 0) + s * 6 + (p['footYaw' + side] || 0);
-      setFoot(feet[side], an, ld2, Array.isArray(lg) ? lerp(p.flatFeet ?? 0.55, 1, plant) : 1, new THREE.Vector3(Math.sin(yaw * D2R), 0, Math.cos(yaw * D2R)), V2 ? p['foot' + side] ?? (plant > 0.5 || !Array.isArray(lg) ? 0 : null) : null);
+      setFoot(feet[side], an, ld2, Array.isArray(lg) ? lerp(p.flatFeet ?? 0.55, 1, Math.max(plant, outfit.nvUnit && lg[0] > 55 && lg[2] > 50 && Math.abs((p.hips || [0])[0]) < 30 ? kSeat : 0)) : 1, new THREE.Vector3(Math.sin(yaw * D2R), 0, Math.cos(yaw * D2R)), V2 ? p['foot' + side] ?? (plant > 0.5 || !Array.isArray(lg) ? 0 : null) : null);
     }
     return root;
   };

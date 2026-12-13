@@ -28,7 +28,7 @@ never copy a reference's devices, gags or wording.
   The script's power decides it; it recurs all video and is what people remember.
 
 ## The look in one paragraph
-Flat **ink-drawn people** (white face, black hair, dark outline, Vietnamese clothes, round-tube arms, small ball hands) act inside **solid 3D sets**,
+Flat **2D-drawn people** (even navy outline, flat colours, warm skin, dark navy hair, Vietnamese clothes) act inside **solid 3D sets**,
 baked in Blender where one exists, lit like a film: a **colour world picked for this story** (`config.palette`), **warm practical lights**. Shadows stay
 lifted, almost no pure black inside the picture. Low and wide camera angles, constant slow camera motion, shallow depth of field on close-ups,
 light bloom and grain. The tone is "a cartoon shot by a cinematographer":
@@ -36,7 +36,7 @@ simple characters, real staging, real light.
 
 ## Characters
 - **Read `ink-people.md` first.** Proportions, skin and line come from the pen: do not restyle them per video. Kids: `kid: true`. Big characters: `scale: 1.15`.
-- White skin and black hair for everybody; only creatures, ghosts and shadow figures differ.
+- Skin tone and hair belong to each design (5.0.0; the 4.x people were white-skinned); only creatures, ghosts and shadow figures differ.
 - **Roles read at a glance.** A nurse wears scrubs and a nurse cap, a doctor a stethoscope, a teacher a lanyard, police a cap and badge, a coach a whistle:
   take them from the roster in `channel/cast.js` (engine-api/characters.md → Role roster). Age shows in the body, not in white hair: older people get ash-grey hair `#8e8a94`
   (mid value, never near-white), balding, grey `brows`, glasses, a stoop (`hunch`) or a cane. Whites stay dimmed (`#d2d3da` lab coats, `#bdb8b0` chef jackets) and

@@ -7,9 +7,13 @@ import * as THREE from 'three';
 import { E } from './core.js';
 import { specOf } from './ink37_people.js';
 import { ageSpec } from './age3d.js';
+import { nvOf, bodyOf, lopCua, paint, bu, tayMat, tayTen } from './nguoi2d.js';
+// 5.0.0: the flat 2D village people (nguoi2d.js) are drawn instead of the round ones when the style asks for them; config "people": "miko" keeps the 4.9 look
+export const la2D = (o = {}) => o.nguoi2d ?? (E.cfg?.people ? E.cfg.people !== 'miko' : !!E.style?.nguoi2d);
 export const INK_SCALE = 1.12;
 // rig3d asks before it builds a person: size (adults differ less than in the 3D look) and shorter arms
 export function fit(outfit, opts = {}) {
+  if (la2D(outfit)) { const scale = (outfit.scale ? 1 + (outfit.scale - 1) * 0.7 : 1) * INK_SCALE, b = bodyOf(outfit, scale); return { ...outfit, scale, nvUnit: b.unit, body: { ...b.body, ...(outfit.body || {}) } }; }
   const sp = specOf(outfit), ab = outfit.age != null ? ageSpec(outfit.age).body : null, arm = ab ? [ab.upperArm * 0.8, ab.foreArm * 0.8] : outfit.kid ? null : sp.arm;
   return { ...outfit, scale: (outfit.scale ? 1 + (outfit.scale - 1) * 0.7 : 1) * INK_SCALE, ...(arm ? { body: { upperArm: arm[0], foreArm: arm[1], ...(outfit.body || {}) } } : {}) };
 }
@@ -51,7 +55,7 @@ function inkify(st, ch, spec) {
     F.talk = typeof o.say === 'object' ? (o.say.some(([a, b]) => t >= a && t < b) ? 0.35 + 0.6 * Math.abs(Math.sin(t * 8.3) * Math.sin(t * 3.1 + 1)) : 0) : (o.talk || 0); };
   const names = ['back', 'legs', 'torso', 'head', 'armA', 'armB'];
   for (const n of names) { const cv = document.createElement('canvas'); cv.width = cv.height = 4; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, depthWrite: true, fog: false, toneMapped: spec.toneMapped ?? true, premultipliedAlpha: false })); mesh.userData.noDepth = true; mesh.userData.dynamic = true; mesh.castShadow = mesh.receiveShadow = false; mesh.frustumCulled = false; st.scene.add(mesh); layers[n] = { cv, tex, mesh }; }
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, depthWrite: true, fog: false, toneMapped: spec.toneMapped ?? !spec.nv2, premultipliedAlpha: false })); mesh.userData.noDepth = true; mesh.userData.dynamic = true; mesh.castShadow = mesh.receiveShadow = false; mesh.frustumCulled = false; st.scene.add(mesh); layers[n] = { cv, tex, mesh }; }
   const hairSway = { x: 0, v: 0 };
   function draw() {
     for (let q = ch; q; q = q.parent) if (!q.visible) { for (const n of names) layers[n].mesh.visible = false; return; }
@@ -66,7 +70,7 @@ function inkify(st, ch, spec) {
     { const off = (ch.parts.skull || head).getWorldPosition(V()).sub(J.neck), L = off.length() || 1; const c = P3(J.neck.clone().add(off.multiplyScalar(R0 * hs.y * 0.85 / L))); HC.x = c.x; HC.y = c.y; }   // a pen head sits low, on the shoulders
     // a point of the head: lon (0 = face, + = the character's left), lat, radius factor → screen, n = how much it faces the viewer
     const hpt = (lon, lat, r = 1) => { const a = lon * D, b = lat * D, v = V(Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)).applyQuaternion(hq); return { x: HC.x + v.x * R * r, y: HC.y - v.y * R * r, n: v.z }; };
-    const FAC = k0.facet ?? st.inkFacet; let skullPath = null, noseLate = null;   // 4.9 trial: angular, planar head (học nét Miko) instead of the round one
+    const NV = spec.nv2 || null, FAC = k0.facet ?? st.inkFacet; let skullPath = null, noseLate = null;   // 4.9 trial: angular, planar head (học nét Miko) instead of the round one
     const jobs = {}; const bb = {}; const job = (n, fn, pts, pad) => { (jobs[n] ??= []).push(fn); const b = bb[n] ??= [1e9, 1e9, -1e9, -1e9]; for (const p of pts) { b[0] = Math.min(b[0], p.x - pad); b[1] = Math.min(b[1], p.y - pad); b[2] = Math.max(b[2], p.x + pad); b[3] = Math.max(b[3], p.y + pad); } };
     // ---- a limb: one smooth pen stroke through its joints
     const path = (g, p, rnd) => { g.beginPath(); g.moveTo(p[0].x, p[0].y); for (let i = 1; i < p.length - 1; i++) { const a = p[i - 1], b = p[i], c = p[i + 1], la = Math.hypot(b.x - a.x, b.y - a.y), lc = Math.hypot(c.x - b.x, c.y - b.y), q = Math.min(rnd, la * 0.5, lc * 0.5); const A = { x: b.x + (a.x - b.x) / (la || 1) * q, y: b.y + (a.y - b.y) / (la || 1) * q }, C = { x: b.x + (c.x - b.x) / (lc || 1) * q, y: b.y + (c.y - b.y) / (lc || 1) * q }; g.lineTo(A.x, A.y); g.quadraticCurveTo(b.x, b.y, C.x, C.y); } const e = p[p.length - 1]; g.lineTo(e.x, e.y); };
@@ -99,6 +103,7 @@ function inkify(st, ch, spec) {
       else if (ss === 'kep') band([at(0.8, 0.03), at(0.62, 0.012), at(0.42, -0.02)], 0.02 * px);
       else if (ss === 'quaiHau') { band([at(0.3, -0.018), at(0.08, 0.025), at(-0.06, 0.012)], 0.018 * px); const c0 = at(0.58); band([{ x: c0.x - nx * 0.048 * px, y: c0.y - ny * 0.048 * px }, { x: c0.x + nx * 0.03 * px, y: c0.y + ny * 0.03 * px }], 0.042 * px); }
       else { const c0 = at(0.62), w = 0.045 * px; band([{ x: c0.x - nx * w, y: c0.y - ny * w }, { x: c0.x + nx * w, y: c0.y + ny * w }], 0.034 * px - iw * 0.4); } };
+    if (NV) { draw2D({ J, k, px, pe, f, cx, cy, W, H, cam, sides, cq, hq, hc, headUp, eyes, P3, VM, layers, bb, job, jobs }); return; }
     const fq = new THREE.Quaternion(); const legOrder = [...sides].sort((a, b) => b.kn.z - a.kn.z);
     for (const j of legOrder) { const shoe = k0.shoe, ft = ch.parts.feet[j.s], fm = ft.matrixWorld.clone().premultiply(VM); fm.decompose(V(), fq, V()); const fd = V(0, 0, 1).applyQuaternion(fq), toe = { x: j.an.x + fd.x * 0.13 * px, y: j.an.y - fd.y * 0.13 * px + 0.03 * px }, heel = { x: j.an.x - fd.x * 0.03 * px, y: j.an.y + fd.y * 0.03 * px + 0.02 * px };
       if (ch.userData.lying) {   // 4.9 lying on the back, seen from above: the foot falls outward from the ankle, in one piece with the leg, the sandal right under it
@@ -303,13 +308,39 @@ function inkify(st, ch, spec) {
     for (const n of ['armA', 'armB']) if (armZ[n] === 'front' && !handHi(n)) depth[n] = Math.max(depth[n], depth.head + 0.004); else if (armZ[n] === 'front') depth[n] = Math.min(depth[n], depth.head - 0.01);
     if (handHi('armA') === false && handHi('armB') === false) { /* the head stays on top, like a pen drawing */ depth.head = Math.min(depth.head, depth.armA - 0.004, depth.armB - 0.004); }
     const tint = st.inkTint || lightTint(st);
+    putCards({ jobs, bb, depth, tint, f, cx, cy, W, H, cam, eyes, order });
+  }
+  function putCards({ jobs, bb, depth, tint, f, cx, cy, W, H, cam, eyes, order }) {
     for (const n of names) { const L = layers[n]; if (!jobs[n] || (eyes && !n.startsWith('arm'))) { L.mesh.visible = false; continue; } if (eyes) depth[n] = Math.max(0.12, order[n === 'armA' ? 0 : 1].wr.z - 0.06); let [x0, y0, x1, y1] = bb[n]; x0 = Math.floor(Math.max(x0, -8)); y0 = Math.floor(Math.max(y0, -8)); x1 = Math.ceil(Math.min(x1, W + 8)); y1 = Math.ceil(Math.min(y1, H + 8)); if (x1 - x0 < 2 || y1 - y0 < 2) { L.mesh.visible = false; continue; } L.mesh.visible = true;
       const SS = 2, cw = Math.min(4096, (x1 - x0) * SS), chh = Math.min(4096, (y1 - y0) * SS); if (L.cv.width !== cw || L.cv.height !== chh) { L.cv.width = cw; L.cv.height = chh; L.tex.dispose(); } const g = L.cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, chh); g.setTransform(cw / (x1 - x0), 0, 0, chh / (y1 - y0), -x0 * cw / (x1 - x0), -y0 * chh / (y1 - y0)); for (const fn of jobs[n]) fn(g); L.tex.needsUpdate = true;
       const d = depth[n], mx = ((x0 + x1) / 2 - cx) / f * d, my = -((y0 + y1) / 2 - cy) / f * d; L.mesh.position.set(mx, my, -d).applyMatrix4(cam.matrixWorld); L.mesh.quaternion.setFromRotationMatrix(cam.matrixWorld); L.mesh.scale.set((x1 - x0) / f * d, (y1 - y0) / f * d, 1); L.mesh.renderOrder = 10 - d * 0.1; L.mesh.material.color.copy(tint); L.mesh.material.opacity = ch.userData.inkA ?? 1; L.mesh.material.depthTest = !ch.userData.inkOver; /* 4.2.0: a pond reflection draws over the pond floor */ L.mesh.updateMatrixWorld(); }
   }
+  // 5.0.0: the same cards, filled by the 2D rig. back = far arm, legs, torso, armA = arms in front, armB = collar (and a forearm over it), head
+  function draw2D({ J, k, px, pe, f, cx, cy, W, H, cam, sides, cq, hq, hc, headUp, eyes, P3, VM, bb, job, jobs }) {
+    const nv = spec.nv2, u = px * spec.nvUnit, view = V(0, 0, 1), chest = view.clone().applyQuaternion(cq.clone().invert()), head = view.clone().applyQuaternion(hq.clone().invert()), nkAt = P3(ch.parts.neck.getWorldPosition(V())), fq = new THREE.Quaternion(), bq = new THREE.Quaternion(), S2 = {};
+    if (eyes) {   // T.pov: only the two forearms, rising from the bottom edge to where the puppet's wrists are
+      const depth = {}; sides.forEach((j, i) => { const n = i ? 'armB' : 'armA', S = { x: lerp(cx, j.wr.x, 2.1), y: H * 1.25 }, el = { x: lerp(S.x, j.wr.x, 0.3), y: lerp(S.y, j.wr.y, 0.2) }, m = ch.userData.hand?.[j.s] || ['relaxed', 'relaxed', 0], o = [(el.x - j.wr.x) / u, (el.y - j.wr.y) / u];
+        const svg = tayMat(nv, Math.max(1, Math.min(2.4, 1.7 * H / 1080 / (3.5 * nv.ln * u))), o, [0, 0], tayTen(m[2] < 0.5 ? m[0] : m[1], false), j.wr.x < cx ? 1 : -1); job(n, (g) => { g.save(); g.translate(j.wr.x, j.wr.y); g.scale(u, u); paint(g, svg, E.style?.lens ? bu : null); g.restore(); }, [el, j.wr], 115 * u); });
+      for (const n of names) layers[n].mesh.userData.aoK = 0;
+      return putCards({ jobs, bb, depth, tint: st.inkTint || lightTint(st), f, cx, cy, W, H, cam, eyes, order: sides }); }
+    for (const j of sides) { const m = ch.parts.feet[j.s].matrixWorld; m.clone().premultiply(VM).decompose(V(), fq, V()); const fd = V(0, 0, 1).applyQuaternion(fq); m.decompose(V(), bq, V()); const w = V(0, 0, 1).applyQuaternion(bq); S2[j.s] = { ...j, toe: { x: j.an.x + fd.x * 0.1 * px, y: j.an.y - fd.y * 0.1 * px }, pitch: Math.asin(clamp(w.y, -1, 1)) / D }; }
+    const giu = (q) => ch.parts.hands[q].g.children.length > (ch.userData.handKids?.[q] ?? 99);   // something is held: the drawn hand stays on it
+    const lw = Math.max(1, Math.min(2.4, 1.7 * H / 1080 / (3.5 * nv.ln * u))), o = spec.nvOut || {}, vet = o.scar || o.welts || o.mud || o.marks5 ? { scar: o.scar, welts: +o.welts || 0, mud: +o.mud || 0, marks: o.marks5 } : null;
+    const r = lopCua({ nv: ch.userData.noHat ? { ...nv, non: null } : nv, unitPx: u, ln: lw, k, hip: pe, neck: nkAt, headAt: hc, sides: S2, chest, head, headUp, cham: { L: ch.userData.armTo?.L || giu('L'), R: ch.userData.armTo?.R || giu('R') }, spine: ch.parts.chest.rotation.x / D, F, hand: ch.userData.hand, lying: ch.userData.lying, ngoi: ['L', 'R'].every(q => J[q].hp.y - J[q].kn.y < 0.6 * J[q].hp.distanceTo(J[q].kn)), vet });
+    const at = (p) => ({ x: pe.x + p[0] * u * r.fl, y: pe.y + p[1] * u }), K = r.k, put = (n, svg, pts, pad) => { if (svg) job(n, (g) => { g.save(); g.translate(pe.x, pe.y); g.scale(u * r.fl, u); paint(g, svg, E.style?.lens ? bu : null); g.restore(); }, pts.map(at), pad * u); };
+    const arm = (c) => [c.s, c.e, c.ct], hN = K.N, hp = [hN, [hN[0] - 10, hN[1] - 150 * nv.hs]]; if (!eyes) { const a = headUp.x * r.fl, b = -headUp.y, l = Math.hypot(a, b) || 1; hp[1] = [hN[0] + a / l * 130 * nv.hs, hN[1] + b / l * 130 * nv.hs]; }
+    put('back', r.xa, arm(K.tx), 105); put('legs', r.chan, [[0, 0], K.cg.h, K.cg.g, K.cg.m, K.cx.h, K.cx.g, K.cx.m, ...(K.xa || [])].concat(arm(K.tx)), 115); put('torso', r.than, [[0, 0], K.M(0, 112), K.cg.g, K.cg.m, K.cx.g, ...arm(K.tg), ...arm(K.tx)], 115);
+    put('armA', r.tay, [...arm(K.tg), ...arm(K.tx)], 110); put('armB', r.co, [K.M(0, 150), ...arm(K.tg), ...arm(K.tx)], 105); put('head', r.dau, hp, 235 * nv.hs);
+    const zT = Math.min(nkAt.z, pe.z), a = S2[r.g], b = S2[r.x], zA = (j) => Math.min(j.wr.z, (j.wr.z + j.el.z) / 2) - 0.04, depth = { back: zT + 0.025, torso: zT - 0.05 }, kz = (a.kn.z + b.kn.z) / 2;
+    depth.legs = !ch.userData.lying && r.v !== 'nghieng' && kz < pe.z - 0.17 * k ? Math.min(kz, zT - 0.055) : zT + 0.02;
+    const fr = r.v === 'nghieng' ? [a] : [a, b].filter((j, i) => r.truoc.includes(i ? 'x' : 'g')); depth.armA = Math.min(zT - 0.06, ...fr.map(zA)); if (depth.legs < zT) depth.armA = Math.min(depth.armA, depth.legs - 0.01); depth.armB = Math.min(zT - 0.066, depth.armA - 0.004);
+    depth.head = Math.min(hc.z, zT) - 0.08; if (r.hi) { depth.armB = zT - 0.066; depth.armA = Math.min(depth.armA, depth.head - 0.01); } else depth.head = Math.min(depth.head, depth.armB - 0.004);
+    for (const n of names) layers[n].mesh.userData.aoK = depth[n] > zT - 0.6 ? (zT - 0.05) / depth[n] : 0;   // the room's contact shade sees one flat figure: no dark smear between its own layers
+    putCards({ jobs, bb, depth, tint: st.inkTint || lightTint(st), f, cx, cy, W, H, cam, eyes, order: [b, a] });
+  }
   // ink cards join the film look's depth picture (room edges must not be shaded through a person)
   if (st.cine && !st.inkScene) { st.inkScene = new THREE.Scene(); const A = st.cine.ao, a0 = A.render.bind(A); st.inkCards = [];
-    A.render = (r) => { const rt = r.getRenderTarget(), ac = r.autoClear; for (const [m, d] of st.inkCards) { d.visible = m.visible; d.position.copy(m.position); d.quaternion.copy(m.quaternion); d.scale.copy(m.scale); } r.autoClear = false; r.setRenderTarget(st.cine.depthRT); r.render(st.inkScene, st.camera); r.autoClear = ac; r.setRenderTarget(rt); a0(r); }; }
+    A.render = (r) => { const rt = r.getRenderTarget(), ac = r.autoClear; for (const [m, d] of st.inkCards) { d.visible = m.visible; d.position.copy(m.position); d.quaternion.copy(m.quaternion); d.scale.copy(m.scale); const k = m.userData.aoK; if (k) { d.position.sub(st.camera.position).multiplyScalar(k).add(st.camera.position); d.scale.multiplyScalar(k); } } r.autoClear = false; r.setRenderTarget(st.cine.depthRT); r.render(st.inkScene, st.camera); r.autoClear = ac; r.setRenderTarget(rt); a0(r); }; }
   if (st.cine) for (const n of names) { const m = layers[n].mesh, d = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ map: layers[n].tex, alphaTest: 0.5, colorWrite: false })); d.frustumCulled = false; st.inkScene.add(d); st.inkCards.push([m, d]); }
   const cb = document.createElement('canvas'); cb.width = cb.height = 128; { const g = cb.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(26,12,12,.75)'); gr.addColorStop(0.5, 'rgba(26,12,12,.42)'); gr.addColorStop(1, 'rgba(26,12,12,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
   const floorT = new THREE.CanvasTexture(cb), feet = ['L', 'R'].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.7), new THREE.MeshBasicMaterial({ map: floorT, transparent: true, depthWrite: false, fog: false })); m.rotation.x = -Math.PI / 2; m.userData.noDepth = true; m.renderOrder = 2; st.scene.add(m); return m; });
@@ -331,8 +362,8 @@ function lightTint(st) {
 export function attach(root, outfit, talkShape) {
   const hide = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), contact = root.parts.contact, named = (e) => (typeof e === 'string' && EXPR[e] ? e : 'neutral');
   (function walk(o) { if (o === contact || o.name === 'prop') return; if (o.isMesh) { o.material = hide; o.userData.noDepth = true; o.receiveShadow = false; } else if (o.isSprite) o.visible = false; for (const c of o.children) walk(c); })(root);
-  const pose0 = root.pose; if (pose0 && !pose0.inkWrap) { root.pose = function (...a) { root.userData.inkMo = root.userData.mo; return pose0.apply(this, a); }; root.pose.inkWrap = true; }   // 4.3.0: pose() clears userData.mo; the hair still needs it
-  const state = root.userData.inkFace = { expr: 'neutral', t: 0 }; root.userData.inkSpec = specOf(outfit);
+  root.userData.handKids = { L: root.parts.hands.L.g.children.length, R: root.parts.hands.R.g.children.length }; const pose0 = root.pose; if (pose0 && !pose0.inkWrap) { root.pose = function (...a) { root.userData.inkMo = root.userData.mo; return pose0.apply(this, a); }; root.pose.inkWrap = true; }   // 4.3.0: pose() clears userData.mo; the hair still needs it
+  const state = root.userData.inkFace = { expr: 'neutral', t: 0 }; { const sp = specOf(outfit); root.userData.inkSpec = la2D(outfit) ? { ...sp, nv2: nvOf(outfit, sp), nvUnit: outfit.nvUnit, nvOut: outfit } : sp; }
   root.face = (o = {}) => {
     const t = o.t ?? 0, spk = o.speaker ?? (o.gt != null && o.talk == null ? outfit.speaker : null); let talk = spk && o.gt != null ? talkShape(spk, o.gt) : o.talk || 0; if (typeof talk === 'object') talk = talk.open || 0;
     Object.assign(state, { t, talk, expr: Array.isArray(o.expr) ? o.expr.map(([a, e]) => [a, named(e)]) : named(o.expr), look: o.look ? [o.look[0] * 1.4, -o.look[1]] : glance(t, root.id), blinkK: o.blink === true ? undefined : typeof o.blink === 'number' ? o.blink : o.blink ? 1 : 0 }); return root;

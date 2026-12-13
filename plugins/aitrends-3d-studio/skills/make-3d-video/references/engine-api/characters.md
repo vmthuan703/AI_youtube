@@ -1,6 +1,6 @@
 # Characters — `T.character(outfit, {pose, expr, seed})` (engine/rig3d.js)
 
-**4.0.0: people are drawn by the pen (`../ink-people.md`, read it first).** The outfit keys below that the pen does not use (modelled hair shapes, outline, pop, strings, 3D hats) have no effect.
+**5.0.0: people are 2D drawings on a hidden puppet (`../ink-people.md`, read it first); `nv: 'teo' | 'ti' | 'me' | 'bo' | 'batu' | 'kia' | 'mada' | 'bac' | 'co'` picks a hand-made design.** The outfit keys below that the pen does not use (modelled hair shapes, outline, pop, strings, 3D hats) have no effect.
 
 Part of the engine reference (`../engine-api.md`). Grep it for the call you need instead of reading it all.
 

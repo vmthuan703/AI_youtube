@@ -1,4 +1,31 @@
-# Inked people (4.0.0: the only figures)
+# People of the channel
+
+## 5.0.0: the 2D village people are the default (approved 2026-12-13)
+Style `veTay` (the default of `channel/brand.json`) draws every person with the 2D pen: even navy outline, flat colour, long soft-boxy face, round
+eyes, small `c` ears, proportions measured from the approved drawings. The hidden puppet (`rig3d.js`) still does poses, seats, walking, shadows, held props and
+`--qc`, so shots are written exactly as before (`T.character`, `pose`, `flow3`, `walkTo`, `face`, `hold`). Code: `engine/nguoi2d*.js`.
+- **The nine hand-made designs** (`nv` on the roster role; a role with the same `ink` gets it too):
+  | nv | role | looks |
+  |---|---|---|
+  | `teo` | TEO_ROLE | yellow T-shirt, blue shorts, blue dép tổ ong, plaster on the shin |
+  | `ti` | TI_ROLE | shaved head with a scar, red-striped white T-shirt, green shorts, white dép tổ ong |
+  | `me` | MOM_QUE_ROLE, MOM_QUE_CHAN_ROLE | low bun, earth-orange buttoned shirt, navy trousers |
+  | `bo` | DAD_QUE_ROLE | short hair, stubble, white short-sleeved shirt, dark shorts |
+  | `batu` | BA_TU_ROLE | torn nón, grey bun, plum áo bà ba, a stoop |
+  | `kia` | DOI_KIA_ROLE | Tèo's shape, wet hair, pale skin, faded shirt, barefoot |
+  | `mada` | TEO_MA_ROLE | green-grey skin, weed in the hair |
+  | `bac` / `co` | NGUOI_LANG_ROLE / NGUOI_LANG_2_ROLE | farmer with nón lá / woman with nón lá and a ponytail |
+- **Any other role** gets a plain figure in the same pen, made from its own age, hair and clothes colours (`nvOf`). `nv2d: { mau: '#…' }` changes fields of a design for one role
+  (fields: `engine/nguoi2d_dan.js`). Faces, hands and states (`wet`, `barefoot`, `scar`, `welts`, `mud`, `marks5`, `noHat`) work as before.
+- **No tank tops** (áo ba lỗ, áo may ô) on this cast: user's decision. Shirts are worn, never hung on the figure: if a shirt looks loose in a still, fix it.
+- **Distances changed**: legs are shorter than the 4.9 people's. A squat lowers itself to the floor and seated feet reach for the floor; a root `y` tuned for an old shot must be looked at again.
+- **Still drawn the old way / weak**: hats other than nón lá (kepi, helmet), the long áo dài flap, stethoscopes and badges are not drawn: give such a role a prop or a hand-made design
+  first. First-person and ghost hands that a project models in 3D (`ghostHand`, own-hand shots) keep their 3D look: prefer the arms of `T.povArms`.
+- **QC**: `contrast` is red below ΔE 15 for these people (25 for the others), because every shape has its own navy outline. White shirts on pale sand in a far shot still go red: move the person or change `nv2d.mau`.
+- **Walks** pace themselves to the shorter legs (`walkTo`, `turn3`, `walkPose3`). `T.pov` draws the two forearms in the same pen.
+- Back to the round 4.9 people: `"people": "miko"` in the project's `config.json`. Style `cine` (older projects) never changes.
+
+# Inked people (4.0.0–4.9.0: drawn with `"people": "miko"` or style `cine`)
 
 Flat ink-drawn figures standing in the 3D sets. The old 3D figures (stick body, modelled hair and clothes) were removed in 4.0.0; there is no
 switch. A hidden puppet (`rig3d.js`) keeps the joints, so `T.character`, `pose`, `flow3`, `walkTo`, `T.act.*`, seats, `face` and `--qc` are called

@@ -4,6 +4,13 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## 5.1.0 — dáng ngồi, nằm tự nhiên
+- Nhân vật 2D ngồi xổm, bó gối, xếp bằng, ngồi ghế, nằm theo đúng dáng người thật; hông chạm ghế, đầu nằm trên gối, tay nghỉ trên đùi, có bóng dưới người nằm.
+- Luật góc máy cho dáng thấp (bảng trong `references/ink-people.md`): dáng nào khó đọc thì đổi góc hoặc đổi cảnh, không để người trông gượng.
+- `--qc` có thêm loại lỗi `pose` (ngồi hổng ghế, quay dọc thân người nằm, ngồi xổm chính diện, đầu lệch gối) và chạy nhanh gấp khoảng 3 lần.
+- `--poses`: bảng 18 dáng nhìn từ 6 hướng để chọn góc. `ch.lan(r)`: lăn người đang nằm.
+- Sửa tràn bộ nhớ card đồ hoạ khi dựng nhiều cảnh liền (ảnh đen từ khoảng cảnh 155).
+
 ## 5.0.0 — bộ nhân vật 2D làng quê là mặc định
 - Chín nhân vật đã duyệt (Tèo, Tí, mẹ, bố, bà Tư, đứa kia, Tèo ma da, bác nông dân, cô gánh hàng) vẽ 2D thật, đứng trong cảnh 3D. Vai khác tự ra cùng nét vẽ.
 - Cách viết cảnh không đổi. Muốn dùng người cũ: `"people": "miko"` trong `config.json` của dự án. Dự án cũ kiểu `cine` giữ nguyên.

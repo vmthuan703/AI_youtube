@@ -5,7 +5,7 @@
 //   no nv                                     a plain figure in the same pen, made from the role's own colours (nvOf)
 //   outfit.nv2d: { mau: '#…', … }             change fields of the design for one role (shirt colour …)
 // On when the style has nguoi2d (veTay, the channel default). config "people": "miko" → the 4.9 round people.
-import { NVS, ve, TAY, tayMat } from './nguoi2d_rig.js';
+import { NVS, ve, TAY, tayMat, ik } from './nguoi2d_rig.js';
 import { paint } from './nguoi2d_canvas.js';
 import { ageSpec } from './age3d.js';
 export { NVS, paint, tayMat };
@@ -58,30 +58,48 @@ const NHAM = ['cuoi', 'khoc', 'doi'], TAYS = { relaxed: 'tha', fist: 'nam', poin
 const huongCua = (x, z) => Math.atan2(x, z) / D;   // 0 = faces the viewer, + = faces screen right
 // ------------------------------------------------------------ joints on screen → one pose of the 2D rig, cut in layers
 // q: { nv, unitPx, lnMin, hip, neck, sides: { L, R }, chest, head (direction of the viewer in that frame), headUp, spine, F, hand, lying, spec, outfit }
+const muot = (z) => { z = clamp(z); return z * z * (3 - 2 * z); }, tron2 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+// elbow for a hand that must be at wr (side view: the elbow points back and down)
+const gapTay = (sh, wr) => { const n = ik(sh, wr, 1), a = n.a * D; return [sh[0] + Math.sin(a) * 150, sh[1] + Math.cos(a) * 150]; };
+// folded arms, read from the body itself (works from every side): each wrist on the other side of the chest
+const kheo = (q) => { const L = q.nguc.L, R = q.nguc.R, ok = (j) => j.wr[1] > j.sh[1] - 70 && j.wr[1] < j.sh[1] + 260 && j.wr[0] > 10; return ok(L) && ok(R) ? muot((R.wr[2] - L.wr[2]) / 36) : 0; };
 export function lopCua(q) {
-  const { unitPx: u, hip, F } = q, fb = huongCua(-q.chest.x, q.chest.z), fl = fb < 0 ? -1 : 1, ab = Math.abs(fb), v = ab < 12 ? 'truoc' : ab < 58 ? '34' : ab < 122 ? 'nghieng' : ab < 162 ? 'sau34' : 'sau', ng = v === 'nghieng', sau = v.startsWith('sau');
-  const P = (p) => [(p.x - hip.x) / u * fl, (p.y - hip.y) / u], g = sau === (fl > 0) ? 'L' : 'R', x = g === 'L' ? 'R' : 'L', nk = P(q.neck), tl = clamp(Math.hypot(...nk) / 388, 0.3, 1.12), lean = Math.atan2(nk[0], -nk[1]) / D;
+  const { unitPx: u, hip, F } = q, fb = huongCua(-q.chest.x, q.chest.z), fl = fb < 0 ? -1 : 1, ab = Math.abs(fb), dg = q.dang?.k > 0.5 ? q.dang.kieu : null, cui = Math.atan2(q.loc.neck[0], -q.loc.neck[1]) / D, gx = q.lying ? 58 : dg === 'xom' || dg === 'om' ? 20 : dg === 'bet' ? 34 : cui > 18 ? 30 : 58, v = ab < 12 ? 'truoc' : ab < gx ? '34' : ab < Math.max(122, 180 - gx - 12) ? 'nghieng' : ab < 162 ? 'sau34' : 'sau', ng = v === 'nghieng', sau = v.startsWith('sau');
+  // 5.1.0: crouched, seated or bent people turned well away from the viewer are drawn from the side with their true side-on joints (a bent body squeezed into a 3/4 view
+  // looks like it is falling over sideways). A squat stays on its feet, a seated body on its hips.
+  const canh = ng && !q.lying && (dg === 'xom' || dg === 'om' || dg === 'bet' || dg === 'ghe' || cui > 18), giua = (f) => [0, 1].map(i => (f('L')[i] + f('R')[i]) / 2);
+  const P0 = (p) => [(p.x - hip.x) / u * fl, (p.y - hip.y) / u], off = canh && dg !== 'ghe' && dg !== 'bet' ? giua(s => P0(q.sides[s].an)).map((c, i) => c - giua(s => q.loc[s].an)[i]) : [0, 0], P = (p) => { const a = P0(p); return [a[0] - off[0], a[1] - off[1]]; }, PJ = (s, n) => canh ? q.loc[s][n].slice(0, 2) : P(q.sides[s][n]), g = sau === (fl > 0) ? 'L' : 'R', x = g === 'L' ? 'R' : 'L', nk = canh ? q.loc.neck : P(q.neck), tl = clamp(Math.hypot(...nk) / 388, 0.3, 1.12), lean = Math.atan2(nk[0], -nk[1]) / D;
   const fh = huongCua(-q.head.x, q.head.z), ah = Math.abs(fh), vd = ah < 10 ? 'truoc' : ah < (ng ? 78 : 66) ? '34' : ah < 124 ? 'nghieng' : ah < 162 ? 'sau34' : 'sau', latDau = vd !== 'truoc' && vd !== 'sau' && (fh < 0 ? -1 : 1) !== fl;
-  const dau = clamp(Math.atan2(q.headUp.x * fl, q.headUp.y) / D, -180, 180), hc = P(q.headAt), hr = 150 * q.nv.hs;
+  const dau0 = canh ? Math.atan2(q.loc.up[0], q.loc.up[1]) / D : Math.atan2(q.headUp.x * fl, q.headUp.y) / D, dau = q.lying ? dau0 : 26 * Math.tanh(dau0 / 26), hc = canh ? q.loc.head : P(q.headAt),   /* 5.1.0: an upright person's head never hangs further than 26° */ hr = 150 * q.nv.hs;
   const p = { nv: q.nv, ln: q.ln, v, vd, latDau, dau, lean: lean - (ng ? q.nv.lung[0] * 0.5 : 0), bend: ng ? clamp(q.spine * 0.6, -10, 60) : 0, tl, lop: 1, vet: q.vet, benG: g, benX: x };
   let truoc = 'n';
-  for (const [s, t, k] of [[g, 'tg', 'g'], [x, 'tx', 'x']]) { const j = q.sides[s], sh = P(j.sh), el = P(j.el), wr = P(j.wr), m = q.hand?.[s] || ['relaxed', 'relaxed', 0], ten = m[2] < 0.5 ? m[0] : m[1], mid = (j.el.z + j.wr.z) / 2;
+  for (const [s, t, k] of [[g, 'tg', 'g'], [x, 'tx', 'x']]) { const j = q.sides[s], sh = PJ(s, 'sh'); let el = PJ(s, 'el'), wr = canh && !q.cham?.[s] ? PJ(s, 'wr') : P(j.wr); if (canh && q.cham?.[s]) el = gapTay(sh, wr, el); const m = q.hand?.[s] || ['relaxed', 'relaxed', 0], ten = m[2] < 0.5 ? m[0] : m[1], mid = (j.el.z + j.wr.z) / 2;
     let tay = TAYS[ten] || 'tha'; if (ten === 'open' || ten === 'flat') tay = wr[1] < el[1] - 8 ? 'xoe' : 'tha'; if (q.ngoi && tay === 'tha') tay = 'ru';
     const a = Math.abs(Math.atan2(el[0] - sh[0], el[1] - sh[1]) / D), hi = Math.hypot(wr[0] - hc[0], wr[1] - hc[1]) < hr * 1.15 && j.wr.z < q.headAt.z + 0.02, sauLung = mid > hip.z + 0.1 * q.k;
+    // squatting with idle hands: forearms rest on the knees and the hands hang. Hugging the knees: the hands meet on the shins
+    let hh = 0; const kn = PJ(s, 'kn'), an = PJ(s, 'an'), gan = t === 'tg' ? 0 : 1; if (canh && dg === 'xom' && !q.cham?.[s] && ten === 'relaxed' && wr[1] > sh[1] + 40) { const w = muot((q.dang.k - 0.55) / 0.4), d = [kn[0] + 62 + gan * 14, kn[1] - 36 - gan * 4], e = gapTay(sh, d); el = tron2(el, e, w); wr = tron2(wr, d, w); tay = 'ru'; hh = w; }
+    if (canh && dg === 'om' && ten !== 'open' && ten !== 'point') { const w = muot((q.dang.k - 0.55) / 0.4), d = [kn[0] + (an[0] - kn[0]) * 0.34 + 34, kn[1] + (an[1] - kn[1]) * 0.34 + gan * 12], e = gapTay(sh, d); el = tron2(el, e, w); wr = tron2(wr, d, w); tay = 'nam'; }
     if (hi) p.tayTrenDau = 1; if (!sauLung && !sau && (a < 72 || hi || (Math.abs(wr[0]) < 80 && wr[1] < 20 && wr[1] > -380))) truoc += k; else if (sau && mid < hip.z + (q.ngoi ? 0.03 : 0.16) * q.k && a < 72) truoc += k;
-    p[t] = { P: { sh, el, wr, tuDo: !q.cham?.[s] && !hi }, k: TAY[tay] ? tay : 'tha' }; }
+    p[t] = { P: { sh, el, wr, tuDo: !q.cham?.[s] && !hi }, k: TAY[tay] ? tay : 'tha', ...(hh > 0.5 ? { h: 20 - Math.atan2(wr[0] - el[0], wr[1] - el[1]) / D } : {}) }; }
   // crossed arms: the puppet's forearms make an X with both fists in the air; drawn people fold them flat, hands resting on the other arm
   if (!ng && !q.lying && !q.cham?.L && !q.cham?.R) { const A = p.tg.P, B = p.tx.P, w = B.sh[0] - A.sh[0], s = Math.sign(w) || 1, W = Math.abs(w), bung = (P0) => P0.wr[1] > P0.sh[1] - 70 && P0.wr[1] < P0.sh[1] + 260 && Math.min(q.sides[g].wr.z, q.sides[x].wr.z) < hip.z + 0.1 * q.k;
     const cheo = (A.wr[0] - B.wr[0]) * s, kc = W > 40 && !sau && bung(A) && bung(B) ? (z => z * z * (3 - 2 * z))(clamp(cheo / 36)) : 0;
     if (kc > 0) { const a = lean * D, at = (o, dx, dy) => [o[0] + dx * Math.cos(a) - dy * Math.sin(a), o[1] + dx * Math.sin(a) + dy * Math.cos(a)], tron = (u0, v0) => [u0[0] + (v0[0] - u0[0]) * kc, u0[1] + (v0[1] - u0[1]) * kc];
       const ea = at(A.sh, -8 * s, 142), eb = at(B.sh, 8 * s, 142), wa = at(A.sh, w * 0.74, 112), wb = at(B.sh, -w * 0.74, 128);
       A.el = tron(A.el, ea); A.wr = tron(A.wr, wa); B.el = tron(B.el, eb); B.wr = tron(B.wr, wb); if (kc > 0.5) { p.tg.k = p.tx.k = 'nam'; truoc = 'gx'; } } }
+  if (q.lying && !sau && !q.cham?.L && !q.cham?.R) { const kc = kheo(q); if (kc > 0) {   // 5.1.0 lying with folded arms: the hands rest one over the other on the belly (an X over the chest looked like a guard)
+    const a = lean * D, w = p.tx.P.sh[0] * Math.cos(a) + p.tx.P.sh[1] * Math.sin(a) - p.tg.P.sh[0] * Math.cos(a) - p.tg.P.sh[1] * Math.sin(a), at = (o, dx, dy) => [o[0] + dx * Math.cos(a) - dy * Math.sin(a), o[1] + dx * Math.sin(a) + dy * Math.cos(a)];
+    for (const [t, d, n] of [['tg', ng ? 1 : Math.sign(w) || 1, 0], ['tx', ng ? 1 : -(Math.sign(w) || 1), 1]]) { const A = p[t].P; A.el = tron2(A.el, at(A.sh, ng ? -6 : -d * 20, 144 * tl), kc); A.wr = tron2(A.wr, at(A.sh, ng ? 44 : d * Math.abs(w) * 0.4, (n ? 218 : 200) * tl), kc); if (kc > 0.5) p[t].k = 'tha'; } if (kc > 0.5) truoc = ng ? 'g' : 'gx'; } }
+  else if (ng && !q.cham?.L && !q.cham?.R) {   // 5.1.0 the same fold from the side: the near forearm lies across the chest, the far one under it
+    const kc = kheo(q); if (kc > 0) { const a = lean * D, at = (o, dx, dy) => [o[0] + dx * Math.cos(a) - dy * Math.sin(a), o[1] + dx * Math.sin(a) + dy * Math.cos(a)];
+      for (const [t, e, w] of [['tg', [6, 140], [84, 106]], ['tx', [26, 138], [78, 128]]]) { const A = p[t].P; A.el = tron2(A.el, at(A.sh, ...e), kc); A.wr = tron2(A.wr, at(A.sh, ...w), kc); if (kc > 0.5) p[t].k = 'nam'; } if (kc > 0.5) truoc = 'g'; } }
+  if (sau && !q.cham?.L && !q.cham?.R) { const kc = kheo(q); if (kc > 0) { const s = Math.sign(p.tx.P.sh[0] - p.tg.P.sh[0]) || 1; for (const [t, d] of [['tg', s], ['tx', -s]]) { const A = p[t].P; A.el = tron2(A.el, [A.sh[0] - d * 16, A.sh[1] + 140], kc); A.wr = tron2(A.wr, [A.sh[0] + d * 70, A.sh[1] + 112], kc); } if (kc > 0.5) truoc = 'n'; } }
   p.truoc = truoc;
-  for (const [s, t] of [[g, 'cg'], [x, 'cx']]) { const j = q.sides[s]; p[t] = { P: { hp: P(j.hp), kn: P(j.kn), an: P(j.an) }, f: q.lying ? clamp(Math.atan2(-(j.toe.y - j.an.y), (j.toe.x - j.an.x) * fl) / D, -100, 100) : clamp(j.pitch, -80, 70) }; }
+  for (const [s, t] of [[g, 'cg'], [x, 'cx']]) { const j = q.sides[s]; p[t] = { P: { hp: PJ(s, 'hp'), kn: PJ(s, 'kn'), an: PJ(s, 'an') }, f: q.lying ? clamp(Math.atan2(-(j.toe.y - j.an.y), (j.toe.x - j.an.x) * fl) / D, -100, 100) : clamp(j.pitch, -80, 70) }; }
   if (ng) { const gk = p.cg.P, up = Math.abs(Math.atan2(gk.kn[0] - gk.hp[0], gk.kn[1] - gk.hp[1])) / D; if (up > 48) { p.dui = 1; p.xaTren = 1; } }
   // face
   const [ex, kh] = MAT_EXPR[F.expr] || MAT_EXPR.neutral; p.ex = ex; p.kh = { ...kh, lx: clamp(F.look[0], -1, 1) * fl * (latDau ? -1 : 1), ly: clamp(-F.look[1], -1, 1) };
   if (F.blink > 0.5 && !(kh.mat ? ['nham'].includes(kh.mat) : NHAM.includes(ex))) p.kh.mat = 'nham';
   if (F.talk > 0.06) p.kh.mieng = F.talk < 0.22 ? 'mim' : ['a', 'e', 'o', 'a', 'mim', 'e'][Math.floor(F.t * 9) % 6];
-  return { ...ve(p), fl, v, vd, g, x, truoc, hi: p.tayTrenDau };
+  return { ...ve(p), off, canh, fl, v, vd, g, x, truoc, hi: p.tayTrenDau };
 }

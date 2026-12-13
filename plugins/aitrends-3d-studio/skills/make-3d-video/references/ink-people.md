@@ -25,6 +25,27 @@ eyes, small `c` ears, proportions measured from the approved drawings. The hidde
 - **Walks** pace themselves to the shorter legs (`walkTo`, `turn3`, `walkPose3`). `T.pov` draws the two forearms in the same pen.
 - Back to the round 4.9 people: `"people": "miko"` in the project's `config.json`. Style `cine` (older projects) never changes.
 
+## 5.1.0: sitting, squatting, lying, and where the camera stands (user, 2026-12-13)
+The user rejected the first 2D scenes: "tư thế ngồi chưa chuẩn, tư thế nằm cũng vậy, nếu khó vẽ quá hãy làm góc quay khác, nhất định không để nhìn mất tự nhiên".
+**Rule: never ship an unnatural body. First use the right pose, then turn the person or move the camera, then change the shot (close-up of the face, the hands, the thing).**
+- **The engine now does the bodies.** A low pose is recognised from its numbers (`dang2D` in rig3d.js): squat (knees above the hips, flat soles, back ≤ 34°),
+  hugged knees, cross-legged, legs out, on a seat, lying. Hips come down onto the real seat under them, feet reach the floor, idle hands lie on the knees or thighs,
+  a head near a pillow (`userData.pillow`, every `pillowAt` set) slides onto it. Your own exact numbers: `pose.that = true`.
+- **Camera for low poses** (0° = facing the lens):
+  | pose | good | avoid |
+  |---|---|---|
+  | squat, hugged knees, washing at the pond | 30–120° (side, 3/4) | the front: knees, belly and arms melt into one blob (QC amber) |
+  | legs out on the floor | 35–120° | the front: the legs disappear (QC red) |
+  | cross-legged, kneeling, on a stool or bed edge | any; 3/4 reads best | a stool straight from behind hides the legs |
+  | lying | body across the frame: 50–90° to its axis, camera about 0.5–1 m above the bed, or straight from above | along the body, feet or head first (QC red under 30°, amber under 40°) |
+- A bed scene with someone sitting beside it: stand at the open side near the foot end, both bodies in profile (`[1.1, 1.05, 0.5]` looking at `[-0.95, 0.62, -1.2]` in buongQue).
+- **Rolling a sleeper**: set the place first, then `ch.lan(r)` (works the pose out again at that roll). Never write `ch.rotation.z` after `pose()`: the hips swing off the bed.
+- **Things in the hands**: a fan, a fishing rod or a tool must point at what it is used on (the fan at the sleeper), leave the faces free, and stay thin enough for the hand to
+  cover it (rod `k` about 2.2, not 4.5). A long pole across the body runs sideways (`dyaw` about 1.5): tilted toward the lens it swallows the hands.
+- **Contact**: a basket floats on the water or stands on a step, never in between; a lying or seated body needs its dark contact shadow on the mat (automatic).
+- **Check:** `--qc` has the kind `pose` (seat gap, lying along the lens, front squat, head beside the pillow). `qcIgnore: ["pose"]` or `ch.userData.noPoseCheck = true` only for a joke that needs it.
+  `node render.mjs --project P --poses` renders the 18 low poses from 6 directions: pick the angle there before writing a special shot.
+
 # Inked people (4.0.0–4.9.0: drawn with `"people": "miko"` or style `cine`)
 
 Flat ink-drawn figures standing in the 3D sets. The old 3D figures (stick body, modelled hair and clothes) were removed in 4.0.0; there is no
@@ -93,6 +114,6 @@ A project made before 4.0.0 renders with the new people if it is rendered again.
 - **Night (P8):** `nightTint(st, k)` (vn43_kit) also darkens the pen people (`st.inkNight`, 60% of the set's tint so they still read).
 - **Lying (P9):** `ch.userData.lying = true` with `POSES3.lie` (legs straight, a little apart, arms loose at the sides): shirt over the trousers,
   a soft shadow under the pelvis and the shoulders, feet falling outward with the sandal under them. Set `ch.userData.noHat = true` too: a nón on a
-  lying head hides the face. Frame a lying body from above with the body across the frame (camera over the midpoint of head and hips).
+  lying head hides the face. Frame a lying body from the side or from above with the body across the frame (camera over the midpoint of head and hips).
 - **Nón from above / below (P9):** from above the brim shows its rings and ribs around the peak; from below the cone still covers the head and the
   dark underside shows. Keep high views at 25–50°, low views at about 12°.

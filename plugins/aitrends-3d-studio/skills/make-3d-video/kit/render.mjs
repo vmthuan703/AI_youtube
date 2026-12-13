@@ -60,6 +60,15 @@ if (args.turn360 && args.project) { TURN_SRC = path.resolve(args.project); TURN_
   Object.assign(cfg, { title: '360', duration: TURN_IDS.length * 15, style: args.style || 'veTay', fadeIn: 0, fadeOut: 0 }); fs.writeFileSync(path.join(pv, 'config.json'), JSON.stringify(cfg, null, 1));
   fs.writeFileSync(path.join(pv, 'story', 'shots.json'), JSON.stringify({ title: '360', duration: TURN_IDS.length * 15, shots: TURN_IDS.map((id, i) => ({ id: 'r_' + id, start: i * 15, end: i * 15 + 15, line: '', camera: 'manual' })) }, null, 1));
   args.project = pv; args.stills = TURN_IDS.flatMap((_, r) => Array.from({ length: 15 }, (_, i) => (r * 15 + i + (i === 11 ? 0.1 : 0.5)).toFixed(2))).join(','); args['stills-dir'] = 'turn360'; }
+// 5.1.0: --poses [id,id] renders the low-pose sheet of the 2D people (tools/pose_sheet_shot.js) -> <project>/build/pose_sheet/build/sheets
+if (args.poses && args.project) { const pv = path.join(path.resolve(args.project), 'build', 'pose_sheet'); fs.rmSync(pv, { recursive: true, force: true });
+  fs.mkdirSync(path.join(pv, 'scenes', 'shots'), { recursive: true }); fs.mkdirSync(path.join(pv, 'story'), { recursive: true });
+  const src = fs.readFileSync(path.join(ROOT, 'tools', 'pose_sheet_shot.js'), 'utf8'); fs.writeFileSync(path.join(pv, 'scenes', 'shots', 'poses.js'), src);
+  const all = ['xomVo', 'voRau', 'crouch', 'hug', 'sit', 'sitKid', 'sitHi', 'sitBed', 'bet', 'xep', 'quy', 'quySad', 'lie', 'thang', 'lieMe', 'khoanh', 'khoanhMe', 'om'];
+  const ids = args.poses === true ? all : String(args.poses).split(',').filter(i => all.includes(i)); if (!ids.length) { console.log('RESULT fail --poses knows: ' + all.join(',')); process.exit(1); }
+  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'examples', 'catalog', 'config.json'), 'utf8')); Object.assign(cfg, { title: 'pose sheet', duration: ids.length * 2, style: 'veTay' }); fs.writeFileSync(path.join(pv, 'config.json'), JSON.stringify(cfg, null, 1));
+  fs.writeFileSync(path.join(pv, 'story', 'shots.json'), JSON.stringify({ title: 'poses', duration: ids.length * 2, shots: ids.map((id, i) => ({ id, start: i * 2, end: i * 2 + 2, line: '', camera: 'manual' })) }, null, 1));
+  args.project = pv; if (!args.qc) args.sheet = true; }
 // 3.4.0: --ages renders the age design sheet (tools/age_sheet_shot.js) for the three body ages -> <project>/build/ages_preview/build/sheets
 if (args.ages && args.project) { const pv = path.join(path.resolve(args.project), 'build', 'ages_preview'); fs.rmSync(pv, { recursive: true, force: true });
   fs.mkdirSync(path.join(pv, 'scenes', 'shots'), { recursive: true }); fs.mkdirSync(path.join(pv, 'story'), { recursive: true });
@@ -140,6 +149,7 @@ const QUALITY = {
 };
 const QN = QUALITY[args.quality] ? args.quality : QUALITY[CFG.quality] ? CFG.quality : 'high', Q = QUALITY[QN];
 if (args.gif && !args.scale) args.scale = '0.35';
+if (args.qc && !args.scale) args.scale = '0.5';   // 5.1.0: QC measures the 3D scene, not pixels: same findings at half size, 3x faster
 const PREVIEW = !!(args.from || args.to || (args.scale && +args.scale < 1));
 const SS = PREVIEW || args.sheet || args.stills || args.styles || args.gif ? 1 : +(args.ss || Q.ss);
 const FORMAT = (args.format || (PREVIEW ? 'jpeg' : Q.format)) === 'jpeg' ? 'jpeg' : 'png';

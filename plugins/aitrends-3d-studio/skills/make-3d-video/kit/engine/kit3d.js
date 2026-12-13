@@ -176,7 +176,8 @@ export function stage(o = {}) {
       Object.assign(sun.shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: 1, far: 80 }); sun.shadow.camera.updateProjectionMatrix(); sun.target.updateMatrixWorld(); },
     render: () => { if (faceLight) { camera.updateMatrixWorld(); faceLight.position.copy(camera.position); faceLight.target.position.copy(camera.position).add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(6)); faceLight.target.updateMatrixWorld(); }
       R.toneMappingExposure = api.exp ?? (o.exposure ?? 1) * (L.exposure ?? 1); camera.aspect = E.W / E.H; camera.updateProjectionMatrix(); R.info.autoReset = false; R.info.reset(); composer.render(); api.calls = R.info.render.calls; api.tris = R.info.render.triangles; },
-    dispose: () => { scene.traverse(x => { x.geometry?.dispose(); [].concat(x.material || []).forEach(m => { m.map?.dispose?.(); m.dispose(); }); }); composer.passes.forEach(p => p.dispose?.()); composer.dispose?.(); },   // free bloom/DOF targets too (long videos visit hundreds of shots per worker)
+    dispose: () => { for (const f of api.freeList || []) f(); api.freeList = null; if (R.info.programs.length < 500) for (const p of R.info.programs) if (p.usedTimes < 1e5) p.usedTimes += 1e5;   // compiled shaders are kept for the next shot (the same ones were compiled again for every shot)
+      scene.traverse(x => { if (x.isLight) { x.shadow?.map?.dispose?.(); x.dispose?.(); } x.geometry?.dispose(); [].concat(x.material || []).forEach(m => { m.map?.dispose?.(); m.dispose(); }); }); composer.passes.forEach(p => p.dispose?.()); composer.dispose?.(); },   // free bloom/DOF targets too (long videos visit hundreds of shots per worker)
   };
   camera.userData.stage = api;
   // 2.0: the film picture. On for the `cine` style (the channel default) or when a look is named; o.cine: false or --legacy keeps the old picture.

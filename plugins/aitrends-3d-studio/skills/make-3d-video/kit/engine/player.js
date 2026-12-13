@@ -78,8 +78,9 @@ function gradeFor(shot) {
   if (!LUTS.has(k)) { const over = typeof shot.look === 'string' ? LOOKS[shot.look] || {} : shot.look; const g = { ...E.style.grade, ...over }; LUTS.set(k, { grade: g, lut: buildLUT(g) }); }
   return LUTS.get(k);
 }
+let NO_GRADE = false;   // 5.1.0: motion QC only looks at the 3D scene: grading 5 full frames per sample was most of its time
 function applyGrade(W, H, LUTx) {
-  if (!LUTx) return; const img = mg.getImageData(0, 0, W, H), d = img.data, [R, G, B] = LUTx, s = LUTx.sat;
+  if (!LUTx || NO_GRADE) return; const img = mg.getImageData(0, 0, W, H), d = img.data, [R, G, B] = LUTx, s = LUTx.sat;
   for (let i = 0; i < d.length; i += 4) {
     let r = R[d[i]], g = G[d[i + 1]], b = B[d[i + 2]];
     if (s !== 1) { const l = 0.2126 * r + 0.7152 * g + 0.0722 * b; r = l + (r - l) * s; g = l + (g - l) * s; b = l + (b - l) * s; }
@@ -284,7 +285,7 @@ import('./qc3d.js').then(Q => {
     const subject = c.shot.qcSubject ?? c.def.qcSubject ?? 'YOU'; const r = Q.probe(c.stg, { subject, wide: /wide|establish|aerial|drone/i.test(String(c.shot.camera || '')) }); r.issues.push(...Q.contrast(c.stg, Q.glCanvas()));   /* 4.9 P2 colour contrast */ const ign = new Set([...(c.shot.qcIgnore || []), ...(c.def.qcIgnore || [])]);
     return { issues: r.issues.filter(i => !ign.has(i.kind)), snap: r.snap, shot: c.shot.id, lt: c.lt, ignore: [...ign] }; };
   // one sample: frames f-1, f, f+1 of the same shot → geometry issues at f + motion issues across the three
-  window.qcSample = (f) => { const w8 = window.renderFrame(f); if (w8) return w8.then(() => window.qcSample(f)); const n8 = window.renderFrame(f + 1) || window.renderFrame(Math.max(0, f - 1)); if (n8) return n8.then(() => window.qcSample(f)); const a = window.qcFrame(Math.max(0, f - 1)), c0 = window.qcFrame(f + 1), b = window.qcFrame(f);
+  window.qcSample = (f) => { NO_GRADE = true; const w8 = window.renderFrame(f); if (w8) return w8.then(() => window.qcSample(f)); const n8 = window.renderFrame(f + 1) || window.renderFrame(Math.max(0, f - 1)); if (n8) return n8.then(() => window.qcSample(f)); const a = window.qcFrame(Math.max(0, f - 1)), c0 = window.qcFrame(f + 1), b = window.qcFrame(f);
     const mo = a.shot === b.shot && c0.shot === b.shot ? Q.motion(a.snap, b.snap, c0.snap, 1 / E.fps).filter(i => !(b.ignore || []).includes(i.kind)) : [];
     return { shot: b.shot, t: +(f / E.fps).toFixed(2), lt: +(b.lt ?? 0).toFixed(2), issues: [...b.issues, ...mo] }; };
 });

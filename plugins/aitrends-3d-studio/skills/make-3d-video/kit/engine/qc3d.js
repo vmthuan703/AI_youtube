@@ -21,7 +21,7 @@ function solids(scene) {
   const out = [];
   scene.traverse(m => {
     if (!m.isMesh || m.isInstancedMesh || m.isSprite || !m.visible) return;
-    for (let p = m; p; p = p.parent) if (p.name === 'character' || p.userData?.qcSkip) return;
+    for (let p = m; p; p = p.parent) if (p.name === 'character' || p.userData?.qcSkip || p.userData?.pillow) return;
     const mt = m.material; if (!mt || mt.transparent || mt.isShaderMaterial || mt.isMeshBasicMaterial || mt.side === THREE.DoubleSide) return;
     if (m.name === 'mirror' || m.name === 'snow') return;
     const g = m.geometry; if (!g?.attributes?.position) return;
@@ -153,6 +153,20 @@ export function probe(stg, opts = {}) {
     if (ch.userData.acting) { const off = [J.L.wr, J.R.wr].filter(p => { const n = p.clone().project(cam); return n.z > 1 || Math.abs(n.x) > 0.96 || Math.abs(n.y) > 0.96; });
       if (off.length) out.issues.push({ kind: 'action', sev: 'red', msg: `${who}: ${ch.userData.acting} — ${off.length === 2 ? 'both hands' : 'a hand'} out of frame, the action is not visible` }); }
   }
+  // 5.1.0 poses that read badly (user, 2026-12-13: "sitting and lying look unnatural; if it is hard to draw, use another camera angle"). Only the 2D people.
+  for (const ch of people) { if (!ch.userData.inkSpec?.nv2 || ch.userData.noPoseCheck || !ch.parts?.head?.visible) continue;
+    const J = ch.joints(), who = ch.userData.label || ch.userData.speaker || 'character', mid = J.pelvis.clone().lerp(J.neck, 0.5), p0 = J.pelvis.clone().project(cam), h0 = J.head.clone().project(cam), n0 = J.neck.clone().project(cam);
+    if (p0.z > 1 || h0.z > 1 || Math.abs(p0.x) > 1 || Math.abs(p0.y) > 1.15 || Math.abs(h0.x) > 1 || Math.abs(h0.y) > 1) continue;   // a face close-up shows no pose
+    const view = mid.clone().sub(cam.position).normalize(), dang = ch.userData.dang, q = ch.getWorldQuaternion(new THREE.Quaternion()), fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(q), away = Math.acos(Math.max(-1, Math.min(1, -fwd.dot(view.clone().setY(0).normalize())))) * 57.3;
+    if (ch.userData.nam) { const ax = J.neck.clone().sub(J.pelvis).normalize(), doc = Math.abs(ax.dot(view)), cao = Math.asin(-view.y) * 57.3;
+      if (doc > 0.87) out.issues.push({ kind: 'pose', sev: 'red', msg: `${who}: lying seen along the body (head or feet first, ${Math.round(Math.acos(doc) * 57.3)}° off its axis): film from the side (50–90°) or from above` });
+      else if (doc > 0.77 && cao < 45) out.issues.push({ kind: 'pose', sev: 'amber', msg: `${who}: lying body is foreshortened (${Math.round(Math.acos(doc) * 57.3)}° off its axis; 50–90° reads best)` });
+      const gs = scene.userData.goi || [], hd = J.head, near = gs.map(g => { const w = g.getWorldPosition(V()); return [Math.hypot(w.x - hd.x, w.z - hd.z), Math.abs(w.y - hd.y)]; }).filter(d => d[1] < 0.45 && d[0] < 0.9).sort((a, b) => a[0] - b[0])[0];
+      if (near && near[0] > 0.24) out.issues.push({ kind: 'pose', sev: 'amber', msg: `${who}: head ${near[0].toFixed(2)} m beside the pillow (move the lying spot or the pillow)` }); }
+    else if (dang?.kieu && dang.k > 0.9) {
+      if ((dang.kieu === 'xom' || dang.kieu === 'om' || dang.kieu === 'bet') && away < 20) out.issues.push({ kind: 'pose', sev: dang.kieu === 'bet' ? 'red' : 'amber', msg: `${who}: ${dang.kieu === 'bet' ? 'legs stretched straight at the camera' : 'squat or hugged knees from the front'} (${Math.round(away)}°): turn the body or the camera to 30–120°` });
+      if (dang.kieu === 'ghe') { const low = surfaceBelow(J.pelvis.clone().setY(J.pelvis.y + 0.05), 0.6, ch), gap = low ? J.pelvis.y - low.point.y : 9, can = 46 * ch.userData.inkSpec.nvUnit * J.k;
+        if (gap > can + 0.07) out.issues.push({ kind: 'pose', sev: 'red', msg: `${who}: sits ${low ? Math.round((gap - can) * 100) + ' cm above the seat' : 'where there is no seat'}` }); } } }
   // props the shot is about (an insert's prop, a prop held during an action) must be on screen and not hidden behind something
   scene.traverse(o => { if (!o.userData?.mustShow || !o.visible) return; const b = new THREE.Box3().setFromObject(o); if (b.isEmpty()) return; const c = b.getCenter(new THREE.Vector3()), n = c.clone().project(cam);
     if (n.z > 1 || Math.abs(n.x) > 0.98 || Math.abs(n.y) > 0.98) { out.issues.push({ kind: 'prop', sev: 'red', msg: `${o.userData.mustShow}: the prop the shot is about is out of frame` }); return; }

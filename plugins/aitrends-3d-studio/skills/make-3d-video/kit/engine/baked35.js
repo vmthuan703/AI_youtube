@@ -158,7 +158,7 @@ function room(r, o = {}) {
     for (const s of [-1, 1]) { const k = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), std('#c9a24a', { metalness: 0.5 })); k.position.set(H.w - 0.1, H.h * 0.47, s * 0.04); g.add(k); }
     r.root.add(g); r.door = g; r.openDoor = (a) => { g.rotation.y = H.yaw + a * H.swing; }; r.openDoor(o.door ?? H.open); }
   const P = r.pillowAt; if (P) { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 14), std('#ffffff', { map: clothTex(r.pillowCol?.[0] || '#f4c6cf', r.pillowCol?.[1] || '#e2607a') }));
-    m.scale.set(0.27, 0.065, 0.17); m.position.y = 0.06; m.castShadow = m.receiveShadow = true; g.add(m); g.position.set(P[0], P[1], P[2]); g.rotation.y = P[3] || 0; r.root.add(g); r.pillow = g;
+    m.scale.set(0.27, 0.065, 0.17); m.position.y = 0.06; m.castShadow = m.receiveShadow = true; g.add(m); g.position.set(P[0], P[1], P[2]); g.rotation.y = P[3] || 0; g.userData.pillow = true; r.root.add(g); r.pillow = g;
     r.liftPillow = (a) => { g.position.y = P[1] + a * 0.12; m.rotation.x = -a * 0.55; m.position.z = a * 0.06; }; }
   const B = r.blanketAt; if (B && o.blanket !== false) { const kind = o.blanket || 'fold', T = clothTex('#d8605a', '#f2d070', 7, true), M = std('#ffffff', { map: T, side: THREE.DoubleSide }); let m;
     if (kind === 'fold') { m = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.12, 0.4), M); m.position.set(B[0], B[1] + 0.06, B[2]); }

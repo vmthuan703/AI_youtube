@@ -45,7 +45,7 @@ Switching aspect needs a fresh sheet review (9:16 framing differs).
 
 ## 3. Preview checkpoint
 `node render.mjs --project projects/<slug> --from 0 --to 40 --scale 0.5`, then `python tools/qc_metrics.py --project projects/<slug>`, and send the preview (or the sheets) and the scorecard with the
-final render-time estimate before the long render. Fix anything marked CHECK that the user cares about first. Include the motion QC line (red / amber counts).
+final render-time estimate before the long render. 5.6.0: before sending, pass the gate on `build/preview.mp4` (`tools/gate.py … --video build/preview.mp4 --send`): every red shot and CHECK is fixed first, not reported. Include the motion QC line (red / amber counts).
 
 ## 4. Final render
 `node render.mjs --project projects/<slug> > projects/<slug>/build/render.log 2>&1` in the background (Bash background mode);
@@ -56,8 +56,9 @@ errors to fix and re-render. When it finishes it records the video's QC problems
 ## 5. Sound, mux and deliver
 Make sure the music plan and SFX are set (`/3d-video-sound`), then `python audio/mix.py --project projects/<slug>` →
 `out/<title>.mp4` (AAC 48 kHz; upscaled if `export.upscale`). QC with ffprobe (resolution, fps, duration, audio) and a
-final contact sheet; the final render already printed the picture scorecard (1.0.4, build/qc_scorecard.md): read every
-CHECK line, and after the mix re-run `python tools/qc_metrics.py --project projects/<slug>` for loudness; send the MP4, and say in plain words where it was saved.
+final contact sheet; the final render already printed the picture scorecard (1.0.4, build/qc_scorecard.md): fix every
+CHECK line, then pass the gate: `python tools/gate.py --project projects/<slug> --sheets`, `--todo`, `--looked …`, `--send` (references/stages/4-deliver.md, first box); only after
+`RESULT ok gate: may be sent` send the MP4, and say in plain words where it was saved.
 
 ## 6. Clean up
 Once the user has the file: `python tools/tidy_project.py --project projects/<slug>`. It keeps only `out/` and moves the working files to a clearly named folder for the user to delete. It deletes nothing; never send big files to the Recycle Bin.

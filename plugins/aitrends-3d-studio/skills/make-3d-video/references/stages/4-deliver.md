@@ -1,5 +1,13 @@
 # Phase 4: sound, render, deliver, keep (steps 4.1–4.7)
 
+**5.6.0 THE GATE: nothing goes to the user with a known weak spot.** Stills, previews, finals and Shorts alike: find it, fix it, look again, then send. Never send
+a file together with a list of what is still weak. Ask the user only when they have to choose (taste, story), never whether a fault should be fixed.
+1. Every render is measured by itself (`tools/gate.py`): a frozen shot fails the render and blocks the mix. A shot that must stand still says why: `"still": "reason"` in shots.json.
+2. `python tools/gate.py --project P [--video V] --sheets`, open the sheets, then `--todo` and answer each question from the pictures:
+   `--looked <id> --note "what was seen, which shots" --images xem_01.jpg`. Saw a fault? Fix the shot and render again; do not write the note.
+3. `python tools/gate.py --project P [--video V] --send` → `RESULT ok gate: may be sent`. Only then does `out/CHUA_QUA_CONG_<name>.mp4` get its real name. A file that
+   still carries `CHUA_QUA_CONG_` is never sent. Shorts pass one by one with `--video`.
+
 Steps: 4.1 sound · 4.2 three preview windows (**the user approves**) · 4.3 final 1440p → mix → 4K · 4.4 file check (**the user gets the MP4**) · 4.5 lessons in their words · 4.6 keep + promote · 4.7 clean up + tokens.
 
 4.4.0 **Shorts ride along**: before the final, `python tools/short_project.py --project projects/<slug>` makes the 9:16 copy; write
@@ -15,7 +23,7 @@ runs after the final render (or `python audio/mix.py --project projects/<slug>` 
 ## 4.2–4.7 Render and deliver
 Read `render-qc.md`.
 1. Preview (3.3.0: three windows, not only the opening): the hook `--from 0 --to 30`, the busiest action stretch and the climax, each `--scale 0.5`, then `python tools/qc_metrics.py --project
-   projects/<slug>`. Send the preview (or sheets), the scorecard and the render-time estimate: the last checkpoint before the long
+   projects/<slug>` and the gate with `--send`. Send the preview (or sheets), the scorecard and the render-time estimate: the last checkpoint before the long
    render. Check **moving** previews of dialogue shots, seated shots and prop inserts: jitter and clipping only show in motion.
 2. Final: `node render.mjs --project projects/<slug> > projects/<slug>/build/render.log 2>&1` **in the background**; wait for the
    notification and read the `RESULT` line. Workers and encoder follow the card's free memory; close other GPU programs, don't
@@ -31,10 +39,10 @@ Read `render-qc.md`.
 3. `python audio/mix.py --project projects/<slug>` (background): music + SFX, ducking, −14 LUFS, AAC 48 kHz, upscale if
    `export.upscale` → `out/<title>.mp4`. 4.4.0: the score (~17 min for 11 min of video) is re-used from `build/music.wav` while the music plan,
    length, seed, key, instruments and `audio/music.py` are unchanged (`build/music.key`); `--no-music-cache` rebuilds it.
-4. QC the file (duration, audio, resolution/fps, a 1-frame-per-10-s sheet), re-run `qc_metrics.py` for loudness, send the MP4, say
-   where it was saved and one thing to tweak next.
+4. QC the file (duration, audio, resolution/fps, a 1-frame-per-10-s sheet), pass the gate (`gate.py --send`, box above; it re-runs the scorecard with loudness), send the MP4, say
+   where it was saved.
 5. Lessons: record every piece of user feedback in their words, `node tools/retro.mjs --project projects/<slug> --note "..."`
-   (also right when they give it), then a short proposal for the next video from `--next`.
+   (also right when they give it; 5.6.0: the note becomes a check item of the gate in `channel/complaints.json`, so the next video is asked about it), then a short proposal for the next video from `--next`.
 6. **Promote proposal (2.2), always:** `python tools/promote.py --project projects/<slug>` lists what this video built for itself
    (new roles, sets, props, effects) with uses, past videos that needed the same, advice and `STILL` files. Send the table and the
    stills, and ask once which go into the plugin. Only after the user's yes: `--accept "<names>"`; roles go in with

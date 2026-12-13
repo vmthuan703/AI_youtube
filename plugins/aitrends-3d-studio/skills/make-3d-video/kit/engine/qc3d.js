@@ -207,3 +207,27 @@ export function motion(a, b, c, dt) {
   }
   return issues;
 }
+
+// ---- 5.6.0: drawn people (cards of the2d.js and kind:'2d' shots). dau: heads in screen units 0..1, y down
+export function dauVe(dau, nin = [], bar = 0) {
+  const out = [], ve = Math.max(0.055, bar); for (const d of dau) {
+    const [gx, gy] = d.giua, cao = Math.hypot(d.cam[0] - d.dinh[0], d.cam[1] - d.dinh[1]), ten = d.ten || 'drawn person', top = Math.min(d.dinh[1], d.trai[1], d.phai[1]), ra = [d.trai[0], d.phai[0]];
+    if (cao < 0.02 || gx < -0.02 || gx > 1.02 || gy > 1) continue;   // nobody there: the drawing shows another part of the body
+    if (gy < bar) { if (d.cam[1] > bar - cao) out.push({ kind: 'frame', sev: 'red', msg: `${ten} (drawn): face cut by the top edge` }); continue; }   // further up: a shot of feet or hands, the head is not meant to be seen
+    if (top < bar) out.push({ kind: 'frame', sev: 'red', msg: `${ten} (drawn): head or hat cut by the top edge` });
+    else if (top < ve) out.push({ kind: 'frame', sev: 'red', msg: `${ten} (drawn): head or hat within ${Math.round(top * 100)}% of the top edge (keep 6% or more)` });
+    if (Math.min(...ra) < -0.01 || Math.max(...ra) > 1.01) out.push({ kind: 'frame', sev: 'amber', msg: `${ten} (drawn): head cut by the side edge` }); }
+  for (const r of nin) if (String(r).length < 8) out.push({ kind: 'still', sev: 'red', msg: 'a drawn person has nin without a reason: write why this person does not breathe' });
+  return out;
+}
+// stillness: every sample of a shot is kept small and grey; the share of the picture that ever changes tells a living shot from a frozen drawing
+const YEN = new Map(), YW = 160, YH = 80; let yc = null;
+export function demYen(shot, main, lt) {
+  yc ??= Object.assign(document.createElement('canvas'), { width: YW, height: YH }); const g = yc.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(main, 0, main.height * 0.08, main.width, main.height * 0.76, 0, 0, YW, YH);
+  const d = g.getImageData(0, 0, YW, YH).data, a = new Uint8Array(YW * YH); for (let i = 0; i < a.length; i++) a[i] = (d[i * 4] * 54 + d[i * 4 + 1] * 183 + d[i * 4 + 2] * 19) >> 8;
+  let s = YEN.get(shot.id); if (!s) YEN.set(shot.id, s = { id: shot.id, dai: shot.end - shot.start, n: 0, im: 0, doi: new Uint8Array(YW * YH), cu: null, t: [], ly: shot.still });
+  s.cuoi = +(shot.start + lt).toFixed(2);
+  if (lt < (shot.in?.dur ?? 0.5) && shot.in && shot.in.type !== 'cut') return;   // a transition is not movement of the shot
+  if (s.cu) { let k = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - s.cu[i]) > 8) { s.doi[i] = 1; k++; } s.n++; if (k / a.length < 0.002) { s.im++; s.t.push(+(shot.start + lt).toFixed(1)); } } else s.t0 = +(shot.start + lt).toFixed(1); s.cu = a;
+}
+export const ketYen = () => [...YEN.values()].map((s) => { let k = 0; for (const x of s.doi) k += x; return { id: s.id, dai: +s.dai.toFixed(2), n: s.n, vung: +(100 * k / s.doi.length).toFixed(1), im: s.n ? Math.round(100 * s.im / s.n) : 0, t: s.t.length ? s.t : [s.t0 ?? 0], ly: s.ly, cuoi: s.cuoi }; });

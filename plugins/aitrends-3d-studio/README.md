@@ -4,6 +4,12 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## 5.6.0 — cổng kiểm trước khi gửi, người vẽ biết thở
+- `tools/gate.py`: mọi bản dựng đều được đo. Cảnh đứng hình là dựng thất bại, không trộn tiếng. File trong `out/` mang tên `CHUA_QUA_CONG_…` cho tới khi hết cảnh đỏ, hết số liệu lệch và mọi mục soi bằng mắt đã có ghi chú.
+- QC có loại lỗi `still` (đứng hình), và kiểm đầu, nón bị cắt cho cả người vẽ tay.
+- `engine/the2d.js` (thẻ vẽ tay trong cảnh 3D) và `engine/nguoi2d_song.js`: người vẽ tự thở, chớp mắt, đưa mắt. Muốn đứng im phải ghi lý do.
+- Mỗi lời chê ghi bằng `retro.mjs --note` tự thành một mục kiểm cho video sau (`channel/complaints.json`; danh sách có sẵn: `tools/complaints.json`).
+
 ## 5.5.0 — ngồi xuống, đứng lên thật mượt
 - 7 tư thế có cả đường vào và đường ra: ngồi xổm, ngồi xổm làm việc, ngồi ghế, quỳ, xếp bằng, ngồi bệt, bó gối. Nhịp chuyển động làm bằng Blender, plugin vẽ lại nhân vật ở từng khung hình; chân bám đất.
 - `K.dongTac` và `K.camDongTac` trong cảnh; `node render.mjs --project P --dong-tac` ra video mẫu. Không cần Blender khi làm phim, chỉ cần khi muốn sửa nhịp (`blender/chuyen_dong.py`).

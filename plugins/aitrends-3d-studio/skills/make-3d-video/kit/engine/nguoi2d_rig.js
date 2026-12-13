@@ -2,6 +2,7 @@
 // Goc: 0 = thong xuong, duong = ve phia truoc (ben phai hinh). "g" = gan / trai hinh, "x" = xa / phai hinh.
 import {K,setNV,S,F,X,O,T,id,dau,DEFS} from './nguoi2d_dau.js';
 import {NVS} from './nguoi2d_dan.js';
+import {nhipThan} from './nguoi2d_song.js';
 export {K,DEFS,NVS};
 let C=NVS.teo; export const chonNV=(n,ln)=>{C=n&&typeof n=='object'?n:NVS[n||'teo'];if(ln>1)C={...C,ln:C.ln*ln};setNV(C)};
 const B=3.2, r=d=>d*Math.PI/180, f1=x=>+x.toFixed(1);
@@ -81,7 +82,7 @@ export function khung(p){chonNV(p.nv,p.ln);
  bt.push([...xo([0,0]),70],[...xo(M(-50,330)),30],[...xo(K0.hd(-14,-32)),140]);
  for(const c of [K0.tg,K0.tx])bt.push([...xo(cong(c.ct,huong(c.hw),42)),17]);
  K0.bt=bt; K0.day=Math.max(...bt.map(q=>q[1]+q[2])); return K0}
-export function ve(p){chonNV(p.nv,p.ln);
+export function ve(p){chonNV(p.nv,p.ln);p=nhipThan({lean:0,...p},C,!p.tg?.P&&!p.tx?.P);
  const k=khung(p),{v,ng,M}=k,vd=p.vd||v,sau=v.startsWith('sau'),tt=k.tt,ch=v.endsWith('34'),kU=ng?1:.6+.4*tt,nang=c=>Math.min(1,Math.max(0,(Math.abs(c.a)-60)/80)),nL=ng?0:nang(k.tg),nR=ng?0:nang(k.tx),
   U=(u,y)=>{const w=Math.max(0,1-(u/100)**2);let x=ch?(u>0?u*.93:u)+10*w*(z=>z*z*(3-2*z))(Math.min(1,Math.max(0,(y-118)/80))):u;const n=u<0?nL:nR;if(n)y-=n*Math.min(1,Math.abs(u)/84)**1.5*Math.max(0,Math.min(1,(y-140)/110))*(16-9*Math.max(0,Math.min(1,(y-270)/190)));return M(x*kU,y)},map=(d,kin=true)=>noi(phang(d).map(q=>U(...q)),kin),ex=p.ex||'thuong';let s='';
  // --- tay

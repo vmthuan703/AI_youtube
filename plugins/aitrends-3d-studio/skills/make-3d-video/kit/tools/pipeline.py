@@ -61,6 +61,7 @@ def steps(a):
         return [("render", ["node", "render.mjs", "--project", P] + (["--no-qc"] if a.no_qc else []), True),
                 ("mix", [PY, "audio/mix.py", "--project", P], True)] + shorts_steps(s, P) + [
                 ("scorecard", [PY, "tools/qc_metrics.py", "--project", P], False),
+                ("gate sheets", [PY, "tools/gate.py", "--project", P, "--sheets"], False),   # 5.6.0: then look (--todo, --looked) and gate.py --send
                 ("lessons", ["node", "tools/retro.mjs", "--project", P], False),
                 ("promote", [PY, "tools/promote.py", "--project", P], False),
                 ("learn", [PY, "tools/assess.py", "--project", P, "--learn"], False),

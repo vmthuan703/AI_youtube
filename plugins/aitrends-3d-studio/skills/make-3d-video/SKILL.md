@@ -41,7 +41,7 @@ rules, plugin ideas) goes in a separate session: say so in one line and do not s
    In a Vietnamese video every place, prop and outfit is Vietnamese and of its period: judged by `tools/assess.py` (2.2b), built new when
    the kit has no right one, remembered in `vn_book.json` for the next video.
 3. **Channel identity is fixed** (hero from `channel/cast.js`, the voice, the purple stage); change only on request, in `channel/`.
-4. **Checkpoints:** the voice preview, the video preview + scorecard, the final file (then the promote proposal). The script is the user's
+4. **Checkpoints:** the voice preview, the video preview + scorecard, the final file (then the promote proposal); each one passes `tools/gate.py --send` first (5.6.0: fix weak spots, never send a list of them). The script is the user's
    own and already checked: never score it, gate it or propose rewrites. User away:
    take the defaults, say what was assumed, continue. Nothing enters the plugin or the roster without the user's yes.
 5. **Files are the truth:** `projects/<slug>/`, `story/shots.json` owns timing, `story/STATE.md` owns the plan between sessions.

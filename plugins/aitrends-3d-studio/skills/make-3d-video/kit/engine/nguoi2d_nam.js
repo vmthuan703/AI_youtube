@@ -6,6 +6,7 @@
 // veNam(p) → the same layers as ve(). p: { nv, ln, kieu, ex, kh, dap: { g, x } (kick of each leg 0..1), tho (breath −1..1), tg/tx: { wr, el, k } hands that really do something }
 import { K, chonNV, ho, cap, lop, phang, noi, ong, TAY, NVS } from './nguoi2d_rig.js';
 import { S, X, T, id, dau } from './nguoi2d_dau.js';
+import { nhipThan } from './nguoi2d_song.js';
 const f1 = (x) => +x.toFixed(1), D = 180 / Math.PI, mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 // a bare foot seen from the side: ankle at 0,0, sole down, toes to the right
 const BAN = { d: 'M-15,-16 C-21,2 -27,16 -24,27 C-20,37 -4,37 12,36 C30,37 52,38 64,34 C74,30 72,17 60,13 C44,9 28,0 16,-16Z', n: ['M60,24 L70,25', 'M57,15 C61,17 64,19 66,21'] };
@@ -13,7 +14,8 @@ const BAN = { d: 'M-15,-16 C-21,2 -27,16 -24,27 C-20,37 -4,37 12,36 C30,37 52,38
 const NGA = { d: 'M-15,-14 C-22,4 -24,20 -17,28 C-8,36 8,33 22,29 C40,26 58,22 64,12 C70,2 64,-9 54,-11 C40,-12 28,-13 14,-18Z', n: ['M56,-9 C60,-5 61,-1 58,3', 'M62,0 C64,4 63,8 59,11'] };
 const CDAU = { '34': -22, truoc: 0, nghieng: -26, sau34: -10, sau: 0 };
 export function veNam(p) {
-  chonNV({ ...(typeof p.nv === 'string' ? NVS[p.nv] : p.nv), non: null }, p.ln); const C = ho(), rb = C.rb, W = 0.5 + 0.5 * C.wb, DC = (C.dui + C.ong) / 352, kieu = p.kieu || 'ngua', lung = kieu === 'lung', hong = kieu === 'nghieng' || lung, tho = p.tho || 0, dap = p.dap || {};
+  chonNV({ ...(typeof p.nv === 'string' ? NVS[p.nv] : p.nv), non: null }, p.ln); const C = ho(); { const d0 = p.dau, q = nhipThan(p, C, 0); if (q !== p) p = { ...q, tho: p.tho ?? q.tho / 2.2, dau: d0 }; }   // a head on a pillow does not sway
+  const rb = C.rb, W = 0.5 + 0.5 * C.wb, DC = (C.dui + C.ong) / 352, kieu = p.kieu || 'ngua', lung = kieu === 'lung', hong = kieu === 'nghieng' || lung, tho = p.tho || 0, dap = p.dap || {};
   const at = (o, g, gl = 1, k = 1) => { const a = g / D; return (x, y) => [o[0] + (x * Math.cos(a) - y * gl * Math.sin(a)) * k, o[1] + (x * Math.sin(a) + y * gl * Math.cos(a)) * k]; };
   const net = (d, f) => noi(phang(d).map((q) => f(...q))), ve1 = (d, f, w = 2.9, c) => S(noi(phang(d).map((q) => f(...q)), false), w, c), w0 = (d) => noi(phang(d).map(([x, y]) => [x, y * W]));
   // scars, welts, mud and finger marks on the shin, as on the standing legs

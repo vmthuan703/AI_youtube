@@ -1,0 +1,22 @@
+{
+ "about": "5.6.0: every complaint of the user is a check item. how=machine: measured on every run (check = the QC kind or gate measure). how=eye: the machine cannot see it, so somebody opens the gate sheets and writes what was seen (tools/gate.py --looked). New complaints go in by themselves: tools/retro.mjs --note \"...\" adds an eye item to channel/complaints.json; when a measure exists for it, set how to machine.",
+ "items": [
+  {"id": "dung-hinh", "how": "machine", "check": "still", "vi": "Cảnh đứng hình, người vẽ như tượng"},
+  {"id": "cat-dau", "how": "machine", "check": "frame", "vi": "Đầu, tóc, nón bị cắt ở mép trên (cả người 3D và người vẽ)"},
+  {"id": "ngoi-treo", "how": "machine", "check": "support", "vi": "Ngồi, nằm trên không, không có vật đỡ"},
+  {"id": "xuyen-vat", "how": "machine", "check": "clip", "vi": "Người xuyên vật, người xuyên người"},
+  {"id": "truot-chan", "how": "machine", "check": "slide", "vi": "Chân trượt, chuyển động giật"},
+  {"id": "loi-khong-co-hinh", "how": "machine", "check": "line", "vi": "Lời kể nói mà hình không có (hành động, đồ vật)"},
+  {"id": "mat-bi-che", "how": "eye", "short": true, "vi": "Mặt bị che: vành nón, tay, đồ vật, bong bóng thoại, phụ đề", "ask": "Cảnh nào có nón, tay gần mặt, bong bóng hoặc phụ đề: mắt và miệng có thấy rõ không?"},
+  {"id": "toi-kho-doc", "how": "eye", "vi": "Cảnh đêm, cảnh trong bếp tối không nhìn ra gì ở cỡ điện thoại", "ask": "Thu tờ ảnh về cỡ điện thoại: cảnh tối nhất là cảnh nào, còn nhận ra ai đang làm gì không?"},
+  {"id": "giong-nhau", "how": "eye", "vi": "Hai nhân vật giống nhau quá, không phân biệt được (Tèo và đứa kia)", "ask": "Các cảnh có hai nhân vật gần giống nhau: phân biệt bằng gì?"},
+  {"id": "do-viet", "how": "eye", "vi": "Bối cảnh, đồ đạc, trang phục không phải của Việt Nam hoặc sai thời", "ask": "Đồ vật nào trong hình không có ở Việt Nam thời đó?"},
+  {"id": "vat-phai-dong", "how": "eye", "vi": "Quạt, lửa, khói, nước, vải đứng im trong khi phải động", "ask": "So ba khung của từng cảnh có quạt, lửa, nước, khói: có đổi không?"},
+  {"id": "ao", "how": "eye", "vi": "Áo treo lơ lửng trên người, áo ba lỗ", "ask": "Áo có ôm vai và thân không? Có ai mặc áo ba lỗ không?"},
+  {"id": "dang-nguoi", "how": "eye", "vi": "Dáng ngồi, nằm, quỳ, ôm bị gãy; bàn tay cầm hụt vật", "ask": "Cảnh nào ngồi, nằm, ôm, cầm đồ: khớp có gãy không, tay có chạm đúng vật không?"},
+  {"id": "net-chen", "how": "eye", "vi": "Hình chèn 2D nét mảnh, phẳng, sơ sài", "ask": "Hình chèn có viền dày và mảng bóng như nhân vật không?"},
+  {"id": "vat-chinh-nho", "how": "eye", "short": true, "vi": "Vật quan trọng của câu quá nhỏ hoặc nằm khuất", "ask": "Câu nhắc tới vật nào thì vật đó có đập vào mắt đầu tiên không?"},
+  {"id": "chu", "how": "eye", "short": true, "vi": "Chữ trong hình sai dấu, khó đọc, tràn khung", "ask": "Mọi chữ trên hình đọc được ở cỡ điện thoại và đúng dấu không?"},
+  {"id": "tieng-lang-que", "how": "eye", "sound": true, "vi": "Làng quê lại có tiếng xe, tiếng còi; tiếng động không hợp cảnh", "ask": "Danh sách tiếng của từng cảnh (amb, sfx) có tiếng xe hay tiếng phố ở cảnh làng không?"}
+ ]
+}

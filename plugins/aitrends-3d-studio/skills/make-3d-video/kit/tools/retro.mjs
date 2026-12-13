@@ -160,17 +160,22 @@ function writeMd(book) {
   fs.writeFileSync(MD, L.join('\n') + '\n');
 }
 
+// 5.6.0: a complaint of the user becomes a check item of the gate (tools/gate.py): nobody has to remember it
+export function ghiLoi(text, from) { const f = path.join(CH, 'complaints.json'), b = load(f, { about: 'complaints of the user that the gate asks about before anything is sent; how: eye | machine (with check) | off', items: [] }), vi = String(text).trim();
+  if (b.items.some(i => i.vi === vi)) return; const n = b.items.reduce((m, i) => Math.max(m, +(/^gop-y-(\d+)$/.exec(i.id) || [])[1] || 0), 0) + 1;
+  b.items.push({ id: `gop-y-${n}`, how: 'eye', vi, ask: 'Lỗi này còn ở cảnh nào không?', from, at: today() }); fs.mkdirSync(CH, { recursive: true }); fs.writeFileSync(f, JSON.stringify(b, null, 1)); console.log(`Gate: new check item gop-y-${n} -> channel/complaints.json (a praise or a wish is not a check: set "how": "off")`); }
+
 // ---------------------------------------------------------------- CLI
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const a = {}; for (let i = 2; i < process.argv.length; i++) { const k = process.argv[i]; if (k.startsWith('--')) { const v = process.argv[i + 1]; if (v && !v.startsWith('--')) { a[k.slice(2)] = v; i++; } else a[k.slice(2)] = true; } }
   if (a.channel) setChannel(a.channel);
   if (a.next) { if (fs.existsSync(BOOK)) writeMd(load(BOOK, { videos: [] })); if (!fs.existsSync(MD)) console.log('No lessons yet (channel/LESSONS.md is written after the first full render).'); else { const t = fs.readFileSync(MD, 'utf8'); console.log(t.split('\n## Lỗi lặp lại')[0]); } }
   else if (a.project) { const P = path.resolve(a.project);
-    if (a.note) { const f = path.join(P, 'feedback.md'); if (!fs.existsSync(f)) fs.writeFileSync(f, `# Góp ý của bạn cho ${path.basename(P)}\n\n`); fs.appendFileSync(f, `- [${today()}] ${String(a.note).trim()}\n`); }
+    if (a.note) { const f = path.join(P, 'feedback.md'); if (!fs.existsSync(f)) fs.writeFileSync(f, `# Góp ý của bạn cho ${path.basename(P)}\n\n`); fs.appendFileSync(f, `- [${today()}] ${String(a.note).trim()}\n`); ghiLoi(a.note, path.basename(P)); }
     const e = record(P); console.log(`Lessons: ${e.project} recorded (${Object.keys(e.byKind).length} problem kinds, ${e.feedback.length} feedback notes) → ${path.relative(KIT, MD)}`); }
   else if (a.name) { fs.mkdirSync(CH, { recursive: true }); const book = load(BOOK, { videos: [] }); let e = book.videos.find(v => v.project === a.name);
     if (!e) { e = { project: a.name, date: a.date || today(), qc: null, byKind: {}, worstShots: [], errors: [], missing: [], feedback: [] }; book.videos.push(e); }
-    if (a.note) e.feedback.push({ date: a.date || today(), text: String(a.note).trim(), cats: catOf(String(a.note)) });
+    if (a.note) e.feedback.push({ date: a.date || today(), text: String(a.note).trim(), cats: catOf(String(a.note)) }), ghiLoi(a.note, a.name);
     fs.writeFileSync(BOOK, JSON.stringify(book, null, 1)); writeMd(book); console.log(`Lessons: ${a.name} (${e.feedback.length} notes) -> ${MD}`); }
   else console.log('usage: node tools/retro.mjs --project P [--note "..."] | --next');
 }

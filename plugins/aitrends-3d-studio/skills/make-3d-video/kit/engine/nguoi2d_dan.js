@@ -34,7 +34,7 @@ export const NVS={
  bo:{...CO_SO,ten:'Bố',hs:.9,sx:1.03,sy:1.07,dui:218,ong:200,wb:1.1,rb:1.2,cao:1.27,ln:.86,TOC:BO,may:1.6,rau:1,mui:1.22,sk:'#efc08d',ao:'canh',coBe:1,tui:0,tay:.72,mau:'#fbfaf4',vien:'#e9ece8',nep:'#b9c2c1',mauQuan:'#4f5d58',dep:'#4b6f95'},
  batu:{...CO_SO,ten:'Bà Tư',hs:.94,sx:.95,sy:.98,dui:172,ong:160,wb:.94,rb:.86,cao:1.1,ln:.92,TOC:BUI,toc:'#b9bec6',bui:1,nhan:1,may:.8,lung:[13,22],co:14,non:'me',sk:'#efcda2',ao:'canh',tay:1.85,mau:'#8d7383',vien:'#735b6a',nep:'#654e5d',quan:'dai',mauQuan:'#57546a',dep:'#5a4a42',lo:0},
  // dua kia: mang xac Teo, da tai, toc uot bet, quang mat toi, chan dat
- kia:{...CO_SO,ten:'Đứa kia',sun:1,sk:'#dfe9e2',toc:'#16293c',uot:1,quang:1,mau:'#d9cf7c',vien:'#bdb25d',nep:'#9c9348',mauQuan:'#3a5f8c',dep:null},
+ kia:{...CO_SO,ten:'Đứa kia',noBlink:1,sun:1,sk:'#dfe9e2',toc:'#16293c',uot:1,quang:1,mau:'#d9cf7c',vien:'#bdb25d',nep:'#9c9348',mauQuan:'#3a5f8c',dep:null},
  // Teo ma da: hon duoi ao, da xanh nhot, rong vuong toc
  mada:{...CO_SO,ten:'Tèo ma da',sun:1,sk:'#bfdcd2',toc:'#1c4250',uot:1,rong:1,nhanTay:1,mau:'#b5bf63',vien:'#98a34c',nep:'#7d883d',mauQuan:'#2f6380',dep:null,bang:1},
  bac:{...CO_SO,ten:'Bác nông dân',hs:.9,sx:1.02,sy:1.03,dui:210,ong:192,wb:1.08,rb:1.08,cao:1.22,ln:.87,TOC:BO,may:1.3,ria:1,coBe:1,non:'la',sk:'#e6b27e',ao:'canh',tay:1.5,mau:'#7d5a3e',vien:'#63452d',nep:'#553a25',quan:'xan',mauQuan:'#5d6472',dep:null},

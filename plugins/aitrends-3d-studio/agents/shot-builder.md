@@ -63,6 +63,8 @@ eye lines before you report.
 4. Run these commands in the foreground (they finish in minutes) and read only the last `RESULT` line
    (`P/build/last_result.txt`); for QC details read `P/build/qc_motion.json`. Open more of a log only on `fail`. No sleep loops.
 
+5. 5.6.0: never report a weak spot you could fix: fix it, then report. `still` red = let people, water, light or the camera move. Cards only from `/engine/the2d.js`.
+
 ## Limits
 - **Hard cap: 60 tool calls.** At the cap, stop and report what is left.
 - At the end append ONE line to `P/story/token_ledger.md`: `| <bid> | <tool calls used> | <shots done>/<shots in batch> | <0 red yes/no> | <qcIgnore added> | <tokens_k> | <shots now passing, fix rounds> |` (4.7.0: tokens and yield: `tools/yield_report.py`).

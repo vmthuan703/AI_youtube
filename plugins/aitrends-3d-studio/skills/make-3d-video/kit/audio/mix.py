@@ -195,10 +195,12 @@ def main():
     rs = os.path.join(P, "build", "render_status.json")
     if os.path.exists(rs) and not a.force:
         st = json.load(open(rs, encoding="utf-8"))
+        if st.get("gate"): sys.exit(f"the gate stopped this picture ({st['gate']}): fix the shots and re-render, or mux with --force")
         if not st.get("ok", True): sys.exit(f"render reported {len(st.get('shotErrors', []))} shot error(s): fix the shots and re-render, or mux with --force")
     if os.path.exists(video):
         safe = re.sub(r"[^\w\- ]+", "", cfg.get("title") or "video").strip().replace(" ", "_") or "video"
-        out = a.out or os.path.join(P, "out", f"{safe}.mp4"); os.makedirs(os.path.dirname(out), exist_ok=True)
+        out = a.out or os.path.join(P, "out", f"CHUA_QUA_CONG_{safe}.mp4");   # 5.6.0: tools/gate.py --send gives it its real name
+        os.makedirs(os.path.dirname(out), exist_ok=True)
         q = cfg.get("quality", "high"); abr = "384k" if q in ("high", "max") else "192k"
         up = a.upscale or (cfg.get("export") or {}).get("upscale")
         vcodec = ["-c:v", "copy"]
@@ -213,7 +215,7 @@ def main():
             print(f"upscaling picture to {w}x{h} for upload ({'NVENC' if nv else 'x264'})…")
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", video, "-i", out_wav, "-map", "0:v:0", "-map", "1:a:0", *vcodec, "-c:a", "aac", "-b:a", abr, "-ar", "48000", "-shortest", "-movflags", "+faststart", out], check=True)
         verify_final(out, total, cfg, upscaled=bool(up and up != "none"))
-        print(f"FINAL VIDEO: {out}")
+        print(f"FINAL VIDEO: {out}" + ("" if a.out else "   (not for the user yet: tools/gate.py --project P --send)"))
     else:
         print(f"(no silent video at {video} yet — render it, then run this again to mux)")
 

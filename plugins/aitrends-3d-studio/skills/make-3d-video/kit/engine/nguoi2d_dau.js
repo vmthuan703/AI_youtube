@@ -1,5 +1,6 @@
 // DAU TEO (mat ban 3 da duyet): 5 huong x 12 net mat + khau hinh + cham mat
 import {NVS} from './nguoi2d_dan.js';
+import {GIO,nhipMat} from './nguoi2d_song.js';
 export const K='#173e5a', LI='#ff8287';
 let NV=NVS.teo; export const setNV=n=>{NV=n};
 let uid=0; export const id=()=>'u'+(++uid);
@@ -68,7 +69,9 @@ function net(ex,v,kh){
  if(v=='nghieng') return T('translate(38,0) scale(.8,1) translate(7,0)',may[0]+mat[0])+T('translate(66,4) scale(.66,1) translate(-56,0)',mg)+them;
  return ''}
 /** v: truoc | 34 | nghieng | sau34 | sau (lat guong de du 8 huong). kh: {may,mat,mieng} ghi de tung phan */
-export function dau(v='34',ex='thuong',kh={}){LX=(kh.lx||0)*5;LY=(kh.ly||0)*4;let s=dau0(v,ex,kh);if(NV.non){const i=id();s=`<clipPath id="${i}"><rect x="-400" y="-64" width="800" height="600"/></clipPath><g clip-path="url(#${i})">${s}</g>`}s=phuKien(v,0)+s;return T(`translate(0,${+(112*(1-NV.sy)).toFixed(1)}) scale(${NV.sx},${NV.sy})`,s+uotToc(v)+quaiNon(v)+phuKien(v,1))}
+export function dau(v='34',ex='thuong',kh={}){if(GIO.t!=null)kh=nhipMat(kh,NV,NET[ex]?.[1]);LX=(kh.lx||0)*5;LY=(kh.ly||0)*4;let s=dau0(v,ex,kh);if(NV.non){const i=id();s=`<clipPath id="${i}"><rect x="-400" y="-64" width="800" height="600"/></clipPath><g clip-path="url(#${i})">${s}</g>`}s=phuKien(v,0)+s;s=T(`translate(0,${+(112*(1-NV.sy)).toFixed(1)}) scale(${NV.sx},${NV.sy})`,s+uotToc(v)+quaiNon(v)+phuKien(v,1));
+ // 5.6.0: the pen remembers where each head lands (nguoi2d_canvas.js), so motion QC can see a drawn head or hat cut by the frame
+ return GIO.t==null?s:'<g data-dau="'+(NV.non?212:NV.bui&&v!='truoc'?150:162)+'" data-ten="'+(NV.ten||'')+'"'+s.slice(2)}
 function dau0(v,ex,kh){
  const f=ex=='tuc'?'#ff9f9c':NV.sk, o=NET[ex][3], tim=ex=='so'?'<rect x="-110" y="-110" width="220" height="104" fill="url(#teoTim)"/>':'';
  const tai=(x,y,s)=>X(`M${x+s*22},${y-26} C${x+s*8},${y-40} ${x-s*16},${y-30} ${x-s*16},${y-4} C${x-s*16},${y+18} ${x-s*2},${y+34} ${x+s*20},${y+30}Z`,f);

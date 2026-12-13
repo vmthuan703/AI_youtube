@@ -107,7 +107,7 @@ and faces from `/engine/vn41_kit.js` before building new; on-screen text in Viet
 - [ ] 9:16: subjects in the middle, nothing important under the captions.
 - [ ] Audio: voice clear, music ducked, no SFX pile-ups, final loudness about −14 LUFS.
 
-Final file QC: the full render runs the scorecard on build/video_silent.mp4 by itself (1.0.4; `--no-scorecard` skips it, `PYTHON`
+Final file QC: (5.6.0: and the gate, which turns a frozen shot into a failed render) the full render runs the scorecard on build/video_silent.mp4 by itself (1.0.4; `--no-scorecard` skips it, `PYTHON`
 sets the interpreter) and the lesson book reads it; after the mix `python tools/qc_metrics.py --project projects/<slug>` adds loudness, `ffprobe -v error -show_entries stream=width,height,r_frame_rate,codec_name -of csv out/<file>.mp4`
 (resolution and fps as chosen, audio present), duration ≈ `story/shots.json` duration, and a contact sheet:
 `ffmpeg -i out/<file>.mp4 -vf fps=1/5,scale=384:-1,tile=6x4 -frames:v 1 build/final_sheet.png`.
@@ -170,6 +170,12 @@ Watch the motion itself with `--gif` (build/gifs/<shot>.gif, 10 fps): stills can
 - Expect about half the frame rate of the `pearl` style. Drafts: `--scale 0.5` or `--legacy` (old picture, old speed).
 - QC additions: the sun is not behind the camera in openings, no lamp cone or headlight washes the frame, wet roads show reflections,
   the weather named in shots.json is visible in the frame, faces are not darker than the background.
+
+## 5.6.0 additions
+- Motion QC `still` (red): less than 7 % of the picture ever changes in a shot of 1.5 s or more, or nothing moves in over half of it. Fix = movement; `"still": "reason"` in shots.json only
+  for a hold the story wants (a black pause, a stare).
+- Drawn heads (cards, 2D shots) have the 6 % top rule of the 3D people (`frame`, red).
+- `tools/gate.py` is the last step before the user sees anything: `stages/4-deliver.md`, first box.
 
 ## 4.9.0 additions
 - Motion QC `contrast` (red): a pen person's shirt vs the set right beside the chest, ΔE < 25 on both sides. Fix the colour or the light;

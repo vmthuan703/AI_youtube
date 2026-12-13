@@ -4,7 +4,7 @@
 //   p: { nv, ln, ex, kh, t, vet, tho, tay: { g|x: { wr:[x,y], el?, k } } real hand targets, chanTran (bare feet) }
 import { K, chonNV, ho, lop, phang, noi, ong, NVS, ve, khung, depN, depT } from './nguoi2d_rig.js';
 import { S, X, T } from './nguoi2d_dau.js';
-import { veNam } from './nguoi2d_nam.js';
+import { veNam } from './nguoi2d_nam.js'; import { nhipThan } from './nguoi2d_song.js';
 const f1 = (x) => +x.toFixed(1), D = 180 / Math.PI, mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], sub = (a, b) => [a[0] - b[0], a[1] - b[1]], len = (a) => Math.hypot(a[0], a[1]) || 1;
 // ---- one leg as a soft drawn shape. h hip, g knee, m ankle, f foot angle (+ = toes up), ch 'n' side foot | 't' foot toward us | 0 none, lat mirrored foot
 function chan(C, c, p) {
@@ -90,8 +90,8 @@ export function chuyenCua({ d, o, C, p }) {
 KHUNG.chuyen = chuyenCua;
 const TRAN = new Set(['xepBang', 'quy', 'guc', 'be']);   // nobody wears sandals on the mat
 export function veKhung(ten, p = {}) {
-  const nv = typeof p.nv === 'string' ? NVS[p.nv] : p.nv || NVS.teo, nv2 = p.chanTran ?? TRAN.has(p.den?.ten || ten) ? { ...nv, dep: null } : nv; chonNV(nv2, p.ln); const C = ho(), B = KHUNG[ten]({ d: C.dui, o: C.ong, C, p }), W = 0.45 + 0.55 * C.wb;
-  const goc = { nv: nv2, ln: p.ln, v: B.v || '34', vd: p.vd || B.vd || '34', latDau: p.latDau ?? B.latDau, lean: (B.lean || 0) + (p.tho || 0) * 0.5, bend: B.bend || 0, dau: (B.dau || 0) + (p.dau || 0), ex: p.ex || B.ex, kh: p.kh || (B.matNham ? { mat: 'nham' } : B.nhin ? { lx: B.nhin[0], ly: B.nhin[1] } : undefined), tl: B.tl, lop: 1, truoc: 'gx', dui: 0 };
+  const nv = typeof p.nv === 'string' ? NVS[p.nv] : p.nv || NVS.teo, nv2 = p.chanTran ?? TRAN.has(p.den?.ten || ten) ? { ...nv, dep: null } : nv; chonNV(nv2, p.ln); p = nhipThan(p, nv2, 0); const C = ho(), B = KHUNG[ten]({ d: C.dui, o: C.ong, C, p }), W = 0.45 + 0.55 * C.wb;
+  const goc = { nv: nv2, ln: p.ln, v: B.v || '34', vd: p.vd || B.vd || '34', latDau: p.latDau ?? B.latDau, lean: (B.lean || 0) + (p.tho || 0) * 0.5, bend: B.bend || 0, dau: (B.dau || 0) + (p.dau || 0), ex: p.ex || B.ex, kh: p.kh || (B.matNham ? { mat: 'nham' } : B.nhin ? { lx: B.nhin[0], ly: B.nhin[1] } : undefined), tl: B.tl, lop: 1, truoc: 'gx', dui: 0, _nhip: p._nhip };
   const K0 = khung({ ...goc, tg: { a: -20, b: 40 }, tx: { a: 20, b: -40 } }), arm = (n) => { const t = p.tay?.[n] ? [...p.tay[n].wr, p.tay[n].k || 'tha', p.tay[n].gap ?? (n === 'g' ? 1 : -1), 0, 1.12, 1.12] : B['t' + n]; if (!t) return undefined; const s = K0['t' + n].s, [x, y, k, gap = 1, h, lt = 1, ld = 1] = t;
     const l1 = (p.tay?.[n] && Math.hypot(x - s[0], y - s[1]) < 270 ? 1 : lt) * 150, l2 = (p.tay?.[n] && Math.hypot(x - s[0], y - s[1]) < 270 ? 1 : ld) * 128, dx = x - s[0], dy = y - s[1], dd = Math.min(l1 + l2 - 1, Math.max(Math.abs(l1 - l2) + 1, Math.hypot(dx, dy))), g = Math.atan2(dx, dy), u = Math.acos((l1 * l1 + dd * dd - l2 * l2) / (2 * l1 * dd)), q = g - gap * u, el = [s[0] + Math.sin(q) * l1, s[1] + Math.cos(q) * l1], wr = [s[0] + Math.sin(g) * dd, s[1] + Math.cos(g) * dd];
     return { P: { sh: s, el, wr }, k, h: h?.a != null ? (h.a - Math.atan2(wr[0] - el[0], wr[1] - el[1]) * D) * (h.w ?? 1) : h ?? 0, gl: B['l' + n] }; };
@@ -100,7 +100,7 @@ export function veKhung(ten, p = {}) {
   const mong = B.mong || 'M-56,-62 C-82,-30 -86,20 -62,44 C-30,58 30,56 62,44 L64,-62Z', hong = noi(phang(mong).map(([x, y]) => [x * W, y])), v = (c) => lop(c.q.map((d) => ({ d })), C.mauQuan) + c.nep;
   const lp = { xa: '', chanR: r.chan, than: (B.g ? lop([{ d: hong }], C.mauQuan) : '') + r.than, tay: r.tay, co: r.co, dau: r.dau, chanG: L.g ? L.g.da + v(L.g) : '', chanX: L.x ? L.x.da + v(L.x) : '', do: B.ve ? B.ve(C, r.k) : '' };
   if (B.thu.includes('tayG')) { const e = { tg: arm('g'), tx: arm('x') }; chonNV(nv2, p.ln); lp.tayG = ve({ ...goc, ...e, truoc: 'g' }).tay; lp.tayX = ve({ ...goc, ...e, truoc: 'x' }).tay; }
-  if (ten === 'be') { const c = con(p), s = c.nv.cao / C.cao, l = veNam({ nv: { ...c.nv, dep: null }, ln: p.ln, kieu: 'thang', ex: c.ex || 'thuong', kh: c.kh || { mat: 'nham' }, xep: 0, tho: p.tho || 0 }); lp.con = T(`translate(-150,-46) rotate(-5) scale(${f1(s * 100) / 100})`, ['xa', 'chan', 'than', 'dau', 'tay', 'co'].map((n) => l[n]).join('')); }
+  if (ten === 'be') { const c = con(p), s = c.nv.cao / C.cao, l = veNam({ nv: { ...c.nv, dep: null }, ln: p.ln, kieu: 'thang', ex: c.ex || 'thuong', kh: c.kh || { mat: 'nham' }, xep: 0, tho: p.tho == null ? 0 : p.tho / (p._nhip ? 2.2 : 1) }); lp.con = T(`translate(-150,-46) rotate(-5) scale(${f1(s * 100) / 100})`, ['xa', 'chan', 'than', 'dau', 'tay', 'co'].map((n) => l[n]).join('')); }
   if (ten === 'om') { const c = con(p), { X0, k } = B.doi, H = c.nv.dui + c.nv.ong + 51, g0 = { nv: c.nv, ln: p.ln, v: '34', lean: 6, bend: 4, dau: 10, ex: c.ex || 'hien', kh: c.kh || { mat: 'nham' }, lop: 1, truoc: 'g', cg: { a: -4, k: 0 }, cx: { a: 5, k: 0 }, tx: { a: -34, b: 0, k: 'nam', lt: 0.5, ld: 0.4 } }, q = khung(g0), sh = q.tg.s, wr = [sh[0] + 190, sh[1] + 128], el = [sh[0] + 84, sh[1] + 120], l = ve({ ...g0, tg: { P: { sh, el, wr }, k: 'che', h: 0, gl: 1 } }), o = (t) => T(`translate(${f1(X0)},${f1(B.san - H * k)}) scale(${-f1(k * 100) / 100},${f1(k * 100) / 100})`, t);
     lp.con = o(l.chan + l.than); lp.conDau = o(l.dau); lp.conTay = o(l.tay); }
   return { ...lp, thu: B.thu, san: B.san, B, k: r.k };

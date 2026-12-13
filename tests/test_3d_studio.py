@@ -57,6 +57,29 @@ def test_new_project_and_parse_script_keep_quality_and_speakers(tmp_path):
     assert [w.get("speaker") for w in got] == ["NARRATOR", "JAKE"]
 
 
+@need_ffmpeg
+def test_gate_blocks_frozen_and_unseen(tmp_path):
+    """5.6.0: cảnh đứng hình là đỏ; chưa soi bằng mắt thì chưa được gửi; đủ thì file mới có tên thật"""
+    def make(name, frozen):
+        P = tmp_path / name; (P / "out").mkdir(parents=True); (P / "story").mkdir()
+        v = P / "out" / "CHUA_QUA_CONG_x.mp4"
+        src = "testsrc2=s=320x180:r=10:d=8" + (",select='eq(n,0)',loop=-1:1,setpts=N/10/TB,trim=duration=8" if frozen else "")
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", src, "-t", "8", "-pix_fmt", "yuv420p", str(v)], check=True)
+        shots = {"shots": [{"id": "a", "start": 0, "end": 4}, {"id": "b", "start": 4, "end": 8}]}
+        (P / "story" / "shots.json").write_text(json.dumps(shots)); return P, v, shots
+    def gate(P, *a):
+        return subprocess.run([sys.executable, "tools/gate.py", "--project", str(P), *a], cwd=KIT, capture_output=True, text=True, encoding="utf-8")
+    P, v, shots = make("dung", True)
+    r = gate(P); assert r.returncode == 2 and "frozen" in r.stdout, r.stdout + r.stderr
+    r = gate(P, "--from", "500"); assert r.returncode == 2 and "nothing was measured" in r.stdout   # không đo được gì thì không phải là đạt
+    for s in shots["shots"]: s["still"] = "khoảng đen giữ nhịp của truyện"
+    (P / "story" / "shots.json").write_text(json.dumps(shots)); assert gate(P, "--from", "0").returncode == 0
+    P, v, _ = make("song", False)
+    assert gate(P).returncode == 0
+    r = gate(P, "--send"); assert r.returncode == 2 and "not looked at yet" in r.stdout and v.exists()
+    r = gate(P, "--looked", "ao", "--note", "ngắn quá"); assert r.returncode == 1
+
+
 def test_assess_refuses_foreign_assets(tmp_path):
     import json
     p = tmp_path / "v"; (p / "story").mkdir(parents=True)

@@ -14,6 +14,7 @@
 //   node render.mjs --project P --sheet --only s004,s007             2.2 only these shots (also with --qc and --gif) -> build/sheets/sheet_only.png
 // Every run ends with ONE line that starts with 'RESULT ' (ok|fail, what was written, problems): wait for it, don't read the progress.
 // Options: --workers N  --scale K  --fps N  --style ID  --quality draft|standard|high|max  --debug  --format png|jpeg  --crf N  --preset X
+//          --no-gate "reason" (5.6.0: every rendered video passes tools/gate.py: a frozen shot fails the render)
 //          --gl auto|gpu|swiftshader  --angle d3d11|gl|vulkan|metal  --encoder auto|x264|nvenc  --out FILE  --chrome PATH
 // Quality (config.json "quality", default high): draft = no anti-aliasing, fast encode; standard = FXAA, CRF 18;
 // high = 4x MSAA, CRF 14 slow x264; max = 4x MSAA + 1.5x supersampling, PNG capture, CRF 10 (~2.5x slower than high). Output is H.264 High, yuv420p,
@@ -215,15 +216,20 @@ async function runQC(quiet = false) {
   // 4.1.0: a shot that throws (SHOT ERROR / IMPORT ERROR) is red: before, QC said 0 red while 7 shots crashed (bedFix is not defined)
   for (const e of await page.evaluate('window.ERRORS || []')) { const m = /^(\S+?)@([\d.]+):\s*(.*)$/.exec(e), shot = m ? m[1] : 'import', msg = 'crash: ' + (m ? m[3] : e);
     const k = `${shot}|error|${msg}`; const g = groups.get(k) || { shot, kind: 'error', sev: 'red', msg, times: [] }; g.times.push(m ? +m[2] : 0); groups.set(k, g); }
+  const YEN = await page.evaluate('window.qcStill ? window.qcStill() : []'), YEN_MIN = 7;   // 5.6.0: frozen shots (same measure as tools/gate.py)
   await browser.close();
   // 4.3.0: 0 samples is not "0 red": the range or the duration was wrong and nothing was checked
   if (n === 0) groups.set('qc|samples', { shot: 'qc', kind: 'samples', sev: 'red', msg: `0 frames sampled (frames ${f0}..${f1} of ${total}${args.only ? ', filtered by --only' : ''}): check story.duration, --from/--to`, times: [0] });
+  const MAU = args.khung || args.poses || args['dong-tac'] || args.turn360 || args.roles || args.catalog;   // sample sheets: one still per pose, nothing is meant to move
+  if (!MAU) for (const y of YEN) if (y.n >= 2 && (y.vung < YEN_MIN || y.im > 50) && String(y.ly || '').trim().length < 8) groups.set(`${y.id}|still`, { shot: y.id, kind: 'still', sev: 'red', msg: `frozen: only ${y.vung}% of the picture ever changes (needs ${YEN_MIN}%), nothing moves in ${y.im}% of the steps; let people, water, light or the camera move, or say why in shots.json "still"`, times: y.t });
+  // a head that a tilt or a pull-out crosses in at most half of the shot, and that is whole at the end of the shot, is a camera move, not a cut head
+  const lastT = new Map(YEN.map(y => [y.id, y.cuoi])), daiT = new Map(YEN.map(y => [y.id, y.dai])); for (const g of groups.values()) if (g.kind === 'frame' && /\(drawn\)/.test(g.msg) && g.sev === 'red' && g.times.length * step / fps <= 0.5 * (daiT.get(g.shot) ?? 0) && !g.times.some(t => t >= (lastT.get(g.shot) ?? 0) - 0.1)) g.sev = 'amber';
   const issues = [...groups.values()].sort((a, b) => (a.sev === b.sev ? 0 : a.sev === 'red' ? -1 : 1) || a.times[0] - b.times[0]);
   const red = issues.filter(i => i.sev === 'red').length, amber = issues.length - red;
   // 2.3: every shots.json qcIgnore in this run is named in the RESULT line, so the main conversation sees what a batch silenced
   let ignored = []; try { const sj = JSON.parse(fs.readFileSync(path.join(PROJECT, 'story', 'shots.json'), 'utf8').replace(/^﻿/, ''));
     ignored = (sj.shots || []).filter(s => s.qcIgnore && [].concat(s.qcIgnore).length && (!args.only || args.only.has(s.id))).map(s => `${s.id}:${[].concat(s.qcIgnore).join('+')}`); } catch {}
-  fs.writeFileSync(path.join(BUILD, 'qc_motion.json'), JSON.stringify({ samples: n, step: step / fps, red, amber, qcIgnore: ignored, issues }, null, 1));
+  fs.writeFileSync(path.join(BUILD, 'qc_motion.json'), JSON.stringify({ samples: n, step: step / fps, red, amber, qcIgnore: ignored, issues, still: YEN }, null, 1));
   if (!quiet || red) { console.log(`Motion QC: ${n} samples, ${red} red, ${amber} amber  (build/qc_motion.json)`);
     for (const i of issues.slice(0, 60)) console.log(`  ${i.sev === 'red' ? 'RED  ' : 'amber'} ${String(i.shot).padEnd(14)} ${i.kind.padEnd(8)} ${i.msg}  @ ${i.times.slice(0, 5).join(', ')}${i.times.length > 5 ? ' …' : ''}s`); }
   const ign = ignored.length ? `, qcIgnore ${ignored.length} (${ignored.slice(0, 6).join(' ')}${ignored.length > 6 ? ' …' : ''})` : ', qcIgnore 0';
@@ -347,6 +353,14 @@ async function renderVideo() {
     else { const md = String(r.stdout || ''), bad = (md.match(/\| CHECK/g) || []).length; console.log(`Scorecard: ${bad ? bad + ' number(s) to check' : 'all in range'} → build/qc_scorecard.md`);
       for (const row of md.split('\n').filter(l => l.includes('| CHECK')).slice(0, 8)) console.log('  ' + row.replace(/\s*\|\s*/g, ' | ').trim());
       RESULT += `; scorecard ${bad ? bad + ' to check' : 'all in range'}`; } }
+  // 5.6.0: the gate looks at the finished picture of every render, previews too. A frozen shot makes the render fail and blocks the mix: fix it, don't send it.
+  if (args['no-gate'] && String(args['no-gate'] === true ? '' : args['no-gate']).length < 8) console.log('--no-gate needs a reason ("..."): the gate runs');
+  if (!args['no-gate'] || String(args['no-gate'] === true ? '' : args['no-gate']).length < 8) { const py = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+    const r = spawnSync(py, [path.join(ROOT, 'tools', 'gate.py'), '--project', PROJECT, '--video', out, ...(args.from || args.to ? ['--from', String(+args.from || 0)] : [])], { encoding: 'utf8', cwd: ROOT, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+    console.log(String(r.stdout || '').trim() || 'gate could not run: ' + String(r.stderr || r.error || '').trim().split('\n').pop());
+    if (r.status) { const last = String(r.stdout || r.stderr || '').trim().split('\n').pop().replace(/^RESULT \w+ /, ''); RESULT = RESULT.replace(/^ok/, 'fail') + '; ' + last + '; fix these shots before anybody sees the file';
+      process.exitCode = 2; if (fullRender) fs.writeFileSync(path.join(BUILD, 'render_status.json'), JSON.stringify({ ok: false, shotErrors: [...errs], gate: last, video: out, at: new Date().toISOString() }, null, 1)); }
+    else RESULT += '; gate picture ok'; }
   // 1.0.3: after every final render, record this video's problems in the channel lesson book (channel/LESSONS.md)
   if (!PREVIEW && !args.from && !args.to && !args.out && !args['no-lessons']) { try { const { record } = await import('./tools/retro.mjs');
     const e = record(PROJECT, { errors: [...errs], missing: missing.map(s => s.id), renderSec: Math.round((Date.now() - t0) / 1000) });

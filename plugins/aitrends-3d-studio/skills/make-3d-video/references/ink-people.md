@@ -46,6 +46,14 @@ The user rejected the first 2D scenes: "tư thế ngồi chưa chuẩn, tư th�
 - **Check:** `--qc` has the kind `pose` (seat gap, lying along the lens, front squat, head beside the pillow). `qcIgnore: ["pose"]` or `ch.userData.noPoseCheck = true` only for a joke that needs it.
   `node render.mjs --project P --poses` renders the 18 low poses from 6 directions: pick the angle there before writing a special shot.
 
+## 5.6.0: hand-made drawings are alive by default (the2d.js)
+- A drawing of your own in a 3D set is a card: `import { the, tien, ve, veKhung, svgKhung, veNam, NVS, UNIT, S, X, F, T } from '/engine/the2d.js'`, `s.c = the(st, { box, m, at }, (t) => svg)` in
+  `init`, `s.c.update(t)` in `draw`. Don't copy a card helper into the project: only cards of `the2d.js` are seen by motion QC.
+- People drawn with `ve` / `veKhung` / `veNam` / `dau` on a card or in a `kind: '2d'` shot breathe, sway, blink and look around by themselves. Pass `tho`, `dau`, `kh.lx` only to steer them.
+  Somebody must not breathe (a body, a statue): `nin: 'the reason'`. `NVS.kia` never blinks by itself; close the eyes with `kh: { mat: 'nham' }` when the story wants the blink.
+- Breath alone is not enough for a shot (1–2 % of the picture moves, the gate needs 7 %): add the action of the line, water, light, smoke, or a push (`tien(g, t, 0.08)`, a camera move).
+- QC `frame` (red): the crown or hat of a drawn head within 6 % of the top edge, or a cut face. A tilt that passes the head and ends with it whole is fine.
+
 ## 5.5.0: sitting down and getting up (dongTac)
 Never blend two POSES3 by hand to sit a 2D person down: the feet tip, the body turns and the frame pops in. Use:
 ```js

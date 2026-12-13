@@ -68,7 +68,8 @@ fc.append(f"[v1][3:v]overlay=enable='gte(t,{ft0:.2f})'[v2]")
 fc.append(f"[v2][4:v]overlay=enable='gte(t,{ft0 + 1.1:.2f})'[vout]")
 st = int((ft0 + 0.1) * 1000); fc.append(f"[1:a]volume=0.8,adelay={st}|{st}[sg]")
 fc.append("[ac][sg]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.89[aout]")
-OUT = os.path.join(LONG, "out", S["out"]); os.makedirs(os.path.dirname(OUT), exist_ok=True)
+OUT = os.path.join(LONG, "out", "CHUA_QUA_CONG_" + S["out"]);   # 5.6.0: tools/gate.py --send gives it its real name
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
 cmd = ["ffmpeg", "-v", "error", "-y", "-i", MIX, "-i", stinger, "-loop", "1", "-i", os.path.join(D, "hook.png"), "-loop", "1", "-i", os.path.join(D, "end1.png"), "-loop", "1", "-i", os.path.join(D, "end2.png")] + ins + ["-loop", "1", "-i", os.path.join(D, "freeze.jpeg")]
 cmd += ["-filter_complex", ";".join(fc), "-map", "[vout]", "-map", "[aout]", "-t", f"{ft0 + FRZ:.2f}", "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-pix_fmt", "yuv420p", "-r", "60", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUT]
 if a.dry: print(" ".join(cmd)); sys.exit(0)

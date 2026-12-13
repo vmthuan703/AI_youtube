@@ -52,6 +52,54 @@ export function restBoxes(scene) {
     out.push([bb.min.x, bb.max.x, bb.min.z, bb.max.z, bb.max.y]); });
   return (scene.userData.restBoxes = out);
 }
+// 5.1.0 low poses for the 2D people. The old numbers were tuned on the toy body: on drawn legs a "squat" left the knees under the hips (one blob of
+// cloth) and a lotus seat turned into a squat. Each low pose is recognised from its own numbers and gets the approved body of the pose board:
+//   xom  squat: knees well above the hips, soles flat, back ≤ 34°      om  knees hugged, seated on the floor
+//   xep  cross-legged                                                   bet seated on the floor, legs out          ghe  on a chair or stool
+// → { p: the pose to use, kieu, k: how far into it (0..1, smooth, so sitting down never snaps), san: hips on the floor 0..1, ghe: on a seat 0..1 }
+function dang2D(p, u) {
+  const L = p.legL, R = p.legR, out = { p, kieu: null, k: 0, san: 0, ghe: 0 }, tilt = Math.abs((p.hips || [0])[0]);
+  if (p.that || !Array.isArray(L) || !Array.isArray(R)) return out;   // pose.that: take my numbers as they are
+  if (tilt > 45) {   // lying flat on the back with loose legs: one knee up (a plank reads as a doll). namThang (legs together) stays straight
+    if (p.hips[0] < -45 && Math.min(L[1], R[1]) >= 6 && Math.max(L[0], L[2], R[0], R[2]) < 12) out.p = { ...p, legL: [44, 3, 84, 0], legR: [6, 4, 12, R[3]] }; return out; }
+  if (tilt > 25) return out;
+  const gap = Math.min(L[2], R[2]), dui = Math.min(L[0], R[0]), y = p.y || 0, f = smooth((-y - 0.42) / 0.06), mix = (a, b, k) => a.map((v, i) => lerp(v, b[i] ?? v, k));
+  if (dui > 50 && gap > 92) { const k = smooth((gap - 92) / 22) * smooth((dui - 50) / 18), ab = (q) => clamp(q[1], 8, 16);
+    out.k = k; out.kieu = f < 0.5 ? 'xom' : Math.min(L[1], R[1]) > 24 ? 'xep' : 'om'; out.san = f * k;
+    if (out.kieu === 'xep') { const v = (s) => ({ to: [s * 6 * u, 30 * u, (s > 0 ? 112 : 92) * u], pole: [s * 320 * u, 60 * u, 210 * u] });
+      out.p = { ...p, legL: k > 0.99 ? v(1) : { mix: [L, v(1)], k }, legR: k > 0.99 ? v(-1) : { mix: [R, v(-1)], k }, footL: 0, footR: 0 };
+      // idle hands lie on the knees (leaning back on the arms, or forearms in the air, read as broken arms)
+      const tay = (a, h, s) => { if (p[h] && !['relaxed', 'open'].includes(p[h])) return a; const t = { to: [s * 80 * u, 74 * u, 58 * u], pole: [s * 150 * u, 40 * u, -60 * u] }; if (a?.to) return a.to[2] < 0 && a.to[1] < 0.15 ? t : a;
+        if (!Array.isArray(a)) return a; const w = 1 - smooth((Math.max(Math.abs(a[0] - 20), Math.abs(a[1] - 10), Math.abs(a[2] - 60)) - 8) / 10); return w <= 0 ? a : w * k > 0.99 ? t : { mix: [a, t], k: w * k }; };
+      out.p.armL = tay(p.armL, 'handL', 1); out.p.armR = tay(p.armR, 'handR', -1); if (out.p.armL !== p.armL) out.p.handL = 'relaxed'; if (out.p.armR !== p.armR) out.p.handR = 'relaxed'; return out; }
+    const a = mix([130, ab(L), 148, L[3]], [150, 6, 135, L[3]], f), b = mix([122, ab(R), 141, R[3]], [146, 6, 130, R[3]], f), sp = p.spine || [0, 0, 0], m = f > 0.5 ? 24 : 34, cui = sp[0] > m ? m + (sp[0] - m) * 0.35 : sp[0];
+    out.p = { ...p, legL: mix(L, a, k), legR: mix(R, b, k), spine: [lerp(sp[0], cui, k), sp[1], sp[2]] }; return out; }
+  if (f > 0 && dui > 70 && Math.max(L[2], R[2]) < 60) { out.kieu = 'bet'; out.k = out.san = f; out.p = { ...p, legL: mix(L, [97, L[1], 20, L[3]], f), legR: mix(R, [95, R[1], 15, R[3]], f) }; return out; }
+  if (f < 1 && dui > 55 && gap > 45) { out.kieu = 'ghe'; out.k = out.ghe = smooth((dui - 55) / 20) * smooth((gap - 45) / 15) * smooth(-y / 0.03) * (1 - f);
+    // idle hands on a seat lie on the thighs (the old numbers held both forearms out in the air)
+    const tay = (a, h) => { if (!Array.isArray(a) || (p[h] && p[h] !== 'relaxed')) return a; const gan = (c) => 1 - smooth((Math.max(...c.map((v, i) => Math.abs(a[i] - v))) - 8) / 10), w1 = gan([30, 10, 50]), w2 = gan([20, 40, 20]), w = Math.max(w1, w2) * out.k; return w > 0 ? mix(a, w1 >= w2 ? [14, 2, 14, 0] : [2, 14, 8, 0], w) : a; };
+    out.p = { ...p, armL: tay(p.armL, 'handL'), armR: tay(p.armR, 'handR') }; }
+  return out;
+}
+// the seat under the hips: the highest upward face within reach below them (stool, chair, bed, step). Looked up once per place, so a frame costs nothing
+const RGHE = new THREE.Raycaster();
+// lying on the back near a pillow: slide so the head is on it. Along the body always; sideways too when nobody else lies in this scene
+export const goiCua = (sc) => { if (sc.userData.goiN !== sc.children.length) { sc.userData.goiN = sc.children.length; sc.userData.goi = []; sc.traverse(o => { if (o.userData?.pillow) sc.userData.goi.push(o); }); } return sc.userData.goi; };
+function lenGoi(root, pelvis, body, B, p) {
+  if (!((p.hips || [0])[0] < -60)) return; let sc = root; while (sc.parent) sc = sc.parent; if (!sc.isScene) return; const gs = goiCua(sc); if (!gs.length) return;
+  body.updateMatrixWorld(true); const u = new THREE.Vector3(0, 1, 0).transformDirection(pelvis.matrixWorld), s = body.getWorldScale(new THREE.Vector3()).y, h = pelvis.getWorldPosition(new THREE.Vector3()).addScaledVector(u, (B.chestH + B.neck + B.headR) * s); let best = null, bd = 0.6;
+  for (const g of gs) { const q = g.getWorldPosition(new THREE.Vector3()), d = Math.hypot(q.x - h.x, q.z - h.z); if (d < bd && Math.abs(q.y - h.y) < 0.45) { bd = d; best = q; } } if (!best) return;
+  const v = best.sub(h).setY(0), n = u.clone().setY(0).normalize(), along = v.dot(n), alone = !sc.children.some(o => o !== root && o.visible && o.name === 'character' && o.userData.nam), k = smooth((0.6 - bd) / 0.12), m = alone ? v : n.multiplyScalar(along);
+  const a = body.worldToLocal(pelvis.getWorldPosition(new THREE.Vector3()).addScaledVector(m, k)); pelvis.position.copy(a); body.updateMatrixWorld(true);
+}
+function matGhe(root, pelvis) {
+  let sc = root; while (sc.parent) sc = sc.parent; if (!sc.isScene) return null; const w = pelvis.getWorldPosition(new THREE.Vector3()), c = (sc.userData.matGhe ??= new Map()), key = [w.x, w.y, w.z].map(v => v.toFixed(2)).join();
+  const c0 = c.get(key); if (c0 && (!c0.o || c0.o.matrixWorld.elements.every((v, i) => Math.abs(v - c0.m[i]) < 1e-4))) return c0.v;   // a loose stool is remembered too, until it moves
+  if (sc.userData.gheN !== sc.children.length) { sc.userData.gheN = sc.children.length; sc.userData.gheMeshes = null; c.clear(); }
+  const ms = (sc.userData.gheMeshes ??= (() => { const o = []; sc.updateMatrixWorld(true); sc.traverse(m => { if (!m.isMesh || !m.visible || !m.geometry?.attributes?.position || (m.material?.transparent && m.material.opacity < 0.5)) return; for (let q = m; q; q = q.parent) if (q.name === 'character' || q.name === 'prop' || q.userData?.noDepth || q.userData?.noSeat) return; o.push(m); }); return o; })());
+  RGHE.set(w.clone().setY(w.y + 0.12), new THREE.Vector3(0, -1, 0)); RGHE.near = 0; RGHE.far = 0.55;
+  const h = RGHE.intersectObjects(ms, false).find(x => x.face && x.face.normal.clone().transformDirection(x.object.matrixWorld).y > 0.6), v = h && h.point.y > root.position.y + 0.1 ? h.point.y : null; let dy = false; for (let q = h?.object; q; q = q.parent) dy ||= q.userData?.dynamic; if (c.size > 400) c.clear(); c.set(key, { v, o: dy && v != null ? h.object : null, m: h ? h.object.matrixWorld.elements.slice() : null }); return v;
+}
 export const FINGERS = {
   count1: { f: [1, 0, 0, 0], thumb: 'in' }, count2: { f: [1, 1, 0, 0], thumb: 'in' }, count3: { f: [1, 1, 1, 0], thumb: 'in' },
   count4: { f: [1, 1, 1, 1], thumb: 'in' }, count5: { f: [1, 1, 1, 1], thumb: 'out', spread: 0.12 }, spread: { f: [1, 1, 1, 1], thumb: 'out', spread: 0.2 },
@@ -111,7 +159,7 @@ export const POSES3 = {
   liftSquat: P({ y: -0.25, spine: [30, 0, 0], head: [-16, 0, 0], legL: [60, 12, 90, 0], legR: [60, 12, 90, 0], armL: { to: [0.3, 0.55, 0.35] }, armR: { to: [-0.3, 0.55, 0.35] }, handL: 'fist', handR: 'fist' }),
   liftOverhead: P({ spine: [-6, 0, 0], legL: [10, 14, 10, 0], legR: [-6, 14, 10, 0], armL: { to: [0.3, 2.0, 0.05] }, armR: { to: [-0.3, 2.0, 0.05] }, handL: 'fist', handR: 'fist' }),
   pushHeavy: P({ spine: [34, 0, 0], head: [-24, 0, 0], legL: [40, 6, 40, 0], legR: [-30, 6, 10, 0], armL: { to: [0.22, 1.2, 0.6] }, armR: { to: [-0.22, 1.2, 0.6] }, handL: 'open', handR: 'open' }),
-  lie: P({ y: -0.5, hips: [-90, 0, 0], armL: [10, 30, 10, 0], armR: [10, 30, 10, 0], legL: [0, 4, 4, 0], legR: [0, 4, 4, 0] }),
+  lie: P({ y: -0.5, hips: [-90, 0, 0], armL: [6, 30, 12, 0], armR: [6, 30, 12, 0], legL: [2, 9, 4, -18], legR: [2, 9, 4, 18] }),   // 4.9: lying on the back: legs straight and a little apart, feet fall outward, arms loose at the sides
   jump: P({ y: 0.22, spine: [-6, 0, 0], armL: [145, 65, 20, 0], armR: [145, 65, 20, 0], legL: [40, 8, 70, 0], legR: [20, 8, 90, 0] }),
   fall: P({ y: -0.1, spine: [-25, 0, 10], armL: [120, 80, 30, 0], armR: [130, 70, 20, 0], handL: 'open', handR: 'open', legL: [40, 15, 30, 0], legR: [10, 15, 50, 0] }),
   superLand: P({ y: -0.3, spine: [35, 0, 0], head: [-25, 0, 0], armL: [60, -10, 10, 0], armR: [30, 60, 20, 0], handL: 'open', handR: 'fist', legL: [80, 12, 120, 0], legR: [-20, 15, 120, 0] }),
@@ -167,23 +215,23 @@ Object.assign(POSES3, agePoses(P));   // 3.4.0: baby, toddler, carry poses
 // shoulder a beat behind the legs, elbows trailing. o.stride = metres per cycle in body units (walkTo sets it from the speed).
 const ARMH = {};
 export function walkPose2(ph, o = {}) {
-  const B = BODY2, Lg = B.thigh + B.shin, sprint = !!o.sprint, run = sprint || !!o.run;
+  const B = o.body || BODY2, Lg = B.thigh + B.shin, kl = Lg / 0.68, sprint = !!o.sprint, run = sprint || !!o.run;
   const beta = sprint ? 0.27 : run ? 0.32 : 0.6, stride = o.stride ?? (sprint ? 3.4 : run ? 2.4 : 1.3) * Lg, D = stride * beta;
-  const am = clamp(o.amp ?? 1, 0.3, 1), lift = (sprint ? 0.3 : run ? 0.24 : 0.075) * (run ? am * am : am), toeOff = (run ? 38 : 30) * am, heel = (run ? 6 : 15) * am, zc = run ? (sprint ? 0.22 : 0.2) - D / 2 : 0;   // a runner lands just ahead of the hips and pushes off far behind   // amp < 1: shorter, flatter steps while speeding up / slowing down
-  const raise = (a) => a < 0 ? 0.12 * Math.sin(-a * D2R) : 0.095 * Math.sin(a * D2R);
+  const am = clamp(o.amp ?? 1, 0.3, 1), lift = kl * (sprint ? 0.3 : run ? 0.24 : 0.075) * (run ? am * am : am), toeOff = (run ? 38 : 30) * am, heel = (run ? 6 : 15) * am, zc = run ? (sprint ? 0.22 : 0.2) * kl - D / 2 : 0;   // a runner lands just ahead of the hips and pushes off far behind   // amp < 1: shorter, flatter steps while speeding up / slowing down
+  const raise = (a) => kl * (a < 0 ? 0.12 * Math.sin(-a * D2R) : 0.095 * Math.sin(a * D2R));
   const leg = (q, s) => {
     const u = ((q / (2 * Math.PI)) % 1 + 1) % 1; let z, y, pitch, st = 0, g = 1;   // g: how much this foot limits the hips (on the floor 1, mid-swing 0)
     if (u < beta) { const v = u / beta; st = Math.sin(Math.PI * v); z = zc + D * (0.5 - v);
       pitch = run ? heel * (1 - smooth(v / 0.25)) - toeOff * smooth((v - 0.45) / 0.55) : heel * (1 - smooth(v / 0.16)) - toeOff * smooth((v - 0.55) / 0.45);
       y = B.ankleY + raise(pitch); }
     else { const v = (u - beta) / (1 - beta), e = 0.5 - 0.5 * Math.cos(Math.PI * v); g = Math.max(1 - smooth(v / 0.3), smooth((v - 0.75) / 0.25));
-      z = zc + D * (e - 0.5) - (run ? 0.18 * am * am * Math.sin(Math.PI * Math.min(1, v * 1.5)) * (1 - v) : 0);
+      z = zc + D * (e - 0.5) - (run ? 0.18 * kl * am * am * Math.sin(Math.PI * Math.min(1, v * 1.5)) * (1 - v) : 0);
       pitch = lerp(-toeOff, heel, smooth(v * 1.2)) + (run ? 0 : 6 * Math.sin(Math.PI * v));
       y = B.ankleY + raise(pitch) + lift * Math.pow(Math.sin(Math.PI * (1 - Math.pow(1 - v, run ? 1.45 : 1.25))), 1.3); }
-    return { x: s * (run ? 0.072 : 0.09), y, z, pitch, st, g };
+    return { x: s * (run ? 0.72 : 0.9) * B.hipX, y, z, pitch, st, g };
   };
   const fL = leg(ph, 1), fR = leg(ph + Math.PI, -1), stMax = Math.max(fL.st, fR.st);
-  let H = B.hipY - (run ? 0.035 + 0.04 * stMax - 0.035 * (1 - stMax) : 0.008);
+  let H = B.hipY - kl * (run ? 0.035 + 0.04 * stMax - 0.035 * (1 - stMax) : 0.008);
   for (const [f, s] of [[fL, 1], [fR, -1]]) { const dx = f.x - s * B.hipX, r2 = (0.972 * Lg) ** 2 - dx * dx - f.z * f.z; H = smin(H, f.y + Math.sqrt(Math.max(r2, 0)) + (1 - f.g) * 0.6, 0.012); }
   const fz = (fL.z - fR.z) / Math.max(D, 0.05), w = fL.st - fR.st;
   // arms: a beat behind the legs (shoulder 0.3 rad, elbow 0.6 rad)
@@ -197,7 +245,7 @@ export function walkPose2(ph, o = {}) {
   // hand swings from the hip pocket to chest height (not the chin), more behind the body than in front
   const arm = (a, b) => run ? [(sprint ? 8 : 4) + (sprint ? 46 : 40) * a, 10 - 4 * a, 84 + 14 * b, 0]
     : [-2 + 18 * a, 6 - 2 * a, 20 + 11 * b, 0];
-  return P({ y: H - B.hipY, sx: (run ? 0.008 : 0.02) * w,
+  return P({ gait: { ph, o }, y: H - B.hipY, sx: (run ? 0.008 : 0.02) * w,
     hips: [run ? 4 : 1, -6 * fz * (run ? 1.3 : 1), (run ? 2.5 : 4) * w],
     spine: [lean + (run ? 0 : 1.2 * Math.cos(2 * ph)), 10 * fz * (run ? 1.3 : 1), -2.5 * w],
     head: [-lean * 0.7 - 2, -4 * fz, -1.2 * w],
@@ -305,7 +353,7 @@ export function blendPose3(a, b, k) {
   a = typeof a === 'string' ? POSES3[a] : a; b = typeof b === 'string' ? POSES3[b] : b; const o = {};
   for (const kk of new Set([...Object.keys(a), ...Object.keys(b)])) {
     const va = a[kk] ?? b[kk], vb = b[kk] ?? a[kk];
-    if (kk === 'inkHand') continue; if (kk === 'handL' || kk === 'handR') { if (va !== vb) (o.inkHand ??= {})[kk] = [va, vb, Math.min(1, Math.max(0, k))]; }
+    if (kk === 'inkHand' || kk === 'gait') continue; if (kk === 'handL' || kk === 'handR') { if (va !== vb) (o.inkHand ??= {})[kk] = [va, vb, Math.min(1, Math.max(0, k))]; }
     if (typeof va === 'number' || (Array.isArray(va) && Array.isArray(vb))) o[kk] = mixVal(va, vb, k);
     else if (va && vb && va.to && vb.to) o[kk] = { ...vb, to: mixVal(va.to, vb.to, k), pole: va.pole && vb.pole ? mixVal(va.pole, vb.pole, k) : vb.pole };
     else if (/^(arm|leg)[LR]$/.test(kk) && va && vb) o[kk] = k <= 0 ? va : k >= 1 ? vb : { mix: [va, vb], k };   // 1.0.1: angle <-> IK limbs blend smoothly
@@ -365,7 +413,7 @@ export function character(outfit = {}, opts = {}) {
   const V2 = build2(outfit), B0 = V2 ? BODY2 : BODY;   // 2.0.1
   const AK = outfit.arms ?? S().arms ?? (LEGACY ? 1 : V2 ? 1.2 : 1.25);   // 1.0.2: arm length factor (1.25 = a raised hand clears the big head)
   const B = { ...(AK === 1 ? B0 : { ...B0, upperArm: B0.upperArm * AK, foreArm: B0.foreArm * AK }), ...(AG ? AG.body : {}), ...(outfit.body || {}) };   // 3.0: outfit.body overrides proportions (ages, builds)
-  root.userData.build = V2 ? 2 : 1; root.userData.bodyScale = scale;
+  root.userData.build = V2 ? 2 : 1; root.userData.bodyScale = scale; if (outfit.nvUnit) root.userData.body2d = B;   // 5.0.0: walks and turns use the drawn legs
   // 2.0.1 waist: every top narrows toward the hem and fills out at the chest (x and z scaled by height); hem bands and rows follow
   const waist = (y) => V2 ? 0.9 + 0.15 * smooth((y + 0.08) / 0.46) : 1;
   const warp = (geo) => { if (!V2) return geo; const ps = geo.attributes.position; for (let i = 0; i < ps.count; i++) { const f = waist(ps.getY(i)); ps.setX(i, ps.getX(i) * f); ps.setZ(i, ps.getZ(i) * f); } geo.computeVertexNormals(); return geo; };
@@ -532,20 +580,26 @@ export function character(outfit = {}, opts = {}) {
     secondary(p);
     body.scale.set(scale / Math.sqrt(sy), scale * sy, scale / Math.sqrt(sy));
     if (contact) { const lying = Math.abs((p.hips || [0])[0]) > 45, up = Math.max(0, p.y || 0); contact.visible = !lying; const k = clamp(1 - up * 1.6, 0.35, 1); contact.scale.set(k, k, 1); contact.material.opacity = (S().contact ?? 0.42) * k * (contact.userData.fade ?? 1); }
+    root.userData.pose0 = p; let dang = null; if (outfit.nvUnit && !p.gait) { dang = dang2D(p, outfit.nvUnit); p = dang.p; } root.userData.dang = dang; root.userData.nam = Math.abs((p.hips || [0])[0]) > 45;   // 5.1.0: low poses get a real squat / hugged knees / lotus / flat-legged body
     seated(p);
     // 2.0.1: hips lower than a crouch (sitting, kneeling, lying) keep their old height above the floor, so chairs, beds and desks
     // still fit; standing poses rise with the longer legs. Built-in hand targets (rel) move up with the body when standing.
-    const dH = B.hipY - BODY.hipY, kSeat = V2 ? smooth((-(p.y || 0) - 0.06) / 0.08) : 0, yy = (p.y || 0) - dH * kSeat, up2 = dH * (1 - kSeat);
+    if (outfit.nvUnit && p.gait && !p.gait.o.body) { const q = walkPose2(p.gait.ph, { ...p.gait.o, body: B }); p = { ...p, gait: q.gait, y: q.y, sx: q.sx, legL: q.legL, legR: q.legR, footL: q.footL, footR: q.footR }; }   // 5.0.0: a walk made without the character (T.walkPose3) is re-paced for these legs
+    const dH = B.hipY - BODY.hipY, kSeat = V2 && !(p.gait && outfit.nvUnit) ? smooth((-(p.y || 0) - 0.06) / 0.08) : 0, yy = (p.y || 0) - dH * kSeat, up2 = dH * (1 - kSeat);
     if (V2 && up2 > 1e-4) { const sh = (a) => !a || Array.isArray(a) ? a : a.mix ? { ...a, mix: a.mix.map(sh) } : a.rel && a.to ? { ...a, to: [a.to[0], a.to[1] + up2, a.to[2]], pole: a.pole && [a.pole[0], a.pole[1] + up2, a.pole[2]] } : a; p = { ...p, armL: sh(p.armL), armR: sh(p.armR) }; }
-    pelvis.position.set(V2 ? p.sx || 0 : 0, B.hipY + yy, 0); pelvis.rotation.copy(eul(p.hips || [0, 0, 0]));
+    pelvis.position.set(V2 ? p.sx || 0 : 0, dang?.san ? lerp(B.hipY + yy, 52 * outfit.nvUnit, dang.san) : B.hipY + yy, 0); pelvis.rotation.copy(eul(p.hips || [0, 0, 0]));
+    if (outfit.nvUnit && (p.hips || [0])[0] < -60 && (p.y || 0) < -0.4) pelvis.position.y = 42 * outfit.nvUnit + (p.y || 0) + 0.5;   // 5.1.0: the drawn back is thinner than the toy's: lie on the mat, not above it
+    if (outfit.nvUnit && root.userData.nam) pelvis.position.z += Math.max(0, 0.85 - B.chestH - B.neck - B.headR) * Math.sin(p.hips[0] * D2R) * smooth((-(p.y || 0) - 0.2) / 0.15), lenGoi(root, pelvis, body, B, p);   // 5.1.0: lying spots were measured on the taller toy body: slide up so the head lies on the pillow
+    if (dang?.ghe) { body.updateMatrixWorld(true); const g = matGhe(root, pelvis); if (g != null) { const h = body.worldToLocal(pelvis.getWorldPosition(new THREE.Vector3()).setY(g)).y + 46 * outfit.nvUnit; pelvis.position.y += (h - pelvis.position.y) * dang.ghe; } }   // 5.1.0: the hips come down (or up) onto the seat that is really there
     chest.rotation.copy(eul(p.spine || [0, 0, 0])); head.rotation.copy(eul(p.head || [0, 0, 0]));
     // 3.0 upper spine: p.chest2 [pitch, yaw, roll] bends the upper back (neck, head and shoulders) about a pivot mid-chest
     const c2 = p.chest2 && p.chest2.map(v => clamp(v, -40, 40)), PV = new THREE.Vector3(0, B.chestH * 0.55, 0);
     if (c2) { neck.position.set(0, B.chestH, 0).sub(PV).applyEuler(eul(c2)).add(PV); neck.rotation.copy(eul(c2)); } else { neck.position.set(0, B.chestH, 0); neck.rotation.set(0, 0, 0); }
     body.updateMatrixWorld(true);
-    if (V2 && kSeat > 0) {   // floor guard: longer legs must not sink through the floor (kneeling, crouching, squatting)
+    if (V2 && kSeat > 0 && !(dang?.san > 0.5) && !(outfit.nvUnit && (p.hips || [0])[0] < -45)) {   // floor guard (not lying on the back: a kicking leg lifted the whole sleeper half a metre): longer legs must not sink through the floor (kneeling, crouching, squatting)
       let low = 1; for (const [side, s] of [['L', 1], ['R', -1]]) { const lg = p['leg' + side] || [0, 3, 2, 0]; if (!Array.isArray(lg) && !lg.mix) continue; const [kn, an] = legPts(lg, toBody(pelvis, new THREE.Vector3(s * B.hipX, 0, 0)), s); low = Math.min(low, kn.y - 0.06, an.y - B.ankleY); }
-      if (low < 0) { pelvis.position.y -= low * kSeat; body.updateMatrixWorld(true); } }
+      if (low < 0) { pelvis.position.y -= low * kSeat; body.updateMatrixWorld(true); }
+      else if (outfit.nvUnit && low > 0 && low < 0.3 && ['L', 'R'].every(q => Array.isArray(p['leg' + q]) && p['leg' + q][2] >= 105)) { pelvis.position.y -= low * kSeat; body.updateMatrixWorld(true); } }   // 5.0.0: the drawn people have shorter legs: a squat comes down until the feet stand
     for (const [side, s] of [['L', 1], ['R', -1]]) {
       const shL = new THREE.Vector3(s * (chunky ? B.shoulderX + 0.02 : B.shoulderX), B.shoulderY, 0), cl = p['clav' + side];   // 3.0 clavicle: clavL/R [up, fwd] -1..1
       if (cl) shL.add(new THREE.Vector3(0, clamp(cl[0] || 0, -1, 1) * 0.05, clamp(cl[1] || 0, -1, 1) * 0.05));
@@ -556,6 +610,7 @@ export function character(outfit = {}, opts = {}) {
       else if (Array.isArray(a)) { const [d, dd] = fkArm(a, s); const bq = body.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(chest.getWorldQuaternion(new THREE.Quaternion())); d.applyQuaternion(bq); dd.applyQuaternion(bq); el = sh.clone().addScaledVector(d, B.upperArm); wr = el.clone().addScaledVector(dd, B.foreArm); d2 = dd; }
       else { const T = new THREE.Vector3(...a.to); el = ik(sh, T, B.upperArm, B.foreArm, a.pole ? new THREE.Vector3(...a.pole) : sh.clone().add(new THREE.Vector3(s * 0.4, -0.3, -0.5))); wr = el.clone().add(T.clone().sub(el).setLength(B.foreArm)); d2 = wr.clone().sub(el).normalize(); }
       if (outfit.rest !== false && !p.noRest) { const r = restHand(el, wr, sh); if (r) { [el, wr] = r; d2 = wr.clone().sub(el).normalize(); } }   // 1.0.3
+      { const to = (q) => (q?.mix ? q.mix.some(to) : !!q && !Array.isArray(q)); (root.userData.armTo ??= {})[side] = to(a); }   // 5.0.0: a hand with a target must land on it in the 2D drawing too
       place(L['up' + side], sh, el, L['up' + side].r); place(L['lo' + side], el, wr, L['lo' + side].r);
       { const hk = 'hand' + side, m = p.inkHand?.[hk], now = p[hk] || 'relaxed'; (root.userData.hand ??= {})[side] = m && (m[2] < 0.5 ? m[0] : m[1]) === now ? m : [now, now, 0]; }   // 3.7.0: the pen grows fingers with the blend
       setHand(hands[side], p['hand' + side] || 'relaxed', el, wr, s);
@@ -567,10 +622,12 @@ export function character(outfit = {}, opts = {}) {
       if (V2 && Array.isArray(lg) && p.plant !== false) {   // 2.0.1: a standing leg keeps its foot on the floor: the knee gives instead
         plant = smooth((0.1 - Math.abs(p.y || 0)) / 0.04) * smooth((32 - Math.abs(lg[0])) / 10) * smooth((50 - lg[2]) / 12);
         if (plant > 0.001) { const goal = an.clone(); goal.y = lerp(an.y, B.ankleY, plant); kn = ik(hp, goal, B.thigh, B.shin, kn.clone().add(new THREE.Vector3(s * 0.05, 0, 0.5))); an = kn.clone().add(goal.clone().sub(kn).setLength(B.shin)); ld2 = an.clone().sub(kn).normalize(); } }
+      if (outfit.nvUnit && kSeat > 0 && Array.isArray(lg) && lg[0] > 55 && lg[2] > 50 && lg[2] < 105 && Math.abs((p.hips || [0])[0]) < 30) {   // 5.0.0: on a chair the feet reach for the floor when it is close
+        const gap = an.y - B.ankleY, k = gap < 0 ? 1 : kSeat * smooth((0.2 - gap) / 0.06); if (Math.abs(gap) > 0.002 && k > 0) { const goal = an.clone(); goal.y -= gap * k; kn = ik(hp, goal, B.thigh, B.shin, kn.clone().add(new THREE.Vector3(0, 0.1, 0.5))); an = kn.clone().add(goal.clone().sub(kn).setLength(B.shin)); ld2 = an.clone().sub(kn).normalize(); } }
       place(L['th' + side], hp, kn, L['th' + side].r); place(L['sh' + side], kn, an, L['sh' + side].r);
       JB[side] = { sh: sh.clone(), el: el.clone(), wr: wr.clone(), hp: hp.clone(), kn: kn.clone(), an: an.clone() };
       const yaw = (p.hips?.[1] || 0) + (Array.isArray(lg) ? s * (lg[3] || 0) : 0) + s * 6 + (p['footYaw' + side] || 0);
-      setFoot(feet[side], an, ld2, Array.isArray(lg) ? lerp(p.flatFeet ?? 0.55, 1, plant) : 1, new THREE.Vector3(Math.sin(yaw * D2R), 0, Math.cos(yaw * D2R)), V2 ? p['foot' + side] ?? (plant > 0.5 || !Array.isArray(lg) ? 0 : null) : null);
+      setFoot(feet[side], an, ld2, Array.isArray(lg) ? lerp(p.flatFeet ?? 0.55, 1, Math.max(plant, outfit.nvUnit && lg[0] > 55 && lg[2] > 50 && Math.abs((p.hips || [0])[0]) < 30 ? kSeat : 0)) : 1, new THREE.Vector3(Math.sin(yaw * D2R), 0, Math.cos(yaw * D2R)), V2 ? p['foot' + side] ?? (plant > 0.5 || !Array.isArray(lg) ? 0 : null) : null);
     }
     return root;
   };
@@ -584,6 +641,8 @@ export function character(outfit = {}, opts = {}) {
     const hw = head.getWorldPosition(new THREE.Vector3()); const local = neck.worldToLocal(p.clone()).sub(neck.worldToLocal(hw.clone()));
     return [clamp(-Math.atan2(local.y, Math.hypot(local.x, local.z)), -0.6, 0.6), clamp(Math.atan2(local.x, local.z), -1.1, 1.1)];
   };
+  // 5.1.0: roll a lying person about the long axis (r rad). The pose is worked out again at that roll, so hips and head stay on the bed and the pillow
+  root.lan = (r) => { root.rotation.z = r; if (root.userData.pose0) root.pose(root.userData.pose0); return root; };
   root.place = (x = 0, y = 0, z = 0, yaw = 0) => { root.position.set(x, y, z); root.rotation.y = yaw; return root; };
   root.faceTo = (x, z) => { root.rotation.y = Math.atan2(x - root.position.x, z - root.position.z); return root; };
   root.headWorld = () => head.getWorldPosition(new THREE.Vector3());

@@ -137,7 +137,14 @@ def main():
     if scfg.get("enabled", True) and not a.no_sfx:
         bed = np.zeros((n, 2), np.float32); hits = np.zeros((n, 2), np.float32); keep = np.zeros((n, 2), np.float32); cache = {}
         cues = []
+        # 4.9 P6: village shots never get traffic (horns, motorbikes, the Ha Noi street / rain beds): dropped here with a line, even if a plan asked
+        from rural import URBAN, town_sounds
         for s in story["shots"]:
+            drop = town_sounds(s)
+            if drop:
+
+                print(f"  village shot {s['id']}: town sound(s) {', '.join(drop)} dropped"); s = {**s, "sfx": [c for c in s.get("sfx", []) or [] if c.get("name") not in URBAN]}
+                if s.get("amb") and s["amb"].get("name") in URBAN: s.pop("amb")
             for c in s.get("sfx", []) or []: cues.append({**c, "t": s["start"] + float(c.get("at", 0))})
             if s.get("amb"):
                 am = s["amb"]; ln = s["end"] - s["start"]

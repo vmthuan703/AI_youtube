@@ -158,7 +158,7 @@ function room(r, o = {}) {
     for (const s of [-1, 1]) { const k = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), std('#c9a24a', { metalness: 0.5 })); k.position.set(H.w - 0.1, H.h * 0.47, s * 0.04); g.add(k); }
     r.root.add(g); r.door = g; r.openDoor = (a) => { g.rotation.y = H.yaw + a * H.swing; }; r.openDoor(o.door ?? H.open); }
   const P = r.pillowAt; if (P) { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 14), std('#ffffff', { map: clothTex(r.pillowCol?.[0] || '#f4c6cf', r.pillowCol?.[1] || '#e2607a') }));
-    m.scale.set(0.27, 0.065, 0.17); m.position.y = 0.06; m.castShadow = m.receiveShadow = true; g.add(m); g.position.set(P[0], P[1], P[2]); g.rotation.y = P[3] || 0; r.root.add(g); r.pillow = g;
+    m.scale.set(0.27, 0.065, 0.17); m.position.y = 0.06; m.castShadow = m.receiveShadow = true; g.add(m); g.position.set(P[0], P[1], P[2]); g.rotation.y = P[3] || 0; g.userData.pillow = true; r.root.add(g); r.pillow = g;
     r.liftPillow = (a) => { g.position.y = P[1] + a * 0.12; m.rotation.x = -a * 0.55; m.position.z = a * 0.06; }; }
   const B = r.blanketAt; if (B && o.blanket !== false) { const kind = o.blanket || 'fold', T = clothTex('#d8605a', '#f2d070', 7, true), M = std('#ffffff', { map: T, side: THREE.DoubleSide }); let m;
     if (kind === 'fold') { m = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.12, 0.4), M); m.position.set(B[0], B[1] + 0.06, B[2]); }
@@ -210,7 +210,10 @@ export const phongLamViec = (st, o = {}) => { const state = roomState(st, o, 'ni
 // 4.2.0 ao làng giữa trưa (Blender) + the water surface drawn live (engine/vn42_pond.js pondWater): ripples, sun glints, rings.
 // r.pond = { cx, cz, ax, az, y }, r.steps (top / bottom of the brick steps), r.water.ring(x, z) starts a spreading ring (a bubble, a cast line).
 import { pondWater } from './vn42_pond.js';
+import { quatNan } from './vn42_props.js';
 export const aoLang = (st, o = {}) => { const r = place(st, 'aoLang', o); r.water = pondWater(st, { ...r.pond, ...(o.water || {}) }); return r; };
 export const sanQue = (st, o = {}) => place(st, 'sanQue', o);   // 4.2.0 sân nhà quê Bắc Bộ giữa trưa: nhà ba gian, hiên, sân gạch, cây rơm, chum, nhà ngang, chuồng gà, rào sang nhà Tí (Blender)
-export const buongQue = (st, o = {}) => { const state = roomState(st, o, 'night', 'morning', 'day'); return room(place(st, 'buongQue', { ...o, state }), o); };   // 4.2.0 buồng ngủ nhà quê: giường tre chiếu cói, cửa sổ chấn song, mái lộ kèo; trưa / đêm / sáng (Blender)
+// 5.2.0: the hand-drawn quạt nan lies on the mat ({ fan: false } = none: somebody is holding it)
+export const buongQue = (st, o = {}) => { const state = roomState(st, o, 'night', 'morning', 'day'), r = place(st, 'buongQue', { ...o, state });
+  if (o.fan !== false) { const f = quatNan({ r: 0.175, phang: true }), q = new THREE.Group(); f.rotation.x = -Math.PI / 2; f.position.z = 0.33; q.add(f); for (const [z, w, h] of [[0.02, 0.4, 0.36], [0.3, 0.07, 0.24]]) { const b = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: '#3a2016', transparent: true, opacity: 0.22, depthWrite: false })); b.rotation.x = -Math.PI / 2; b.scale.set(w, h, 1); b.position.set(0.012, -0.004, z + 0.012); b.userData.noDepth = true; b.renderOrder = 2; q.add(b); } q.position.set(-1.07, 0.517, -0.7); q.rotation.y = 0.52; r.root.add(q); r.bedFan = q; } return room(r, o); };   // 4.2.0 buồng ngủ nhà quê: giường tre chiếu cói, cửa sổ chấn song, mái lộ kèo; trưa / đêm / sáng (Blender)
 export const bepQue = (st, o = {}) => { const state = roomState(st, o, 'night', 'night', 'day'); return room(place(st, 'bepQue', { ...o, state }), o); };   // 4.2.0 bếp nhà quê: kiềng ba chân, nồi đất, đống rơm, chạn tre, góc kẹt, chiếu (mâm: K.mamCom ở r.tray); trưa / tối (Blender)

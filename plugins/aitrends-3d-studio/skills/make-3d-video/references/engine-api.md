@@ -3,7 +3,7 @@
 > 3.0: complex actions (`T.act3`), film cameras (`T.cam3`), ages/builds/costumes/creatures (`T.ppl`), 23 topic sets (`T.topic`),
 > metaphors (`T.meta`), baked physics (`T.phys`), mocap (`T.mocap`) and CC0 models (`T.assets`): see `references/engine-3.0.md`.
 
-## 2.0 film picture (style `cine`, the channel default)
+## 2.0 film picture (style `cine`; 4.9: `veTay` = cine + cel sets + ink edges + the Miko face, the channel default)
 Every `T.stage({ mood })` is now a film stage: the mood (and the shot's `"look"` / `"weather"` in shots.json) picks a **look** that sets the
 sun, sky, ambient light, haze, god rays, bloom, exposure and the lens grade. Rooms are found by themselves (rays from the camera hit a
 ceiling) and keep their own lamps; they only gain contact shadows and the lens. `--legacy`, `?nocine`, `cine: false` on a stage or the
@@ -53,7 +53,7 @@ const st = T.cine.stage(T, { look: 'rainNight', dof: { focus: 2.8, aperture: 0.0
 aitrends-3d-studio/
   render.mjs  player.html  package.json
   channel/  brand.json cast.js        (the channel's choices and hero; updates never overwrite this folder)
-  engine/   core.js styles.js kit3d.js rig3d.js motion3d.js costume3d.js ink37.js ink37_people.js baked35.js world3d.js nature3d.js animals3d.js sports3d.js screens3d.js school3d.js fx3d.js player.js gag.js   (+ ui2d.js diagrams2d.js icons2d.js fx2d.js rig2d.js for 2D overlays/cards)
+  engine/   core.js styles.js kit3d.js rig3d.js motion3d.js costume3d.js ink37.js ink37_people.js nguoi2d.js nguoi2d_rig.js nguoi2d_dau.js nguoi2d_dan.js nguoi2d_canvas.js baked35.js world3d.js nature3d.js animals3d.js sports3d.js screens3d.js school3d.js fx3d.js player.js gag.js   (+ ui2d.js diagrams2d.js icons2d.js fx2d.js rig2d.js for 2D overlays/cards)
   tools/    doctor.py verify_kit.py tts_chatterbox.py tts.py own_voice.py say_check.py plan_shots.py keep_library.py token_report.py new_project.py parse_script.py transcribe.py beats.py qc_metrics.py tidy_project.py common.py
   audio/    dsp.py sfx.py music.py mix.py
   examples/speed-demo/   (reference project: a finished 32 s video — cast, sets, shots, story, timeline)

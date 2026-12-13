@@ -57,23 +57,23 @@ export function walkTo(ch, t, o = {}) {
 // grows too long for the legs). The first step starts with the left foot lifting (no slide), a small lean into the start and a
 // settle back at the stop. The legs never blend toward a swinging idle: they shrink their stride instead.
 function walk2(ch, t, o, w) {
-  const { T, a, vmax, tau, v, t0, t1 } = w, sc = (ch.scale?.y || 1) * (ch.userData.bodyScale || 1), Lg = BODY2.thigh + BODY2.shin;
+  const { T, a, vmax, tau, v, t0, t1 } = w, sc = (ch.scale?.y || 1) * (ch.userData.bodyScale || 1), body = ch.userData.body2d, Lg = (body || BODY2).thigh + (body || BODY2).shin;
   const cad = o.sprint ? 2.25 : o.run ? 1.75 : 1.45, nominal = (o.sprint ? 3.4 : o.run ? 2.4 : 1.3) * Lg * sc, beta = o.sprint ? 0.27 : o.run ? 0.32 : 0.6;
   // a long stride first; past it the cadence rises; only a very fast 'walk' (a jog, really) stretches the stride further
-  const stride = clamp(vmax / cad, nominal * 0.55, clamp(vmax / (o.sprint ? 3 : o.run ? 2.6 : 1.9), nominal * 1.12, nominal * 1.5));
+  const stride = clamp(vmax / cad, nominal * 0.55, clamp(vmax / (o.sprint ? 3 : o.run ? 2.6 : 1.9), nominal * 1.12, nominal * (body ? 1.2 : 1.5)));
   const vAt = (u) => u <= 0 || u >= T ? 0 : u < a ? vmax * u / a : u < T - a ? vmax : vmax * (T - u) / a;
   const amp = (vv) => Math.max(0.3, ease.inOut(clamp((vv / Math.max(vmax, 1e-3)) * 1.5)));
   let phase = 0; { const dt = 1 / 120; for (let u = 0; u < tau; u += dt) { const h = Math.min(dt, tau - u), vv = vAt(u + h / 2); phase += vv * h / (stride * amp(vv)); } phase = (phase + beta) * Math.PI * 2; }
   ch.userData.mo = { ...(ch.userData.mo || {}), v, phase };
   const k = clamp((v / Math.max(vmax, 1e-3)) * 1.6), kk = ease.inOut(k);
-  const gait = walkPose3(phase, { v2: true, run: o.run, sprint: o.sprint, lean: (o.lean ?? 1) * clamp(v / Math.max(vmax, 1e-3)), stride: stride * amp(v) / sc, amp: amp(v) });
+  const gait = walkPose3(phase, { v2: true, ...(body ? { body } : {}), run: o.run, sprint: o.sprint, lean: (o.lean ?? 1) * clamp(v / Math.max(vmax, 1e-3)), stride: stride * amp(v) / sc, amp: amp(v) });
   const idle = getPose(o.idle || 'stand'), end = getPose(o.end || o.idle || 'stand');
   if (t >= t1) return end;
   const base = t < t0 + T / 2 ? idle : end, out = blendPose3(base, gait, kk);
   // feet: placed by the gait whenever moving; at a standstill they ease to the pose's own feet
   const m = smooth01(k * 1.5);   // not faster: a quick start (short accel) would snap the shins from the stand to the gait
   for (const [sd, s] of [['L', 1], ['R', -1]]) { const g = gait['leg' + sd]; out['leg' + sd] = m >= 1 ? g : blendPose3({ l: base['leg' + sd] || [0, 3, 2, 0] }, { l: g }, m).l; out['foot' + sd] = gait['foot' + sd] * m; }
-  out.sx = (gait.sx || 0) * kk;
+  out.sx = (gait.sx || 0) * kk; if (body && Math.abs(base.y || 0) < 0.06) { out.gait = gait.gait; out.y = gait.y * m + (base.y || 0) * (1 - m); }
   // anticipation and settle: lean into the first steps, rock back a touch on the last
   const accel = tau < a ? Math.sin(Math.PI * clamp(tau / a)) : 0, decel = tau > T - a ? Math.sin(Math.PI * clamp((tau - (T - a)) / a)) : 0;
   out.spine = [out.spine[0] + (o.run || o.sprint ? 7 : 4) * accel - 3 * decel, out.spine[1], out.spine[2]];
@@ -84,10 +84,10 @@ const smooth01 = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 // 2.0.1 turn on the spot with real steps: the foot on the turning side steps first while the other stays planted (it twists
 // in body space by exactly the turn so far, so it does not spin on the floor), then the second foot follows.
 function turn2(ch, t, o, k, e, base) {
-  const from = o.from ?? 0, d = ((o.to - from + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI, dur = o.dur ?? 0.55;
+  const from = o.from ?? 0, BD = ch.userData.body2d || BODY2, d = ((o.to - from + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI, dur = o.dur ?? 0.55;
   ch.userData.mo = { yawRate: d / dur * Math.sin(Math.PI * k) * 1.5 };
   const yawAt = (kk) => d * ease.inOut(kk), Y = yawAt(k), Yh = yawAt(0.5), first = d > 0 ? -1 : 1;   // first = the foot that stays planted first (away from the turn)
-  const f0 = (s) => { const l = Array.isArray(base['leg' + (s > 0 ? 'L' : 'R')]) ? base['leg' + (s > 0 ? 'L' : 'R')] : [0, 3, 2, 0], Lg = BODY2.thigh + BODY2.shin; return [s * (BODY2.hipX + Math.sin(l[1] * D2R) * Lg), BODY2.ankleY, Math.sin(l[0] * D2R) * Lg * 0.9]; }, rot = (v, ang) => [v[0] * Math.cos(ang) + v[2] * Math.sin(ang), v[1], -v[0] * Math.sin(ang) + v[2] * Math.cos(ang)];
+  const f0 = (s) => { const l = Array.isArray(base['leg' + (s > 0 ? 'L' : 'R')]) ? base['leg' + (s > 0 ? 'L' : 'R')] : [0, 3, 2, 0], Lg = BD.thigh + BD.shin; return [s * (BD.hipX + Math.sin(l[1] * D2R) * Lg), BD.ankleY, Math.sin(l[0] * D2R) * Lg * 0.9]; }, rot = (v, ang) => [v[0] * Math.cos(ang) + v[2] * Math.sin(ang), v[1], -v[0] * Math.sin(ang) + v[2] * Math.cos(ang)];
   const foot = (s) => { const a = f0(s); let to, yawD;
     if (s === first) { if (k < 0.5) { to = rot(a, -Y); yawD = -Y; } else { const u = smooth01((k - 0.5) / 0.5); const p0 = rot(a, -Yh); to = [lerp(p0[0], a[0], u), a[1] + 0.06 * Math.sin(Math.PI * u), lerp(p0[2], a[2], u)]; yawD = -Yh * (1 - u); } }
     else { if (k < 0.5) { const u = smooth01(k / 0.5), p1 = rot(a, d - Yh); to = [lerp(a[0], p1[0], u), a[1] + 0.06 * Math.sin(Math.PI * u), lerp(a[2], p1[2], u)]; yawD = (d - Yh) * u; } else { to = rot(a, d - Y); yawD = d - Y; } }

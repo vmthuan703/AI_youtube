@@ -63,3 +63,13 @@ Use them before the synthesised beds of the same kind: `amb=that_ve_sau:-22`, `s
 CC-BY needs a credit: `mix.py` writes the lines to `story/CREDITS_AM_THANH.txt`; paste them into the video description.
 Not found with a commercial licence yet (keep the synthesised ones): tiếng rao, chuông chùa, mõ, trống trường, chó sủa, tắc kè, tàu hỏa, tiếng chim miền Bắc (xeno-canto: all NC).
 Adding one: real place on the source page + CC0/CC-BY → OGG in audio/real/ + an entry in real.json (desc, place, licence, source, author, cut, credit, checked).
+
+## 4.9.0: village sounds (P6, approved 2026-12-12)
+- **No traffic in a village.** A village set (sanQue, aoLang, ruộng, nhà bà…) never gets `coi_xe`, `moto_*`, `carpass`, `city`, `pho_bed`,
+  `ngo_bed`, `cua_cuon`, `that_mua_dem` (that is rain over a Hà Nội street, with traffic) or `that_pho_hanoi`. `tools/plan_shots.py` fails such a
+  row; `audio/mix.py` drops them and prints a line. Read `place` / `setting` in `audio/real/real.json` before using a real recording.
+- **New sounds** (`python audio/sfx.py --list`): `mua_mai_ngoi`, `mua_la`, `mua_mai_ton`, `giot_nuoc` (rain and drips; village rain = mua_mai_ngoi
+  indoors, mua_la outdoors), `vai_sot_soat`, `vuot_toc`, `xoa_dau` (touch and cloth: the close, tender beats), `cua_go_ket`, `vong_ket`, `vung_noi`,
+  `bep_rom`, `lat_vo`, `chuong_xe_dap`, `thach_sung`, `cho_sua_xa`, `muoi`, `chuong_gio`, `mo_chua`.
+- **SFX from the actions:** plan_shots writes `sfxHint` on a shot when the action words ask for a sound the row did not give (vuốt tóc ->
+  vuot_toc, mở cửa -> cua_go_ket, võng -> vong_ket, thạch sùng -> thach_sung, mưa -> mua_la…). The sound pass adds them (about -14 dB, at the action).

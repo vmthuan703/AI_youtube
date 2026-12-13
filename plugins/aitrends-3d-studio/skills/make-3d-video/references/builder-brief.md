@@ -35,6 +35,7 @@ other shot files, `_places.js` / `_kit.js` bodies or example folders. Run severa
   `canhHolo`, `kiemHolo`; feet on the floor `K.chanXuongSan`; two people `K.giuKhoang(a, b)`; walking only with `T.walkTo`
   (never move `position` by hand: feet slide). Gestures and faces from `K.CU_CHI` / `K.cuChi(word)` (3 ngón, like, đập tay, nhún vai,
   mếu, khóc to, cười rạng rỡ, mắt rưng, bĩu môi…): never invent a hand shape or a face the table already has.
+- 5.1.0 **low poses (sitting, squatting, lying)**: read the camera table in `references/ink-people.md` (5.1.0) first: never film a squat from the front or a lying body along its length; a pose that looks unnatural gets another angle or another shot, never a pass.
 - 4.1.0 **frame what must be seen**: the beat (`who`, `do`, `props`, `face`, `hands` in `story/visual_beats.json`) decides the camera.
   A hand action or a held prop -> no face close-up; head, hands and the prop inside the frame, the head never cut by the top edge,
   the subject at least about a quarter of the frame height (QC now flags these). A prop of the beat that does not exist yet: stop

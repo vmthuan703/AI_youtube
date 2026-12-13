@@ -171,6 +171,48 @@ class CinePass extends Pass {
   }
   dispose() { this.depthRT.dispose(); this.aoRT.dispose(); this.depthMat.dispose(); this.ao.dispose(); this.mix.dispose(); }
 }
+
+// 4.9 (trial) ink edges for the "veTay" style: lines where 1/depth bends (silhouettes and creases), from the depth pre-pass.
+// 1/z is linear across a flat face on screen, so its laplacian is 0 on planes and jumps at corners and outlines.
+const EDGE_FS = `varying vec2 vUv; uniform sampler2D tDiffuse, tDepth, tMask; uniform mat4 projInv; uniform vec2 px; uniform vec3 inkC; uniform float wPx, kSil, kCrease, fadeFar, strength, kR, bands, post, lift, tint; uniform vec3 liftC, tintC;
+  float vz(vec2 u){ float d = texture2D(tDepth, u).x; if (d >= 0.99999) return 4000.0; vec4 v = projInv * vec4(u * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return max(-v.z / v.w, 0.01); }
+  vec3 kuwa(vec2 uv){ vec3 m[4]; vec3 q[4]; for (int k = 0; k < 4; k++) { m[k] = vec3(0.0); q[k] = vec3(0.0); }
+    for (int j = 0; j <= 4; j++) for (int i = 0; i <= 4; i++) { vec2 d = vec2(float(i), float(j)) * kR * 0.25 * px;
+      vec3 a = texture2D(tDiffuse, uv + vec2(-d.x, -d.y)).rgb, b = texture2D(tDiffuse, uv + vec2(d.x, -d.y)).rgb, c = texture2D(tDiffuse, uv + vec2(-d.x, d.y)).rgb, e = texture2D(tDiffuse, uv + d).rgb;
+      m[0] += a; q[0] += a * a; m[1] += b; q[1] += b * b; m[2] += c; q[2] += c * c; m[3] += e; q[3] += e * e; }
+    vec3 best = m[0] / 25.0; float bv = 1e9; for (int k = 0; k < 4; k++) { vec3 mu = m[k] / 25.0, v = abs(q[k] / 25.0 - mu * mu); float sv = v.r + v.g + v.b; if (sv < bv) { bv = sv; best = mu; } } return best; }
+  void main(){ vec4 src = texture2D(tDiffuse, vUv); vec2 o = px * wPx;
+    vec4 mk = texture2D(tMask, vUv); float who = step(0.5, mk.r) * step(mk.g * 200.0 - 0.12, vz(vUv));   // a pen-drawn person in front: keep the pen
+    vec3 col = kR > 0.5 && who < 0.5 ? kuwa(vUv) : src.rgb;
+    if (post > 0.0 && who < 0.5) { float l = max(dot(col, vec3(0.2126, 0.7152, 0.0722)), 1e-4), f = l * bands, b = floor(f), lq = (b + smoothstep(0.35, 0.65, fract(f))) / bands; col = mix(col, col * (lq / l), post); }
+    if (lift > 0.0 && who < 0.5) { float l2 = dot(col, vec3(0.2126, 0.7152, 0.0722)); col = pow(max(col, 0.0), vec3(1.0 / (1.0 + lift))) + liftC * 0.06 * pow(1.0 - clamp(l2, 0.0, 1.0), 3.0); }
+    if (tint > 0.0 && who < 0.5) { float l3 = dot(col, vec3(0.2126, 0.7152, 0.0722)); col = mix(col, mix(vec3(l3), col, 0.8) * tintC * 1.18, tint); }   // the whole set leans pink-lavender   // pastel: dark corners lean to a soft violet, not black
+    float z = vz(vUv), zl = vz(vUv - vec2(o.x, 0.0)), zr = vz(vUv + vec2(o.x, 0.0)), zd = vz(vUv - vec2(0.0, o.y)), zu = vz(vUv + vec2(0.0, o.y));
+    float zn = min(min(min(zl, zr), min(zd, zu)), z);
+    float sil = max(max(abs(zl - z), abs(zr - z)), max(abs(zd - z), abs(zu - z))) / zn;          // a jump in depth: an outline
+    float iz = 1.0 / z, lap = abs(1.0 / zl + 1.0 / zr + 1.0 / zd + 1.0 / zu - 4.0 * iz) / iz;       // a bend: a crease
+    float e = max(smoothstep(kSil, kSil * 2.2, sil), smoothstep(kCrease, kCrease * 2.5, lap));
+    e *= 1.0 - smoothstep(fadeFar * 0.45, fadeFar, zn) * 0.85; e *= 1.0 - who;                                       // far lines fade like ink thinned with water
+    gl_FragColor = vec4(mix(col, inkC, e * strength), src.a); if (strength > 1.5) gl_FragColor = vec4(vec3(e) + vec3(texture2D(tDepth, vUv).x >= 0.99999 ? 0.3 : 0.0), 1.0); }`;
+class EdgePass extends Pass {
+  constructor(cp, E2, w, h) { super(); this.cp = cp; this.needsSwap = true; const k = h / 1080;
+    this.q = new FullScreenQuad(new THREE.ShaderMaterial({ vertexShader: FSV, fragmentShader: EDGE_FS, depthTest: false, depthWrite: false,
+      uniforms: { tDiffuse: { value: null }, tDepth: { value: cp.depthRT.depthTexture }, projInv: { value: new THREE.Matrix4() }, px: { value: new THREE.Vector2(1 / w, 1 / h) },
+        inkC: { value: new THREE.Color().setStyle(E2.color || '#2a2036', THREE.SRGBColorSpace) }, wPx: { value: (E2.w ?? 1.4) * Math.max(k, 0.5) }, kSil: { value: E2.sil ?? 0.06 }, kCrease: { value: E2.crease ?? 0.012 },
+        tMask: { value: null }, fadeFar: { value: E2.far ?? 60 }, strength: { value: E2.strength ?? 0.92 }, kR: { value: (E2.paint ?? 0) * Math.max(k, 0.5) }, bands: { value: E2.bands ?? 4 }, post: { value: E2.post ?? 0 }, lift: { value: E2.lift ?? 0 }, liftC: { value: new THREE.Color().setStyle(E2.liftC || '#7a68a0', THREE.SRGBColorSpace) }, tint: { value: E2.tint ?? 0 }, tintC: { value: new THREE.Color().setStyle(E2.tintC || '#f0d4ea', THREE.SRGBColorSpace) } } })); }
+  // pen people (ink37 cards) go to a mask: r = person, g = its distance / 200, so the paint filter and the set lines leave them alone
+  mask(renderer) { const st = this.cp.st; if (!this.maskRT) { const s = this.cp.depthRT; this.maskRT = new THREE.WebGLRenderTarget(s.width, s.height, { type: THREE.HalfFloatType }); this.mm = new WeakMap(); }
+    const rt = this.maskRT; renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); if (!st.inkScene) return rt.texture;
+    const keep = []; for (const [m, d] of st.inkCards || []) { let k = this.mm.get(d); if (!k) { k = new THREE.ShaderMaterial({ uniforms: { map: { value: d.material.map }, tD: { value: this.cp.depthRT.depthTexture }, res: { value: new THREE.Vector2(rt.width, rt.height) }, nf: { value: new THREE.Vector2() }, aoK: { value: 1 } }, side: THREE.DoubleSide,
+      vertexShader: 'varying vec2 vU; varying float vZ; void main(){ vU = uv; vec4 p = modelViewMatrix * vec4(position, 1.0); vZ = -p.z; gl_Position = projectionMatrix * p; }',
+      fragmentShader: 'uniform sampler2D map, tD; uniform vec2 res, nf; uniform float aoK; varying vec2 vU; varying float vZ; void main(){ if (texture2D(map, vU).a < 0.5) discard; float d = texture2D(tD, gl_FragCoord.xy / res).x, sz = nf.x * nf.y / (nf.y - d * (nf.y - nf.x)); if (sz < vZ * min(1.0, aoK) - 0.002) discard; gl_FragColor = vec4(1.0, vZ / 200.0, 0.0, 1.0); }' }); this.mm.set(d, k); }
+      k.uniforms.nf.value.set(st.camera.near, st.camera.far); k.uniforms.aoK.value = m.userData.aoK || 1;   // 5.1.0: a leg behind a stool is not part of the picture: the paint filter must not trace it on the stool
+      keep.push([d, d.material, d.visible]); d.material = k; d.visible = m.visible; d.position.copy(m.position); d.quaternion.copy(m.quaternion); d.scale.copy(m.scale); }
+    renderer.render(st.inkScene, st.camera); for (const [d, mt, v] of keep) { d.material = mt; d.visible = v; } return rt.texture; }
+  render(renderer, writeBuffer, readBuffer) { const U = this.q.material.uniforms; U.tMask.value = this.mask(renderer); U.tDiffuse.value = readBuffer.texture; U.projInv.value.copy(this.cp.st.camera.projectionMatrixInverse);
+    renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer); this.q.render(renderer); }
+  dispose() { this.q.dispose(); }
+}
 class LensPass extends Pass {
   constructor(g) { super(); this.needsSwap = true;
     this.q = new FullScreenQuad(new THREE.ShaderMaterial({ vertexShader: FSV, fragmentShader: LENS_FS, depthTest: false, depthWrite: false,
@@ -229,10 +271,12 @@ export function apply(T, st, o = {}) {
     if (st.bloom && o.bloom == null) { st.bloom.strength = L.bloom; st.bloom.threshold = o.bloomThreshold ?? L.bloomT; }
     if (L.sky !== false && o.skyCine !== false) st.sky = skyDome(st, L);
   }
+  if (S().lens) { L.grade = { ...L.grade, ...S().lens }; st.exp *= S().expK ?? 1; }   // 4.9 veTay: a flatter, brighter lens
   const w = Math.round(E.W * E.PX), h = Math.round(E.H * E.PX), cp = new CinePass(st, L, w, h), lp = new LensPass(L.grade);
   st.composer.insertPass(cp, 1); st.composer.insertPass(lp, st.composer.passes.findIndex(p => p.isOutputPass || p.constructor.name === 'OutputPass') + 1);
   // a lens that can blur: off until a close framing (T.camShot closeup / xcu / ots / insert) or st.focusOn() turns it on
   if (!st.bokeh && o.autoDof !== false) { const bk = new BokehPass(st.scene, st.camera, { focus: 5, aperture: 0.001, maxblur: 0.008 }); bk.enabled = false; st.composer.insertPass(bk, 2); st.bokeh = bk; st.autoDof = true; }
+  if (S().edges && o.edges !== false) { const ep = new EdgePass(cp, { ...S().edges, ...(o.edges || {}) }, w, h); st.composer.insertPass(ep, st.composer.passes.indexOf(cp) + 1); st.edges = ep; }
   st.cine = cp; st.lens = lp; if (L.interior) { st.exp = 1.1 * (L.lift ?? 1);   // 3.5.0: rooms were far darker than the reference films (median 20-70 of 255, references 94-165)
     if (L.liftHemi) { st.hemi.intensity *= L.liftHemi; st.hemi.groundColor.lerp(st.hemi.color, 0.45); } if (L.liftFill) st.fill.intensity *= L.liftFill; }
   // weather named in shots.json (or o.weather) falls round the action: o.wxAt = [x, z] centre, o.wxSize = half width

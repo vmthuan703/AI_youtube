@@ -4,6 +4,37 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## 5.5.0 — ngồi xuống, đứng lên thật mượt
+- 7 tư thế có cả đường vào và đường ra: ngồi xổm, ngồi xổm làm việc, ngồi ghế, quỳ, xếp bằng, ngồi bệt, bó gối. Nhịp chuyển động làm bằng Blender, plugin vẽ lại nhân vật ở từng khung hình; chân bám đất.
+- `K.dongTac` và `K.camDongTac` trong cảnh; `node render.mjs --project P --dong-tac` ra video mẫu. Không cần Blender khi làm phim, chỉ cần khi muốn sửa nhịp (`blender/chuyen_dong.py`).
+
+## 5.4.0 — khung mẫu cho tư thế khó
+- 13 khung mẫu vẽ riêng, mỗi khung kèm góc máy: nằm ngửa, nằm nghiêng, chăm người nằm, ngồi bệt, ngồi xổm, ngồi xổm làm việc, bó gối, xếp bằng, ngồi ghế, quỳ, gục khóc, ôm con, bế con trên lòng.
+- Máy quay luôn ngang tầm người, thân xoay 3/4. QC báo đỏ khi quay tư thế khó từ trên cao (hơn 30°), từ sau lưng, hoặc ôm hai người cao gần bằng nhau.
+- `node render.mjs --project P --khung` ra ảnh mẫu của cả bộ.
+
+## 5.3.0 — cảnh nằm giường nhìn ngang
+- Người nằm vẽ lại: mặt quay về người xem, đầu lún vào gối hoa, chăn mỏng kẻ sọc đắp ngang bụng (`chanMong`), hai bàn chân thò ra ngoài.
+- Góc máy mới `camGiuong(set, 'ngang')`: đứng ngang giường, người nằm vắt ngang khung hình.
+- `--qc` báo đỏ khi người nằm bị chéo quá 15° trên màn hình hoặc quay thẳng từ trên xuống.
+
+## 5.2.0 — vẽ tay lại dáng nằm, dáng ngồi ghế, bàn tay, quạt nan
+- Người nằm là một hình vẽ tay liền (ngửa, ngửa tay xếp bụng, nghiêng, quay lưng), không còn ghép từ khớp.
+- Ngồi ghế: đùi và ống chân là một nét cong mềm, có nếp gối; tay nghỉ trên đùi.
+- 12 kiểu bàn tay vẽ lại đầy đặn, bớt xương. Tay cầm đồ nắm đúng chỗ cầm.
+- Quạt nan vẽ tay (nan đan, sọc đỏ, cán tre), luôn xoay mặt về máy quay. Buồng quê nướng lại, quạt trên giường là đồ rời: `{ fan: false }` để bỏ.
+
+## 5.1.0 — dáng ngồi, nằm tự nhiên
+- Nhân vật 2D ngồi xổm, bó gối, xếp bằng, ngồi ghế, nằm theo đúng dáng người thật; hông chạm ghế, đầu nằm trên gối, tay nghỉ trên đùi, có bóng dưới người nằm.
+- Luật góc máy cho dáng thấp (bảng trong `references/ink-people.md`): dáng nào khó đọc thì đổi góc hoặc đổi cảnh, không để người trông gượng.
+- `--qc` có thêm loại lỗi `pose` (ngồi hổng ghế, quay dọc thân người nằm, ngồi xổm chính diện, đầu lệch gối) và chạy nhanh gấp khoảng 3 lần.
+- `--poses`: bảng 18 dáng nhìn từ 6 hướng để chọn góc. `ch.lan(r)`: lăn người đang nằm.
+- Sửa tràn bộ nhớ card đồ hoạ khi dựng nhiều cảnh liền (ảnh đen từ khoảng cảnh 155).
+
+## 5.0.0 — bộ nhân vật 2D làng quê là mặc định
+- Chín nhân vật đã duyệt (Tèo, Tí, mẹ, bố, bà Tư, đứa kia, Tèo ma da, bác nông dân, cô gánh hàng) vẽ 2D thật, đứng trong cảnh 3D. Vai khác tự ra cùng nét vẽ.
+- Cách viết cảnh không đổi. Muốn dùng người cũ: `"people": "miko"` trong `config.json` của dự án. Dự án cũ kiểu `cine` giữ nguyên.
+
 ## 4.8.0
 - Mới `tools/nang_luc.py`: phiếu **năng lực 3D** cho người viết kịch bản. Hỏi "dựng được không?" cho từng vật, vai, bối cảnh, hành động và trả 🟢 dựng được / 🟡 xem ảnh tĩnh trước / 🔴 chưa khớp. Sinh `NANG_LUC_3D.md` và `SO_GHI_LOI_HINH.md`; `--hoi "<vật>"…` để hỏi nhanh.
 - Nguồn dữ liệu: catalog, roster `channel/cast.js`, bối cảnh dựng riêng (`sets3d/`, `projects/*/scenes/sets/`), **kit riêng của từng video** (`projects/*/scenes/_kit.js`), sổ lỗi `lessons.json`.

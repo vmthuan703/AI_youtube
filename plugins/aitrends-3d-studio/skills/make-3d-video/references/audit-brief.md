@@ -18,6 +18,7 @@ You audit one chunk of a video's shots by LOOKING at them. The brief gives the p
      American houses, school buses, barns or fields of a farm)? Does the light match (rain, night, dawn)?
    - **Physics?** Anyone sitting or lying on nothing, floating, sunk into a bed or a chair, standing inside furniture? Furniture at the
      wrong scale for the characters (a desk at knee height)?
+   - **Natural body?** (5.1.0) Sitting, squatting, lying and holding must look like a real person: hips on the seat, knees and feet readable, head on the pillow, the hand around the thing, the fan pointing at the sleeper. An odd or broken-looking body FAILS even when the action is right; fix = turn the person or move the camera (table in `references/ink-people.md`).
    - **Framing?** Is the subject's face or the action hidden, cut off, or the camera inside a wall/prop? Is a close-up used for an
      action that needs the hands?
    - **Characters?** Can the main roles be told apart from the extras at a glance (each has a signature accent)?

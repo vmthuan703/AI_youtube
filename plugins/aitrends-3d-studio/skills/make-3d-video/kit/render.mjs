@@ -6,6 +6,7 @@
 //   node render.mjs --project P --styles cinematic,ink,toon,golden,neon,noir --at 3.5,12,40   style comparison grid
 //   node render.mjs --project P --bench                               time this machine (GPU or CPU) and estimate the full render
 // --legacy renders with the 0.2.x look (before/after comparisons).
+//   node render.mjs --project P --turn360 TEO,MOM_QUE                4.9 12-view 360° set + 3 face close-ups per role -> P/build/turn360/<ROLE>/
 //   node render.mjs --project P --gif [id,id]                         1.0.2 a small looping GIF per shot (build/gifs) to check motion
 //   node render.mjs --catalog [id,id]                                  1.0.5 one still per ready-made set -> examples/catalog/build/sheets
 //   node render.mjs --project P --qc [--every 0.5]                   1.0.2 motion QC: clipping, hidden faces, camera in walls, sliding feet, snapping joints
@@ -45,6 +46,43 @@ if (args.roles && args.project) { ROLES_SRC = path.resolve(args.project); const 
   Object.assign(cfg, { title: 'new roles', duration: ids.length * 2, style: 'cine' }); fs.writeFileSync(path.join(pv, 'config.json'), JSON.stringify(cfg, null, 1));
   fs.writeFileSync(path.join(pv, 'story', 'shots.json'), JSON.stringify({ title: 'roles', duration: ids.length * 2, shots: ids.map((id, i) => ({ id, start: i * 2, end: i * 2 + 2, line: '', camera: 'manual' })) }, null, 1));
   args.project = pv; args.sheet = true; }
+// 4.9: --turn360 ROLE,ROLE renders the 12-view 360° set per role (tools/turn360_shot.js, plain background, veTay + Miko face), then
+// tools/turn360_sheet.py cuts it into <project>/build/turn360/<ROLE>/*.png + <ROLE>_360.jpg. Roles: the project's roles_new.js, else the roster.
+let TURN_SRC = null, TURN_IDS = null;
+if (args.turn360 && args.project) { TURN_SRC = path.resolve(args.project); TURN_IDS = String(args.turn360).split(',').map(x => x.trim()).filter(Boolean);
+  if (!TURN_IDS.length) { console.log('RESULT fail --turn360 needs role names, e.g. --turn360 TEO,MOM_QUE'); process.exit(1); }
+  const pv = path.join(TURN_SRC, 'build', 'turn360_render'); fs.rmSync(pv, { recursive: true, force: true });
+  fs.mkdirSync(path.join(pv, 'scenes', 'shots'), { recursive: true }); fs.mkdirSync(path.join(pv, 'story'), { recursive: true });
+  const rn = path.join(TURN_SRC, 'scenes', 'roles_new.js'); fs.writeFileSync(path.join(pv, 'scenes', 'shots', '_roles_new.js'), fs.existsSync(rn) ? fs.readFileSync(rn) : 'export {};\n');
+  fs.writeFileSync(path.join(pv, 'scenes', 'shots', '_list.js'), `export const ROLES360 = ${JSON.stringify(TURN_IDS)};\n`);
+  fs.copyFileSync(path.join(ROOT, 'tools', 'turn360_shot.js'), path.join(pv, 'scenes', 'shots', 'turn.js'));
+  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'examples', 'catalog', 'config.json'), 'utf8'));
+  Object.assign(cfg, { title: '360', duration: TURN_IDS.length * 15, style: args.style || 'veTay', fadeIn: 0, fadeOut: 0 }); fs.writeFileSync(path.join(pv, 'config.json'), JSON.stringify(cfg, null, 1));
+  fs.writeFileSync(path.join(pv, 'story', 'shots.json'), JSON.stringify({ title: '360', duration: TURN_IDS.length * 15, shots: TURN_IDS.map((id, i) => ({ id: 'r_' + id, start: i * 15, end: i * 15 + 15, line: '', camera: 'manual' })) }, null, 1));
+  args.project = pv; args.stills = TURN_IDS.flatMap((_, r) => Array.from({ length: 15 }, (_, i) => (r * 15 + i + (i === 11 ? 0.1 : 0.5)).toFixed(2))).join(','); args['stills-dir'] = 'turn360'; }
+// 5.1.0: --poses [id,id] renders the low-pose sheet of the 2D people (tools/pose_sheet_shot.js) -> <project>/build/pose_sheet/build/sheets
+if (args.poses && args.project) { const pv = path.join(path.resolve(args.project), 'build', 'pose_sheet'); fs.rmSync(pv, { recursive: true, force: true });
+  fs.mkdirSync(path.join(pv, 'scenes', 'shots'), { recursive: true }); fs.mkdirSync(path.join(pv, 'story'), { recursive: true });
+  const src = fs.readFileSync(path.join(ROOT, 'tools', 'pose_sheet_shot.js'), 'utf8'); fs.writeFileSync(path.join(pv, 'scenes', 'shots', 'poses.js'), src);
+  const all = ['xomVo', 'voRau', 'crouch', 'hug', 'sit', 'sitKid', 'sitHi', 'sitBed', 'bet', 'xep', 'quy', 'quySad', 'lie', 'thang', 'lieMe', 'khoanh', 'khoanhMe', 'om'];
+  const ids = args.poses === true ? all : String(args.poses).split(',').filter(i => all.includes(i)); if (!ids.length) { console.log('RESULT fail --poses knows: ' + all.join(',')); process.exit(1); }
+  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'examples', 'catalog', 'config.json'), 'utf8')); Object.assign(cfg, { title: 'pose sheet', duration: ids.length * 2, style: 'veTay' }); fs.writeFileSync(path.join(pv, 'config.json'), JSON.stringify(cfg, null, 1));
+  fs.writeFileSync(path.join(pv, 'story', 'shots.json'), JSON.stringify({ title: 'poses', duration: ids.length * 2, shots: ids.map((id, i) => ({ id, start: i * 2, end: i * 2 + 2, line: '', camera: 'manual' })) }, null, 1));
+  args.project = pv; if (!args.qc) args.sheet = true; }
+// 5.4.0: --khung [ten,ten] renders the approved frames of the hard poses in real sets (tools/khung_mau_shot.js) -> <project>/build/khung_mau/build/sheets
+if (args.khung && args.project) { const pv = path.join(path.resolve(args.project), 'build', 'khung_mau'); fs.rmSync(pv, { recursive: true, force: true });
+  fs.mkdirSync(path.join(pv, 'scenes', 'shots'), { recursive: true }); fs.mkdirSync(path.join(pv, 'story'), { recursive: true }); fs.copyFileSync(path.join(ROOT, 'tools', 'khung_mau_shot.js'), path.join(pv, 'scenes', 'shots', 'khung.js'));
+  const all = ['namNgua', 'namNghieng', 'chamNguoiNam', 'bet', 'xom', 'voRau', 'boGoi', 'xepBang', 'ngoiGhe', 'quy', 'guc', 'om', 'be'], sai = ['saiSauLung', 'saiTrenCao', 'saiOmBang'], ids = args.khung === true ? all : String(args.khung).split(',').filter(i => all.includes(i) || sai.includes(i)); if (!ids.length) { console.log('RESULT fail --khung knows: ' + all.join(',')); process.exit(1); }
+  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'examples', 'catalog', 'config.json'), 'utf8')); Object.assign(cfg, { title: 'khung mau', duration: ids.length * 2, style: 'veTay', fadeIn: 0, fadeOut: 0 }); fs.writeFileSync(path.join(pv, 'config.json'), JSON.stringify(cfg, null, 1));
+  fs.writeFileSync(path.join(pv, 'story', 'shots.json'), JSON.stringify({ title: 'khung mau', duration: ids.length * 2, shots: ids.map((id, i) => ({ id, start: i * 2, end: i * 2 + 2, line: '', camera: 'manual' })) }, null, 1));
+  args.project = pv; if (!args.qc) args.sheet = true; }
+// 5.5.0: --dong-tac [ten,ten] films the way into the approved frames and out of them (tools/dong_tac_shot.js, 5.5 s each) -> <project>/build/dong_tac/build/video_silent.mp4 (with --qc: only the check)
+if (args['dong-tac'] && args.project) { const pv = path.join(path.resolve(args.project), 'build', 'dong_tac'); fs.rmSync(pv, { recursive: true, force: true });
+  fs.mkdirSync(path.join(pv, 'scenes', 'shots'), { recursive: true }); fs.mkdirSync(path.join(pv, 'story'), { recursive: true }); fs.copyFileSync(path.join(ROOT, 'tools', 'dong_tac_shot.js'), path.join(pv, 'scenes', 'shots', 'dt.js'));
+  const all = ['xom', 'voRau', 'ngoiGhe', 'quy', 'xepBang', 'bet', 'boGoi'], ids = args['dong-tac'] === true ? all : String(args['dong-tac']).split(',').filter(i => all.includes(i)); if (!ids.length) { console.log('RESULT fail --dong-tac knows: ' + all.join(',')); process.exit(1); }
+  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'examples', 'catalog', 'config.json'), 'utf8')); Object.assign(cfg, { title: 'dong tac', duration: ids.length * 5.5, fps: 60, style: 'veTay', fadeIn: 0, fadeOut: 0 }); fs.writeFileSync(path.join(pv, 'config.json'), JSON.stringify(cfg, null, 1));
+  fs.writeFileSync(path.join(pv, 'story', 'shots.json'), JSON.stringify({ title: 'dong tac', duration: ids.length * 5.5, shots: ids.map((id, i) => ({ id: 'dt_' + id, start: i * 5.5, end: i * 5.5 + 5.5, line: '', camera: 'manual' })) }, null, 1));
+  args.project = pv; }
 // 3.4.0: --ages renders the age design sheet (tools/age_sheet_shot.js) for the three body ages -> <project>/build/ages_preview/build/sheets
 if (args.ages && args.project) { const pv = path.join(path.resolve(args.project), 'build', 'ages_preview'); fs.rmSync(pv, { recursive: true, force: true });
   fs.mkdirSync(path.join(pv, 'scenes', 'shots'), { recursive: true }); fs.mkdirSync(path.join(pv, 'story'), { recursive: true });
@@ -96,9 +134,11 @@ const ANGLE = { win32: 'd3d11', darwin: 'metal', linux: 'gl' }[process.platform]
 const LAUNCH = { args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage',
   ...(GPU_MODE ? ['--enable-gpu', '--enable-gpu-rasterization', `--use-angle=${args.angle || ANGLE}`] : ['--use-angle=swiftshader'])] };
 if (GPU_MODE && !args.chrome && !process.env.CHROME_PATH) LAUNCH.channel = 'chromium';
+const OPEN = new Set();   // 4.9: browsers still open when a run fails; closed at the end, or node hangs until it is killed
 async function launch() {
-  try { return await chromium.launch(LAUNCH); }
-  catch (e) { if (!LAUNCH.channel) throw e; delete LAUNCH.channel; return chromium.launch(LAUNCH); }   // full Chromium missing -> headless shell
+  const keep = b => { OPEN.add(b); b.on('disconnected', () => OPEN.delete(b)); return b; };
+  try { return keep(await chromium.launch(LAUNCH)); }
+  catch (e) { if (!LAUNCH.channel) throw e; delete LAUNCH.channel; return keep(await chromium.launch(LAUNCH)); }   // full Chromium missing -> headless shell
 }
 // Encoder: x264 (CPU, best quality per bit) or NVENC (NVIDIA hardware encoder; frees the CPU when frames render on the GPU).
 // --encoder / config.json "encoder": auto (NVENC when the GPU renders and ffmpeg has it) | x264 | nvenc
@@ -123,6 +163,7 @@ const QUALITY = {
 };
 const QN = QUALITY[args.quality] ? args.quality : QUALITY[CFG.quality] ? CFG.quality : 'high', Q = QUALITY[QN];
 if (args.gif && !args.scale) args.scale = '0.35';
+if (args.qc && !args.scale) args.scale = '0.5';   // 5.1.0: QC measures the 3D scene, not pixels: same findings at half size, 3x faster
 const PREVIEW = !!(args.from || args.to || (args.scale && +args.scale < 1));
 const SS = PREVIEW || args.sheet || args.stills || args.styles || args.gif ? 1 : +(args.ss || Q.ss);
 const FORMAT = (args.format || (PREVIEW ? 'jpeg' : Q.format)) === 'jpeg' ? 'jpeg' : 'png';
@@ -150,7 +191,7 @@ let OUTW = 0, OUTH = 0, RENDERER = '';
 // so a 6 GB card no longer runs out half-way (NVENC needs its own share).
 function vram() { try { const r = spawnSync('nvidia-smi', ['--query-gpu=memory.total,memory.used', '--format=csv,noheader,nounits'], { timeout: 8000, encoding: 'utf8' }); if (r.status !== 0) return null;
   const [tot, used] = r.stdout.trim().split('\n')[0].split(',').map(x => +x); return isFinite(tot) && isFinite(used) ? { total: tot, free: tot - used } : null; } catch { return null; } }
-const VRAM = vram(), STYLE_ID = args.style || CFG.style || 'pearl', FILM = STYLE_ID === 'cine' && !args.legacy;
+const VRAM = vram(), STYLE_ID = args.style || CFG.style || 'pearl', FILM = (STYLE_ID === 'cine' || STYLE_ID === 'veTay') && !args.legacy;
 const PER_WORKER = ({ '720p': 0.5, '1080p': 1, '1440p': 1.7, '2160p': 3.4, '4k': 3.4 }[CFG.resolution || '1080p'] || 1) * (+(args.scale || 1)) ** 2 * (FILM ? 1400 : 520);   // MB
 const ENCODER = (() => { const e = args.encoder || CFG.encoder || 'auto'; if (e === 'x264' || args.sheet || args.stills || args.styles || args.bench && e !== 'nvenc') return 'x264';
   if (e === 'nvenc') { if (nvencWorks()) return 'nvenc'; console.log('NVENC requested but ffmpeg cannot use it here (no NVIDIA GPU/driver, or an ffmpeg build without nvenc): using x264.'); return 'x264'; }
@@ -406,8 +447,11 @@ if (args.changed && !args.catalog) { const c = changedShots(); args.only = c;
   else console.log(`--changed: ${[...c].join(', ')}`); }
 setGate();
 try { if (args.bench) await bench(); else if (args.qc) { const q = await runQC(); if (q.red) process.exitCode = 2; } else if (args.gif) await renderGifs(); else if (args.sheet || args.stills || args.styles) { await renderStills();
+    if (TURN_SRC) { const py = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'), out = path.join(TURN_SRC, 'build', 'turn360');
+      const r = spawnSync(py, [path.join(ROOT, 'tools', 'turn360_sheet.py'), '--stills', path.join(BUILD, 'stills_turn360'), '--roles', TURN_IDS.join(','), '--out', out], { encoding: 'utf8', cwd: ROOT });
+      if (r.status) { console.error((r.stdout || '') + (r.stderr || '')); RESULT = 'fail turn360 sheet'; } else RESULT = `ok turn360 ${TURN_IDS.length} role(s) -> ${path.relative(ROOT, out)}`; }
     if (ROLES_SRC && fs.existsSync(path.join(BUILD, 'sheets', 'sheet_01.png'))) { const to = path.join(ROLES_SRC, 'build', 'sheets', 'roles.png'); fs.mkdirSync(path.dirname(to), { recursive: true });
       fs.copyFileSync(path.join(BUILD, 'sheets', 'sheet_01.png'), to); RESULT = RESULT.replace(/->.*?(;|$)/, `-> build/sheets/roles.png$1`); } } else await renderVideo(); }
 catch (e) { console.error('RENDER FAILED:', e.message); process.exitCode = 1; RESULT = 'fail ' + e.message; }
-finally { server.close(); const line = 'RESULT ' + (RESULT || (process.exitCode ? 'fail' : 'ok'));
+finally { for (const b of [...OPEN]) await b.close().catch(() => {}); server.close(); const line = 'RESULT ' + (RESULT || (process.exitCode ? 'fail' : 'ok'));
   console.log(line); try { fs.writeFileSync(path.join(BUILD, args['stills-dir'] ? 'last_result_' + String(args['stills-dir']).replace(/[^\w-]/g, '') + '.txt' : 'last_result.txt'), line + '\n'); } catch {} }

@@ -21,7 +21,7 @@ function solids(scene) {
   const out = [];
   scene.traverse(m => {
     if (!m.isMesh || m.isInstancedMesh || m.isSprite || !m.visible) return;
-    for (let p = m; p; p = p.parent) if (p.name === 'character' || p.userData?.qcSkip) return;
+    for (let p = m; p; p = p.parent) if (p.name === 'character' || p.userData?.qcSkip || p.userData?.pillow) return;
     const mt = m.material; if (!mt || mt.transparent || mt.isShaderMaterial || mt.isMeshBasicMaterial || mt.side === THREE.DoubleSide) return;
     if (m.name === 'mirror' || m.name === 'snow') return;
     const g = m.geometry; if (!g?.attributes?.position) return;
@@ -41,13 +41,42 @@ function inside(p, meshes, reach = 3) {
     const n = h.face.normal.clone().applyMatrix3(NM.getNormalMatrix(h.object.matrixWorld)).normalize(); if (n.dot(d) > 0.05) back++; }
   return seen >= 4 && back >= 4;
 }
-const chars = (scene) => { const out = []; scene.traverse(o => { if (o.name === 'character' && o.visible && o.joints) out.push(o); }); return out; };
+const chars = (scene) => { const out = []; scene.traverse(o => { if (o.name === 'character' && o.visible && o.joints && o.userData.khungAn?.userData.khung?.voi !== o) out.push(o); }); return out; };
 
 // body capsules of a character in world space (for body-vs-body tests): chest segment + head sphere
 function capsules(ch) { const J = ch.joints(); return { a: J.pelvis, b: J.neck, r: 0.16 * J.k, head: J.head, hr: 0.25 * J.k }; }
 const segDist = (p, a, b) => { const ab = b.clone().sub(a), t = Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / (ab.lengthSq() || 1))); return p.distanceTo(a.clone().addScaledVector(ab, t)); };
 
 // one frame: geometry checks (clip, camera, occluded) and a joint snapshot for the motion checks
+// 4.9 P2: shirt vs what is right next to it on screen (CIE76 ΔE in Lab). Under 25 the body melts into the set (the Miko rule:
+// a strong shirt colour against a calm set). Reads the 3D canvas beside the chest, both sides, keeps the larger ΔE (one clear side is
+// enough). Only pen people (userData.inkSpec) big enough to matter (head-to-pelvis ≥ 12% of the frame height).
+const lab = (r, g, b) => { const f = (c) => { c /= 255; return c > 0.04045 ? ((c + 0.055) / 1.055) ** 2.4 : c / 12.92; }, R = f(r), G = f(g), B = f(b);
+  const X = (R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047, Y = R * 0.2126 + G * 0.7152 + B * 0.0722, Z = (R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883, h = (t) => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  return [116 * h(Y) - 16, 500 * (h(X) - h(Y)), 200 * (h(Y) - h(Z))]; };
+export const deltaE = (a, b) => { const p = lab(...a), q = lab(...b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+const hex3 = (h) => { const n = parseInt(String(h).replace('#', '').slice(0, 6), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+let CV = null, KIT = null;
+import('./kit3d.js').then(m => { KIT = m; });   // the one WebGL renderer (preserveDrawingBuffer) draws the set
+export const glCanvas = () => KIT?.renderer?.()?.domElement || null;
+export function contrast(stg, canvas) {
+  const out = []; if (!canvas || !stg?.scene || !stg.camera) return out; const W = canvas.width, H = canvas.height, cam = stg.camera;
+  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
+  CV = CV || document.createElement('canvas'); CV.width = 5; CV.height = 5; const g = CV.getContext('2d', { willReadFrequently: true });
+  for (const ch of chars(stg.scene)) { const s0 = ch.userData.inkSpec, sp = s0?.nv2 ? { ...s0, top: s0.nv2.mau } : s0; if (!sp?.top || ch.userData.lying) continue;   /* specOf() keeps the shirt in .top */
+    const J = ch.joints(), scr = (v) => { const p = v.clone().project(cam); return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H, z: p.z }; };
+    const c = scr(J.chest), top = scr(J.head), bot = scr(J.pelvis); if (c.z > 1 || c.x < 0 || c.x > W || c.y < 0 || c.y > H || Math.abs(bot.y - top.y) < H * 0.12) continue;
+    const off = J.k * 0.5, pts = [-1, 1].map(s => scr(J.chest.clone().addScaledVector(right, s * off))).filter(p => p.x > 2 && p.x < W - 3 && p.y > 2 && p.y < H - 3);
+    if (!pts.length) continue;
+    const px = (p) => { g.drawImage(canvas, Math.round(p.x) - 2, Math.round(p.y) - 2, 5, 5, 0, 0, 5, 5); const d = g.getImageData(0, 0, 5, 5).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } const n = d.length / 4; return [r / n, gg / n, b / n]; };   // 5×5 only: copying the whole frame each sample was slow
+    // night light darkens the pen people: when the chest pixel is the paint times one factor, judge that darker shirt, else the paint itself (something covers the chest)
+    const paint = hex3(sp.top), seen = px(scr(J.chest.clone().lerp(J.pelvis, 0.35))), lum = (q) => q[0] * 0.3 + q[1] * 0.59 + q[2] * 0.11, f = Math.min(1, lum(seen) / (lum(paint) || 1));
+    const shirt = deltaE(seen, paint.map(v => v * f)) < 12 ? seen : paint, dE = Math.max(...pts.map(p => deltaE(shirt, px(p))));
+    const san = s0.nv2 ? 15 : 25;   // 5.0.0: the 2D people have an even navy outline around every shape, so a closer colour still reads
+    if (dE < san) out.push({ kind: 'contrast', sev: 'red', msg: `${ch.userData.label || ch.userData.speaker || 'character'}: shirt ${sp.top} vs the set beside it ΔE ${dE.toFixed(0)} < ${san} (melts into the set: change the shirt colour or the light)` }); }
+  return out;
+}
+
 export function probe(stg, opts = {}) {
   const scene = stg.scene, cam = stg.camera, out = { issues: [], snap: {} }; if (!scene || !cam) return out;
   scene.updateMatrixWorld(true); cam.updateMatrixWorld(true);
@@ -78,7 +107,7 @@ export function probe(stg, opts = {}) {
         if (!h.object.geometry.boundingBox) h.object.geometry.computeBoundingBox(); const sz = h.object.geometry.boundingBox.getSize(V()).multiply(h.object.getWorldScale(V()));
         const big = Math.max(sz.x, sz.y, sz.z) >= 0.5;
         out.issues.push({ kind: 'clip', sev: big ? 'red' : 'amber', msg: `${who}: ${sd === 'L' ? 'left' : 'right'} ${nm} passes through a ${big ? 'surface (table, wall, car…)' : 'small prop'}` }); } }
-    out.snap[ch.uuid] = { who, J };
+    out.snap[ch.uuid] = { dt: ch.userData.khungVe === 'chuyen', who, J };
   }
   out.snap.__cam = { pos: cam.position.clone(), q: cam.quaternion.clone() };
   // occlusion of faces on screen: 5 rays from the camera to points on the face
@@ -124,6 +153,28 @@ export function probe(stg, opts = {}) {
     if (ch.userData.acting) { const off = [J.L.wr, J.R.wr].filter(p => { const n = p.clone().project(cam); return n.z > 1 || Math.abs(n.x) > 0.96 || Math.abs(n.y) > 0.96; });
       if (off.length) out.issues.push({ kind: 'action', sev: 'red', msg: `${who}: ${ch.userData.acting} — ${off.length === 2 ? 'both hands' : 'a hand'} out of frame, the action is not visible` }); }
   }
+  // 5.1.0 poses that read badly (user, 2026-12-13: "sitting and lying look unnatural; if it is hard to draw, use another camera angle"). Only the 2D people.
+  for (const ch of people) { if (!ch.userData.inkSpec?.nv2 || ch.userData.noPoseCheck || !ch.parts?.head?.visible) continue;
+    const J = ch.joints(), who = ch.userData.label || ch.userData.speaker || 'character', mid = J.pelvis.clone().lerp(J.neck, 0.5), p0 = J.pelvis.clone().project(cam), h0 = J.head.clone().project(cam), n0 = J.neck.clone().project(cam);
+    if (p0.z > 1 || h0.z > 1 || Math.abs(p0.x) > 1 || Math.abs(p0.y) > 1.15 || Math.abs(h0.x) > 1 || Math.abs(h0.y) > 1) continue;   // a face close-up shows no pose
+    const view = mid.clone().sub(cam.position).normalize(), dang = ch.userData.dang, q = ch.getWorldQuaternion(new THREE.Quaternion()), fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(q), away = Math.acos(Math.max(-1, Math.min(1, -fwd.dot(view.clone().setY(0).normalize())))) * 57.3;
+    if (ch.userData.nam) { const ax = J.neck.clone().sub(J.pelvis).normalize(), doc = Math.abs(ax.dot(view)), cao = Math.asin(-view.y) * 57.3;
+      if (doc > 0.87) out.issues.push({ kind: 'pose', sev: 'red', msg: `${who}: lying seen along the body (head or feet first, ${Math.round(Math.acos(doc) * 57.3)}° off its axis): film from the side (50–90°) or from above` });
+      else if (doc > 0.77 && cao < 45) out.issues.push({ kind: 'pose', sev: 'amber', msg: `${who}: lying body is foreshortened (${Math.round(Math.acos(doc) * 57.3)}° off its axis; 50–90° reads best)` });
+      else { const dx = Math.abs(n0.x - p0.x) * cam.aspect, dy = Math.abs(n0.y - p0.y), ngh = Math.atan2(dy, dx) * 57.3;   // 5.3.0 (user rejected the bed scene twice): a sleeper must lie level across the frame
+        if (ngh > 15) out.issues.push({ kind: 'pose', sev: 'red', msg: `${who}: lying body runs ${Math.round(ngh)}° across the screen (it looks like floating or standing): film level from the open side of the bed, camGiuong(set, 'ngang')` }); }
+      const gs = scene.userData.goi || [], hd = J.head, near = gs.map(g => { const w = g.getWorldPosition(V()); return [Math.hypot(w.x - hd.x, w.z - hd.z), Math.abs(w.y - hd.y)]; }).filter(d => d[1] < 0.45 && d[0] < 0.9).sort((a, b) => a[0] - b[0])[0];
+      if (near && near[0] > 0.24) out.issues.push({ kind: 'pose', sev: 'amber', msg: `${who}: head ${near[0].toFixed(2)} m beside the pillow (move the lying spot or the pillow)` }); }
+    else if (ch.userData.khung !== false && Math.abs(p0.y) < 0.95 && (ch.userData.khungVe || ch.userData.khung || (dang?.kieu && dang.k > 0.9))) {   // 5.4.0: a hard pose is drawn only from an approved frame (khung mẫu), seen level
+      const kv = ch.userData.khungVe, cao = Math.asin(-view.y) * 57.3, ten = kv || dang?.kieu || 'pose', voi = ch.userData.khung?.voi;
+      if (!kv && dang?.kieu !== 'ghe') out.issues.push({ kind: 'pose', sev: dang?.kieu === 'xep' ? 'amber' : 'red', msg: `${who}: ${ten} is not inside an approved frame (seen from ${Math.round(away)}° off the front): vaoKhung + camKhung (goc 30–70), or another shot of the same line` });
+      if (cao > 22) out.issues.push({ kind: 'pose', sev: cao > 30 ? 'red' : 'amber', msg: `${who}: ${ten} seen ${Math.round(cao)}° from above, the drawing is made for a level camera: camKhung, or lower the camera to the person's own height` });
+      if (kv === 'om' && voi?.userData.inkSpec) { const r = voi.userData.inkSpec.nv2.cao / ch.userData.inkSpec.nv2.cao; if (r > 0.87) out.issues.push({ kind: 'pose', sev: 'red', msg: `${who}: om (hug) needs a child clearly shorter than the adult (${r.toFixed(2)}, at most 0.87): the hair hides the face. Put them side by side instead` }); }
+    }
+    if (!ch.userData.nam && dang?.kieu && dang.k > 0.9) {
+      if (!ch.userData.khungVe && (dang.kieu === 'xom' || dang.kieu === 'om' || dang.kieu === 'bet') && away < 20) out.issues.push({ kind: 'pose', sev: dang.kieu === 'bet' ? 'red' : 'amber', msg: `${who}: ${dang.kieu === 'bet' ? 'legs stretched straight at the camera' : 'squat or hugged knees from the front'} (${Math.round(away)}°): turn the body or the camera to 30–120°` });
+      if (dang.kieu === 'ghe') { const low = surfaceBelow(J.pelvis.clone().setY(J.pelvis.y + 0.05), 0.6, ch), gap = low ? J.pelvis.y - low.point.y : 9, can = 46 * ch.userData.inkSpec.nvUnit * J.k;
+        if (gap > can + 0.07) out.issues.push({ kind: 'pose', sev: 'red', msg: `${who}: sits ${low ? Math.round((gap - can) * 100) + ' cm above the seat' : 'where there is no seat'}` }); } } }
   // props the shot is about (an insert's prop, a prop held during an action) must be on screen and not hidden behind something
   scene.traverse(o => { if (!o.userData?.mustShow || !o.visible) return; const b = new THREE.Box3().setFromObject(o); if (b.isEmpty()) return; const c = b.getCenter(new THREE.Vector3()), n = c.clone().project(cam);
     if (n.z > 1 || Math.abs(n.x) > 0.98 || Math.abs(n.y) > 0.98) { out.issues.push({ kind: 'prop', sev: 'red', msg: `${o.userData.mustShow}: the prop the shot is about is out of frame` }); return; }
@@ -142,7 +193,7 @@ export function motion(a, b, c, dt) {
     for (const s of ['L', 'R']) {
       // slide: foot on the floor in all three frames but moving sideways
       const f0 = A[s].an, f1 = B[s].an, f2 = C[s].an, low = (p) => p.y - B.floor < 0.075;
-      if (low(f0) && low(f1) && low(f2)) { const v = Math.hypot(f2.x - f0.x, f2.z - f0.z) / (2 * dt); if (v > 0.45 && !B.moving) issues.push({ kind: 'slide', sev: v > 1.5 ? 'red' : 'amber', msg: `${who}: ${s === 'L' ? 'left' : 'right'} foot slides ${v.toFixed(2)} m/s` }); }
+      if (low(f0) && low(f1) && low(f2)) { const v = Math.hypot(f2.x - f0.x, f2.z - f0.z) / (2 * dt); if (v > 0.45 && !B.moving && !b[id].dt) issues.push({ kind: 'slide', sev: v > 1.5 ? 'red' : 'amber', msg: `${who}: ${s === 'L' ? 'left' : 'right'} foot slides ${v.toFixed(2)} m/s` }); }
       // jerk: segment direction speed and its change
       for (const [j0, j1, name] of [['sh', 'el', 'upper arm'], ['el', 'wr', 'forearm'], ['hp', 'kn', 'thigh'], ['kn', 'an', 'shin']]) {
         const d = (J) => J[s][j1].clone().sub(J[s][j0]).normalize(), da = d(A), db = d(B), dc = d(C);

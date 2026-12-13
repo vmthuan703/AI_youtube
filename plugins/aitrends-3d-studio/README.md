@@ -4,6 +4,10 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## 5.5.0 — ngồi xuống, đứng lên thật mượt
+- 7 tư thế có cả đường vào và đường ra: ngồi xổm, ngồi xổm làm việc, ngồi ghế, quỳ, xếp bằng, ngồi bệt, bó gối. Nhịp chuyển động làm bằng Blender, plugin vẽ lại nhân vật ở từng khung hình; chân bám đất.
+- `K.dongTac` và `K.camDongTac` trong cảnh; `node render.mjs --project P --dong-tac` ra video mẫu. Không cần Blender khi làm phim, chỉ cần khi muốn sửa nhịp (`blender/chuyen_dong.py`).
+
 ## 5.4.0 — khung mẫu cho tư thế khó
 - 13 khung mẫu vẽ riêng, mỗi khung kèm góc máy: nằm ngửa, nằm nghiêng, chăm người nằm, ngồi bệt, ngồi xổm, ngồi xổm làm việc, bó gối, xếp bằng, ngồi ghế, quỳ, gục khóc, ôm con, bế con trên lòng.
 - Máy quay luôn ngang tầm người, thân xoay 3/4. QC báo đỏ khi quay tư thế khó từ trên cao (hơn 30°), từ sau lưng, hoặc ôm hai người cao gần bằng nhau.

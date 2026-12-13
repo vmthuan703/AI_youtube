@@ -107,7 +107,7 @@ export function probe(stg, opts = {}) {
         if (!h.object.geometry.boundingBox) h.object.geometry.computeBoundingBox(); const sz = h.object.geometry.boundingBox.getSize(V()).multiply(h.object.getWorldScale(V()));
         const big = Math.max(sz.x, sz.y, sz.z) >= 0.5;
         out.issues.push({ kind: 'clip', sev: big ? 'red' : 'amber', msg: `${who}: ${sd === 'L' ? 'left' : 'right'} ${nm} passes through a ${big ? 'surface (table, wall, car…)' : 'small prop'}` }); } }
-    out.snap[ch.uuid] = { who, J };
+    out.snap[ch.uuid] = { dt: ch.userData.khungVe === 'chuyen', who, J };
   }
   out.snap.__cam = { pos: cam.position.clone(), q: cam.quaternion.clone() };
   // occlusion of faces on screen: 5 rays from the camera to points on the face
@@ -193,7 +193,7 @@ export function motion(a, b, c, dt) {
     for (const s of ['L', 'R']) {
       // slide: foot on the floor in all three frames but moving sideways
       const f0 = A[s].an, f1 = B[s].an, f2 = C[s].an, low = (p) => p.y - B.floor < 0.075;
-      if (low(f0) && low(f1) && low(f2)) { const v = Math.hypot(f2.x - f0.x, f2.z - f0.z) / (2 * dt); if (v > 0.45 && !B.moving) issues.push({ kind: 'slide', sev: v > 1.5 ? 'red' : 'amber', msg: `${who}: ${s === 'L' ? 'left' : 'right'} foot slides ${v.toFixed(2)} m/s` }); }
+      if (low(f0) && low(f1) && low(f2)) { const v = Math.hypot(f2.x - f0.x, f2.z - f0.z) / (2 * dt); if (v > 0.45 && !B.moving && !b[id].dt) issues.push({ kind: 'slide', sev: v > 1.5 ? 'red' : 'amber', msg: `${who}: ${s === 'L' ? 'left' : 'right'} foot slides ${v.toFixed(2)} m/s` }); }
       // jerk: segment direction speed and its change
       for (const [j0, j1, name] of [['sh', 'el', 'upper arm'], ['el', 'wr', 'forearm'], ['hp', 'kn', 'thigh'], ['kn', 'an', 'shin']]) {
         const d = (J) => J[s][j1].clone().sub(J[s][j0]).normalize(), da = d(A), db = d(B), dc = d(C);

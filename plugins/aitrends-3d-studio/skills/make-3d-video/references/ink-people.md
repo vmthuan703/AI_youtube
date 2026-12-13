@@ -46,6 +46,18 @@ The user rejected the first 2D scenes: "tư thế ngồi chưa chuẩn, tư th�
 - **Check:** `--qc` has the kind `pose` (seat gap, lying along the lens, front squat, head beside the pillow). `qcIgnore: ["pose"]` or `ch.userData.noPoseCheck = true` only for a joke that needs it.
   `node render.mjs --project P --poses` renders the 18 low poses from 6 directions: pick the angle there before writing a special shot.
 
+## 5.5.0: sitting down and getting up (dongTac)
+Never blend two POSES3 by hand to sit a 2D person down: the feet tip, the body turns and the frame pops in. Use:
+```js
+// init, after placing the person where they SIT:  const c = K.camDongTac(s.a, 'ngoiGhe', { goc: 50 });   // one camera that holds the whole move
+// draw, before face():                             const r = K.dongTac(s.st, s.a, 'ngoiGhe', t, { xuong: 0.5, len: 3.4, ghe: 0.4 });   // r.k 0 standing … 1 sitting, r.xong end of the move
+```
+- `ten`: `xom` `voRau` `ngoiGhe` `quy` `xepBang` `bet` `boGoi`. Down takes 1.4–1.9 s, up 1.3–1.7 s: the shot must be at least that long after `xuong`. `nhanh: 1.2` is a little faster; over 1.5 looks nervous.
+- No `len` = stays down. `bat: 'ngoi'` = starts in the pose (for getting up only). `chanTran: false` keeps the sandals on for `quy` and `xepBang` (yard); on a mat leave it out.
+- `goc` 30–70 or -30 to -70, same limits as the frames. `guc`, `om`, `be` and lying have no way in: cut into them.
+- The rhythm lives in `blender/chuyen_dong.py` (keys per pose, baked to `engine/nguoi2d_nhip.js`). Blender is only needed to change it.
+- `node render.mjs --project P --dong-tac [ten,ten]` films them all; recipes in `tools/dong_tac_shot.js`.
+
 ## 5.4.0: approved frames (khung mẫu) for every hard pose
 A hard pose is a drawing + a camera + a seat, chosen together. Never bend the standing figure into it, never film it from above or from behind.
 - `K.vaoKhung(ch, ten, { t, voi, mat, chanTran, lat })` every frame before `face()`; `cam = K.camKhung(ch, { goc: 50, xa: 4, fov: 25, cao, lech })` gives `{ pos, look, fov }` (both in `/engine/vn41_kit.js`).
@@ -53,7 +65,7 @@ A hard pose is a drawing + a camera + a seat, chosen together. Never bend the st
 - `om` / `be` are pairs: `voi` = the child, placed at the same spot and drawn inside the frame. `om` needs a child at most 0.87 of the adult's height.
 - Recipes for all 13: `tools/khung_mau_shot.js` (copy the lines). `node render.mjs --project P --khung [ten,ten]` renders them.
 - Old poses (`crouch`, `hugKnees`, `sitFloor`, `sit`, `kneelBoth`, ...) switch to their frame by themselves when seen within 125° of the front. `ch.userData.khung = false` turns it off.
-- The frame appears when the pose is complete: cut into it, do not film somebody slowly sitting down into it.
+- With `vaoKhung` the frame appears when the pose is complete: cut into it. To SHOW somebody sitting down or getting up use `dongTac` (5.5.0, next section).
 - QC `pose`: red outside a frame (amber for cross-legged, over the shoulder), red over 30° from above (amber over 22°), red for `om` with near-equal heights.
 - A pose that has no frame: find a reference still, choose the camera, draw, compare side by side, show the user a still. After one rejection change the composition, not the numbers.
 

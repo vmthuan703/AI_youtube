@@ -76,6 +76,13 @@ if (args.khung && args.project) { const pv = path.join(path.resolve(args.project
   const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'examples', 'catalog', 'config.json'), 'utf8')); Object.assign(cfg, { title: 'khung mau', duration: ids.length * 2, style: 'veTay', fadeIn: 0, fadeOut: 0 }); fs.writeFileSync(path.join(pv, 'config.json'), JSON.stringify(cfg, null, 1));
   fs.writeFileSync(path.join(pv, 'story', 'shots.json'), JSON.stringify({ title: 'khung mau', duration: ids.length * 2, shots: ids.map((id, i) => ({ id, start: i * 2, end: i * 2 + 2, line: '', camera: 'manual' })) }, null, 1));
   args.project = pv; if (!args.qc) args.sheet = true; }
+// 5.5.0: --dong-tac [ten,ten] films the way into the approved frames and out of them (tools/dong_tac_shot.js, 5.5 s each) -> <project>/build/dong_tac/build/video_silent.mp4 (with --qc: only the check)
+if (args['dong-tac'] && args.project) { const pv = path.join(path.resolve(args.project), 'build', 'dong_tac'); fs.rmSync(pv, { recursive: true, force: true });
+  fs.mkdirSync(path.join(pv, 'scenes', 'shots'), { recursive: true }); fs.mkdirSync(path.join(pv, 'story'), { recursive: true }); fs.copyFileSync(path.join(ROOT, 'tools', 'dong_tac_shot.js'), path.join(pv, 'scenes', 'shots', 'dt.js'));
+  const all = ['xom', 'voRau', 'ngoiGhe', 'quy', 'xepBang', 'bet', 'boGoi'], ids = args['dong-tac'] === true ? all : String(args['dong-tac']).split(',').filter(i => all.includes(i)); if (!ids.length) { console.log('RESULT fail --dong-tac knows: ' + all.join(',')); process.exit(1); }
+  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'examples', 'catalog', 'config.json'), 'utf8')); Object.assign(cfg, { title: 'dong tac', duration: ids.length * 5.5, fps: 60, style: 'veTay', fadeIn: 0, fadeOut: 0 }); fs.writeFileSync(path.join(pv, 'config.json'), JSON.stringify(cfg, null, 1));
+  fs.writeFileSync(path.join(pv, 'story', 'shots.json'), JSON.stringify({ title: 'dong tac', duration: ids.length * 5.5, shots: ids.map((id, i) => ({ id: 'dt_' + id, start: i * 5.5, end: i * 5.5 + 5.5, line: '', camera: 'manual' })) }, null, 1));
+  args.project = pv; }
 // 3.4.0: --ages renders the age design sheet (tools/age_sheet_shot.js) for the three body ages -> <project>/build/ages_preview/build/sheets
 if (args.ages && args.project) { const pv = path.join(path.resolve(args.project), 'build', 'ages_preview'); fs.rmSync(pv, { recursive: true, force: true });
   fs.mkdirSync(path.join(pv, 'scenes', 'shots'), { recursive: true }); fs.mkdirSync(path.join(pv, 'story'), { recursive: true });

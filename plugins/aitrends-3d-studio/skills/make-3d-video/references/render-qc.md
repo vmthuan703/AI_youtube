@@ -174,6 +174,7 @@ Watch the motion itself with `--gif` (build/gifs/<shot>.gif, 10 fps): stills can
 ## 4.9.0 additions
 - Motion QC `contrast` (red): a pen person's shirt vs the set right beside the chest, ΔE < 25 on both sides. Fix the colour or the light;
   `qcIgnore: ["contrast"]` only for a deliberate silhouette.
+- 5.5.0 `--dong-tac [ten,ten]`: a sample video of the 7 sitting-down / getting-up moves -> `P/build/dong_tac/build/video_silent.mp4` (add `--qc` for the check only).
 - 5.4.0 `--khung [ten,ten]`: the 13 approved frames of the hard poses in real sets -> `P/build/khung_mau/build/sheets` (add `--qc` to check them; see ink-people.md).
 - 5.1.0 `--poses [id,id]`: the low-pose sheet of the 2D people (18 poses × 6 directions) -> `P/build/pose_sheet/build/sheets` (see ink-people.md).
 - 5.1.0 motion QC runs at half size and skips the colour grade (same findings, about 3x faster: 240 shots in 10 min). New kind `pose`: unnatural sitting, squatting, lying or

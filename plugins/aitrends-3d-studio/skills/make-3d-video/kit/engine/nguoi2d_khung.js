@@ -44,7 +44,7 @@ export const KHUNG = {
   // sitting on the ground, one leg out, one knee up, leaning back on a hand
   bet: ({ d, o }) => { const h = [34, 8], m = [0.98 * d, 4]; return { san: 56, lean: -11, bend: 10, dau: -2, tl: 0.94,
     g: { h: [-24, 12], g: [0.92 * d, 14], m: [0.92 * d + 0.93 * o, 22], f: 66, ch: 'n' }, x: { h, g: goi(h, m, 0.95 * d, 0.97 * o), m, f: 0, ch: 'n' },
-    tg: [-168, 22, 'chong', -1, { a: -86 }], lg: 1, tx: (({ g }) => [g[0] + 62, g[1] - 26, 'ru', -1])({ g: goi(h, m, 0.95 * d, 0.97 * o) }), thu: ['chanX', 'than', 'co', 'chanG', 'tay', 'dau'] }; },
+    tg: [-168, 22, 'chong', -1, { a: -86 }], lg: 1, tx: (({ g }) => [g[0] + 66, g[1] + 34, 'ru', -1])({ g: goi(h, m, 0.95 * d, 0.97 * o) }), thu: ['chanX', 'than', 'co', 'chanG', 'tay', 'dau'] }; },
   // both knees drawn up, arms around the shins
   boGoi: ({ d, o }) => { const h = [-30, 10], m = [0.66 * d, 6], k = goi(h, m, 0.96 * d, 0.97 * o); return { san: 56, lean: 12, bend: 18, dau: 4,
     g: { h, g: k, m, f: 0, ch: 'n' }, x: { h: [30, 6], g: [k[0] + 60, k[1] + 2], m: [m[0] + 70, m[1] - 8], f: 0, ch: 'n' },
@@ -73,13 +73,28 @@ export const KHUNG = {
     g: { h: [0, 0], g: [0.22 * d, 0.8 * d], m: [0.22 * d - o, 0.8 * d + 6], f: 0, ch: 'n', lat: 1 }, x: { h: [10, 0], g: [0.22 * d + 46, 0.8 * d - 10], m: [0.22 * d + 46 - o, 0.8 * d - 6], f: 0, ch: 0 },
     tg: [300, 0.8 * d + 14, 'chong', 1, { a: 84 }], lg: -1, tx: [370, 0.8 * d, 'chong', 1, { a: 84 }], lx: -1, thu: ['xa', 'chanX', 'chanG', 'than', 'tay', 'co', 'dau'] }),
 };
+// ---- 5.5.0: the way into a frame and out of it. p.den = { ten, a } with a = the nine rhythm channels of one moment (engine/nguoi2d_nhip.js, made in Blender; 0 standing, 1 in the pose).
+// Every in-between is a fresh drawing: planted feet stay where they are, the hips travel, the knees follow. neo = the foot that never moves, cui = degrees of forward lean on the way, vong = detour of the hips, theo = the hands ride on the knees
+export const CHUYEN = { xom: { nhip: 'xom', neo: 'g', cui: 17, theo: 1 }, voRau: { nhip: 'xom', neo: 'g', cui: 8 }, boGoi: { nhip: 'san', neo: 'g', cui: 18, theo: 1 }, ngoiGhe: { nhip: 'ghe', neo: 'g', cui: 27 }, quy: { nhip: 'quy', neo: 'g', cui: 9, vong: 105 }, xepBang: { nhip: 'san', neo: 'm', cui: 24 }, bet: { nhip: 'san', neo: 'x', cui: 20 } };
+const nho = (x) => Math.max(0, Math.min(1, x)), em = (x) => { x = nho(x); return x * x * (3 - 2 * x); }, so = (a, b, t) => a + (b - a) * t;
+export function chuyenCua({ d, o, C, p }) {
+  const { ten, a } = p.den, c = CHUYEN[ten], T1 = KHUNG[ten]({ d, o, C, p }), q = em(a.cao), w = T1.x.m[0] - T1.g.m[0], yen = c.neo === 'g', w0 = yen ? Math.max(66, Math.min(114, w)) : 96, dG = 8 - w0 / 2, dX = 8 + w0 / 2, sD = 59 + d + o;
+  const hipT = c.neo === 'x' ? dX - T1.x.m[0] : c.neo === 'm' ? 8 - (T1.x.m[0] + T1.g.m[0]) / 2 : dG - T1.g.m[0], hx = hipT * a.ngang + (c.vong || 0) * a.vong, san = so(sD, T1.san, a.cao);
+  const chanO = (n, x0) => { const t = T1[n], x1 = hipT + t.m[0], di = Math.abs(x1 - x0) > 24, cheo = c.neo === 'm', b = cheo ? em(a.cao * 1.1) : a.buoc, mui = t.lat && !cheo ? em(a.cao / 0.45) * (1 - em((a.cao - 0.55) / 0.3)) : 0, cao0 = n === 'g' ? 50 : 62, m = [so(x0, x1, b) - hx, san - so(cao0, T1.san - t.m[1], nho(Math.max(b, a.cao))) - (di ? 16 * Math.sin(Math.PI * nho(b)) : 0) - 24 * mui], h = mix(n === 'g' ? [-34, 12] : [34, 6], t.h, nho(a.cao));
+    const thang = Math.min(1, len(sub(m, h)) / (d + o) * 1.0006), L1 = so(d * thang, len(sub(t.g, t.h)), q), L2 = so(o * thang, len(sub(t.m, t.g)), q), M = sub(t.m, t.h), G = sub(t.g, t.h), ben = M[0] * G[1] - M[1] * G[0] < 0 ? 1 : -1, k = sub(m, h), dd = Math.min(L1 + L2 - 0.5, Math.max(Math.abs(L1 - L2) + 1, len(k))), u = Math.atan2(k[1], k[0]) - ben * Math.acos((L1 * L1 + dd * dd - L2 * L2) / (2 * L1 * dd));
+    const lat = t.lat && a.cao > (cheo ? 0.5 : 0.8); return { h, g: [h[0] + Math.cos(u) * L1, Math.min(san - 40, h[1] + Math.sin(u) * L1)], m: L1 + L2 < len(k) ? [h[0] + k[0] / len(k) * dd, h[1] + k[1] / len(k) * dd] : m, f: t.lat ? (cheo ? (lat ? t.f : 0) : lat ? so(34, t.f, nho((a.cao - 0.8) / 0.2)) : -44 * em(a.cao / 0.5)) : so(0, t.f, nho(b)), ch: t.ch === 0 && a.cao > 0.8 ? 0 : 'n', lat }; };
+  const g = chanO('g', dG), x = chanO('x', dX), lean = T1.lean * a.than + c.cui * a.cui, tay = (n, w) => { const t = T1['t' + n], k = n === 'g' ? g : x, z = c.theo ? [k.g[0] + t[0] - T1[n].g[0], k.g[1] + t[1] - T1[n].g[1]] : t, r = n === 'g' ? [-100 + lean * 1.5, -44] : [118 + lean * 2.5, -46], v = mix(r, z, w), up = Math.sin(Math.PI * nho(w)); return [v[0] + up * 46, v[1] - up * 16, w > 0.5 ? t[2] : 'tha', t[3] ?? 1, t[4]?.a != null ? { a: t[4].a, w: nho(w) } : (t[4] || 0) * nho(w)]; };
+  const xuong = a.cao > 0.5; return { san, hip: hx - hipT, lean, bend: so(2, T1.bend, a.than), dau: T1.dau * a.than + a.dau, tl: so(1, T1.tl ?? 1, a.than), g, x, tg: tay('g', a.tayG), tx: tay('x', a.tayX), lg: a.tayG > 0.6 ? T1.lg : undefined, lx: a.tayX > 0.6 ? T1.lx : undefined, ex: a.than > 0.6 ? T1.ex : undefined, mong: xuong ? T1.mong : 'M-48,-62 C-60,-40 -60,-34 -50,-24 C-30,-16 30,-16 50,-24 L56,-62Z',
+    thu: xuong ? T1.thu : ['chanX', 'chanG', 'than', 'co', 'tay', 'dau'] };
+}
+KHUNG.chuyen = chuyenCua;
 const TRAN = new Set(['xepBang', 'quy', 'guc', 'be']);   // nobody wears sandals on the mat
 export function veKhung(ten, p = {}) {
-  const nv = typeof p.nv === 'string' ? NVS[p.nv] : p.nv || NVS.teo, nv2 = p.chanTran ?? TRAN.has(ten) ? { ...nv, dep: null } : nv; chonNV(nv2, p.ln); const C = ho(), B = KHUNG[ten]({ d: C.dui, o: C.ong, C, p }), W = 0.45 + 0.55 * C.wb;
+  const nv = typeof p.nv === 'string' ? NVS[p.nv] : p.nv || NVS.teo, nv2 = p.chanTran ?? TRAN.has(p.den?.ten || ten) ? { ...nv, dep: null } : nv; chonNV(nv2, p.ln); const C = ho(), B = KHUNG[ten]({ d: C.dui, o: C.ong, C, p }), W = 0.45 + 0.55 * C.wb;
   const goc = { nv: nv2, ln: p.ln, v: B.v || '34', vd: p.vd || B.vd || '34', latDau: p.latDau ?? B.latDau, lean: (B.lean || 0) + (p.tho || 0) * 0.5, bend: B.bend || 0, dau: (B.dau || 0) + (p.dau || 0), ex: p.ex || B.ex, kh: p.kh || (B.matNham ? { mat: 'nham' } : B.nhin ? { lx: B.nhin[0], ly: B.nhin[1] } : undefined), tl: B.tl, lop: 1, truoc: 'gx', dui: 0 };
   const K0 = khung({ ...goc, tg: { a: -20, b: 40 }, tx: { a: 20, b: -40 } }), arm = (n) => { const t = p.tay?.[n] ? [...p.tay[n].wr, p.tay[n].k || 'tha', p.tay[n].gap ?? (n === 'g' ? 1 : -1), 0, 1.12, 1.12] : B['t' + n]; if (!t) return undefined; const s = K0['t' + n].s, [x, y, k, gap = 1, h, lt = 1, ld = 1] = t;
     const l1 = (p.tay?.[n] && Math.hypot(x - s[0], y - s[1]) < 270 ? 1 : lt) * 150, l2 = (p.tay?.[n] && Math.hypot(x - s[0], y - s[1]) < 270 ? 1 : ld) * 128, dx = x - s[0], dy = y - s[1], dd = Math.min(l1 + l2 - 1, Math.max(Math.abs(l1 - l2) + 1, Math.hypot(dx, dy))), g = Math.atan2(dx, dy), u = Math.acos((l1 * l1 + dd * dd - l2 * l2) / (2 * l1 * dd)), q = g - gap * u, el = [s[0] + Math.sin(q) * l1, s[1] + Math.cos(q) * l1], wr = [s[0] + Math.sin(g) * dd, s[1] + Math.cos(g) * dd];
-    return { P: { sh: s, el, wr }, k, h: h?.a != null ? h.a - Math.atan2(wr[0] - el[0], wr[1] - el[1]) * D : h ?? 0, gl: B['l' + n] }; };
+    return { P: { sh: s, el, wr }, k, h: h?.a != null ? (h.a - Math.atan2(wr[0] - el[0], wr[1] - el[1]) * D) * (h.w ?? 1) : h ?? 0, gl: B['l' + n] }; };
   const r = ve({ ...goc, tg: arm('g'), tx: arm('x'), truoc: B.truoc || 'gx' });
   const L = {}; for (const n of ['g', 'x']) if (B[n]) L[n] = chan(C, { xa: n === 'x', ben: n === 'g' ? p.benG : p.benX, ...B[n] }, p);
   const mong = B.mong || 'M-56,-62 C-82,-30 -86,20 -62,44 C-30,58 30,56 62,44 L64,-62Z', hong = noi(phang(mong).map(([x, y]) => [x * W, y])), v = (c) => lop(c.q.map((d) => ({ d })), C.mauQuan) + c.nep;

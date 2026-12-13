@@ -47,6 +47,8 @@ export function rim(st, ch, o = {}) {
 }
 // "mad": brows down, mouth turned down (the stock 'angry' mouth reads as a smile)
 import { EXPR } from '/engine/ink37.js';
+import { NHIP } from '/engine/nguoi2d_nhip.js';
+import { CHUYEN, chuyenCua } from '/engine/nguoi2d_khung.js';
 EXPR.mad = { e: 'dot', b: [-0.07, 0.05], m: 'frown' };
 
 // ============================================================ biểu cảm mới (nét mực)
@@ -156,6 +158,17 @@ export function camGiuong(set, kind = 'med', o = {}) { const P = set.pillowAt, L
 const XEPB = { y: -0.56, spine: [4, 0, 0], legL: [86, 34, 150, 0], legR: [86, 34, 150, 0], armL: [28, 8, 60, 0], armR: [28, 8, 60, 0] }, KH_DANG = { xom: 'crouch', voRau: 'crouch', bet: 'sitFloor', boGoi: 'hugKnees', xepBang: XEPB, ngoiGhe: 'sit', quy: 'kneelBoth', guc: 'kneelBoth', om: 'stand', be: XEPB };
 export function vaoKhung(ch, ten, o = {}) { const d = KH_DANG[ten]; if (!d) throw new Error('vaoKhung: no frame ' + ten + ' (' + Object.keys(KH_DANG).join(', ') + ')'); const b = typeof d === 'string' ? POSES3[d] : { ...POSES3.stand, ...d }; ch.pose({ ...b, spine: [(b.spine?.[0] || 0) + Math.sin((o.t || 0) * 1.7) * 0.6, 0, 0] });
   ch.userData.khung = { ten, voi: o.voi, mat: o.mat, lat: o.lat, chanTran: o.chanTran }; if (ten === 'ngoiGhe') ch.userData.seated = true; if (o.voi) { o.voi.pose(POSES3.stand); o.voi.userData.noSupportCheck = true; } return ch; }
+// 5.5.0 dongTac(st, ch, ten, t, o): the same frames WITH the way in and out. ten: xom | voRau | boGoi | ngoiGhe | quy | xepBang | bet. Place ch where it SITS (as for vaoKhung) and call this every frame before face():
+//   standing until o.xuong (s, default 0.4), then down (1.3–1.9 s); up again from o.len (s; leave it out to stay). o.bat = 'ngoi' starts already in the pose. o.ghe = seat height in metres (ngoiGhe, 0.4). o.nhanh speeds it up (1), o.lat as in vaoKhung. Returns { k: 0 standing … 1 in the pose, xong: end of the last move }
+// Film it with ONE camera: K.camDongTac(ch, ten, o) once in init after placing (o as in camKhung + o.ghe). The sandals stay off the whole time for quy and xepBang: pass chanTran: false to keep them on
+const lech = (v, i) => (Array.isArray(v) ? v[i] : 0) || 0, tron = (a, b, k) => { const r = {}; for (const n of ['y', 'spine', 'head', 'armL', 'armR', 'legL', 'legR']) r[n] = n === 'y' ? (a.y || 0) * (1 - k) + (b.y || 0) * k : [0, 1, 2, 3].map((i) => lech(a[n], i) * (1 - k) + lech(b[n], i) * k); return r; };
+export function dongTac(st, ch, ten, t, o = {}) { const c = CHUYEN[ten]; if (!c) throw new Error('dongTac: no way into ' + ten + ' (' + Object.keys(CHUYEN).join(', ') + '); cut into that frame with vaoKhung'); const n = NHIP[c.nhip], v = 60 * (o.nhanh || 1), kenh = (m, s) => { const L = m.cao.length - 1, x = Math.max(0, Math.min(L, s * v)), i = Math.min(L - 1, Math.floor(x)), u = x - i, r = {}; for (const q in m) r[q] = m[q][i] * (1 - u) + m[q][i + 1] * u; return r; };
+  const t0 = o.bat === 'ngoi' ? -99 : o.xuong ?? 0.4, a = o.len != null && t >= o.len ? kenh(n.len, t - o.len) : kenh(n.xuong, t - t0), k = Math.max(0, Math.min(1, a.cao)), D = KH_DANG[ten], dich = typeof D === 'string' ? POSES3[D] : { ...POSES3.stand, ...D };
+  const g = ch.userData.choNgoi ||= ch.position.clone(); ch.position.copy(g); ch.updateMatrixWorld(true); const bat = { ...tron(POSES3.stand, dich, k) }; if (ten === 'ngoiGhe') bat.y = -k * 0.2; ch.pose(bat); ch.userData.seated = ten === 'ngoiGhe' && k > 0.97 && false;
+  const J = ch.joints(), sp = ch.userData.inkSpec, um = J.k * sp.nvUnit, fw = new THREE.Vector3(0, 0, 1).applyQuaternion(ch.getWorldQuaternion(new THREE.Quaternion())), r = new THREE.Vector3(1, 0, 0).applyQuaternion(st.camera.getWorldQuaternion(new THREE.Quaternion())), fl = o.lat ?? (fw.dot(r) >= 0 ? 1 : -1), den = { ten, a }, gheCao = ten === 'ngoiGhe' ? (o.ghe ?? 0.4) / um + 12 : undefined;
+  const q = chuyenCua({ d: sp.nv2.dui, o: sp.nv2.ong, C: { lung: [0], cao: sp.nv2.cao }, p: { den, gheCao, t } }); ch.position.addScaledVector(r.setY(0).normalize(), q.hip * um * fl); ch.updateMatrixWorld(true);
+  ch.userData.khung = { ten: 'chuyen', den, gheCao, lat: fl, tayNghi: 1, chanTran: o.chanTran }; return { k, xong: (o.len != null ? o.len + (n.len.cao.length - 1) / v : t0 + (n.xuong.cao.length - 1) / v) }; }
+export function camDongTac(ch, ten, o = {}) { ch.updateMatrixWorld(true); const sp = ch.userData.inkSpec, p = ch.getWorldPosition(new THREE.Vector3()), um = ch.joints().k * sp.nvUnit, cao = (sp.nv2.dui + sp.nv2.ong + 760) * um; return camKhung(ch, { xa: cao * 3.1, fov: 27, cao: cao * 0.46, ...o }); }
 export function camKhung(ch, o = {}) { ch.updateMatrixWorld(true); const J = ch.joints(), q = ch.getWorldQuaternion(new THREE.Quaternion()), f = new THREE.Vector3(0, 0, 1).applyQuaternion(q).setY(0).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), -(o.goc ?? 50) / 57.3);
   const a = J.pelvis.clone().setY(J.floor + (o.cao ?? Math.max(0.5, (J.pelvis.y - J.floor) * 0.6 + 0.35))), r = new THREE.Vector3(f.z, 0, -f.x); if (o.lech) a.addScaledVector(r, -o.lech[0]).add(new THREE.Vector3(0, -(o.lech[1] || 0), 0)); return { pos: a.clone().addScaledVector(f, o.xa ?? 4).setY(a.y + 0.12).toArray(), look: a.toArray(), fov: o.fov ?? 26 }; }
 

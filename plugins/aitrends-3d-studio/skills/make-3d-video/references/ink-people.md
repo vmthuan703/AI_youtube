@@ -46,6 +46,17 @@ The user rejected the first 2D scenes: "tư thế ngồi chưa chuẩn, tư th�
 - **Check:** `--qc` has the kind `pose` (seat gap, lying along the lens, front squat, head beside the pillow). `qcIgnore: ["pose"]` or `ch.userData.noPoseCheck = true` only for a joke that needs it.
   `node render.mjs --project P --poses` renders the 18 low poses from 6 directions: pick the angle there before writing a special shot.
 
+## 5.4.0: approved frames (khung mẫu) for every hard pose
+A hard pose is a drawing + a camera + a seat, chosen together. Never bend the standing figure into it, never film it from above or from behind.
+- `K.vaoKhung(ch, ten, { t, voi, mat, chanTran, lat })` every frame before `face()`; `cam = K.camKhung(ch, { goc: 50, xa: 4, fov: 25, cao, lech })` gives `{ pos, look, fov }` (both in `/engine/vn41_kit.js`).
+- `ten`: `xom` `voRau` (working on the ground) `bet` `boGoi` `xepBang` `ngoiGhe` `quy` `guc` `om` `be`. Lying and caring for a lying person: `camGiuong(set, 'ngang')` (5.3.0).
+- `om` / `be` are pairs: `voi` = the child, placed at the same spot and drawn inside the frame. `om` needs a child at most 0.87 of the adult's height.
+- Recipes for all 13: `tools/khung_mau_shot.js` (copy the lines). `node render.mjs --project P --khung [ten,ten]` renders them.
+- Old poses (`crouch`, `hugKnees`, `sitFloor`, `sit`, `kneelBoth`, ...) switch to their frame by themselves when seen within 125° of the front. `ch.userData.khung = false` turns it off.
+- The frame appears when the pose is complete: cut into it, do not film somebody slowly sitting down into it.
+- QC `pose`: red outside a frame (amber for cross-legged, over the shoulder), red over 30° from above (amber over 22°), red for `om` with near-equal heights.
+- A pose that has no frame: find a reference still, choose the camera, draw, compare side by side, show the user a still. After one rejection change the composition, not the numbers.
+
 ## 5.3.0: the bed scene is filmed level, from the open side (user, 2026-12-13)
 The user rejected the lying body twice ("dáng nằm vẫn còn rất ngượng … hoặc chọn một góc quay khác"). The cause was the diagonal, high camera: a side-view drawing tilted 20–25° on the screen looks
 like floating, and straight from above it looks like standing. What works (also how the reference film does it):

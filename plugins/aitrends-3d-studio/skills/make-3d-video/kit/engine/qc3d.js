@@ -41,7 +41,7 @@ function inside(p, meshes, reach = 3) {
     const n = h.face.normal.clone().applyMatrix3(NM.getNormalMatrix(h.object.matrixWorld)).normalize(); if (n.dot(d) > 0.05) back++; }
   return seen >= 4 && back >= 4;
 }
-const chars = (scene) => { const out = []; scene.traverse(o => { if (o.name === 'character' && o.visible && o.joints) out.push(o); }); return out; };
+const chars = (scene) => { const out = []; scene.traverse(o => { if (o.name === 'character' && o.visible && o.joints && o.userData.khungAn?.userData.khung?.voi !== o) out.push(o); }); return out; };
 
 // body capsules of a character in world space (for body-vs-body tests): chest segment + head sphere
 function capsules(ch) { const J = ch.joints(); return { a: J.pelvis, b: J.neck, r: 0.16 * J.k, head: J.head, hr: 0.25 * J.k }; }
@@ -165,8 +165,14 @@ export function probe(stg, opts = {}) {
         if (ngh > 15) out.issues.push({ kind: 'pose', sev: 'red', msg: `${who}: lying body runs ${Math.round(ngh)}° across the screen (it looks like floating or standing): film level from the open side of the bed, camGiuong(set, 'ngang')` }); }
       const gs = scene.userData.goi || [], hd = J.head, near = gs.map(g => { const w = g.getWorldPosition(V()); return [Math.hypot(w.x - hd.x, w.z - hd.z), Math.abs(w.y - hd.y)]; }).filter(d => d[1] < 0.45 && d[0] < 0.9).sort((a, b) => a[0] - b[0])[0];
       if (near && near[0] > 0.24) out.issues.push({ kind: 'pose', sev: 'amber', msg: `${who}: head ${near[0].toFixed(2)} m beside the pillow (move the lying spot or the pillow)` }); }
-    else if (dang?.kieu && dang.k > 0.9) {
-      if ((dang.kieu === 'xom' || dang.kieu === 'om' || dang.kieu === 'bet') && away < 20) out.issues.push({ kind: 'pose', sev: dang.kieu === 'bet' ? 'red' : 'amber', msg: `${who}: ${dang.kieu === 'bet' ? 'legs stretched straight at the camera' : 'squat or hugged knees from the front'} (${Math.round(away)}°): turn the body or the camera to 30–120°` });
+    else if (ch.userData.khung !== false && Math.abs(p0.y) < 0.95 && (ch.userData.khungVe || ch.userData.khung || (dang?.kieu && dang.k > 0.9))) {   // 5.4.0: a hard pose is drawn only from an approved frame (khung mẫu), seen level
+      const kv = ch.userData.khungVe, cao = Math.asin(-view.y) * 57.3, ten = kv || dang?.kieu || 'pose', voi = ch.userData.khung?.voi;
+      if (!kv && dang?.kieu !== 'ghe') out.issues.push({ kind: 'pose', sev: dang?.kieu === 'xep' ? 'amber' : 'red', msg: `${who}: ${ten} is not inside an approved frame (seen from ${Math.round(away)}° off the front): vaoKhung + camKhung (goc 30–70), or another shot of the same line` });
+      if (cao > 22) out.issues.push({ kind: 'pose', sev: cao > 30 ? 'red' : 'amber', msg: `${who}: ${ten} seen ${Math.round(cao)}° from above, the drawing is made for a level camera: camKhung, or lower the camera to the person's own height` });
+      if (kv === 'om' && voi?.userData.inkSpec) { const r = voi.userData.inkSpec.nv2.cao / ch.userData.inkSpec.nv2.cao; if (r > 0.87) out.issues.push({ kind: 'pose', sev: 'red', msg: `${who}: om (hug) needs a child clearly shorter than the adult (${r.toFixed(2)}, at most 0.87): the hair hides the face. Put them side by side instead` }); }
+    }
+    if (!ch.userData.nam && dang?.kieu && dang.k > 0.9) {
+      if (!ch.userData.khungVe && (dang.kieu === 'xom' || dang.kieu === 'om' || dang.kieu === 'bet') && away < 20) out.issues.push({ kind: 'pose', sev: dang.kieu === 'bet' ? 'red' : 'amber', msg: `${who}: ${dang.kieu === 'bet' ? 'legs stretched straight at the camera' : 'squat or hugged knees from the front'} (${Math.round(away)}°): turn the body or the camera to 30–120°` });
       if (dang.kieu === 'ghe') { const low = surfaceBelow(J.pelvis.clone().setY(J.pelvis.y + 0.05), 0.6, ch), gap = low ? J.pelvis.y - low.point.y : 9, can = 46 * ch.userData.inkSpec.nvUnit * J.k;
         if (gap > can + 0.07) out.issues.push({ kind: 'pose', sev: 'red', msg: `${who}: sits ${low ? Math.round((gap - can) * 100) + ' cm above the seat' : 'where there is no seat'}` }); } } }
   // props the shot is about (an insert's prop, a prop held during an action) must be on screen and not hidden behind something

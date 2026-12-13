@@ -69,6 +69,13 @@ if (args.poses && args.project) { const pv = path.join(path.resolve(args.project
   const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'examples', 'catalog', 'config.json'), 'utf8')); Object.assign(cfg, { title: 'pose sheet', duration: ids.length * 2, style: 'veTay' }); fs.writeFileSync(path.join(pv, 'config.json'), JSON.stringify(cfg, null, 1));
   fs.writeFileSync(path.join(pv, 'story', 'shots.json'), JSON.stringify({ title: 'poses', duration: ids.length * 2, shots: ids.map((id, i) => ({ id, start: i * 2, end: i * 2 + 2, line: '', camera: 'manual' })) }, null, 1));
   args.project = pv; if (!args.qc) args.sheet = true; }
+// 5.4.0: --khung [ten,ten] renders the approved frames of the hard poses in real sets (tools/khung_mau_shot.js) -> <project>/build/khung_mau/build/sheets
+if (args.khung && args.project) { const pv = path.join(path.resolve(args.project), 'build', 'khung_mau'); fs.rmSync(pv, { recursive: true, force: true });
+  fs.mkdirSync(path.join(pv, 'scenes', 'shots'), { recursive: true }); fs.mkdirSync(path.join(pv, 'story'), { recursive: true }); fs.copyFileSync(path.join(ROOT, 'tools', 'khung_mau_shot.js'), path.join(pv, 'scenes', 'shots', 'khung.js'));
+  const all = ['namNgua', 'namNghieng', 'chamNguoiNam', 'bet', 'xom', 'voRau', 'boGoi', 'xepBang', 'ngoiGhe', 'quy', 'guc', 'om', 'be'], sai = ['saiSauLung', 'saiTrenCao', 'saiOmBang'], ids = args.khung === true ? all : String(args.khung).split(',').filter(i => all.includes(i) || sai.includes(i)); if (!ids.length) { console.log('RESULT fail --khung knows: ' + all.join(',')); process.exit(1); }
+  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'examples', 'catalog', 'config.json'), 'utf8')); Object.assign(cfg, { title: 'khung mau', duration: ids.length * 2, style: 'veTay', fadeIn: 0, fadeOut: 0 }); fs.writeFileSync(path.join(pv, 'config.json'), JSON.stringify(cfg, null, 1));
+  fs.writeFileSync(path.join(pv, 'story', 'shots.json'), JSON.stringify({ title: 'khung mau', duration: ids.length * 2, shots: ids.map((id, i) => ({ id, start: i * 2, end: i * 2 + 2, line: '', camera: 'manual' })) }, null, 1));
+  args.project = pv; if (!args.qc) args.sheet = true; }
 // 3.4.0: --ages renders the age design sheet (tools/age_sheet_shot.js) for the three body ages -> <project>/build/ages_preview/build/sheets
 if (args.ages && args.project) { const pv = path.join(path.resolve(args.project), 'build', 'ages_preview'); fs.rmSync(pv, { recursive: true, force: true });
   fs.mkdirSync(path.join(pv, 'scenes', 'shots'), { recursive: true }); fs.mkdirSync(path.join(pv, 'story'), { recursive: true });

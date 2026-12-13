@@ -7,6 +7,8 @@
 // On when the style has nguoi2d (veTay, the channel default). config "people": "miko" → the 4.9 round people.
 import { NVS, ve, TAY, tayMat, ik } from './nguoi2d_rig.js';
 import { veNam } from './nguoi2d_nam.js';
+import { KHUNG, veKhung } from './nguoi2d_khung.js';
+export { KHUNG };
 import { paint } from './nguoi2d_canvas.js';
 import { ageSpec } from './age3d.js';
 export { NVS, paint, tayMat };
@@ -79,7 +81,24 @@ export function namCua(q) {
     return { wr: [w0[0] + doi[0] * k, w0[1] + doi[1] * k], el: [e0[0] + doi[0] * k * 0.5, e0[1] + doi[1] * k * 0.5], k: ten === 'open' ? 'xoe' : TAYS[ten] || 'tha', gl: 1 }; };
   const dap = (n) => { const b = q.nguc[n]; return clamp(((b.kn[0] - b.hp[0]) / q.nv.dui - 0.2) * 1.5); }, [ex, kh] = matCua(q.F, fl);
   const l = veNam({ nv: q.nv, ln: q.ln, kieu, ex, kh, vd: undefined, ngang: q.matNgang, dap: { g: dap(g), x: dap(x) }, goi: q.goiVe, dapChan: q.chanMong, tho: q.nin ? 0 : Math.sin((q.F.t || 0) * 1.7), tg: tay(g), tx: tay(x), xep, vet: q.vet, benG: g, benX: x });
-  return { nam: 1, svg: l.thu.map((n) => l[n]).join(''), goc, fl, sx, kieu };
+  const than = l.thu.map((n) => l[n]).join('');
+  return { nam: 1, svg: kieu === 'nghieng' ? `<g transform="translate(0,-36)">${than}</g>` : than, goc, fl, sx, kieu };
+}
+// 5.4.0: a hard pose is drawn from its approved frame (nguoi2d_khung.js), not from the puppet's joints. The puppet only says where, which way, which face,
+// and where a hand that really does something is. Returns null for a person seen from behind, in motion between poses, or standing.
+const TU = { quy: 'quy', xom: 'xom', om: 'boGoi', bet: 'bet', xep: 'xepBang', ghe: 'ngoiGhe' };
+export const khungTen = (q) => { const k = q.khung; if (k === false) return null; if (k) return typeof k === 'string' ? { ten: k } : k; const g = q.dang; if (!g?.kieu || g.k < 0.9 || q.lying) return null; let ten = TU[g.kieu];
+  if (ten === 'ngoiGhe' && (q.spine > 14 || Math.abs(q.fb) > (q.spine < -8 ? 105 : 75))) return null;   // bent over somebody, in profile: the jointed side view reads well
+  if (ten === 'xom' && ['L', 'R'].some(s => q.loc[s].wr[1] > q.loc[s].kn[1] - 30 && q.loc[s].wr[0] > q.loc[s].kn[0] + 40)) ten = 'voRau'; return { ten }; };
+export function khungCua(q) {
+  const o = khungTen(q); if (!o || !KHUNG[o.ten] || Math.abs(q.fb) > 125) return null;
+  const u = q.unitPx, fl = o.lat ?? (Math.abs(q.fb) < 4 ? 1 : q.fb < 0 ? -1 : 1), [ex, kh] = matCua(q.F, fl), g = fl > 0 ? 'R' : 'L', x = g === 'R' ? 'L' : 'R', t = q.F.t || 0, hipY = q.hipCao, p = { nv: q.nv, ln: q.ln, ex: q.F.expr && q.F.expr !== 'neutral' ? ex : undefined, kh: q.F.expr && q.F.expr !== 'neutral' || q.F.blink > 0.5 || q.F.talk > 0.06 || Math.hypot(...q.F.look) > 0.1 ? kh : undefined, vet: q.vet, benG: g, benX: x, t, tho: Math.sin(t * 1.7), con: o.con, chanTran: o.chanTran, dau: clamp(q.dauGat * 0.6, -14, 18) };
+  if (o.ten === 'ngoiGhe') p.gheCao = Math.max(40, hipY - 34);
+  const thu = veKhung(o.ten, p), san = thu.san, ox = q.hip.x, oy = o.ten === 'ngoiGhe' ? q.hip.y : q.dat.y - san * u; p.tay = {};
+  for (const [n, s] of [['g', g], ['x', x]]) { const j = q.sides[s], m = q.hand?.[s] || ['relaxed', 'relaxed', 0], ten = m[2] < 0.5 ? m[0] : m[1], b = q.loc[s], gio = b.wr[1] < b.sh[1] + 70, nghi = !q.giu?.[s] && Math.min(Math.hypot(b.wr[0] - b.kn[0], b.wr[1] - b.kn[1]), Math.hypot(b.wr[0] - (b.kn[0] + b.an[0]) / 2, b.wr[1] - (b.kn[1] + b.an[1]) / 2)) < 130, that = !nghi && (q.giu?.[s] || gio || ten === 'point' || (q.cham?.[s] && o.ten !== 'voRau' && (b.wr[1] < -110 || b.wr[0] > 230))); if (o.con || o.tayNghi || !that) continue;   // a hand on its own knee or shin is at rest: the frame draws it better
+    const P = q.giu?.[s] && q.cho ? q.cho[s] : j.wr, d = [(j.wr.x - j.el.x) / u * fl, (j.wr.y - j.el.y) / u], l = Math.hypot(...d) || 1, lui = q.giu?.[s] ? 36 : 0; p.tay[n] = { wr: [(P.x - ox) / u * fl - d[0] / l * lui, (P.y - oy) / u - d[1] / l * lui], k: q.giu?.[s] ? 'cam' : ten === 'open' ? 'xoe' : TAYS[ten] || 'tha', that: 1 }; }
+  if (Math.abs(q.headYaw) > 14) { const fh = huongCua(-q.head.x, q.head.z), ah = Math.abs(fh); p.vd = ah < 10 ? 'truoc' : ah < 70 ? '34' : ah < 124 ? 'nghieng' : ah < 162 ? 'sau34' : 'sau'; p.latDau = p.vd !== 'truoc' && p.vd !== 'sau' && (fh < 0 ? -1 : 1) !== fl; if (p.latDau && p.kh?.lx) p.kh = { ...p.kh, lx: -p.kh.lx }; }
+  const r = Object.keys(p.tay).length || p.vd ? veKhung(o.ten, p) : thu; return { ...r, svg: r.thu.map((n) => r[n]).join(''), ox, oy, fl, ten: o.ten };
 }
 export function lopCua(q) {
   const { unitPx: u, hip, F } = q, fb = huongCua(-q.chest.x, q.chest.z), fl = fb < 0 ? -1 : 1, ab = Math.abs(fb), dg = q.dang?.k > 0.5 ? q.dang.kieu : null, cui = Math.atan2(q.loc.neck[0], -q.loc.neck[1]) / D, gx = q.lying ? 58 : dg === 'xom' || dg === 'om' ? 20 : dg === 'bet' ? 34 : dg === 'ghe' ? 32 : cui > 18 ? 30 : 58, v = ab < 12 ? 'truoc' : ab < gx ? '34' : ab < (dg === 'ghe' ? 152 : Math.max(122, 180 - gx - 12)) ? 'nghieng' : ab < 162 ? 'sau34' : 'sau', ng = v === 'nghieng', sau = v.startsWith('sau');

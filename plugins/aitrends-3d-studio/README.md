@@ -4,6 +4,11 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## 5.4.0 — khung mẫu cho tư thế khó
+- 13 khung mẫu vẽ riêng, mỗi khung kèm góc máy: nằm ngửa, nằm nghiêng, chăm người nằm, ngồi bệt, ngồi xổm, ngồi xổm làm việc, bó gối, xếp bằng, ngồi ghế, quỳ, gục khóc, ôm con, bế con trên lòng.
+- Máy quay luôn ngang tầm người, thân xoay 3/4. QC báo đỏ khi quay tư thế khó từ trên cao (hơn 30°), từ sau lưng, hoặc ôm hai người cao gần bằng nhau.
+- `node render.mjs --project P --khung` ra ảnh mẫu của cả bộ.
+
 ## 5.3.0 — cảnh nằm giường nhìn ngang
 - Người nằm vẽ lại: mặt quay về người xem, đầu lún vào gối hoa, chăn mỏng kẻ sọc đắp ngang bụng (`chanMong`), hai bàn chân thò ra ngoài.
 - Góc máy mới `camGiuong(set, 'ngang')`: đứng ngang giường, người nằm vắt ngang khung hình.

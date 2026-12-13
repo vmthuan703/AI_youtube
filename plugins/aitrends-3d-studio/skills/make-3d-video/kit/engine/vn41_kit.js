@@ -148,6 +148,17 @@ export function camGiuong(set, kind = 'med', o = {}) { const P = set.pillowAt, L
   if (kind === 'ngang') { const a = new THREE.Vector3(P[0], 0, P[2]).addScaledVector(U, -1.6 * (o.doc ?? 0.45)).setY((L[1] ?? 0.5) - 0.5 + (o.cao ?? 0.86)); return { pos: a.clone().addScaledVector(S, o.xa ?? 3).setY(a.y + 0.14).toArray(), look: a.toArray(), fov: o.fov ?? 31 }; }
   const d = { close: [1.0, 0.05, 1.0, 30, 0.15], med: [2.0, 0.6, 1.45, 44, 0.55], wide: [2.5, 1.3, 1.65, 42, 0.5] }[kind], h = new THREE.Vector3(P[0], 0.62, P[2]), mid = h.clone().lerp(new THREE.Vector3(L[0], 0.6, L[2]), d[4]);
   const pos = h.clone().addScaledVector(S, d[0]).addScaledVector(U, -d[1]).setY(d[2]); return { pos: pos.toArray(), look: mid.toArray(), fov: d[3] }; }
+// ============================================================ 5.4.0 KHUNG MẪU (the approved frames of the 2D people, engine/nguoi2d_khung.js)
+// vaoKhung(ch, ten, o): puts a person into an approved frame. ten: xom | voRau | bet | boGoi | xepBang | ngoiGhe | quy | guc | om | be. Call it every frame before face().
+//   o.voi = the other person of om / be (a child: it is drawn inside this frame, place it at the same spot), o.mat = { ex, kh } the child's face, o.lat -1 | 1 = which way the drawing looks on screen,
+//   o.chanTran bare feet, o.t seconds (breathing)
+// camKhung(ch, o): the camera that belongs to it, level with the body: o.goc degrees from the front (50; + = the person looks to screen right), o.xa metres (4), o.fov (26), o.cao height of the aim, o.lech [side, up] moves the person off the centre
+const XEPB = { y: -0.56, spine: [4, 0, 0], legL: [86, 34, 150, 0], legR: [86, 34, 150, 0], armL: [28, 8, 60, 0], armR: [28, 8, 60, 0] }, KH_DANG = { xom: 'crouch', voRau: 'crouch', bet: 'sitFloor', boGoi: 'hugKnees', xepBang: XEPB, ngoiGhe: 'sit', quy: 'kneelBoth', guc: 'kneelBoth', om: 'stand', be: XEPB };
+export function vaoKhung(ch, ten, o = {}) { const d = KH_DANG[ten]; if (!d) throw new Error('vaoKhung: no frame ' + ten + ' (' + Object.keys(KH_DANG).join(', ') + ')'); const b = typeof d === 'string' ? POSES3[d] : { ...POSES3.stand, ...d }; ch.pose({ ...b, spine: [(b.spine?.[0] || 0) + Math.sin((o.t || 0) * 1.7) * 0.6, 0, 0] });
+  ch.userData.khung = { ten, voi: o.voi, mat: o.mat, lat: o.lat, chanTran: o.chanTran }; if (ten === 'ngoiGhe') ch.userData.seated = true; if (o.voi) { o.voi.pose(POSES3.stand); o.voi.userData.noSupportCheck = true; } return ch; }
+export function camKhung(ch, o = {}) { ch.updateMatrixWorld(true); const J = ch.joints(), q = ch.getWorldQuaternion(new THREE.Quaternion()), f = new THREE.Vector3(0, 0, 1).applyQuaternion(q).setY(0).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), -(o.goc ?? 50) / 57.3);
+  const a = J.pelvis.clone().setY(J.floor + (o.cao ?? Math.max(0.5, (J.pelvis.y - J.floor) * 0.6 + 0.35))), r = new THREE.Vector3(f.z, 0, -f.x); if (o.lech) a.addScaledVector(r, -o.lech[0]).add(new THREE.Vector3(0, -(o.lech[1] || 0), 0)); return { pos: a.clone().addScaledVector(f, o.xa ?? 4).setY(a.y + 0.12).toArray(), look: a.toArray(), fov: o.fov ?? 26 }; }
+
 // quạt cây không che mặt: ẩn quạt cây có sẵn của set (quanh set.fan) và dựng quạt cây quay ở chỗ an toàn (phongNgu2006: góc tường phía chân giường)
 // quatDung(T, st, set, { at: [x, z], yaw, keep }) → quạt (spin tự chạy). QUAT_AN_TOAN = chỗ mặc định
 export const QUAT_AN_TOAN = { phongNgu2006: [-1.95, 0.45, 2.75] };

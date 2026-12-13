@@ -334,7 +334,7 @@ EXPECTED = {
     "engine/nguoi2d_canvas.js": "54225b8accfdd960",
     "engine/nguoi2d_dan.js": "3197f717f684bf78",
     "engine/nguoi2d_dau.js": "0b315665f6778c20",
-    "engine/nguoi2d_khung.js": "bd2ee8b3ab7d3610",
+    "engine/nguoi2d_khung.js": "135790e566d9c40d",
     "engine/nguoi2d_nam.js": "b20322a06aaa796e",
     "engine/nguoi2d_rig.js": "e4a9151cf1b2d713",
     "engine/tay2d.js": "4899687d35cfcb55",

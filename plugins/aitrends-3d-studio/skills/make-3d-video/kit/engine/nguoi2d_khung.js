@@ -11,6 +11,7 @@ function chan(C, c, p) {
   const { h, g, m } = c, rb = C.rb, W = 0.45 + 0.55 * C.wb, bp = mix(g, m, 0.28), r = c.r || 1;
   let s = lop([{ d: ong([h, mix(h, g, 0.55), g, bp, mix(g, m, 0.72), m], [46, 43, 35, 33, 24, 19].map((x) => x * rb)) }], C.sk);
   if (p.vet) s += vetChan(C, g, m, p.vet, c.ben);
+  if (C.bang && c.xa) { const o = mix(g, m, 0.24); s += T(`translate(${f1(o[0])},${f1(o[1])}) rotate(${f1(Math.atan2(m[1] - g[1], m[0] - g[0]) * D - 90 + 8)})`, `<rect x="-19" y="-9" width="38" height="18" rx="8" fill="#fff" stroke="${K}" stroke-width="2.8"/>` + S('M-6,-9 v18 M6,-9 v18', 2)); }   // the plaster under the far knee
   const bg = c.ch === 0 ? '' : T(`translate(${f1(m[0])},${f1(m[1])}) rotate(${f1(-(c.f || 0))}) scale(${c.lat ? -0.92 : 0.92},0.96)`, c.ch === 't' ? depT() : depN());
   const u = (a, b) => { const d = sub(b, a), l = len(d); return [d[0] / l, d[1] / l]; }, z = (o, v, a, t = 0) => [o[0] + v[1] * a + v[0] * t, o[1] - v[0] * a + v[1] * t];
   let q, nep = '';
@@ -80,7 +81,7 @@ export function veKhung(ten, p = {}) {
     const l1 = (p.tay?.[n] && Math.hypot(x - s[0], y - s[1]) < 270 ? 1 : lt) * 150, l2 = (p.tay?.[n] && Math.hypot(x - s[0], y - s[1]) < 270 ? 1 : ld) * 128, dx = x - s[0], dy = y - s[1], dd = Math.min(l1 + l2 - 1, Math.max(Math.abs(l1 - l2) + 1, Math.hypot(dx, dy))), g = Math.atan2(dx, dy), u = Math.acos((l1 * l1 + dd * dd - l2 * l2) / (2 * l1 * dd)), q = g - gap * u, el = [s[0] + Math.sin(q) * l1, s[1] + Math.cos(q) * l1], wr = [s[0] + Math.sin(g) * dd, s[1] + Math.cos(g) * dd];
     return { P: { sh: s, el, wr }, k, h: h?.a != null ? h.a - Math.atan2(wr[0] - el[0], wr[1] - el[1]) * D : h ?? 0, gl: B['l' + n] }; };
   const r = ve({ ...goc, tg: arm('g'), tx: arm('x'), truoc: B.truoc || 'gx' });
-  const L = {}; for (const n of ['g', 'x']) if (B[n]) L[n] = chan(C, { ben: n === 'g' ? p.benG : p.benX, ...B[n] }, p);
+  const L = {}; for (const n of ['g', 'x']) if (B[n]) L[n] = chan(C, { xa: n === 'x', ben: n === 'g' ? p.benG : p.benX, ...B[n] }, p);
   const mong = B.mong || 'M-56,-62 C-82,-30 -86,20 -62,44 C-30,58 30,56 62,44 L64,-62Z', hong = noi(phang(mong).map(([x, y]) => [x * W, y])), v = (c) => lop(c.q.map((d) => ({ d })), C.mauQuan) + c.nep;
   const lp = { xa: '', chanR: r.chan, than: (B.g ? lop([{ d: hong }], C.mauQuan) : '') + r.than, tay: r.tay, co: r.co, dau: r.dau, chanG: L.g ? L.g.da + v(L.g) : '', chanX: L.x ? L.x.da + v(L.x) : '', do: B.ve ? B.ve(C, r.k) : '' };
   if (B.thu.includes('tayG')) { const e = { tg: arm('g'), tx: arm('x') }; chonNV(nv2, p.ln); lp.tayG = ve({ ...goc, ...e, truoc: 'g' }).tay; lp.tayX = ve({ ...goc, ...e, truoc: 'x' }).tay; }

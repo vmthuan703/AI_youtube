@@ -37,14 +37,24 @@ The user rejected the first 2D scenes: "tư thế ngồi chưa chuẩn, tư th�
   | squat, hugged knees, washing at the pond | 30–120° (side, 3/4) | the front: knees, belly and arms melt into one blob (QC amber) |
   | legs out on the floor | 35–120° | the front: the legs disappear (QC red) |
   | cross-legged, kneeling, on a stool or bed edge | any; 3/4 reads best | a stool straight from behind hides the legs |
-  | lying | body across the frame: 50–90° to its axis, camera about 0.5–1 m above the bed, or straight from above | along the body, feet or head first (QC red under 30°, amber under 40°) |
-- A bed scene with someone sitting beside it: stand at the open side near the foot end, both bodies in profile (`[1.1, 1.05, 0.5]` looking at `[-0.95, 0.62, -1.2]` in buongQue).
+  | lying | level, straight from the open side of the bed (5.3.0, below) | any diagonal or high camera, from above, head or feet first (QC red over 15° on screen) |
+- A bed scene with someone sitting beside it: see 5.3.0 (level side camera).
 - **Rolling a sleeper**: set the place first, then `ch.lan(r)` (works the pose out again at that roll). Never write `ch.rotation.z` after `pose()`: the hips swing off the bed.
 - **Things in the hands**: a fan, a fishing rod or a tool must point at what it is used on (the fan at the sleeper), leave the faces free, and stay thin enough for the hand to
   cover it (rod `k` about 2.2, not 4.5). A long pole across the body runs sideways (`dyaw` about 1.5): tilted toward the lens it swallows the hands.
 - **Contact**: a basket floats on the water or stands on a step, never in between; a lying or seated body needs its dark contact shadow on the mat (automatic).
 - **Check:** `--qc` has the kind `pose` (seat gap, lying along the lens, front squat, head beside the pillow). `qcIgnore: ["pose"]` or `ch.userData.noPoseCheck = true` only for a joke that needs it.
   `node render.mjs --project P --poses` renders the 18 low poses from 6 directions: pick the angle there before writing a special shot.
+
+## 5.3.0: the bed scene is filmed level, from the open side (user, 2026-12-13)
+The user rejected the lying body twice ("dáng nằm vẫn còn rất ngượng … hoặc chọn một góc quay khác"). The cause was the diagonal, high camera: a side-view drawing tilted 20–25° on the screen looks
+like floating, and straight from above it looks like standing. What works (also how the reference film does it):
+- **Camera:** `camGiuong(set, 'ngang', { doc, xa, fov, cao })`: level with the bed, at right angles to it. Vary the size of the shot (fov 14–40) and slide along the bed, never the angle.
+  This overrides the 5.1.0 table line for lying and its "from above" advice. `--qc` is red when the body runs more than 15° across the screen.
+- **Face to us:** a sleeper on the back is drawn with a 3/4 face. The pillow near the head is drawn with the person and gives under it.
+- **Cover part of the body:** `ch.userData.chanMong = true` (or `[cloth, stripe, fold]` colours) lays a thin striped blanket from belly to shins with the feet out. `ch.userData.nin = true` = no breathing (a dead or uncanny body).
+- **Somebody beside the bed** sits on the open side at the sleeper's legs, in profile, facing the head (buongQue: stool at `[-0.52, -0.46]`, yaw -2.95; leaning over to touch the face: z -0.88).
+  They use the hand nearest the camera (`R` there), so the arm never passes behind the body. Fan hand about `[-0.52, 0.98, -1.0]`, swing 0.06–0.07 m.
 
 ## 5.2.0: hand-drawn lying, seated legs, hands, quạt nan (user, 2026-12-13)
 The user: "tư thế nằm trên giường chưa đúng, yêu cầu vẽ tay lại, tư thế ngồi trên ghế cũng thế / tay xương, cái quạt cũng cần vẽ tay lại".

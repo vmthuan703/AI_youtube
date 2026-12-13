@@ -161,6 +161,8 @@ export function probe(stg, opts = {}) {
     if (ch.userData.nam) { const ax = J.neck.clone().sub(J.pelvis).normalize(), doc = Math.abs(ax.dot(view)), cao = Math.asin(-view.y) * 57.3;
       if (doc > 0.87) out.issues.push({ kind: 'pose', sev: 'red', msg: `${who}: lying seen along the body (head or feet first, ${Math.round(Math.acos(doc) * 57.3)}° off its axis): film from the side (50–90°) or from above` });
       else if (doc > 0.77 && cao < 45) out.issues.push({ kind: 'pose', sev: 'amber', msg: `${who}: lying body is foreshortened (${Math.round(Math.acos(doc) * 57.3)}° off its axis; 50–90° reads best)` });
+      else { const dx = Math.abs(n0.x - p0.x) * cam.aspect, dy = Math.abs(n0.y - p0.y), ngh = Math.atan2(dy, dx) * 57.3;   // 5.3.0 (user rejected the bed scene twice): a sleeper must lie level across the frame
+        if (ngh > 15) out.issues.push({ kind: 'pose', sev: 'red', msg: `${who}: lying body runs ${Math.round(ngh)}° across the screen (it looks like floating or standing): film level from the open side of the bed, camGiuong(set, 'ngang')` }); }
       const gs = scene.userData.goi || [], hd = J.head, near = gs.map(g => { const w = g.getWorldPosition(V()); return [Math.hypot(w.x - hd.x, w.z - hd.z), Math.abs(w.y - hd.y)]; }).filter(d => d[1] < 0.45 && d[0] < 0.9).sort((a, b) => a[0] - b[0])[0];
       if (near && near[0] > 0.24) out.issues.push({ kind: 'pose', sev: 'amber', msg: `${who}: head ${near[0].toFixed(2)} m beside the pillow (move the lying spot or the pillow)` }); }
     else if (dang?.kieu && dang.k > 0.9) {

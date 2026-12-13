@@ -78,7 +78,7 @@ export function namCua(q) {
     const w0 = ve(j.wr), e0 = ve(j.el), k = muot(1.6 - Math.hypot(w0[0] - hd[0], w0[1] - hd[1]) / 190), m = q.hand?.[n] || ['relaxed', 'relaxed', 0], ten = m[2] < 0.5 ? m[0] : m[1]; if (TAYS[ten] === 'chi' && k > 0.1 && ngua > 0.45) return { wr: [M0[0] - 38, M0[1] + 104], el: [M0[0] - 60, M0[1] + 190], k: 'chi', gl: 1 };   // a finger at the nose or the lips
     return { wr: [w0[0] + doi[0] * k, w0[1] + doi[1] * k], el: [e0[0] + doi[0] * k * 0.5, e0[1] + doi[1] * k * 0.5], k: ten === 'open' ? 'xoe' : TAYS[ten] || 'tha', gl: 1 }; };
   const dap = (n) => { const b = q.nguc[n]; return clamp(((b.kn[0] - b.hp[0]) / q.nv.dui - 0.2) * 1.5); }, [ex, kh] = matCua(q.F, fl);
-  const l = veNam({ nv: q.nv, ln: q.ln, kieu, ex, kh, vd: kieu === 'ngua' || kieu === 'thang' ? (q.head.z > 0.62 ? '34' : 'nghieng') : undefined, dap: { g: dap(g), x: dap(x) }, tho: Math.sin((q.F.t || 0) * 1.7), tg: tay(g), tx: tay(x), xep, vet: q.vet, benG: g, benX: x });
+  const l = veNam({ nv: q.nv, ln: q.ln, kieu, ex, kh, vd: undefined, ngang: q.matNgang, dap: { g: dap(g), x: dap(x) }, goi: q.goiVe, dapChan: q.chanMong, tho: q.nin ? 0 : Math.sin((q.F.t || 0) * 1.7), tg: tay(g), tx: tay(x), xep, vet: q.vet, benG: g, benX: x });
   return { nam: 1, svg: l.thu.map((n) => l[n]).join(''), goc, fl, sx, kieu };
 }
 export function lopCua(q) {

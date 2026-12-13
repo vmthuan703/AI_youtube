@@ -8,6 +8,7 @@ import { E } from './core.js';
 import { specOf } from './ink37_people.js';
 import { ageSpec } from './age3d.js';
 import { nvOf, bodyOf, lopCua, namCua, paint, bu, tayMat, tayTen } from './nguoi2d.js';
+import { goiCua } from './rig3d.js';
 // 5.0.0: the flat 2D village people (nguoi2d.js) are drawn instead of the round ones when the style asks for them; config "people": "miko" keeps the 4.9 look
 export const la2D = (o = {}) => o.nguoi2d ?? (E.cfg?.people ? E.cfg.people !== 'miko' : !!E.style?.nguoi2d);
 export const INK_SCALE = 1.12;
@@ -330,7 +331,9 @@ function inkify(st, ch, spec) {
     const L2 = { L: {}, R: {} }; for (const s of ['L', 'R']) for (const n of ['sh', 'el', 'wr', 'hp', 'kn', 'an']) L2[s][n] = loc(J[s][n]); const hu = V(0, 1, 0).applyQuaternion(ch.parts.head.getWorldQuaternion(new THREE.Quaternion())).applyQuaternion(qi);
     const cqi = ch.parts.chest.getWorldQuaternion(new THREE.Quaternion()).invert(), ng1 = (v) => { const d = v.clone().sub(J.pelvis).applyQuaternion(cqi); return [d.z / um, -d.y / um, d.x / um]; }, nguc = {}; for (const s of ['L', 'R']) nguc[s] = { sh: ng1(J[s].sh), wr: ng1(J[s].wr), hp: ng1(J[s].hp), kn: ng1(J[s].kn) };
     const Q = { dang, nguc, loc: { ...L2, neck: loc(ch.parts.neck.getWorldPosition(V())), head: loc(ch.parts.head.getWorldPosition(V())), up: [hu.z, hu.y] }, nv: ch.userData.noHat ? { ...nv, non: null } : nv, unitPx: u, ln: lw, k, hip: pe, neck: nkAt, headAt: hc, sides: S2, chest, head, headUp, cham: { L: ch.userData.armTo?.L || giu('L'), R: ch.userData.armTo?.R || giu('R') }, spine: ch.parts.chest.rotation.x / D, F, hand: ch.userData.hand, lying: (ch.userData.lying || ch.userData.nam), ngoi: ['L', 'R'].every(q => J[q].hp.y - J[q].kn.y < 0.6 * J[q].hp.distanceTo(J[q].kn)), vet, giu: { L: giu('L'), R: giu('R') }, cho: { L: P3(ch.parts.hands.L.g.localToWorld(V(0, -0.1, 0.04))), R: P3(ch.parts.hands.R.g.localToWorld(V(0, -0.1, 0.04))) } }; Q.ngucLen = V(0, 0, 1).applyQuaternion(ch.parts.chest.getWorldQuaternion(new THREE.Quaternion())).y; Q.namKieu = ch.userData.namKieu; Q.mui = P3(ch.parts.head.getWorldPosition(V()).add(V(0, -0.1, 0.95).multiplyScalar(138 * nv.hs * um).applyQuaternion(hq)));
-    const nam = Q.lying && namCua(Q); if (nam) {   // 5.2.0: one hand-made drawing for the whole lying person
+    const goi = Q.lying ? goiCua(st.scene).find((g) => Math.hypot(g.getWorldPosition(V()).x - ch.parts.head.getWorldPosition(V()).x, g.getWorldPosition(V()).z - ch.parts.head.getWorldPosition(V()).z) < 0.5) : null;   // 5.3.0: the pillow under a drawn sleeper is drawn with the sleeper (it gives under the head), the toy one steps aside
+    Q.goiVe = !!goi && ch.userData.goiVe !== false; Q.chanMong = ch.userData.chanMong; Q.nin = ch.userData.nin;
+    const nam = Q.lying && namCua(Q); if (goi) goi.visible = !(nam && Q.goiVe); if (nam) {   // 5.2.0: one hand-made drawing for the whole lying person
       const c = Math.cos(nam.goc), s = Math.sin(nam.goc), L = (x, y) => ({ x: pe.x + (x * nam.sx * nam.fl * c - y * s) * u, y: pe.y + (x * nam.sx * nam.fl * s + y * c) * u });
       job('torso', (g) => { g.save(); g.translate(pe.x, pe.y); g.rotate(nam.goc); g.scale(u * nam.fl * nam.sx, u); paint(g, nam.svg, E.style?.lens ? bu : null); g.restore(); }, [L(-470 * nv.dui / 186, -190), L(-470 * nv.dui / 186, 130), L(660, -230), L(660, 150), L(0, 0)], 60 * u);
       const zs = [pe.z, nkAt.z, hc.z, ...['L', 'R'].flatMap(q => [S2[q].kn.z, S2[q].an.z])], d = Math.max(0.05, Math.min(...zs) - 0.38 * k); for (const n of names) layers[n].mesh.userData.aoK = 0; return putCards({ jobs, bb, depth: { torso: d }, tint: st.inkTint || lightTint(st), f, cx, cy, W, H, cam, eyes, order: sides }); }

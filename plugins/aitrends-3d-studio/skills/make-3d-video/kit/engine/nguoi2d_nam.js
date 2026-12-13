@@ -45,7 +45,7 @@ export function veNam(p) {
     cx = tg ? chan(p.benX, [-2, -14], [A(178), -16], kk([A(338), -8], dap.x, 1), 248, NGA, 1) : chan(p.benX, [-4, -18], [A(112), -128], [A(206), -16], 180 - 8, BAN, -1);
     cg = chan(p.benG, [0, 20], kk([A(172), tg ? 24 : 30], (dap.g || 0) * 0.6, 0.6), kk([A(334), tg ? 34 : 42], dap.g, 1), tg ? 236 : 222, NGA, 1);
     than = w0(`M-50,-44 C-20,-58 40,${-52 + y0} 110,${-58 + y0 * 2} C190,${-66 + y0 * 2} 268,${-80 + y0} 330,-74 C366,-70 388,-54 394,-30 C397,-4 392,26 378,48 C330,62 200,60 110,58 C40,60 -20,66 -52,60 C-66,30 -66,-14 -50,-44Z`);
-    gau = 'M-50,-44 C-66,-14 -66,30 -52,60'; giua = 'M392,-22 C300,-34 130,-24 -60,-16'; N = [386, -34]; gocDau = 82;
+    gau = 'M-50,-44 C-66,-14 -66,30 -52,60'; giua = 'M392,-22 C300,-34 130,-24 -60,-16'; N = [386, p.ngang ? -34 : -18]; gocDau = p.ngang ? 82 : 72; if (!p.ngang) vd = '34';
     nep = ve1('M60,56 C66,40 76,30 90,26', (x, y) => [x, y * W], 2.8, C.nep) + ve1('M146,-56 C140,-44 138,-34 142,-24', (x, y) => [x, y * W], 2.6, C.nep);
   } else {
     cx = chan(p.benX, [-6, 22], [A(lung ? 150 : 122), lung ? 74 : 92], [A(lung ? 300 : 262), lung ? 34 : 64], lung ? 196 : 172, BAN, lung ? 1 : -1);
@@ -78,6 +78,18 @@ export function veNam(p) {
   if (dX) co += tay(...ax); if (dG) co += tay(...ag);   // a hand at the face is drawn over it
   // ---- head: sunk into the pillow
   const xoay = gocDau + (p.dau || 0), da = T(`translate(${f1(N[0] + 8)},${f1(N[1])}) rotate(${f1(xoay)}) scale(${lat ? -C.hs : C.hs},${C.hs}) translate(${-CDAU[p.vd || vd]},-112)`, dau(p.vd || vd, p.ex || 'thuong', p.kh || {}));
+  // ---- the pillow gives under the head, and the thin blanket lies over the belly and the legs: both belong to the drawing, so nothing floats
+  let goi = '', goi2 = '', chan2 = ''; const HX = N[0] + 8 + Math.sin(xoay / D) * 112 * C.hs, HY = N[1] - Math.cos(xoay / D) * 112 * C.hs;
+  if (p.goi) { const x = HX + 6, y = 60, d = `M${f1(x - 168)},${y - 8} C${f1(x - 190)},${y - 50} ${f1(x - 146)},${y - 124} ${f1(x - 100)},${y - 112} C${f1(x - 60)},${y - 40} ${f1(x + 40)},${y - 38} ${f1(x + 96)},${y - 74} C${f1(x + 140)},${y - 92} ${f1(x + 190)},${y - 76} ${f1(x + 186)},${y - 38} C${f1(x + 196)},${y - 6} ${f1(x + 168)},${y + 14} ${f1(x + 120)},${y + 14} C${f1(x + 30)},${y + 20} ${f1(x - 80)},${y + 18} ${f1(x - 136)},${y + 12} C${f1(x - 160)},${y + 10} ${f1(x - 166)},${y + 4} ${f1(x - 168)},${y - 8}Z`, i2 = id();
+    const hoa = (a, b, r) => [0, 72, 144, 216, 288].map((t) => `<circle cx="${f1(a + Math.cos(t / D) * r)}" cy="${f1(b + Math.sin(t / D) * r)}" r="${f1(r * 0.72)}" fill="#ee9fb0"/>`).join('') + `<circle cx="${f1(a)}" cy="${f1(b)}" r="${f1(r * 0.55)}" fill="#f7d774"/>`;
+    goi = X(d, '#fbe9e6', 3.4) + `<clipPath id="${i2}"><path d="${d}"/></clipPath><g clip-path="url(#${i2})">${hoa(x - 128, y - 24, 10)}${hoa(x + 148, y - 48, 12)}${hoa(x + 92, y - 8, 10)}${hoa(x - 60, y + 2, 9)}${hoa(x + 14, y + 4, 9)}</g>` + S(`M${f1(x + 92)},${y - 66} C${f1(x + 104)},${y - 56} ${f1(x + 108)},${y - 46} ${f1(x + 106)},${y - 36} `, 2.6, '#c98d92');
+    const m = `M${f1(x - 104)},${y + 16} C${f1(x - 96)},${y - 10} ${f1(x - 60)},${y - 24} ${f1(x - 10)},${y - 18} C${f1(x + 50)},${y - 14} ${f1(x + 96)},${y - 34} ${f1(x + 150)},${y - 46}`;
+    goi2 = `<clipPath id="${i2}b"><path d="${m} L${f1(x + 200)},${y - 40} L${f1(x + 180)},${y + 30} L${f1(x - 104)},${y + 30}Z"/></clipPath><g clip-path="url(#${i2}b)">${goi}</g>` + S(`M${f1(x - 66)},${y - 22} C${f1(x - 46)},${y - 22} ${f1(x - 28)},${y - 20} ${f1(x - 10)},${y - 18}` + m.slice(m.indexOf(' C', m.indexOf(' C') + 2)), 2.8); }
+  if (p.dapChan && !hong) { const L = -352 * DC, c = Array.isArray(p.dapChan) ? p.dapChan : ['#9cc3d6', '#f6f0e0', '#6d97b2'], y0 = -2.5 * tho, g = (x) => x * DC;
+    const E = L * 0.64, d = `M120,${f1(-64 * W + y0)} C70,${f1(-74 * W + y0)} 20,${f1(-70 * W)} -30,${f1(-62 * W)} C${f1(g(-80))},${f1(-68 * W)} ${f1(g(-120))},${f1(-74 * W)} ${f1(g(-160))},${f1(-72 * W)} C${f1(E + 40)},${f1(-66 * W)} ${f1(E + 16)},-56 ${f1(E)},-48 C${f1(E - 14)},-20 ${f1(E - 8)},0 ${f1(E - 20)},26 C${f1(E - 26)},44 ${f1(E - 22)},62 ${f1(E - 34)},78 C${f1(E + 10)},86 ${f1(E + 46)},72 ${f1(E + 84)},78 C${f1(g(-110))},84 -60,72 -10,80 C40,86 90,74 136,78 C150,50 152,20 146,-10 C142,-34 134,-54 120,${f1(-64 * W + y0)}Z`, i3 = id();
+    const soc = [0.02, 0.2, 0.38, 0.56, 0.74, 0.92].map((t) => { const x = 70 + (E - 30 - 70) * t; return S(`M${f1(x)},-120 C${f1(x + 22)},-40 ${f1(x + 20)},30 ${f1(x - 4)},100`, 9, c[1]) + S(`M${f1(x - 13)},-120 C${f1(x + 9)},-40 ${f1(x + 7)},30 ${f1(x - 17)},100`, 3, c[1]); }).join('');
+    const vien = `M120,${f1(-64 * W + y0)} C134,-54 142,-34 146,-10 C152,20 150,50 136,76 C122,82 108,80 96,78 C112,44 112,-30 84,${f1(-70 * W + y0)}Z`;
+    chan2 = X(d, c[0], 3.4) + `<clipPath id="${i3}"><path d="${d}"/></clipPath><g clip-path="url(#${i3})">${soc}<path d="${vien}" fill="${c[1]}" stroke="${K}" stroke-width="2.6"/></g>` + `<path d="${d}" fill="none" stroke="${K}" stroke-width="3.4" stroke-linejoin="round"/>` + S(`M${f1(E + 22)},-40 C${f1(E + 34)},-14 ${f1(E + 28)},14 ${f1(E + 34)},44 M${f1(g(-120))},-48 C${f1(g(-106))},-26 ${f1(g(-104))},0 ${f1(g(-116))},26 M${f1(g(-70))},46 C${f1(g(-44))},34 ${f1(g(-20))},38 2,52`, 2.6, c[2]); }
   k = { N, cg, cx, dau: [N[0] + 130 * H, N[1] - 20] };
-  return { xa, chan: ch, than: th, tay: ta, co, dau: da, k, thu: hong && !lung ? ['xa', 'chan', 'than', 'dau', 'co', 'tay'] : ['xa', 'chan', 'than', 'tay', 'dau', 'co'] };
+  return { goi, goi2, xa, chan: ch, than: th, tay: ta, co, dau: da, chan2, k, thu: hong && !lung ? ['goi', 'xa', 'chan', 'than', 'dau', 'co', 'tay'] : ['goi', 'xa', 'chan', 'than', 'dau', 'goi2', 'chan2', 'tay', 'co'] };
 }

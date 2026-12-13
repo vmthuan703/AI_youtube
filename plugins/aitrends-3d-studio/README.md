@@ -4,6 +4,11 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## 5.3.0 — cảnh nằm giường nhìn ngang
+- Người nằm vẽ lại: mặt quay về người xem, đầu lún vào gối hoa, chăn mỏng kẻ sọc đắp ngang bụng (`chanMong`), hai bàn chân thò ra ngoài.
+- Góc máy mới `camGiuong(set, 'ngang')`: đứng ngang giường, người nằm vắt ngang khung hình.
+- `--qc` báo đỏ khi người nằm bị chéo quá 15° trên màn hình hoặc quay thẳng từ trên xuống.
+
 ## 5.2.0 — vẽ tay lại dáng nằm, dáng ngồi ghế, bàn tay, quạt nan
 - Người nằm là một hình vẽ tay liền (ngửa, ngửa tay xếp bụng, nghiêng, quay lưng), không còn ghép từ khớp.
 - Ngồi ghế: đùi và ống chân là một nét cong mềm, có nếp gối; tay nghỉ trên đùi.

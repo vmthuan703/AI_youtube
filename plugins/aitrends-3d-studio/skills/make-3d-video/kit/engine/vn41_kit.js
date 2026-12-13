@@ -143,7 +143,9 @@ export function namGiuong(ch, set, how = 'back', o = {}) {
 }
 // camera đọc được mặt người nằm (đầu quay ra phòng): đứng ở lối giữa giường và tủ, ngang đầu giường, nhìn dọc thân về phía chân giường.
 // Người ngồi mép giường (BED2, giữa giường) không che đầu. kind 'close' | 'med' | 'wide' → { pos, look, fov } dùng thẳng trong T.dolly. o.out như namGiuong
+// 5.3.0 kind 'ngang' (2D people: use this one): level with the bed, straight from its open side, the sleeper lies across the frame. o.doc 0 = head .. 1 = feet (0.45), o.xa distance (3), o.fov (31), o.cao height of the aim (0.86)
 export function camGiuong(set, kind = 'med', o = {}) { const P = set.pillowAt, L = set.lieAt, U = new THREE.Vector3(P[0] - L[0], 0, P[2] - L[2]).normalize(), S = new THREE.Vector3(-U.z, 0, U.x).multiplyScalar(o.out ?? 1);
+  if (kind === 'ngang') { const a = new THREE.Vector3(P[0], 0, P[2]).addScaledVector(U, -1.6 * (o.doc ?? 0.45)).setY((L[1] ?? 0.5) - 0.5 + (o.cao ?? 0.86)); return { pos: a.clone().addScaledVector(S, o.xa ?? 3).setY(a.y + 0.14).toArray(), look: a.toArray(), fov: o.fov ?? 31 }; }
   const d = { close: [1.0, 0.05, 1.0, 30, 0.15], med: [2.0, 0.6, 1.45, 44, 0.55], wide: [2.5, 1.3, 1.65, 42, 0.5] }[kind], h = new THREE.Vector3(P[0], 0.62, P[2]), mid = h.clone().lerp(new THREE.Vector3(L[0], 0.6, L[2]), d[4]);
   const pos = h.clone().addScaledVector(S, d[0]).addScaledVector(U, -d[1]).setY(d[2]); return { pos: pos.toArray(), look: mid.toArray(), fov: d[3] }; }
 // quạt cây không che mặt: ẩn quạt cây có sẵn của set (quanh set.fan) và dựng quạt cây quay ở chỗ an toàn (phongNgu2006: góc tường phía chân giường)

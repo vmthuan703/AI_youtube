@@ -69,7 +69,8 @@ def main():
     a = ap.parse_args(); P = a.project
     cfg = json.load(open(os.path.join(P, "config.json"), encoding="utf-8")); story = json.load(open(os.path.join(P, "story", "shots.json"), encoding="utf-8"))
     total = max(story.get("duration") or 0, story["shots"][-1]["end"]); n = secs(total)   # 4.3.0: same rule as engine/player.js
-    voice = load_any(os.path.join(P, cfg["voiceover"]))
+    if cfg.get("voiceover"): voice = load_any(os.path.join(P, cfg["voiceover"]))
+    else: voice = np.zeros((n, 2), np.float32); print("no voiceover in config.json: ambience, SFX and music only")   # 5.6.0: a picture trial before the voice is recorded
     voice = np.concatenate([voice, np.zeros((max(0, n - len(voice)), 2), np.float32)])[:n]
     # 4.5.0 redub: a shot re-uses one recorded take of a word, so both "Dạ" are the SAME sound (tập 2 scene 29).
     #   shot "redub": [{"at": 3.1, "from": 61.24, "dur": 0.42}]  (at = seconds from the shot start, from = global seconds of the take)

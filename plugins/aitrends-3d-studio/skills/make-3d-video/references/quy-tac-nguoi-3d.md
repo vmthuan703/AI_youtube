@@ -11,6 +11,7 @@
 6. **Hướng gợi ý khuỷu/gối không được gần trùng trục vai–bàn tay.** Gần trùng thì mặt phẳng khớp không xác định, khuỷu nhảy 10–20 cm mỗi khung.
 7. **Tay có việc thì đích tay đặt lên mặt vật** (vai, khăn, quai nồi), không đặt vào trong vật. Đặt sâu vào trong làm tay duỗi hết cỡ mà vẫn hở 5–8 cm (lỗi k8).
 8. **Ôm, quấn khăn:** đầu không chụm vào nhau (đã có lần xuyên 15 cm), tay không thò ra sau lưng người kia.
+8b. **Vật có cán cầm tay: chỉ đặt bằng `camVat()` (`engine/nguoi3d/cam.js`) và ghép `NGON_NAM` vào đích tay.** Cán đi ngang lòng tay, ló ra hai phía. Khai `st.cam = { quat: { tay: 'me.P', o } }` để kiem3d đo (`vat-lech-tay`). Người đứng trên bậc, không ở sàn 0: khai `st.san = <cao độ chân>`, nếu không kiem3d báo nhầm `chim-san`. Quạt: dùng dáng `quatRu` / `quatPhe` trong `cam.js`, không tự đặt tay. Vật giơ cao không được che mắt, miệng (`vat-che-mat`).
 
 ## B. Bộ cảnh và đồ vật
 9. **Đồ của bộ cảnh nằm trong chỗ người ngồi/đứng thì phải dọn**, kể cả cọng rơm cong mà bộ lọc không bắt. Lỗi thật đã lọt: một cọng rơm xuyên bụng mẹ ở k1, người che nên mắt không thấy, chỉ công cụ đo ra.

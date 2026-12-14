@@ -4,6 +4,11 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## 5.10.0 — bài học từ lỗi: cầm vật, che mặt, viền đen
+- `engine/nguoi3d/cam.js`: `camVat` đặt cán đi ngang lòng tay, ngón ôm quanh; dáng cầm quạt rủ và đang quạt làm sẵn.
+- kiem3d: vật cầm lệch khỏi lòng tay (`vat-lech-tay`), vật che mắt miệng (`vat-che-mat`); `cat-dau` tính cả viền đen điện ảnh; `st.san` cho người đứng trên bậc.
+- Bàn tay tô phẳng hơn, hết vệt xám trên khớp ngón. Giữ ánh đèn mặt ban đêm trong bộ cảnh nướng sáng.
+
 ## 5.9.0 — cả tập 10 phút: một kiểu người, không gian, nhịp, âm thanh
 - Người 3D cho mọi vai tập 3: bà Tư, bố, Tí (thân mới, dựng từ thông số vai 2D đã duyệt), đứa kia và Tèo ma da dùng thân Tèo. Bộ dựng `tools/nguoi3d/dung.py`.
 - kiem3d: người vẽ phẳng chung khung với người 3D (`tron-kieu-nguoi`), máy vượt trục 180° giữa hai shot (`vuot-truc`), đổi hướng đi (`doi-huong`), mốc theo tên mesh của bộ cảnh. Tìm ra một lỗi vượt trục thật ở cảnh 10 (k6→k7).

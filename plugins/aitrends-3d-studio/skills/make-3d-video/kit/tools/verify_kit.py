@@ -8,6 +8,7 @@ import hashlib, os, sys
 if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 4.3.0: accented names never crash a cp1252 console
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXPECTED = {
+    "engine/nguoi3d/cam.js": "cb64619f641d41fd",   # 5.10.0
     "engine/nguoi3d/dang.js": "672f72b009c84bb0",   # 5.7.0
     "engine/nguoi3d/dau_net.js": "d8d4420cd80dfd28",   # 5.7.0
     "engine/nguoi3d/dien2.js": "dbb2533bc1a0b2e6",   # 5.7.0
@@ -15,11 +16,11 @@ EXPECTED = {
     "engine/nguoi3d/mau.js": "608d5a69ffb11b88",   # 5.7.0
     "engine/nguoi3d/me.bin": "c056413660ded1f7",   # 5.7.0
     "engine/nguoi3d/me.json": "d352d19db20080cf",   # 5.7.0
-    "engine/nguoi3d/nguoi3d.js": "52ea56787242732a",   # 5.7.0
+    "engine/nguoi3d/nguoi3d.js": "e557ca528c55f033",   # 5.7.0
     "engine/nguoi3d/teo.bin": "873216b765a7cc44",   # 5.7.0
     "engine/nguoi3d/teo.json": "39aeb763abe32cb2",   # 5.7.0
-    "tools/kiem3d/kiem.mjs": "f0d2a7a302a20438",   # 5.7.0
-    "tools/kiem3d/kiem3d.js": "05016a862dba93bc",   # 5.7.0
+    "tools/kiem3d/kiem.mjs": "3cdb0bd5a3401b47",   # 5.7.0
+    "tools/kiem3d/kiem3d.js": "befd7f584703faaf",   # 5.7.0
     "tools/kiem3d/kiem_thu.mau.js": "982a3d0267a343f5",   # 5.7.0
     "tools/kiem3d/lien_tuc.mau.json": "ecff4a6964fc6b34",   # 5.8.0
     "tools/toan_tap.py": "a2a7ab07f8075598",   # 5.9.0
@@ -121,7 +122,7 @@ EXPECTED = {
     "engine/age3d.js": "9d73c1e44c2ca2fd",
     "engine/animals3d.js": "aec1c2d0f2216fc1",
     "engine/assets30.js": "658f43b651faea0d",
-    "engine/baked35.js": "24cc3d60e7b6a189",
+    "engine/baked35.js": "66bc16691f29fd76",
     "engine/baked_specs.js": "020259b8b1c85147",
     "engine/camera10.js": "de25295ecdbffdc2",
     "engine/camera30.js": "0de6d577b639c54f",
@@ -377,7 +378,7 @@ EXPECTED = {
     "engine/nguoi2d_song.js": "8edd503858003c7b",
     "engine/the2d.js": "04e89f744b150a6e",
     "tools/gate.py": "26503b6f3006c98f",
-    "tools/complaints.json": "b3c95892a2af38b6",
+    "tools/complaints.json": "00573e94b8880cf0",
     "tools/turn360_shot.js": "79f494f93a8604c5",
 }
 bad = 0

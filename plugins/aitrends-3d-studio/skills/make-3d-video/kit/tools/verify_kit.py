@@ -8,12 +8,35 @@ import hashlib, os, sys
 if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 4.3.0: accented names never crash a cp1252 console
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXPECTED = {
+    "engine/nguoi3d/dang.js": "bf48b6a3cd0e9c61",   # 5.7.0
+    "engine/nguoi3d/dau_net.js": "d8d4420cd80dfd28",   # 5.7.0
+    "engine/nguoi3d/dien2.js": "dbb2533bc1a0b2e6",   # 5.7.0
+    "engine/nguoi3d/dien_mau.js": "02bc4c191f4c4a63",   # 5.7.0
+    "engine/nguoi3d/mau.js": "608d5a69ffb11b88",   # 5.7.0
+    "engine/nguoi3d/me.bin": "c056413660ded1f7",   # 5.7.0
+    "engine/nguoi3d/me.json": "d352d19db20080cf",   # 5.7.0
+    "engine/nguoi3d/nguoi3d.js": "660959b5eb65c1d0",   # 5.7.0
+    "engine/nguoi3d/teo.bin": "873216b765a7cc44",   # 5.7.0
+    "engine/nguoi3d/teo.json": "39aeb763abe32cb2",   # 5.7.0
+    "tools/kiem3d/kiem.mjs": "4ea66613573260f9",   # 5.7.0
+    "tools/kiem3d/kiem3d.js": "b73980aa27365f88",   # 5.7.0
+    "tools/kiem3d/kiem_thu.mau.js": "cf1fbde73820c103",   # 5.7.0
+    "tools/kiem3d/thu_het.sh": "8526f224b30f8c3c",   # 5.7.0
+    "tools/nguoi3d/.gitignore": "b46c2e7546c6251c",   # 5.7.0
+    "tools/nguoi3d/bl/a_cong_mau.py": "460e7a96af611678",   # 5.7.0
+    "tools/nguoi3d/bl/a_moc_mau.mjs": "611f8333d0cd0b15",   # 5.7.0
+    "tools/nguoi3d/chay_mau.sh": "7ef399824f33597a",   # 5.7.0
+    "tools/nguoi3d/ghep_bang.py": "0e32816bb0d725bc",   # 5.7.0
+    "tools/nguoi3d/mau_dai.py": "387559b728057262",   # 5.7.0
+    "tools/nguoi3d/tap_mau.js": "9a04a191db9f9870",   # 5.7.0
+    "tools/nguoi3d/xem_mau.html": "a34556b4dcd5f267",   # 5.7.0
+    "tools/nguoi3d/xem_mau.mjs": "9af485f9457393cb",   # 5.7.0
     ".gitignore": "f1a9a09b226cf8e9",
     "package.json": "e91a54a8a979245e",
     "player.html": "08a49664938a7765",
     "render.mjs": "08149a23f8c3b413",
     "audio/dsp.py": "73fddd7f75fc4b12",
-    "audio/mix.py": "f5a142d9a321331d",
+    "audio/mix.py": "b0c418740776929c",
     "audio/music.py": "c67cff9bf7cd0376",
     "audio/sfx.py": "6be285487f3e740c",
     "audio/real/real.json": "7cee9d65ba7a2a0f",
@@ -347,7 +370,7 @@ EXPECTED = {
     "tools/turn360_sheet.py": "5fc62e44ab5a8139",
     "engine/nguoi2d_song.js": "8edd503858003c7b",
     "engine/the2d.js": "04e89f744b150a6e",
-    "tools/gate.py": "6ed8edaf5434ec0c",
+    "tools/gate.py": "592d551c0c83f89f",
     "tools/complaints.json": "b3c95892a2af38b6",
     "tools/turn360_shot.js": "79f494f93a8604c5",
 }

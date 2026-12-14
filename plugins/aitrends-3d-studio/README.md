@@ -4,6 +4,12 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## 5.7.0 — người 3D, 22 động tác mẫu, tự bắt lỗi
+- `engine/nguoi3d/`: mẹ và Tèo thành mô hình 3D cel-shaded có xương (IK tay chân, mặt vẽ tay giữ nguyên), 22 động tác mẫu ghép được (`mau.js`): đi, chạy, rón rén, ngồi xổm, ngồi ghế, cúi nhặt, bê, với, đưa, chỉ, quỳ, ôm, co ro, giật mình, lau nước mắt, gật, lắc, ngoái, vẫy…
+- `tools/nguoi3d/chay_mau.sh`: Blender làm mượt chuyển động (~5 giây). Bảng xem: `references/bang-dong-tac.mp4`.
+- `tools/kiem3d/`: tự bắt lỗi trên xương trước khi dựng hình (cắt đầu, mặt bị che, mẩu người ở mép, chìm sàn, trượt chân, lơ lửng, tay hụt, gãy cổ, giật khớp, người xuyên người, đồ đâm vào người). Chỉ báo cái người xem thấy được. `thu_het.sh` gài lại lỗi cũ, mỗi lỗi phải ra đỏ. `gate.py --send` tự chạy khi dự án có `story/kiem3d.json`.
+- `references/quy-tac-nguoi-3d.md`: 25 quy tắc đúc kết (động tác, đồ vật, khung hình, đọc kết quả kiểm, chứng minh công cụ, trước khi gửi).
+
 ## 5.6.0 — cổng kiểm trước khi gửi, người vẽ biết thở
 - `tools/gate.py`: mọi bản dựng đều được đo. Cảnh đứng hình là dựng thất bại, không trộn tiếng. File trong `out/` mang tên `CHUA_QUA_CONG_…` cho tới khi hết cảnh đỏ, hết số liệu lệch và mọi mục soi bằng mắt đã có ghi chú.
 - QC có loại lỗi `still` (đứng hình), và kiểm đầu, nón bị cắt cho cả người vẽ tay.

@@ -14,7 +14,7 @@ are on, nothing else up front.** History: the plugin's `README.md`.
 
 **Folders.** `kit/` is the studio, installed as `aitrends-3d-studio/` (`references/install.md`); `channel/` (brand.json, cast.js,
 LESSONS.md) is never overwritten. References (by need only): `references/stages/*.md` (the steps), `style-bible.md`,
-`story-breakdown.md`, `set-match.md`, `engine-api.md` (+ `engine-api/*.md` for grep), `ink-people.md` (read it before casting or posing), `engine-3.0.md`, `templates.md`,
+`story-breakdown.md`, `set-match.md`, `engine-api.md` (+ `engine-api/*.md` for grep), `ink-people.md` (read it before casting or posing), `quy-tac-nguoi-3d.md` (5.7.0 3D people: read it before any shot with them; `tools/kiem3d` must show 0 red), `engine-3.0.md`, `templates.md`,
 `cheatsheet-template.md`, `sound-design.md`, `render-qc.md`, `voiceover.md`. In the studio, grep `examples/INDEX.md` for a call.
 
 ## Step 0 (every session)

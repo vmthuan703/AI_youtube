@@ -8,7 +8,7 @@
   python tools/gate.py --project P [--video V] --reason sat --note "why this number stays"      a scorecard number that is right for this video
   python tools/gate.py --project P [--video V] --send               everything; only then out/CHUA_QUA_CONG_<name>.mp4 becomes out/<name>.mp4
 
-Red (always blocks): a frozen shot, a motion QC red, a scorecard number that means frozen / unreadable / empty pictures. A shot that must stand
+Red (always blocks): a frozen shot, a motion QC red, a red of tools/kiem3d (projects with story/kiem3d.json), a scorecard number that means frozen / unreadable / empty pictures. A shot that must stand
 still says why in shots.json: "still": "the reason". Eye notes belong to one video file: a new render needs new looks.
 Last line: RESULT ok|fail gate …   Exit 0 passed, 2 blocked, 1 could not run.
 """
@@ -172,6 +172,9 @@ def main():
         if final and own and os.path.exists(os.path.join(P, "story", "visual_beats.json")):   # the narration says it, the picture does not show it
             q = subprocess.run([sys.executable, os.path.join(KIT, "tools", "line_check.py"), "--project", P], capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
             if q.returncode and "line" not in mine["reason"]: red.append("line check: " + ((q.stdout + q.stderr).strip().splitlines() or ["failed"])[-1])
+        if own and os.path.exists(os.path.join(P, "story", "kiem3d.json")):   # 5.7.0 người 3D: tự bắt lỗi trên xương (references/quy-tac-nguoi-3d.md); cố ý thì ghi boQua + vi trong kiem3d.json, không cãi ở đây
+            q = subprocess.run(["node", os.path.join(KIT, "tools", "kiem3d", "kiem.mjs"), P], cwd=KIT, capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
+            if q.returncode: red.append("người 3D (kiem3d): " + (([l for l in q.stdout.splitlines() if l.startswith("RESULT")] or (q.stdout + q.stderr).strip().splitlines() or ["không chạy được"])[-1]))
         au = load(os.path.join(P, "story", "audit.json"), {}) if own else {}; no = [k for k, x in au.items() if isinstance(x, dict) and not x.get("ok", True) and k in inside]
         if no and "audit" not in mine["reason"]: weak.append(f"audit: {len(no)} shot(s) failed the audit and were never passed again: {' '.join(no[:15])}{' …' if len(no) > 15 else ''}   (fix and re-audit; --reason audit only with the user's own words)")
         for i in open_eye: weak.append(f"not looked at yet: {i['id']}: {i['vi']}")

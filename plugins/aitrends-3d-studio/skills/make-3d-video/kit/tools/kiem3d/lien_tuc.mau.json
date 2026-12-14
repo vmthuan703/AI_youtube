@@ -1,0 +1,8 @@
+{
+  "vi": "Sổ liên tục (quy tắc 26–30). Lập trước khi dựng, chép từ [DÀN VAI] và [DẤU HIỆU] của kịch bản.",
+  "co_dinh": { "me.seo": "T" },
+  "theo_thu_tu": { "nuocAo": "giam" },
+  "moc": { "oNuoc": { "o": [0, 0, 0], "sai": 0.05, "khongGian": "ao" } },
+  "tu_khoa": { "me.seo": ["cổ chân", "vết bỏng", "da bỏng", "vết sẹo"] },
+  "kich_ban": ["story/kich_ban.md"]
+}

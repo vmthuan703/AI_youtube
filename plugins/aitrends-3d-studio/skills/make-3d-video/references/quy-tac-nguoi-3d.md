@@ -43,6 +43,17 @@
 25. Lỗi thật tìm ra trên video đã gửi thì báo người dùng là lỗi gì, đã sửa ở đâu, video đã dựng lại chưa.
 
 ---
+## H. Liên tục trong cả tập (5.8.0)
+Một video 10 phút có hàng trăm shot dựng rời. Một sự thật đúng ở shot này phải đúng ở mọi shot, nhưng kiểm từng shot không thấy được chuyện đó.
+26. **Mỗi tập có sổ liên tục** `story/lien_tuc.json`, lập TRƯỚC khi dựng shot đầu tiên, chép từ kịch bản (`[DÀN VAI]`, `[DẤU HIỆU]`):
+    - `co_dinh`: sự thật không đổi cả tập, ví dụ `"me.seo": "T"` (vết bỏng ở chân trái);
+    - `theo_thu_tu`: trạng thái chỉ tăng hoặc chỉ giảm theo thứ tự cảnh, ví dụ `"nuocAo": "giam"`;
+    - `moc`: vật phải đứng một chỗ trong mọi cảnh của một không gian, ví dụ `"oNuoc": { "o": [x,y,z], "sai": 0.05, "khongGian": "ao" }`.
+27. **Vết thương có bên thì vẽ đúng bên.** Gọi `me.bong(k, 'T'|'P')`; gọi mà không khai bên thì vẽ cả hai chân, và kiểm báo đỏ.
+28. **Cảnh khai trạng thái** của mình, đặt trong `s.trangThai` hoặc trong khoá `trangThai` của cảnh trong `story/kiem3d.json`. Mốc khai trong `s.moc = { oNuoc: mesh }`. Cảnh ở một không gian có mốc mà không đặt mốc thì báo vàng.
+29. **Soát chữ trước khi thu giọng và trước khi dựng.** `tu_khoa` (vd. `"me.seo": ["cổ chân", "vết bỏng"]`) cùng `kich_ban` (danh sách tệp) làm kiem3d đọc kịch bản và kế hoạch. Từ khoá mà đi kèm bên ngược với sổ (vd. "cổ chân phải") là đỏ, kèm số dòng.
+30. **Sửa sổ là sửa cả tập.** Đổi một dòng `co_dinh` thì chạy lại kiem3d cho mọi cảnh, không chỉ cảnh vừa sửa. Lỗi gài `seo`, `khai`, `nguoc`, `moc` (mẫu trong `kiem_thu.mau.js`) phải ra đỏ.
+
 ## G. Dùng trong kit (chạy trong thư mục kit)
 - **Người 3D:** `engine/nguoi3d/nguoi3d.js` — `await nguoi('me'|'teo', { m, nv })` (mô hình me/teo.bin + .json cùng thư mục), `n.dung(p)` đặt dáng (IK), `n.diem(xương, [x,y,z])` điểm trên người, `n.datMat(...)` mặt vẽ.
 - **Động tác mẫu:** `engine/nguoi3d/mau.js` — `mauCho('me'|'teo')` → 22 động tác: tho di diMet ronRen chay quay ngoiXom/dungLen ngoiGhe/dayGhe cuiNhat be voi dua chi quy om coRo giatMinh lauMat gat lac ngoai vay. Ghép: `noi(a, 0.5, b)` nối tiếp (số = nghỉ giây) · `lop(nen, tren)` chồng tay/đầu lên nền · `doi(ds, { t, x, z, q, nhanh })` dời giờ, chỗ, hướng, tốc độ · `vien2(ds, dur)` giữ dáng đầu/cuối (gọi sau cùng). Phát lại: `engine/nguoi3d/dien_mau.js` `datDien()`.
@@ -51,5 +62,6 @@
 - **Tự bắt lỗi:** `node tools/kiem3d/kiem.mjs projects/<dự án> [--canh k1,k2]` → RESULT, `build/kiem3d.json`, ảnh `build/kiem3d/`. Cảnh phải có `s.nguoi = { me, teo }` (và `s.noi`, `s.khan` nếu có).
   `story/kiem3d.json`: `{ "<cảnh>": { "nhin": ["me.banP", {"gi": "me.dau", "tu": 0, "den": 1}], "boQua": ["loai:ai", {"gi": "cat-dau", "tu": 2.4, "den": 4.4}], "bay": ["me"], "vi": "lý do" } }`.
   Có file này thì `tools/gate.py --send` tự chạy kiem3d và chặn khi còn đỏ.
+- **Sổ liên tục:** chép `tools/kiem3d/lien_tuc.mau.json` thành `story/lien_tuc.json`. kiem3d tự đọc tệp này, không cần cờ.
 - **Lỗi gài:** chép `tools/kiem3d/kiem_thu.mau.js` thành `story/kiem_thu.js` của dự án, sửa cho hợp cảnh; `bash tools/kiem3d/thu_het.sh projects/<dự án>` → mỗi lỗi in `BẮT ĐƯỢC`.
 - **Bẫy:** Chromium mở với `channel: 'chromium'` lỗi "spawn UNKNOWN" (bỏ channel); dự án giữ bản chép riêng của nguoi3d.js thì sửa engine xong phải chép lại.

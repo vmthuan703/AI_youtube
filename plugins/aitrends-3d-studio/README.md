@@ -4,6 +4,12 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## 5.8.0 — sổ liên tục cho cả tập
+- `story/lien_tuc.json`: sự thật cố định (vd. vết bỏng ở chân TRÁI của mẹ), trạng thái chỉ đi một chiều (mực nước ao), mốc đứng yên (ô nước tròn). kiem3d báo đỏ khi một cảnh vẽ hoặc khai ngược sổ, và khi kịch bản/kế hoạch có chữ ngược sổ ("cổ chân phải").
+- `me.bong(k, 'T'|'P')`: vết bỏng chỉ vẽ ở một chân.
+- 4 lỗi gài mới (`seo`, `khai`, `nguoc`, `moc`); `thu_het.sh` đọc được cả dạng `THU.ten = {…}`; lỗi gài được chạy trên nhiều cảnh (`canh: 'k4,k5'`).
+- Quy tắc 26–30 (mục H) trong `references/quy-tac-nguoi-3d.md`.
+
 ## 5.7.0 — người 3D, 22 động tác mẫu, tự bắt lỗi
 - `engine/nguoi3d/`: mẹ và Tèo thành mô hình 3D cel-shaded có xương (IK tay chân, mặt vẽ tay giữ nguyên), 22 động tác mẫu ghép được (`mau.js`): đi, chạy, rón rén, ngồi xổm, ngồi ghế, cúi nhặt, bê, với, đưa, chỉ, quỳ, ôm, co ro, giật mình, lau nước mắt, gật, lắc, ngoái, vẫy…
 - `tools/nguoi3d/chay_mau.sh`: Blender làm mượt chuyển động (~5 giây). Bảng xem: `references/bang-dong-tac.mp4`.

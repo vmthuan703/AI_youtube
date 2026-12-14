@@ -15,13 +15,14 @@ EXPECTED = {
     "engine/nguoi3d/mau.js": "608d5a69ffb11b88",   # 5.7.0
     "engine/nguoi3d/me.bin": "c056413660ded1f7",   # 5.7.0
     "engine/nguoi3d/me.json": "d352d19db20080cf",   # 5.7.0
-    "engine/nguoi3d/nguoi3d.js": "660959b5eb65c1d0",   # 5.7.0
+    "engine/nguoi3d/nguoi3d.js": "867c22a43fbd376e",   # 5.7.0
     "engine/nguoi3d/teo.bin": "873216b765a7cc44",   # 5.7.0
     "engine/nguoi3d/teo.json": "39aeb763abe32cb2",   # 5.7.0
-    "tools/kiem3d/kiem.mjs": "4ea66613573260f9",   # 5.7.0
-    "tools/kiem3d/kiem3d.js": "b73980aa27365f88",   # 5.7.0
-    "tools/kiem3d/kiem_thu.mau.js": "cf1fbde73820c103",   # 5.7.0
-    "tools/kiem3d/thu_het.sh": "8526f224b30f8c3c",   # 5.7.0
+    "tools/kiem3d/kiem.mjs": "3a086f562c75382b",   # 5.7.0
+    "tools/kiem3d/kiem3d.js": "42529b26f18669c2",   # 5.7.0
+    "tools/kiem3d/kiem_thu.mau.js": "52c2d51e92baf5a2",   # 5.7.0
+    "tools/kiem3d/lien_tuc.mau.json": "ecff4a6964fc6b34",   # 5.8.0
+    "tools/kiem3d/thu_het.sh": "9cfd07fe8e0cc7f4",   # 5.7.0
     "tools/nguoi3d/.gitignore": "b46c2e7546c6251c",   # 5.7.0
     "tools/nguoi3d/bl/a_cong_mau.py": "460e7a96af611678",   # 5.7.0
     "tools/nguoi3d/bl/a_moc_mau.mjs": "611f8333d0cd0b15",   # 5.7.0

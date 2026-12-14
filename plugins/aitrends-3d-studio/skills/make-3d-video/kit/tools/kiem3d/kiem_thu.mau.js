@@ -26,3 +26,8 @@ export const THU = {
   // k6: Tèo bị đặt chồng vào chỗ mẹ đứng
   xuyen: { canh: 'k6', loai: 'nguoi-xuyen-nguoi', f: (s) => { const a = s.nguoi.me.root, b = s.nguoi.teo.root; b.position.set(a.position.x + 0.08, b.position.y, a.position.z + 0.05); b.updateMatrixWorld(true); } },
 };
+// 5.8.0 liên tục (cần story/lien_tuc.json); mỗi lỗi phải ra ĐỎ lien-tuc
+THU.seo = { canh: 'k4', loai: 'lien-tuc', f(s) { s.nguoi.me.bong(0.9, 'P'); } };
+THU.khai = { canh: 'k5', loai: 'lien-tuc', mo(st, g) { g.trangThai = { 'me.seo': 'P' }; } };
+THU.nguoc = { canh: 'k4,k5', loai: 'lien-tuc', mo(st, g) { g.lienTuc = { co_dinh: {}, theo_thu_tu: { nuocAo: 'giam' } }; g.trangThai = { nuocAo: window.CUR3D?.shot?.id === 'k5' ? 0.6 : 0.4 }; } };
+THU.moc = { canh: 'k4', loai: 'lien-tuc', mo(st, g) { g.lienTuc = { co_dinh: {}, moc: { oNuoc: { o: [0, 0, 0], sai: 0.05 } } }; st.moc = { oNuoc: st.noi }; } };

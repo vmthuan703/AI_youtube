@@ -8,20 +8,25 @@ import hashlib, os, sys
 if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 4.3.0: accented names never crash a cp1252 console
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXPECTED = {
-    "engine/nguoi3d/dang.js": "bf48b6a3cd0e9c61",   # 5.7.0
+    "engine/nguoi3d/dang.js": "672f72b009c84bb0",   # 5.7.0
     "engine/nguoi3d/dau_net.js": "d8d4420cd80dfd28",   # 5.7.0
     "engine/nguoi3d/dien2.js": "dbb2533bc1a0b2e6",   # 5.7.0
     "engine/nguoi3d/dien_mau.js": "02bc4c191f4c4a63",   # 5.7.0
     "engine/nguoi3d/mau.js": "608d5a69ffb11b88",   # 5.7.0
     "engine/nguoi3d/me.bin": "c056413660ded1f7",   # 5.7.0
     "engine/nguoi3d/me.json": "d352d19db20080cf",   # 5.7.0
-    "engine/nguoi3d/nguoi3d.js": "867c22a43fbd376e",   # 5.7.0
+    "engine/nguoi3d/nguoi3d.js": "52ea56787242732a",   # 5.7.0
     "engine/nguoi3d/teo.bin": "873216b765a7cc44",   # 5.7.0
     "engine/nguoi3d/teo.json": "39aeb763abe32cb2",   # 5.7.0
-    "tools/kiem3d/kiem.mjs": "3a086f562c75382b",   # 5.7.0
-    "tools/kiem3d/kiem3d.js": "42529b26f18669c2",   # 5.7.0
-    "tools/kiem3d/kiem_thu.mau.js": "52c2d51e92baf5a2",   # 5.7.0
+    "tools/kiem3d/kiem.mjs": "f0d2a7a302a20438",   # 5.7.0
+    "tools/kiem3d/kiem3d.js": "05016a862dba93bc",   # 5.7.0
+    "tools/kiem3d/kiem_thu.mau.js": "982a3d0267a343f5",   # 5.7.0
     "tools/kiem3d/lien_tuc.mau.json": "ecff4a6964fc6b34",   # 5.8.0
+    "tools/toan_tap.py": "a2a7ab07f8075598",   # 5.9.0
+    "tools/nguoi3d/dung.py": "3416569d08c2d6f1",   # 5.9.0
+    "engine/nguoi3d/batu.json": "a399ba67e7d6365b",   # 5.9.0
+    "engine/nguoi3d/bo.json": "cf617dd469be2f07",   # 5.9.0
+    "engine/nguoi3d/ti.json": "fce9e601c426359a",   # 5.9.0
     "tools/kiem3d/thu_het.sh": "9cfd07fe8e0cc7f4",   # 5.7.0
     "tools/nguoi3d/.gitignore": "b46c2e7546c6251c",   # 5.7.0
     "tools/nguoi3d/bl/a_cong_mau.py": "460e7a96af611678",   # 5.7.0
@@ -371,7 +376,7 @@ EXPECTED = {
     "tools/turn360_sheet.py": "5fc62e44ab5a8139",
     "engine/nguoi2d_song.js": "8edd503858003c7b",
     "engine/the2d.js": "04e89f744b150a6e",
-    "tools/gate.py": "592d551c0c83f89f",
+    "tools/gate.py": "26503b6f3006c98f",
     "tools/complaints.json": "b3c95892a2af38b6",
     "tools/turn360_shot.js": "79f494f93a8604c5",
 }

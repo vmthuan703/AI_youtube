@@ -31,3 +31,7 @@ THU.seo = { canh: 'k4', loai: 'lien-tuc', f(s) { s.nguoi.me.bong(0.9, 'P'); } };
 THU.khai = { canh: 'k5', loai: 'lien-tuc', mo(st, g) { g.trangThai = { 'me.seo': 'P' }; } };
 THU.nguoc = { canh: 'k4,k5', loai: 'lien-tuc', mo(st, g) { g.lienTuc = { co_dinh: {}, theo_thu_tu: { nuocAo: 'giam' } }; g.trangThai = { nuocAo: window.CUR3D?.shot?.id === 'k5' ? 0.6 : 0.4 }; } };
 THU.moc = { canh: 'k4', loai: 'lien-tuc', mo(st, g) { g.lienTuc = { co_dinh: {}, moc: { oNuoc: { o: [0, 0, 0], sai: 0.05 } } }; st.moc = { oNuoc: st.noi }; } };
+// 5.9.0 không gian, một kiểu người
+THU.truc = { canh: 'k6,k7', loai: 'vuot-truc' };
+THU.huong = { canh: 'k4,k5', loai: 'doi-huong', f(s, t) { s.nguoi.me.root.position.x += (window.CUR3D?.shot?.id === 'k4' ? 1 : -1) * 1.2 * t; } };
+THU.phang = { canh: 'k4', loai: 'tron-kieu-nguoi', mo(st, g) { const o = st.noi.clone(false); o.name = 'baTu_ve'; o.userData = { inkSpec: {} }; g.phang = [o]; st._phang = o; }, f(s) { const o = window.CUR3D.st._phang; if (o) s.noi.getWorldPosition(o.position); } };

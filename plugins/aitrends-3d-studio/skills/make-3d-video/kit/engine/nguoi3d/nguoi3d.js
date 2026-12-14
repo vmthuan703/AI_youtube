@@ -44,7 +44,7 @@ const tex = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.
 const S = DAU.S;
 function hoaTiet(ten, nv) {   // nét vẽ trên áo, quần (toạ độ: x, -y)
   const o = (x, y) => `<circle cx="${x}" cy="${-y}" r="4" fill="${nv.mau}" stroke="${DAU.K}" stroke-width="2.6"/>`, n = nv.nep;
-  if (ten === 'me') return { ao: [S('M2,-345 L2,-60 L2,20', 3.4) + [300, 242, 184, 126, 68].map((y) => o(11, y)).join('') + S('M-72,-72 L-30,-76 L-31,-20 Q-50,-8 -73,-20Z M72,-72 L30,-76 L31,-20 Q50,-8 73,-20Z', 3) + S('M-50,-318 C-38,-290 -40,-260 -48,-236 M50,-318 C38,-290 40,-260 48,-236 M-78,-120 Q-52,-112 -40,-96 M78,-128 Q56,-118 48,-104', 3, n), S('M0,-345 L0,20 M-28,-322 Q0,-314 28,-322 M-60,-110 Q-34,-100 -24,-84 M60,-118 Q36,-108 26,-92', 3, n)],
+  if (ten === 'me' || nv.ao === 'canh') return { ao: [S('M2,-345 L2,-60 L2,20', 3.4) + [300, 242, 184, 126, 68].map((y) => o(11, y)).join('') + (nv.tui === 0 ? '' : S('M-72,-72 L-30,-76 L-31,-20 Q-50,-8 -73,-20Z M72,-72 L30,-76 L31,-20 Q50,-8 73,-20Z', 3)) + S('M-50,-318 C-38,-290 -40,-260 -48,-236 M50,-318 C38,-290 40,-260 48,-236 M-78,-120 Q-52,-112 -40,-96 M78,-128 Q56,-118 48,-104', 3, n), S('M0,-345 L0,20 M-28,-322 Q0,-314 28,-322 M-60,-110 Q-34,-100 -24,-84 M60,-118 Q36,-108 26,-92', 3, n)],
     quan: [S('M0,-12 L0,30', 3.2), '<g/>'] };
   return { ao: [S('M-84,-8 Q0,4 84,-8', 3, n) + S('M-54,-318 C-42,-290 -44,-260 -50,-236 M54,-318 C42,-290 44,-260 50,-236 M-72,-90 Q-56,-78 -52,-58 M72,-90 Q56,-78 52,-58', 3, n), S('M-84,-8 Q0,4 84,-8 M-60,-90 Q-40,-78 -34,-58 M60,-90 Q40,-78 34,-58', 3, n)], quan: [S('M0,-12 L0,40', 3.2) + S('M-100,172 Q-60,186 -14,178 M100,172 Q60,186 14,178', 2.6, '#2b5688'), S('M-100,172 Q-60,186 -14,178 M100,172 Q60,186 14,178', 2.6, '#2b5688')] }; }
 const RIENG = {
@@ -53,8 +53,10 @@ const RIENG = {
   hoang: () => S('M-52,-46 C-42,-58 -26,-60 -14,-50 M52,-46 C42,-58 26,-60 14,-50', 5) + ['-27', '27'].map((x) => `<ellipse cx="${x}" cy="-2" rx="20" ry="24" fill="#fff" stroke="${DAU.K}" stroke-width="4"/><ellipse cx="${x}" cy="0" rx="5.5" ry="6.5" fill="${DAU.K}"/>`).join('') + DAU.X('M-20,88 C-24,62 -12,52 0,52 C12,52 24,62 20,88 C10,80 -10,80 -20,88Z', DAU.LI, 4.4) };
 export const tronSo = (a, b, k) => Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * k) : a + (b - a) * k;
 const Q = (x, y, z, o = 'XYZ') => new THREE.Quaternion().setFromEuler(new THREE.Euler(x * R, y * R, z * R, o));
+// 5.9.0: vai dùng chung thân với vai khác (khác màu, khác mặt): đứa kia và Tèo ma da mang xác Tèo
+const THAN = { kia: 'teo', mada: 'teo' };
 export async function nguoi(ten, o = {}) {
-  const base = o.base || '/engine/nguoi3d/', j = await (await fetch(base + ten + '.json')).json(), b = await (await fetch(base + ten + '.bin')).arrayBuffer(), nv = { ...NVS[ten], dep: null, ...(o.nv || {}) };
+  const base = o.base || '/engine/nguoi3d/', f = THAN[ten] || ten, j = await (await fetch(base + f + '.json')).json(), b = await (await fetch(base + f + '.bin')).arrayBuffer(), nv = { ...NVS[ten], dep: null, ...(o.nv || {}) };
   const root = new THREE.Group(), trong = new THREE.Group(); root.add(trong); trong.scale.setScalar(o.m || 0.001);
   // xương
   const X = {}, ds = []; for (const k of j.xuong) { const q = new THREE.Bone(); q.name = k.n; const w = new THREE.Matrix4().compose(new THREE.Vector3(...k.pos), Q(0, 0, k.rot), new THREE.Vector3(1, 1, 1)); q.w0 = w; const pa = k.p && X[k.p], l = pa ? pa.w0.clone().invert().multiply(w) : w; l.decompose(q.position, q.quaternion, q.scale); q.p0 = q.position.clone(); q.q0 = q.quaternion.clone(); (pa || trong).add(q); X[k.n] = q; ds.push(q); }

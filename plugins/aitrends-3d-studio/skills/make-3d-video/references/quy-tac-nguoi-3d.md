@@ -54,6 +54,37 @@ Một video 10 phút có hàng trăm shot dựng rời. Một sự thật đúng
 29. **Soát chữ trước khi thu giọng và trước khi dựng.** `tu_khoa` (vd. `"me.seo": ["cổ chân", "vết bỏng"]`) cùng `kich_ban` (danh sách tệp) làm kiem3d đọc kịch bản và kế hoạch. Từ khoá mà đi kèm bên ngược với sổ (vd. "cổ chân phải") là đỏ, kèm số dòng.
 30. **Sửa sổ là sửa cả tập.** Đổi một dòng `co_dinh` thì chạy lại kiem3d cho mọi cảnh, không chỉ cảnh vừa sửa. Lỗi gài `seo`, `khai`, `nguoc`, `moc` (mẫu trong `kiem_thu.mau.js`) phải ra đỏ.
 
+## I. Một video, một kiểu người (5.9.0)
+31. **Mọi vai đứng trong khung 3D đều làm bằng người 3D.** Người vẽ phẳng (thẻ ink37) đứng trong bộ cảnh 3D đã thử ở cảnh 10 (14/12) và bị chê "thiếu tự nhiên": thẻ không quay được, không nhận đèn, không đổ bóng, tay không cầm đồ có chiều sâu. kiem3d báo đỏ `tron-kieu-nguoi` khi một người phẳng nằm chung khung với người 3D.
+31b. **Thân 3D có sẵn** (`engine/nguoi3d/`): `me`, `teo`, `batu`, `bo`, `ti`; `kia` và `mada` dùng chung thân Tèo, khác màu và khác mặt. Vai mới thì thêm một dòng vào bảng `NV` trong `tools/nguoi3d/dung.py`, chép số từ vai 2D đã duyệt (`engine/nguoi2d_dan.js`: `dui`, `ong`, `wb`, `rb`, `hs`, `sx`, `sy`, `tay`, `quan`, kiểu tóc). Chạy `python tools/nguoi3d/dung.py <vai>` (~10 giây), chép `.bin`/`.json` vào `engine/nguoi3d/`. Gửi ảnh tĩnh ba hướng (`CANH.dan` trong `dang.js`) để duyệt trước khi cho diễn.
+    Mẹ và Tèo dựng lại phải ra đúng từng byte như cũ (so md5). Bàn chân không phóng to theo bàn tay: `rb` > 1 làm ngón chân chập, lộ viền đen. Bà Tư đứng với `lung: [18, 0, 0], dau: [-12, 0, 0]` (lưng còng).
+32. Người vẽ phẳng chỉ còn ở **ảnh chèn 2D toàn khung**, đặt giữa các shot 3D, không có người 3D trong cùng khung.
+
+## J. Không gian giữa các shot (5.9.0)
+33. **Trục 180°.** Hai shot liền nhau cùng bộ cảnh: hai người không được đổi bên trên màn hình. kiem3d so chỗ của hai cái đầu ở khung cuối shot trước và khung đầu shot sau, đổi bên là đỏ `vuot-truc`. Bằng chứng: cảnh 10 k6 qua vai mẹ, Tèo bên trái, sang k7 qua vai Tèo thì mẹ cũng bên trái. Cố ý thì ghi `"vuotTruc": "lý do"` vào cảnh sau trong `story/kiem3d.json`, và phải có một shot cho người xem thấy máy đi qua trục.
+34. **Hướng đi.** Một người đang đi sang phải ở shot trước thì không đi sang trái ở shot sau cùng bộ cảnh: đi nhanh là đỏ, đi chậm là vàng (`doi-huong`). Cố ý (quay đầu lại) thì ghi `"doiHuong"`.
+35. **Sơ đồ không gian bằng mốc.** Đồ lớn của mỗi không gian (chum, chõng, bậc đá, ô nước) khai trong `lien_tuc.json` `moc` với `"ten": "<tên mesh trong bộ cảnh>"` và `"khongGian"`; shot nào dời chúng quá `sai` là đỏ (quy tắc 26).
+
+## K. Cả tập trên video đã dựng: `tools/toan_tap.py` (5.9.0)
+Chỉnh ngưỡng trên mẹ dọa tập 2 (240 shot, 12 phút). Video này đã bị chê bếp đêm tối và lặp khung; kiểm bắt đúng cả hai, 4/4 cặp lặp xem tận mắt là lặp thật.
+36. **Khung lặp.** Cùng bố cục và cùng màu trong 60 s: vàng, lặp từ 3 lần trở lên là đỏ. Mốc lặp có chủ ý thì ghi `"lapCoY"` vào shot.
+37. **Không đoạn nào phẳng.** 40 s mà chỉ ≤ 4 shot và độ to gần như không đổi là đỏ, trừ đoạn `"lang"`.
+38. **Cú giật có hạn và là đỉnh.** `story/toan_tap.json` `"giat_toi_da"`. Nhiều shot `scare` hơn số đó là đỏ. Tiếng hét/stinger ở shot không phải cú giật là đỏ. Chỗ to nhất cả tập phải nằm ở một cú giật.
+39. **Độ to đều.** Phần có giọng của mỗi shot lệch trung vị cả tập quá 5 dB là vàng, quá 8 dB là đỏ. Shot `"lang"` phải nhỏ hơn ít nhất 6 dB.
+40. **Giọng luôn nổi.** Giọng phải nổi ít nhất 8 dB trên nền ngay cạnh (dưới 4 dB là đỏ). Đo bằng tệp giọng gốc `input/voiceover.*`.
+41. **Tiếng nền theo không gian.** Cùng bộ cảnh mà đổi nền giữa hai shot là vàng (cố ý thì ghi `"doiNen"`). Với `"lang_que": true`, tiếng xe, còi, phố là đỏ.
+42. **Cảnh tối phải đọc được.** Vùng giữa khung có 90% điểm sáng nhất dưới 0.21 là đỏ (tập 2: bếp đêm s136 đo 0.14).
+43. **Tông đúng nhãn.** `"tong": "am"` thì R−B > 0.03; `"lanh"` thì R−B < 0. Tập 2 đáy ao đo +0.13, tức chưa lạnh.
+44. **Không bong bóng thoại** (`speechBubbles` bật là đỏ). Độ dài shot theo `"nhip"`: cảm xúc 2–4 s, thông tin 1–1.75 s (ngoài khoảng là vàng).
+
+## L. Quy trình video dài (5.9.0)
+45. **Duyệt theo đoạn.** Mỗi 2–3 phút dựng xong thì chạy `toan_tap.py --tu A --den B` trên bản dựng đoạn đó, sửa hết đỏ rồi mới dựng đoạn sau. Hai điểm dừng cho bạn xem vẫn giữ: bảng ảnh tĩnh của kit, mẫu 60–90 s.
+46. **Shot hành động xem 3 khung** (đầu, giữa, cuối): `gate.py --sheets` đã in 3 khung mỗi shot; kiem3d xét mọi khung của người 3D.
+47. **Không ghi chung tệp.** Mỗi người dựng hoặc mỗi tác tử ghi vào tệp và thư mục riêng (`build/<tên>/`). Tập 2 mất ảnh vì `last_result.txt`, `sheet_only.png`, `shots.json` bị ghi đè.
+48. **Gần hết 5 giờ thì dừng sau một đoạn trọn vẹn**, commit, viết `TIEP_TUC.md`.
+49. **Cổng gửi chạy toan_tap.** `gate.py --send` trên video trọn từ 2 phút trở lên (hoặc khi có `story/toan_tap.json`) chạy `toan_tap.py`; còn đỏ là không gửi. `--bang` in bảng xem nhanh (mỗi shot một ảnh, kèm đường độ to).
+50. **Chứng minh công cụ.** `python tools/toan_tap.py --project P --thu-het` gài 11 lỗi (lap, toi, tong, lang, giat, dinh, to, giong, phang, xe, chu), mỗi lỗi phải ra `BẮT ĐƯỢC`. kiem3d gài thêm `truc`, `huong`, `phang`.
+
 ## G. Dùng trong kit (chạy trong thư mục kit)
 - **Người 3D:** `engine/nguoi3d/nguoi3d.js` — `await nguoi('me'|'teo', { m, nv })` (mô hình me/teo.bin + .json cùng thư mục), `n.dung(p)` đặt dáng (IK), `n.diem(xương, [x,y,z])` điểm trên người, `n.datMat(...)` mặt vẽ.
 - **Động tác mẫu:** `engine/nguoi3d/mau.js` — `mauCho('me'|'teo')` → 22 động tác: tho di diMet ronRen chay quay ngoiXom/dungLen ngoiGhe/dayGhe cuiNhat be voi dua chi quy om coRo giatMinh lauMat gat lac ngoai vay. Ghép: `noi(a, 0.5, b)` nối tiếp (số = nghỉ giây) · `lop(nen, tren)` chồng tay/đầu lên nền · `doi(ds, { t, x, z, q, nhanh })` dời giờ, chỗ, hướng, tốc độ · `vien2(ds, dur)` giữ dáng đầu/cuối (gọi sau cùng). Phát lại: `engine/nguoi3d/dien_mau.js` `datDien()`.

@@ -4,6 +4,12 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## 5.9.0 — cả tập 10 phút: một kiểu người, không gian, nhịp, âm thanh
+- Người 3D cho mọi vai tập 3: bà Tư, bố, Tí (thân mới, dựng từ thông số vai 2D đã duyệt), đứa kia và Tèo ma da dùng thân Tèo. Bộ dựng `tools/nguoi3d/dung.py`.
+- kiem3d: người vẽ phẳng chung khung với người 3D (`tron-kieu-nguoi`), máy vượt trục 180° giữa hai shot (`vuot-truc`), đổi hướng đi (`doi-huong`), mốc theo tên mesh của bộ cảnh. Tìm ra một lỗi vượt trục thật ở cảnh 10 (k6→k7).
+- `tools/toan_tap.py`: kiểm cả tập trên video đã dựng (khung lặp, đoạn phẳng, cú giật, độ to, giọng chìm, tiếng nền, cảnh tối, tông ấm/lạnh, bong bóng thoại), bảng xem nhanh `--bang`, 11 lỗi gài `--thu-het`. Chỉnh ngưỡng trên mẹ dọa tập 2. `gate.py --send` tự chạy.
+- Quy tắc 31–50 (mục I–L).
+
 ## 5.8.0 — sổ liên tục cho cả tập
 - `story/lien_tuc.json`: sự thật cố định (vd. vết bỏng ở chân TRÁI của mẹ), trạng thái chỉ đi một chiều (mực nước ao), mốc đứng yên (ô nước tròn). kiem3d báo đỏ khi một cảnh vẽ hoặc khai ngược sổ, và khi kịch bản/kế hoạch có chữ ngược sổ ("cổ chân phải").
 - `me.bong(k, 'T'|'P')`: vết bỏng chỉ vẽ ở một chân.

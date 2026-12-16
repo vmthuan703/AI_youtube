@@ -2,6 +2,10 @@
 
 Mô tả của từng bản là ảnh chụp lúc phát hành: nhiều thứ trong các bản cũ (khung xương `T.character`, người mực, roster `cast.js`, shot mẫu) đã gỡ ở 5.11.0 và 6.0.0.
 
+## 6.2.0 — mặt quay cận thêm chi tiết
+- `engine/nguoi3d/can_mat.js`: `n.mat('meu', { can: 'B' })` cho cận mặt thường, `'C'` cho cận cao trào. Có cho mẹ, Tèo, Tí, bà Tư, bố với 5 nét mếu, khóc, sợ, sốc, cười. Không ghi `can` thì hình như cũ. Quy tắc chọn mức ở shot-planner, shot-builder và `quy-tac-nguoi-3d.md`.
+- Sửa vệt đen trên mũi khi người cúi hoặc ngẩng mà máy nhìn chính diện: nét mũi vẽ `<` giờ tắt theo cả góc dọc.
+
 ## 6.1.0 — bước kiểm chuyển động thấy lại người 3D, dọn tài liệu
 - `render.mjs --qc` kiểm lại người 3D (`engine/nguoi3d`): từ 6.0.0 nó không thấy người nào nên mọi lỗi xuyên vật, ngồi trên không, cắt đầu, che mặt, áo lẫn nền đều lọt. Người 3D có `joints()`, nhãn `TEO`, `ME`, `BATU`…; shot ghi `"qcSubject": "TEO"`.
 - Lỗi đỏ mới: **lơ lửng** (không có gì dưới chân lẫn dưới hông), **đầu ra khỏi mép trên** khi thân còn trong khung. Màu áo người 3D: đỏ khi ΔE < 10, vàng 10–15; lấy mẫu ngoài bờ vai, bỏ qua cảnh cận. Thử bằng 5 lỗi cài sẵn: cả 5 đỏ; 2 dự án Chương 4 thật: 0 đỏ.

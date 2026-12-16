@@ -39,7 +39,7 @@ other shot files, `_kit.js` bodies or example folders. Run several greps or read
   the subject at least about a quarter of the frame height (QC now flags these). A prop of the beat that does not exist yet: stop
   and report it, don't fake it with a box. On-screen text: Vietnamese with accents, real banknotes only (200 to 500.000),
   made-up names, never a real game or brand.
-- People only from `engine/nguoi3d` (`s.nguoi = { … }` so `kiem3d` sees them; `node tools/kiem3d/kiem.mjs P --canh <ids>` 0 red). Outfits stay fixed. A camera move in every shot, expressions on the beat,
+- People only from `engine/nguoi3d` (`s.nguoi = { … }` so `kiem3d` sees them; `node tools/kiem3d/kiem.mjs P --canh <ids>` 0 red). Outfits stay fixed. Face close-up: `n.mat(ex, { can: 'B' })`, `'C'` at a climax, nothing in medium or wide shots (quy-tac-nguoi-3d.md, Mặt quay cận). A camera move in every shot, expressions on the beat,
   hands and feet in contact, `draw()` pure in `t` (no `+=`, no Math.random / Date.now), ≤ 5 real lights, `dof` only on close-ups,
   numbers the narrator says on screen via `wordTime()`, explainers as moving diagrams (diagrams2d), never text on an empty stage.
 

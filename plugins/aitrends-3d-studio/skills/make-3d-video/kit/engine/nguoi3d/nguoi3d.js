@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { NVS } from '/engine/nguoi2d_dan.js';
 import * as DAU from './dau_net.js';
+import { canMat } from './can_mat.js';
 const R = Math.PI / 180, MUC = '#1b2440';
 export const SANG = { toi: { value: new THREE.Color('#8d7fb8') }, sang: { value: new THREE.Color('#ffffff') }, rimP: { value: new THREE.Vector3(0, 1, 5) }, rimC: { value: new THREE.Color('#ffb066') }, rimK: { value: 0 }, nguong: { value: 0.32 }, day: { value: 4.6 }, bu: { value: 0 } };
 const BU = `
@@ -71,8 +72,8 @@ export async function nguoi(ten, o = {}) {
     if (p.ten !== 'coao') { const v = new THREE.SkinnedMesh(g, vien(p.ten.startsWith('tay') || p.ten.startsWith('chan') ? 0.85 : 1)); v.bind(sk, new THREE.Matrix4()); v.frustumCulled = false; v.userData.dynamic = v.userData.vien = true; v.renderOrder = -1; trong.add(v); } }
   luoi.chanT.material.sanR.value = j.san; const me = { root, bong: (k, ben) => { luoi.chanT.material.bong.value = k; luoi.chanT.material.bongBen.value = ben === 'T' ? 1 : ben === 'P' ? -1 : 0; me.bongBen = ben || null; }, trong, X, j, nv, luoi, S: o.m || 0.001 };
   // mặt: ex = tên nét mặt, kh = ghi đè {may,mat,mieng,lx,ly}; vẽ sẵn rồi nhớ lại
-  const nho = new Map(); me.mat = async (ex = 'thuong', kh = {}) => { const k = ex + JSON.stringify(kh); if (!nho.has(k)) { DAU.setNV(nv); const s = RIENG[ex] ? RIENG[ex](kh) : DAU.net(ex, 'truoc', kh); nho.set(k, tex(await svgAnh((o.themMat?.(ex) || '') + s, [-120, -120, 240, 240], 1024))); } me.matDang = k; return nho.get(k); };
-  me.datMat = (t) => { const m = luoi.mat.material; m.userData.t = t; me._u ??= null; luoi.mat.onBeforeRender = (r, s, cam) => { const d = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld).applyMatrix4(X.dau.matrixWorld.clone().invert()), a = Math.abs(Math.atan2(d.x, d.z)) / R; m.muiK.value = 1 - Math.min(1, Math.max(0, (a - 3) / 2)); m.uniformsNeedUpdate = true; }; m.tTr = t; capMat(); };
+  const nho = new Map(); me.mat = async (ex = 'thuong', kh = {}) => { const k = ex + JSON.stringify(kh); if (!nho.has(k)) { DAU.setNV(nv); let s = RIENG[ex] ? RIENG[ex](kh) : DAU.net(ex, 'truoc', kh); if (kh.can) s = canMat(s, ex, kh.can, ten); nho.set(k, tex(await svgAnh((o.themMat?.(ex) || '') + s, [-120, -120, 240, 240], 1024))); } me.matDang = k; return nho.get(k); };
+  me.datMat = (t) => { const m = luoi.mat.material; m.userData.t = t; me._u ??= null; luoi.mat.onBeforeRender = (r, s, cam) => { const d = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld).applyMatrix4(X.dau.matrixWorld.clone().invert()), a = Math.abs(Math.atan2(d.x, d.z)) / R, v = d.clone().sub(tamDau), ng = Math.abs(Math.atan2(v.y, Math.hypot(v.x, v.z))) / R; m.muiK.value = (1 - Math.min(1, Math.max(0, (a - 3) / 2))) * (1 - Math.min(1, Math.max(0, (ng - 12) / 4)));   /* 6.2.0: cúi/ngẩng thì tắt nét mũi vẽ, không thì nó kéo thành vệt đen trên sống mũi 3D */ m.uniformsNeedUpdate = true; }; m.tTr = t; capMat(); };
   const capMat = () => { const u = luoi.mat.material.uT; if (u) u.value = luoi.mat.material.tTr; };
   { const m = luoi.mat.material, f = m.onBeforeCompile; m.onBeforeCompile = (s) => { f(s); m.uT = s.uniforms.tTr; if (m.tTr) m.uT.value = m.tTr; }; m.customProgramCacheKey = () => 'ng3d'; }
   // ---------------- tạo dáng: góc theo độ; tay/chân nhận đích trong hệ của người (đơn vị vẽ, gốc = sàn giữa hai chân)

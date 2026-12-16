@@ -5,7 +5,7 @@ người 3D tô phẳng (cel) mặc trang phục Việt Nam, bối cảnh 3D d�
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
 
-Bản hiện tại: **6.1.0**. Lịch sử: `CHANGELOG.md`.
+Bản hiện tại: **6.2.0**. Lịch sử: `CHANGELOG.md`.
 
 ## Hiện có
 - **Người:** chỉ người 3D có khớp (`engine/nguoi3d`: Tèo, mẹ, bố, bà Tư, Tí…), tô cel, viền mực, mặt vẽ dán lên đầu; thư viện động tác `mauCho`, cầm vật `camVat`. Người vẽ phẳng chỉ dùng trong cảnh chèn 2D toàn khung.

@@ -40,10 +40,10 @@ const PROJECT = path.resolve(args.project);
 const BUILD = path.join(PROJECT, 'build'); fs.mkdirSync(BUILD, { recursive: true });
 // 2.2: --only id,id and --changed limit --sheet / --qc / --gif to some shots, so a fix is checked on a small sheet instead of all of them.
 // --changed: the shots whose files under scenes/shots changed since the last sheet (build/sheets/.stamp); a change in scenes/sets,
-// scenes/cast.js or story/shots.json means every shot.
+// scenes/_kit.js or story/shots.json means every shot.
 const STAMP = path.join(BUILD, 'sheets', '.stamp');
 // 4.1.0: build/.qc_stamp is written when a motion QC run ends with 0 red; --changed-qc checks only the shots changed since then
-// (a change in _kit.js, props, sets, cast or shots.json = every shot), and a full render skips its own QC when nothing changed.
+// (a change in _kit.js, props, sets or shots.json = every shot), and a full render skips its own QC when nothing changed.
 const QC_STAMP = path.join(BUILD, '.qc_stamp');
 function changedShots(stamp = STAMP) {
   const since = fs.existsSync(stamp) ? fs.statSync(stamp).mtimeMs : 0; if (!since) return null;
@@ -51,7 +51,8 @@ function changedShots(stamp = STAMP) {
   const ids = new Set();
   for (const f of files) { if (!fs.existsSync(f) || fs.statSync(f).mtimeMs <= since) continue;
     if (!f.includes(path.join('scenes', 'shots') + path.sep)) return null;   // a set, the cast or the timeline changed: every shot
-    for (const m of fs.readFileSync(f, 'utf8').matchAll(/registerShot\(\s*['"]([^'"]+)['"]/g)) ids.add(m[1]); }
+    const n0 = ids.size; for (const m of fs.readFileSync(f, 'utf8').matchAll(/registerShot\(\s*['"]([^'"]+)['"]/g)) ids.add(m[1]);
+    if (ids.size === n0) return null; }   // 6.1.0: shots made through a helper (shot('s7', …) in the 3D-people projects) name no literal id: every shot
   return ids;
 }
 const PARTIAL = !!(args.only || args.changed) && !args.catalog;
@@ -232,8 +233,11 @@ async function renderVideo() {
   const fileOf = {}, shared = []; for (const f of listScenes(path.join(PROJECT, 'scenes'), '')) { const fp = path.join(PROJECT, 'scenes', f);
     if (f.replace(/\\/g, '/').startsWith('shots/')) { for (const m of fs.readFileSync(fp, 'utf8').matchAll(/registerShot\(\s*['"]([^'"]+)['"]/g)) fileOf[m[1]] = fp; } else shared.push(fp); }
   for (const f of ['story/shots.json', 'config.json']) shared.push(path.join(PROJECT, f));
+  // 6.1.0 (from studio P-05, 16/12): every other file under scenes/ counts too (_*.js helpers, .json motion curves, .bin, a shot file made through a helper)
+  { const di = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const fp = path.join(d, e.name); if (e.isDirectory()) di(fp); else if (!Object.values(fileOf).includes(fp) && !shared.includes(fp)) shared.push(fp); } }; if (fs.existsSync(path.join(PROJECT, 'scenes'))) di(path.join(PROJECT, 'scenes')); }
   const mt = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
-  const engineM = Math.max(0, ...fs.readdirSync(path.join(ROOT, 'engine')).map(f => mt(path.join(ROOT, 'engine', f))), mt(path.join(ROOT, 'render.mjs')), mt(path.join(ROOT, 'player.html')));
+  // 6.1.0: engine sub-folders count (engine/nguoi3d/*.js used to be missed, so a fix to the people reused stale parts)
+  const engineM = Math.max(0, ...fs.readdirSync(path.join(ROOT, 'engine'), { recursive: true }).map(f => mt(path.join(ROOT, 'engine', f))), mt(path.join(ROOT, 'render.mjs')), mt(path.join(ROOT, 'player.html')));
   const base = JSON.stringify({ shared: shared.map(mt), engineM, OUTW, OUTH, fps, QN, ENCODER, SS, crf: args.crf, cq: args.cq, preset: args.preset, style: args.style });
   const starts = [...new Set([f0, ...SL.map(x => Math.round(x.start * fps)).filter(f => f > f0 && f < f1)])].sort((x, y) => x - y);
   const target = Math.max(20 * fps, Math.ceil((f1 - f0) / (W * 4))), segs = [];

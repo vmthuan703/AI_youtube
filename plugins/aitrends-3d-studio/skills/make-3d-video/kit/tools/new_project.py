@@ -55,12 +55,11 @@ if a.script:
 if a.lines:
     shutil.copy2(a.lines, os.path.join(root, "timeline", "lines.json"))
 dur = probe_duration(os.path.join(root, voice_dst))
-gag = {"enabled": False}   # 6.0.0: the subscribe gag (a rig hero pressing a button) is gone
 upscale = None if a.upscale in (None, "none") else a.upscale
 cfg = {"title": a.title or a.name, "aspect": a.aspect, "resolution": "2160p" if a.resolution == "4k" else a.resolution, "fps": a.fps, "quality": a.quality,
        "style": a.style, "palette": a.palette, "voiceover": voice_dst.replace("\\", "/"), "script": script_dst.replace("\\", "/") if script_dst else None,
        "lang": a.lang, "duration": round(dur, 3), "captions": bool(a.captions) or vertical, "bars": None if vertical or a.bars == "none" else a.bars, "fadeIn": 0.5, "fadeOut": 0.8,
-       "speechBubbles": False if a.no_bubbles else bool(BRAND.get("speechBubbles", False)), "subscribeGag": gag,
+       "speechBubbles": False if a.no_bubbles else bool(BRAND.get("speechBubbles", False)),
        "music": {"enabled": True, "gainDb": -15, "duckDb": -6, "releaseS": 0.16}, "sfx": {"enabled": True, "gainDb": -6}, "loudness": -14,
        "export": {"upscale": upscale} if upscale else {}}
 save_json(os.path.join(root, "config.json"), cfg)

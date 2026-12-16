@@ -107,6 +107,13 @@ export async function nguoi(ten, o = {}) {
     root.updateMatrixWorld(true); };
   // điểm của xương trong thế giới (gắn đồ vật vào tay)
   me.diem = (n, d = [0, 0, 0]) => new THREE.Vector3(...d).applyMatrix4(X[n].matrixWorld);
+  // 6.1.0: motion QC (engine/qc3d.js) finds people by name 'character' + joints() + parts.head. Without these it saw no 3D person
+  // since 6.0.0 (clip, support, framing, face hidden, shirt contrast all passed empty). k = hip height / 0.62 (the old rig's k = 1).
+  root.name = 'character'; root.userData.label = String(ten).toUpperCase(); root.userData.ao = nv.mau; root.parts = { head: luoi.mat };
+  const tamDau = new THREE.Vector3(...H).applyMatrix4(X.dau.w0.clone().invert()), k0 = -san * me.S / 0.62, V = () => new THREE.Vector3();
+  root.joints = () => { const p = (n) => me.diem(n), ben = (b) => ({ sh: p('tren' + b), el: p('duoi' + b), wr: p('tay' + b), hp: p('dui' + b), kn: p('ong' + b), an: p('ban' + b) });
+    return { L: ben('T'), R: ben('P'), pelvis: p('hong'), neck: p('co'), chest: p('nguc'), head: tamDau.clone().applyMatrix4(X.dau.matrixWorld),
+      k: k0 * root.getWorldScale(V()).y, floor: root.getWorldPosition(V()).y, moving: !!root.userData.moving }; };
   return me; }
 
 // bản đồ nhòe nền cũng nở theo viền mực, để viền không bị nhòe lem

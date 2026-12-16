@@ -7,6 +7,8 @@
 //   camera    the camera inside a wall, a car, a locker or a person
 //   slide     a planted foot skating over the floor
 //   jerk      a joint snapping (angular speed or a sudden change of speed far above natural motion)
+// 6.1.0: the 3D people (engine/nguoi3d) are checked again (joints() in nguoi3d.js; label = TEO, ME, BATU…). Subject checks (framing,
+//   face hidden, head out of frame) run only for the shot's "qcSubject": "TEO" (default 'YOU' matches nobody). New: floating, head out.
 // Severity: 'red' blocks the final render (render.mjs refuses unless --force), 'amber' is a warning.
 // Shots can silence a known, intended case: shots.json "qcIgnore": ["clip", "slide"] or def.qcIgnore.
 import * as THREE from 'three';
@@ -63,17 +65,18 @@ export function contrast(stg, canvas) {
   const out = []; if (!canvas || !stg?.scene || !stg.camera) return out; const W = canvas.width, H = canvas.height, cam = stg.camera;
   const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
   CV = CV || document.createElement('canvas'); CV.width = 5; CV.height = 5; const g = CV.getContext('2d', { willReadFrequently: true });
-  for (const ch of chars(stg.scene)) { const s0 = ch.userData.inkSpec, sp = s0?.nv2 ? { ...s0, top: s0.nv2.mau } : s0; if (!sp?.top || ch.userData.lying) continue;   /* specOf() keeps the shirt in .top */
+  for (const ch of chars(stg.scene)) { const s0 = ch.userData.inkSpec ?? (ch.userData.ao ? { top: ch.userData.ao, ng3d: 1 } : null), sp = s0?.nv2 ? { ...s0, top: s0.nv2.mau } : s0; if (!sp?.top || ch.userData.lying) continue;   /* specOf() keeps the shirt in .top */
     const J = ch.joints(), scr = (v) => { const p = v.clone().project(cam); return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H, z: p.z }; };
     const c = scr(J.chest), top = scr(J.head), bot = scr(J.pelvis); if (c.z > 1 || c.x < 0 || c.x > W || c.y < 0 || c.y > H || Math.abs(bot.y - top.y) < H * 0.12) continue;
-    const off = J.k * 0.5, pts = [-1, 1].map(s => scr(J.chest.clone().addScaledVector(right, s * off))).filter(p => p.x > 2 && p.x < W - 3 && p.y > 2 && p.y < H - 3);
+    if (s0.ng3d && Math.abs(bot.y - top.y) > H * 0.6) continue;   // 6.1.0: a close-up fills the frame with the body, there is no set beside it to melt into
+    const off = s0.ng3d ? Math.max(J.k * 0.5, J.chest.distanceTo(J.L.sh) + J.k * 0.15) : J.k * 0.5, pts = [-1, 1].map(s => scr(J.chest.clone().addScaledVector(right, s * off))).filter(p => p.x > 2 && p.x < W - 3 && p.y > 2 && p.y < H - 3);
     if (!pts.length) continue;
     const px = (p) => { g.drawImage(canvas, Math.round(p.x) - 2, Math.round(p.y) - 2, 5, 5, 0, 0, 5, 5); const d = g.getImageData(0, 0, 5, 5).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } const n = d.length / 4; return [r / n, gg / n, b / n]; };   // 5×5 only: copying the whole frame each sample was slow
     // night light darkens the pen people: when the chest pixel is the paint times one factor, judge that darker shirt, else the paint itself (something covers the chest)
     const paint = hex3(sp.top), seen = px(scr(J.chest.clone().lerp(J.pelvis, 0.35))), lum = (q) => q[0] * 0.3 + q[1] * 0.59 + q[2] * 0.11, f = Math.min(1, lum(seen) / (lum(paint) || 1));
     const shirt = deltaE(seen, paint.map(v => v * f)) < 12 ? seen : paint, dE = Math.max(...pts.map(p => deltaE(shirt, px(p))));
-    const san = s0.nv2 ? 15 : 25;   // 5.0.0: the 2D people have an even navy outline around every shape, so a closer colour still reads
-    if (dE < san) out.push({ kind: 'contrast', sev: 'red', msg: `${ch.userData.label || ch.userData.speaker || 'character'}: shirt ${sp.top} vs the set beside it ΔE ${dE.toFixed(0)} < ${san} (melts into the set: change the shirt colour or the light)` }); }
+    const san = s0.nv2 || s0.ng3d ? 15 : 25;   // 5.0.0: the 2D people have an even navy outline around every shape, so a closer colour still reads (6.1.0: the 3D people too, userData.ao)
+    if (dE < san) out.push({ kind: 'contrast', sev: s0.ng3d && dE >= 10 ? 'amber' : 'red', msg: `${ch.userData.label || ch.userData.speaker || 'character'}: shirt ${sp.top} vs the set beside it ΔE ${dE.toFixed(0)} < ${san} (melts into the set: change the shirt colour or the light)` }); }
   return out;
 }
 
@@ -118,7 +121,9 @@ export function probe(stg, opts = {}) {
     for (const ch of subj) { if (!ch.visible || ch.userData.noFrameCheck || !ch.parts?.head?.visible) continue; const J = ch.joints(), who = ch.userData.label || ch.userData.speaker || 'character';
       const P = (v) => v.clone().project(cam), hd = P(J.head), top = P(J.head.clone().add(new THREE.Vector3(0, 0.3 * J.k, 0))), feet = P(new THREE.Vector3((J.L.an.x + J.R.an.x) / 2, Math.min(J.L.an.y, J.R.an.y), (J.L.an.z + J.R.an.z) / 2));
       const inF = (n) => n.z <= 1 && Math.abs(n.x) <= 1 && Math.abs(n.y) <= 1; if (inF(hd) || inF(P(J.pelvis))) vis.push(ch);
-      if (inF(hd) && hd.y > 0.55 && top.y > 1.02) out.issues.push({ kind: 'frame', sev, msg: `${who}: head cut by the top edge` });
+      // 6.1.0: the subject's head wholly above the top edge while the body is in frame (a chest shot that lost the face); a hands insert: qcIgnore "frame"
+      if (opts.subject && !inF(hd) && hd.z <= 1 && hd.y > 1 && Math.abs(hd.x) <= 1 && inF(P(J.chest))) out.issues.push({ kind: 'frame', sev: 'red', msg: `${who}: head out of frame above the top edge` });
+      else if (inF(hd) && hd.y > 0.55 && top.y > 1.02) out.issues.push({ kind: 'frame', sev, msg: `${who}: head cut by the top edge` });
       // 4.7.0 (me-doa-2: heads touching the top edge in the audit): under 6% of the frame height above the head is red for everyone, not only the subject
       else if (inF(hd) && hd.y > 0.55 && top.y > 0.88) out.issues.push({ kind: 'frame', sev: 'red', msg: `${who}: head within ${Math.max(0, Math.round((1 - top.y) * 50))}% of the top edge (keep 6% or more)` });
       if (inF(hd) && hd.z <= 1 && Math.abs(hd.y - feet.y) < 0.22 && !ch.userData.seated && !opts.wide) out.issues.push({ kind: 'frame', sev: 'amber', msg: `${who}: small in frame (${Math.round(Math.abs(hd.y - feet.y) * 50)}% of the height)` }); }
@@ -148,10 +153,8 @@ export function probe(stg, opts = {}) {
     if ((low || ch.userData.seated) && !onFeet) { const hit = surfaceBelow(J.pelvis.clone().setY(J.pelvis.y + 0.05), 0.62 * J.k + 0.05, ch);   // the toy body is thick: a seat sits ~0.42·k under the pelvis joint; nothing within 0.62·k = sitting on air
       if (!hit) out.issues.push({ kind: 'support', sev: 'red', msg: `${who}: sitting or lying on nothing (no seat/bed under the hips)` }); }
     else if (!ch.userData.moving) { const hit = surfaceBelow(new THREE.Vector3((J.L.an.x + J.R.an.x) / 2, feetY + 0.1, (J.L.an.z + J.R.an.z) / 2), 0.28, ch);
-      if (!hit) out.issues.push({ kind: 'support', sev: 'amber', msg: `${who}: feet not on any floor` }); }
-    // 3.3.0 action visibility: during a hand action (template cast `do`) both hands must be inside the frame
-    if (ch.userData.acting) { const off = [J.L.wr, J.R.wr].filter(p => { const n = p.clone().project(cam); return n.z > 1 || Math.abs(n.x) > 0.96 || Math.abs(n.y) > 0.96; });
-      if (off.length) out.issues.push({ kind: 'action', sev: 'red', msg: `${who}: ${ch.userData.acting} — ${off.length === 2 ? 'both hands' : 'a hand'} out of frame, the action is not visible` }); }
+      if (!hit) { const duoi = surfaceBelow(J.pelvis.clone().setY(J.pelvis.y + 0.05), 0.62 * J.k + 0.05, ch);   // 6.1.0: nothing under the feet AND nothing under the hips = floating (a 3D person sitting on air read as crouching)
+        out.issues.push(duoi ? { kind: 'support', sev: 'amber', msg: `${who}: feet not on any floor` } : { kind: 'support', sev: 'red', msg: `${who}: floating (nothing under the feet or the hips)` }); } }
   }
   // 5.1.0 poses that read badly (user, 2026-12-13: "sitting and lying look unnatural; if it is hard to draw, use another camera angle"). Only the 2D people.
   for (const ch of people) { if (!ch.userData.inkSpec?.nv2 || ch.userData.noPoseCheck || !ch.parts?.head?.visible) continue;

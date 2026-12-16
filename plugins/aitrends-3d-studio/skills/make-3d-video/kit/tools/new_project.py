@@ -89,4 +89,4 @@ A (script → voice → breakdown) · next: Stage 4 story breakdown
 ## Token ledger
 - story/token_ledger.md (one line per agent run)
 """)
-print(f"created {root}  (voiceover {dur:.1f}s, {a.aspect} {cfg['resolution']} @ {a.fps}fps, quality {a.quality}, style {a.style}" + (f", palette {a.palette}" if a.palette else "") + f", bars {cfg['bars']}, subscribe gag {'on' if gag.get('enabled') else 'off'})")
+print(f"created {root}  (voiceover {dur:.1f}s, {a.aspect} {cfg['resolution']} @ {a.fps}fps, quality {a.quality}, style {a.style}" + (f", palette {a.palette}" if a.palette else "") + f", bars {cfg['bars']})")

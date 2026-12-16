@@ -2,7 +2,7 @@
 name: make-3d-video
 description: "Use when the user wants a narrated 3D animated story video (aiTrends 3D style: 3D cel-shaded Vietnamese characters (engine/nguoi3d) in 3D sets, film-look sets) from a finished script, e.g. \"make a 3D video from this script\", \"tạo video 3D từ kịch bản\", \"làm video what if 3D\", or \"/make-3d-video tiếp <slug>\" to continue one. Takes a finished script; runs voiceover, shot plan, 3D shots, render, sound and the final MP4."
 metadata:
-  version: "6.0.0"
+  version: "6.1.0"
   author: aiTrends
 ---
 

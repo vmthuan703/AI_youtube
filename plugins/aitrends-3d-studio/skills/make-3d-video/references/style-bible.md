@@ -21,7 +21,7 @@ never copy a reference's devices, gags or wording.
 
 ## The channel's identity (does not change between videos)
 - **People:** the 3D cel-shaded Vietnamese people of `engine/nguoi3d` (me, teo, batu, bo, ti; 6.0.0). Each wears its own Vietnamese clothes; a new role is a new 3D person (`quy-tac-nguoi-3d.md` 31b).
-- **Voice:** the emotional `am_puck` narrator through Chatterbox.
+- **Voice:** the user's own recording for every role (`tools/own_voice.py`); TTS (VieNeu, Chatterbox) only as a stand-in.
 - **Picture:** a 2:1 frame with black bars (`bars: "cine"`), soft contrast, lifted shadows (`pearl`).
 - **Purple stage:** muted aubergine with a faint grid and warm gold labels, the same in every palette.
 - **One signature device per video:** a visual invented for that story's power (a search bar above every head, a counter, a meter).
@@ -161,37 +161,17 @@ and overlay positions. Frame closer (medium and close-ups dominate), keep faces 
 the central ~900×1500, captions at ~79% of the height. Check with `--sheet` in 9:16 before rendering.
 
 ## Measured from the reference videos
-Six videos of the genre, 10–11 minutes each, mostly from one channel, so this is one winning template, not a rule of the genre. Measured frame by frame and from transcripts:
-- **Pacing:** median shot 2.2–2.5 s (p25 1.3–1.5 s, p75 3.3–3.9 s), 17–21 shots per minute, 18–33 in the first minute, 8–16% of shots under 1 s, 4–7% over 8 s.
+Six English "What if" videos (10–11 min, one channel), measured frame by frame: one winning template, not a rule. Kept for the numbers;
+their sets (casino, diner, US school), faces and subscribe gag are not this channel's (Vietnamese places, `engine/nguoi3d` people).
+- **Pacing:** median shot 2.2–2.5 s (p25 1.3–1.5 s, p75 3.3–3.9 s), 17–21 shots per minute, 18–33 in the first minute, 8–16% under 1 s, 4–7% over 8 s.
   Explainer segments hold longer (5–11 s) while their graphics build up.
-- **Picture (bars excluded):** 2:1 in all six. Median brightness 0.20–0.40, near-black pixels 3–20%, mean saturation 0.35–0.44. `tools/qc_metrics.py` compares with these.
-- **Purple stage:** 10–31% of the runtime.
-- **Script:** 1,730–1,800 words, 159–177 words per minute, 7–9 numbers per minute. All six open on "you" and an action, flash forward, drop back to the present, and never read the title.
-- **Mid-video:** a silent subscribe gag at about 1:30 in all six. A pixel-ripple transition in only two (about 11% of cuts), so it isn't part of the template.
-- **Mix of shots:** ~15% extreme face close-ups (the head fills the frame, background soft), ~25% medium two/three-shots,
-  ~10% over-the-shoulder with a huge soft head in the foreground, ~10% inserts (hands with phone/money/coin, a roulette
-  wheel, a claw machine), ~20% explainer segments, ~10% big wides (arena, stadium, city, plane), title and end screen.
-- **Explainer segments** (`T.W.explainer` + overlays): a flat purple stage with a faint fine grid and a thin light floor
-  line; one or a few small characters standing on the line (fov 18–28, front-on); graphics around them: dark rounded
-  pills with bold numbers (`UI.pill`: "1 IN 1,000", "40,000", "$10,000"), a stat card ("TRIES / 1,000", `UI.statCard`),
-  check tags ("✓ SMARTER", `UI.tag`), a letter-spaced heading ("THE RULES", `UI.heading`), name labels under characters
-  ("JAKE", "MAYA", "YOU", `UI.nameLabel`), coins, scales, arrows, glowing lines between characters. Variant: the real
-  set blurred and darkened behind the small characters (`dof` + `T.W.veil`).
-- **Recurring UI:** white speech bubbles with bold dark text for single lines of dialogue (`UI.speech`), a pink heart
-  counter pill on screen or above a character (`UI.heartPill`), number balls (`UI.numberBall`), a stream-chat panel
-  (`UI.chatPanel`). Rounded heavy sans in the "luck" look (`soft` style), letter-spaced serif small caps in the "crush"
-  look (`cinematic` style); the style's `ui.labelFont` switches every label.
-- **Faces:** small glossy black oval eyes with a white highlight, set wide and a little below the middle of the head;
-  a tiny mouth; most of the acting comes from a heavy upper lid (smug, unimpressed, sleepy), "^ ^" happy eyes, a single
-  thin brow for anger/worry, and a round "o" mouth for surprise.
-- **Sets seen:** casino (roulette, felt table, slot machines: `T.W.casino`), diner with checkered floor and red booths
-  (`T.W.diner`), school hallway with teal/red lockers and strip lights, classroom, gym/basketball court with bleachers
-  and crowds (`T.W.gym`), game-show stage with numbered doors (`T.W.gameshow`), store aisle (`T.W.store`), bedrooms,
-  living rooms, night streets, a dusk highway with power poles, a stadium, an airport and a plane cabin.
-- **Light:** purple ambient everywhere, warm top/side key, white-warm rim on the heads, bloom on lamps and screens,
-  strong vignette, visible grain; close-ups use shallow depth of field.
-- **End screen:** the cast lined up on the explainer stage (relaxed poses, faces visible), a subscribe pill and a like
-  button above them, "MORE WHAT IFS" (`UI.subscribeRow`).
+- **Picture (bars excluded):** 2:1. Median brightness 0.20–0.40, near-black pixels 3–20%, mean saturation 0.35–0.44 (`tools/qc_metrics.py`).
+- **Script:** 159–177 words per minute, 7–9 numbers per minute; open on "you" and an action, never read the title.
+- **Mix of shots:** ~15% extreme face close-ups, ~25% medium two/three-shots, ~10% over-the-shoulder with a huge soft head in front,
+  ~10% inserts (hands with an object), ~20% explainer segments (purple stage, ~10–31% of the runtime), ~10% big wides.
+- **Explainer UI:** `T.W.explainer` + `UI.pill` (bold numbers), `UI.statCard`, `UI.tag`, `UI.heading`, `UI.nameLabel`; variant: the real set
+  blurred and darkened behind (`dof` + `T.W.veil`). Dialogue bubbles `UI.speech`, counters `UI.heartPill`, `UI.numberBall`.
+- **Light:** warm top/side key, rim on the heads, bloom on lamps and screens, vignette, grain; shallow depth of field on close-ups.
 
 ## 3.3.0 cast and places (from the "về năm bố mẹ 18 tuổi" review)
 - **Main roles stand out from the crowd.** Every named main role (the parents, the grandparent, the best friend) carries one signature

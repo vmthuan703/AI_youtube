@@ -149,22 +149,21 @@ The scorecard row `gloss` is the share of pixels that are small near-white highl
 0.2.x videos measured ~0.005, the 1.0 demo ~0.015; under 0.008 reads flat: keep the 1.0 defaults (style gloss/env), add a mirror floor or wet street, a light shaft, a practical near the faces.
 
 
-## Motion QC (1.0.2)
-`node render.mjs --project P --qc [--every 0.5]` probes frames (and the frames either side) of every 3D shot and writes
-`build/qc_motion.json`: **clip** (a hand / elbow / knee / foot / head / chest inside a prop or another body), **occluded** (the
-subject's face — `YOU` unless shots.json `qcSubject` says otherwise — more than half hidden), **camera** (lens inside a wall, a car,
-a locker or a person, or jumping mid-shot), **slide** (a planted foot skating), **jerk** (a joint snapping in one frame, a sudden
-change of speed). RED blocks the final render (`--force` to override), amber is a warning: hands resting on a desk and feet at the
-start of a walk show up amber and are usually fine. Silence an intended case per shot with `"qcIgnore": ["clip"]`.
-Watch the motion itself with `--gif` (build/gifs/<shot>.gif, 10 fps): stills cannot show a jerk.
-**6.1.0:** the 3D people are checked again (label = their name in capitals: `TEO`, `ME`, `BO`, `BATU`, `TI`). Give every shot with a
-person its `"qcSubject": "TEO"` (`YOU` matches nobody, so face, framing and head-out checks stay off). New reds: **floating** (nothing
-under the feet or the hips), **head out of frame** above the top edge (a hands insert: `"qcIgnore": ["frame"]`). Shirt contrast for
-3D people: red under ΔE 10, amber 10–15. `tools/kiem3d` still runs as well (it checks things qc3d does not: hands, props, continuity).
-
-## 1.0.3 additions
-- Clipping: a hand / elbow / knee / foot that only touches a surface (less than 4 cm in) is contact, not a clip. Hands now rest on
-  furniture tops by themselves, so desk scenes stop showing amber clips.
+## Motion QC
+`node render.mjs --project P --qc [--every 0.5]` probes frames (and the frames either side) of every 3D shot (half size, no grade) and
+writes `build/qc_motion.json`. RED blocks the final render (`--force` overrides), amber warns. Silence an intended case per shot with
+`"qcIgnore": ["clip"]`. Watch motion with `--gif` (build/gifs/<shot>.gif): stills cannot show a jerk. `tools/kiem3d` runs as well
+(hands, held props, continuity). People: the 3D people, labelled by name in capitals (`TEO`, `ME`, `BO`, `BATU`, `TI`); give every shot
+with a person `"qcSubject": "TEO"` (the default `YOU` matches nobody, so the subject checks stay off).
+- **clip**: a hand, elbow, knee, foot, head or chest inside a prop or another body, or a limb segment through a surface (red when the
+  surface is big). Touching (under 4 cm in) is contact, not a clip.
+- **support**: sitting or lying on nothing (red); **floating**, nothing under the feet or the hips (red, 6.1.0); feet off the floor (amber).
+- **frame** (subject): head cut by the top edge or within 6 % of it, head out of frame above the top edge (6.1.0; a hands insert: ignore
+  `frame`), subject under 25 % of the frame height in a non-wide shot, subject not in frame.
+- **occluded** (subject): the face more than half hidden. **camera**: lens inside a wall, a prop or a person, or jumping mid-shot.
+- **contrast**: shirt vs the set beside the chest; 3D people red under ΔE 10, amber 10–15, close-ups skipped (6.1.0).
+- **slide** (a planted foot skating), **jerk** (a joint snapping), **still** (5.6.0: under 7 % of the picture changes in a shot of 1.5 s
+  or more; `"still": "reason"` only for a hold the story wants), **pose** (2D people sitting or lying badly: turn them or move the camera).
 
 ## 2.0 film picture: memory and speed
 - The `cine` style needs about 1.4 GB of video memory per worker at 1080p (4096 shadow map, depth pre-pass, AO, reflections). The
@@ -175,17 +174,11 @@ under the feet or the hips), **head out of frame** above the top edge (a hands i
   the weather named in shots.json is visible in the frame, faces are not darker than the background.
 
 ## 5.6.0 additions
-- Motion QC `still` (red): less than 7 % of the picture ever changes in a shot of 1.5 s or more, or nothing moves in over half of it. Fix = movement; `"still": "reason"` in shots.json only
-  for a hold the story wants (a black pause, a stare).
 - Drawn heads (cards, 2D shots) have the 6 % top rule of the 3D people (`frame`, red).
 - `tools/gate.py` is the last step before the user sees anything: `stages/4-deliver.md`, first box.
 
-## 4.9.0 additions
-- Motion QC `contrast` (red): a person's shirt vs the set right beside the chest, ΔE < 25 on both sides. Fix the colour or the light;
-  `qcIgnore: ["contrast"]` only for a deliberate silhouette.
-- 5.1.0 motion QC runs at half size and skips the colour grade (same findings, about 3x faster: 240 shots in 10 min). New kind `pose`: unnatural sitting, squatting, lying or
-  camera side. Fix = turn the person or move the camera, not `qcIgnore`.
+## 2D inserts (4.9.0)
 - 2D inserts (P5): `engine/khoi2d.js` (handKhoi, bustTeo, bustMe: angular planes, thick outline) and `engine/tay2d.js` (handCanvas / handCard:
-  a painted hand as a card inside a 3D shot). Use 2D for a hand or a face detail the 3D body cannot show at 1080p (a hand stroking hair, a tear,
+  a painted hand; 6.0.0+: only in a full-frame 2D insert, never a card inside a 3D shot, `quy-tac-nguoi-3d.md` rule 32). Use 2D for a hand or a face detail the 3D body cannot show at 1080p (a hand stroking hair, a tear,
   a scar); keep people moving through a place in 3D. Rule of thumb per shot: action of the whole body or a place -> 3D; one hand, one face
   detail, a memory flash -> 2D insert, 1–2 s, cut back to 3D.

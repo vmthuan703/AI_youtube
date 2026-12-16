@@ -20,7 +20,7 @@ never copy a reference's devices, gags or wording.
   the hair, keep close-ups on a blurred background.
 
 ## The channel's identity (does not change between videos)
-- **Hero:** a Vietnamese student in the white school shirt with a red tie and navy trousers, black hair, white face, drawn in ink (`channel/cast.js`). Every other role wears its own Vietnamese clothes (`ink-people.md`).
+- **People:** the 3D cel-shaded Vietnamese people of `engine/nguoi3d` (me, teo, batu, bo, ti; 6.0.0). Each wears its own Vietnamese clothes; a new role is a new 3D person (`quy-tac-nguoi-3d.md` 31b).
 - **Voice:** the emotional `am_puck` narrator through Chatterbox.
 - **Picture:** a 2:1 frame with black bars (`bars: "cine"`), soft contrast, lifted shadows (`pearl`).
 - **Purple stage:** muted aubergine with a faint grid and warm gold labels, the same in every palette.
@@ -28,34 +28,21 @@ never copy a reference's devices, gags or wording.
   The script's power decides it; it recurs all video and is what people remember.
 
 ## The look in one paragraph
-Flat **2D-drawn people** (even navy outline, flat colours, warm skin, dark navy hair, Vietnamese clothes) act inside **solid 3D sets**,
+**3D cel-shaded people** (flat colours, an ink edge, warm skin, Vietnamese clothes) act inside **solid 3D sets**,
 baked in Blender where one exists, lit like a film: a **colour world picked for this story** (`config.palette`), **warm practical lights**. Shadows stay
 lifted, almost no pure black inside the picture. Low and wide camera angles, constant slow camera motion, shallow depth of field on close-ups,
 light bloom and grain. The tone is "a cartoon shot by a cinematographer":
 simple characters, real staging, real light.
 
 ## Characters
-- **Read `ink-people.md` first.** Proportions, skin and line come from the pen: do not restyle them per video. Kids: `kid: true`. Big characters: `scale: 1.15`.
-- Skin tone and hair belong to each design (5.0.0; the 4.x people were white-skinned); only creatures, ghosts and shadow figures differ.
-- **Roles read at a glance.** A nurse wears scrubs and a nurse cap, a doctor a stethoscope, a teacher a lanyard, police a cap and badge, a coach a whistle:
-  take them from the roster in `channel/cast.js` (engine-api/characters.md → Role roster). Age shows in the body, not in white hair: older people get ash-grey hair `#8e8a94`
-  (mid value, never near-white), balding, grey `brows`, glasses, a stoop (`hunch`) or a cane. Whites stay dimmed (`#d2d3da` lab coats, `#bdb8b0` chef jackets) and
-  hats never throw a shadow band across the face. A role's detail is small; the hero is still the loudest thing in every frame.
-- **Identity = own hair + one outfit detail.** Each recurring character has a hair shape nobody else has and one outfit detail (`bag`, `sleeves`, `collar`, `stripe`, `scarf`, `tie`, glasses),
-  identical all video. Every character starts from a role in `channel/cast.js` (extras: `CLASSMATE_2/3`, `BRO_2`, `RIVAL_2`, `STUDENTS`), never from scratch. Colours stay deep and muted: brick `#7a3a34`, navy `#2c3e6e`, plum `#8d4a6b`, teal `#2f6f6a`, forest `#3f6a58`, olive `#5f6a2e`, charcoal `#33313f`.
-  Only the hero wears a loud, bright colour. Background people: `T.W.crowd` or plain characters in muted colours.
-- **Faces are the acting, and the comedy.** The hero's resting face is `deadpan` (two flat dashes) or `unimpressed` (heavy lids); it plays against
-  chaos around them. Big expressions are saved for the beats that earn them. Change `expr` on the beat of the words, not randomly. Blink (`blink: true, t`). Look where
-  the attention is (`look: [x, y]` or `.lookAt3`). Talk only on quoted dialogue (`talkFor`). Narrator: never lip-synced.
-- **Bodies must read as silhouettes**: clear poses from `POSES3`, blended with `posesAt3`, wrapped in `breathe3` so
-  nobody is frozen (except during a time-freeze where only the hero moves). Contact: feet on the floor, hands on the
-  object they touch (IK `{to:[x,y,z]}`), sitting on the seat.
-- **Super-human moments** (speed, strength, powers): sprint pose + forward lean, `FX3.speedLines`, `FX3.ghosts`
-  afterimages in the hero's colour, `FX3.trail`, `mblur: 3`, camera shake, a `whoosh` SFX, a slow-motion `ramp` on the peak.
-- **Acting, not tweening** (engine-api.md → Acting recipe): pose changes go through `posesAt3` (anticipation, overshoot, the head arriving
-  last); everyone not walking runs on `idle3` (a weight shift, a glance), speakers on `speak3` (nods and hand beats on their words); listeners
-  turn their heads to the speaker with `lookAtSpeaker`; walks use `walkTo` (start, stop, no sliding feet); faces change with `expr` keys so they
-  blend and blink on the change. A figure that holds perfectly still reads as a frozen frame; the scorecard counts those.
+- **Read `quy-tac-nguoi-3d.md` first.** Every role in a 3D frame is a 3D person of `engine/nguoi3d`; proportions, skin, faces and line come from
+  those models: do not restyle them per video. Flat 2D people only in full-frame 2D inserts (rule 32).
+- **Roles read at a glance**: the outfit and one detail of the role (a nón lá, an apron, a cane). Age shows in the body (a stoop, grey hair).
+  Colours stay deep and muted: brick `#7a3a34`, navy `#2c3e6e`, plum `#8d4a6b`, teal `#2f6f6a`, forest `#3f6a58`, olive `#5f6a2e`, charcoal `#33313f`.
+- **Faces are the acting.** Change faces (`n.mat(...)`) on the beat of the words, not randomly. Narrator: never lip-synced.
+- **Bodies read as silhouettes**: clear motions from `mauCho()`, nobody frozen; contact (feet on the floor, hands on the object, `camVat`),
+  checked by `tools/kiem3d` (0 red).
+- **Super-human moments** (speed, strength, powers): `FX3.speedLines`, `FX3.trail`, `mblur: 3`, camera shake, a `whoosh` SFX, a slow-motion `ramp` on the peak.
 
 ## Sets and environments
 - Build every location once as `scenes/sets/<name>.js` from `T.W.*` (city, suburb, room kinds, park, studio) plus
@@ -127,8 +114,6 @@ heads almost touching** for comedy. Recipes in engine-api.md.
 10. **Data card / UI** (as needed): any number the narrator says appears on screen (2D overlay, `wordTime()`).
 11. **Title card**: big glowing title over a cinematic wide, **silent: the narrator does not read it**, between about 0:30 and 1:15, after the cold open.
 12b. **Macro insert** (5–10%): under a second, an object or body part filling the frame, cut on the word.
-12c. **First person** (2–5%): through the hero's eyes (`T.pov` + `T.povArms`): their two arms and ball hands holding the thing that matters (a gift,
-    a wheel, a phone, a cube), the other character reacting in front. One beat, not a sequence.
 12. **End screen**: the question, a comment bubble, a subscribe pill, the cast lined up in 3D.
 
 Continuity: same outfits, same screen direction within a scene (hero on the left facing right in conversations), same

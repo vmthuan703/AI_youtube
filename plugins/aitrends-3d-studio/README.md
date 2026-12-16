@@ -1,8 +1,16 @@
 # aiTrends 3D Studio
 
 Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D hoàn chỉnh** theo phong cách "What if…":
-nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
+người 3D tô phẳng (cel) mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
+
+## 6.0.0 — chỉ còn người 3D (đợt 2)
+- Gỡ hẳn hệ người cũ: khung xương `T.character` (rig3d.js, costume3d.js, age3d.js), người vẽ mực (ink37.js, ink37_people.js, vn42_people.js), động tác cũ (act10.js, act33.js, vn42_acts.js, ACT45/GHEP/fearStep trong vn45_kit, các hàm tư thế trong vn41_kit và vn43_kit), shot mẫu (templates3d.js, `tools/gen_shots.py`), nút đăng ký (gag.js, `subscribeGag`), `ghostGrab`, `passersby`, `FX3.ghosts`.
+- Gỡ roster vai: `channel/cast.js`, `tools/cast_check.py`, `tools/cast_match.py`, `render.mjs --roles/--poses/--khung/--dong-tac` và các shot xem mẫu; `promote.py` không còn nhận vai; `brand.json` bỏ `voice.roles`.
+- Người duy nhất trong khung 3D: `engine/nguoi3d` (mẹ, Tèo, bà Tư, bố, Tí). Người 2D (`nguoi2d*`) chỉ còn ở ảnh chèn 2D toàn khung.
+- Mới: `tools/batches.py` chia shot thành lô (phần chia lô của gen_shots cũ); `engine/door3d.js` giữ cánh cửa bản lề `T.W.swingDoor`.
+- Bỏ 13 thư mục ví dụ dùng người cũ (còn `catalog`, `diagram-gallery`). Tài liệu, agent và các bước quy trình viết lại theo người 3D: không còn shot mẫu, roster hay `cast_check`.
+- Dự án cũ dùng người cũ (mẹ dọa tập 1–2, con_tu_tuong_lai, nhaBaTu-5goc) không dựng lại được bằng bản này.
 
 ## 5.11.0 — dọn bộ người cũ (đợt 1)
 - Bỏ phần chỉ dành cho người khung xương cũ, không dự án nào còn dùng: `T.act3` (act30.js, 17 động tác phức tạp), `T.ppl` (people30.js: tuổi, vóc dáng, trang phục, sinh vật), `T.mocap` (mocap30.js), demo `examples/v3-action`.

@@ -42,7 +42,7 @@ const st = T.cine.stage(T, { look: 'rainNight', dof: { focus: 2.8, aperture: 0.0
   A set that calls these sets `st.outdoor`; never put a lamp's cone between the lens and the subject.
 - **Cameras**: `"camera": "establish"` (starts high and far, comes down to the subject) and `"craneDown"` for the first shot of a place.
   On a film stage `closeup`, `xcu`, `ots`, `insert`, `medium` and `pushIn` blur the background by themselves (`{ dof: false }` keeps it
-  sharp, `{ dof: 2 }` doubles it); with a hand-made camera call `st.focusOn(hero.headWorld())` and `st.focus(dist, 0.0011)`.
+  sharp, `{ dof: 2 }` doubles it); with a hand-made camera call `st.focusOn(point)` and `st.focus(dist, 0.0011)`.
 - **Characters**: unchanged design. Skin takes a warm light at the shadow edge from the sun's side, the rim light follows the sun, and
   contact shadows sit under chins, collars and feet. Keep faces toward the sun's side or use `faceLight: 0.4` at night.
 - **Video memory**: a film stage holds a 4096 shadow map and several full-frame targets. The renderer sizes its workers from the card's free
@@ -52,23 +52,20 @@ const st = T.cine.stage(T, { look: 'rainNight', dof: { focus: 2.8, aperture: 0.0
 ```
 aitrends-3d-studio/
   render.mjs  player.html  package.json
-  channel/  brand.json cast.js        (the channel's choices and hero; updates never overwrite this folder)
-  engine/   core.js styles.js kit3d.js rig3d.js motion3d.js costume3d.js ink37.js ink37_people.js nguoi2d.js nguoi2d_rig.js nguoi2d_dau.js nguoi2d_dan.js nguoi2d_canvas.js baked35.js world3d.js nature3d.js animals3d.js sports3d.js screens3d.js school3d.js fx3d.js player.js gag.js   (+ ui2d.js diagrams2d.js icons2d.js fx2d.js rig2d.js for 2D overlays/cards)
+  channel/  brand.json LESSONS.md     (the channel's choices; updates never overwrite this folder)
+  engine/   core.js styles.js kit3d.js motion3d.js nguoi2d.js nguoi2d_rig.js nguoi2d_dau.js nguoi2d_dan.js nguoi2d_canvas.js baked35.js world3d.js nature3d.js animals3d.js sports3d.js screens3d.js school3d.js fx3d.js player.js   (+ ui2d.js diagrams2d.js icons2d.js fx2d.js rig2d.js for 2D overlays/cards)
+  engine/nguoi3d/   nguoi3d.js mau.js cam.js dien_mau.js … me/teo/batu/bo/ti .bin+.json   (6.0.0: the only people in 3D shots)
   tools/    doctor.py verify_kit.py tts_chatterbox.py tts.py own_voice.py say_check.py plan_shots.py keep_library.py token_report.py new_project.py parse_script.py transcribe.py beats.py qc_metrics.py tidy_project.py common.py
   audio/    dsp.py sfx.py music.py mix.py
-  examples/speed-demo/   (reference project: a finished 32 s video — cast, sets, shots, story, timeline)
-  examples/look-demo/    (one shot per reference-video situation: explainer stage + UI, diner, gym, game show, casino)
+  examples/catalog/         (one still per catalogue set and prop: node render.mjs --catalog <id>)
   examples/diagram-gallery/ (every picture in diagrams2d.js and a diagram on a blurred scene)
-  examples/worlds-demo/  (0.2.7: beach, sunrise wading, island, snow, aurora, farm, underwater, campfire, blade, torch, phone light, game HUD + counters, POV, icons, versus, planet;
-                          wave2.js: slice, debris, pool splash, farm animals, beach critters, stadium, boxing ring, track + results board, clone army, news wall, billboard, phone feed)
-  examples/school-demo/  (0.2.8: bus stop, inside the bus, locker hall, school front, cafeteria arm wrestling, outdoor court, PE yard, bed and floor poses, car lift, body3)
   projects/<slug>/
      config.json   input/ (voiceover, script, music)   timeline/ (words, sentences, beats, lines)
-     story/shots.json  story/bible.md   scenes/cast.js  scenes/sets/*.js  scenes/shots/*.js
+     story/shots.json  story/bible.md   scenes/_kit.js  scenes/sets/*.js  scenes/shots/*.js
      build/ (sheets, stills, styles, parts, music.wav, mix.wav, video_silent.mp4)   out/<title>.mp4
 ```
 Every `.js` under `scenes/` is loaded automatically (files starting with `_` are skipped). Import the engine with absolute
-paths (`'/engine/core.js'`) and project files relatively (`'../cast.js'`, `'../sets/city.js'`).
+paths (`'/engine/core.js'`) and project files relatively (`'../_kit.js'`, `'../sets/city.js'`).
 
 ## config.json
 ```json
@@ -76,7 +73,6 @@ paths (`'/engine/core.js'`) and project files relatively (`'../cast.js'`, `'../s
   "voiceover": "input/voiceover.mp3", "script": null, "duration": 312.4, "captions": false, "captionStyle": null,
   // 4.2.1 "captionStyle": { "mode": "karaoke" } = phụ đề cả cụm chữ thường, Nunito đậm trắng viền tối, chữ đang đọc vàng to hơn (mẫu D); tùy chọn size, bottom, hi, color, rim
   "bars": "cine", "fadeIn": 0.5, "fadeOut": 0.8, "speechBubbles": true,
-  "subscribeGag": {"enabled": true, "at": 90, "dur": 5, "label": "SUBSCRIBE", "done": "SUBSCRIBED"},
   "music": {"enabled": true, "gainDb": -15, "duckDb": -6, "releaseS": 0.16}, "sfx": {"enabled": true, "gainDb": -6},
   "loudness": -14, "export": {"upscale": "1440p"}, "handheld": 0.35 }
 ```
@@ -86,7 +82,7 @@ paths (`'/engine/core.js'`) and project files relatively (`'../cast.js'`, `'../s
 - `palette`: dusk | cozy | tropic | alert | school | midnight (engine/styles.js `PALETTES`), this video's colour world on top of the style. Add your own there.
 - `handheld`: a light hand-held drift the player adds to every 3D shot at render time (0 = locked-off tripod, 0.35 default, 1 = documentary).
   It never changes what `draw()` set, so shots stay deterministic; a shot can override it in shots.json (`"handheld": 0` for macros and diagrams on a 3D stage).
-- `speechBubbles`: every line of a named character gets a bubble while spoken (from `timeline/lines.json`). `subscribeGag`: the hero's silent mid-video button gag, drawn across cuts by `engine/gag.js`; audio/mix.py adds its small sounds.
+- `speechBubbles`: every line of a named character gets a bubble while spoken (from `timeline/lines.json`). (6.0.0: the subscribe gag is gone.)
 
 ## story/shots.json
 ```json
@@ -111,7 +107,7 @@ paths (`'/engine/core.js'`) and project files relatively (`'../cast.js'`, `'../s
 - `backdrop` (2D shots): a still of another shot, without its overlays, blurred and dimmed behind this shot's drawing. Built once per worker, so it costs almost nothing.
 - `bubbles: false` turns the automatic speech bubble off for one shot; `bubble` places it by hand.
 - `hud: false` hides the game HUD over heads in one shot; `counters: false` hides the corner counters in one shot.
-- Top-level `counters` (next to `shots`): trackers of the story's variable that stay on screen across cuts, drawn under the grade like the subscribe gag:
+- Top-level `counters` (next to `shots`): trackers of the story's variable that stay on screen across cuts, drawn under the grade:
   `[{ "from": 12, "to": 95, "kind": "pill", "label": "DAY", "keys": [[12, "1"], [40, "15"]], "corner": "tr", "icon": "calendar" },
   { "from": 200, "to": 260, "kind": "bar", "label": "BALLS CUT", "max": 50, "keys": [[200, 0.1], [240, 0.78]], "corner": "tl" },
   { "from": 300, "to": 330, "kind": "score", "left": "YOU", "right": "THEM", "keys": [[300, "3 - 4"], [318, "15 - 4"]], "corner": "tc" }]`.
@@ -122,26 +118,24 @@ paths (`'/engine/core.js'`) and project files relatively (`'../cast.js'`, `'../s
 import { E, V, registerShot, ease, prog, key, wordTime, talkFor, clamp } from '/engine/core.js';
 import * as UI from '/engine/ui2d.js';            // optional 2D overlays (titles, badges, data cards, captions)
 import * as D from '/engine/diagrams2d.js';       // animated explainer pictures
-import { HERO, JAKE } from '../cast.js';            // scenes/cast.js re-exports the hero from /channel/cast.js
+import { nguoi, chuaNguoi } from '/engine/nguoi3d/nguoi3d.js';
+import { datDien } from '/engine/nguoi3d/dien_mau.js';   // plays a Blender curve file (tools/nguoi3d/chay_mau.sh)
 import { cityNight } from '../sets/city.js';
+const ME = await nguoi('me', { m: 0.00138 });       // a 3D person, loaded once per worker (top-level await)
+const C = (await (await fetch(new URL('../n3/cong_s012.json', import.meta.url))).json()).s012;   // the motion curves
+const A = { dur: 3.4, nguoi: { me: { at: [0, 0, 5], q: 90 } } };   // where and facing (degrees)
 
 registerShot('s012', {
   init(T, info) {                                 // build once per shot
     const st = T.stage({ mood: 'night', fov: V(38, 55) });
     cityNight(T, st, { focus: [0, 4] });
-    const hero = st.add(T.character(HERO).place(0, 0.15, 5, Math.PI / 2));
+    st.add(ME.root); chuaNguoi(st, [ME]);          // the person and its depth mask
     const car = st.add(T.at(T.W.car({ color: '#d63a2a', type: 'sports' }), -20, 0, 2, Math.PI / 2));
-    const lines = T.FX3.speedLines(st, { axis: 'x', dir: -1, around: [0, 1.2, 5] });
-    return { st, hero, car, lines };              // keep EVERY object that moves in the returned state
+    return { st, car, nguoi: { me: ME } };            // keep EVERY object that moves; `nguoi` lets tools/kiem3d see the people
   },
   draw(s, t, info, T) {                           // pure function of t: set everything that animates, every frame
-    const run = T.walkPose3(t * Math.PI * 2 * 1.9, { sprint: true });
-    s.hero.pose(run); s.hero.position.x = -2 + t * 9;
-    s.hero.face({ expr: 'smirk', t, blink: true });
-    s.car.position.x = -20 + t * 3;
-    s.lines.update(t);
-    T.follow(s.st.camera, s.hero, { offset: [1.5, 0.6, 4.5], look: [0.5, 1.2, 0] });
-    T.shake(s.st.camera, t, 0.02);
+    datDien(A, C, t, s.nguoi); s.car.position.x = -20 + t * 3;
+    T.dolly(s.st.camera, t, [[0, { pos: [1.5, 1.4, 8], look: [0, 1.2, 0] }], [3, { pos: [1.2, 1.3, 7], look: [0, 1.2, 0] }]]);
   },
   overlay(g, t, info, s) { UI.badge(g, { str: '10x' }); },   // optional, 2D in logical units (1920×1080 or 1080×1920)
   // optimize: false,  mblur: 3
@@ -149,24 +143,12 @@ registerShot('s012', {
 registerShot('s013', { kind: '2d', draw(g, t, info) { D.stage2d(g); D.scale(g, { value: 0.7, label: '15 LB', t }); } });   // 2D card; add "backdrop" in shots.json to sit on a blurred scene
 ```
 
-**Acting recipe** (what makes people look alive; every helper is a pure function of time):
-```js
-const p = T.posesAt3(t, [[0, 'stand'], [0.9, 'point'], [2.2, 'shrug']]);   // dips back, overshoots, hips → spine → arms → head
-s.mia.pose(T.speak3(T.idle3(p, t, { seed: 2 }), 'MIA', info.globalT));     // weight shifts + glances, nods and hand beats on her words
-s.mia.face({ expr: [[0, 'smile'], [1.4, 'worried']], t, blink: true, speaker: 'MIA', gt: info.globalT });   // blended faces, letter-shaped mouth
-T.lookAtSpeaker(s.leo, { MIA: s.mia, MOM: s.mom }, info.globalT);         // after .pose(): Leo's head follows whoever talks
-s.leo.pose(T.walkTo(s.leo, t, { path: [[-3, 2], [0, 1], [2, 1]], t0: 0.3, t1: 3.2, end: 'handsOnHips' }));   // no skating, real start and stop
-```
+**People** (6.0.0): only the 3D people of `engine/nguoi3d` (me, teo, batu, bo, ti). Motions come from the library `mauCho()`
+(`engine/nguoi3d/mau.js`: noi / lop / doi), go through Blender (`tools/nguoi3d/chay_mau.sh`) and are played from the curve file
+(`engine/nguoi3d/dien_mau.js` `datDien`); held props with `camVat()` (`engine/nguoi3d/cam.js`). Rules and the checker:
+`references/quy-tac-nguoi-3d.md` (read it before any shot with people; `node tools/kiem3d/kiem.mjs P` 0 red). Flat 2D people
+(`engine/nguoi2d*.js`) only in full-frame 2D inserts, never in a 3D frame.
 
-**Size and comedy recipes** (tested numbers; head centre ≈ y 1.45, eyes ≈ y 1.40, face toward +z):
-```js
-// macro on one eye, deadpan
-s.h.face({ expr: 'deadpan', t }); T.aim(s.st.camera, [hx - 0.075, 1.405, hz], { dist: 0.86 - t * 0.02, yaw: 0.03, pitch: 0 });   // stage: fov 24, dof focus 0.5
-// giant head in the foreground: hero's back to the camera at the frame edge, target beyond
-hero.place(-1.3, 0, 5.6, 2.6); T.dolly(cam, t, [[0, { pos: [-1.4, 1.55, 6.9], look: [0.3, 1.32, 3.2] }], [3, { pos: [-1.36, 1.53, 6.7], look: [0.3, 1.32, 3.2] }]]); st.focusOn(other.headWorld());   // fov 34, dof
-// low wide: camera near the floor, looking up
-T.dolly(cam, t, [[0, { pos: [0.2, 0.45, 9], look: [0, 1.35, 3] }], [3, { pos: [0.1, 0.42, 8.5], look: [0, 1.35, 3] }]]);   // fov 48
-```
 - `info = { dur, globalT, p, line, shot, ...shot.params }`. An exception inside a shot prints to the console and draws
   red text on the frame; check the render output.
 - **Determinism:** each render worker starts at a different frame, so `draw()` must set every animated property from
@@ -178,24 +160,19 @@ T.dolly(cam, t, [[0, { pos: [0.2, 0.45, 9], look: [0, 1.35, 3] }], [3, { pos: [0
 ## Stage, materials, lights — `T` (engine/kit3d.js)
 Moved to `engine-api/stage.md` (14 KB). Topics: 1.0 motion, 1.0 named cameras, 1.0.1 school cameras, 1.0.2 smart camera, 1.0.2 actions, 1.0.2 acting, 1.0.3 talking, 1.0.3 fingers, 1.0.3 contact, 1.0.3 cloth, 1.0.4 strength, 1.0.3 November, 1.0.3 lessons, 2.1 cinematic thumbnails, 1.0.2 hero look, 1.0.2 body, 1.0.1 school motion, Motion blur, Secondary motion, Lip-sync. Grep it for the call or topic you need (`grep -n "<name>" references/engine-api/stage.md`), read only those lines.
 
-## Characters — `T.character(outfit, {pose, expr, seed})` (engine/rig3d.js)
-Moved to `engine-api/characters.md` (11 KB). Topics: Role roster, Role details. Grep it for the call or topic you need (`grep -n "<name>" references/engine-api/characters.md`), read only those lines.
-
 ## Sets and props — `T.W.*` (engine/world3d.js)
 Moved to `engine-api/sets.md` (18 KB): every `T.W.*` / `T.usa.*` set and prop builder with its options. The ready-made sets are listed by `python tools/set_match.py --list sets` (and `props`, `fx`, `actions`), with the call to use. Grep it for the call or topic you need (`grep -n "<name>" references/engine-api/sets.md`), read only those lines.
 
 ## Effects — `T.FX3.*` (engine/fx3d.js)
 Build in `init`, then `fx.update(t)` in `draw` (or `st.onTick(fx.update)` once + `st.tick(t)`):
 `dust(st,{area,c,size,rise})`, `rain(st,{area, snow})`, `speedLines(st,{axis, dir, around, radius, length, speed})`,
-`ghosts(st, outfit, n, {c, opacity, gap})` → `.update(t, tt => ({pos, yaw, pose}))` afterimages,
 `shockwave(st,{pos, t0, r1, c})`, `bokeh(st,{area, colors})`, `frozen(st,{area})` (droplets hanging in time-stop),
 `burst(st,{pos, t0, confetti})`, `aura(st, target, {c})`, `trail(st,{c, width})` → `.update(t, tt => [x,y,z])`.
 
 **Light from props** (0.2.7): the thing that glows in the story lights the faces near it, and the light moves with it. One real light each.
 - `T.FX3.fire(st, { pos, size, colors, intensity: 9, dist, smoke, embers, shadow })` → licking flames, embers, smoke, a flickering warm light (animates itself).
   `T.W.campfire(st, { pos, size })` puts it on logs in a ring of stones.
-- `T.FX3.blade({ color, len: 1, width, intensity: 8, dist: 5 })` → an energy blade on a hilt; `hero.hold(b, 'R', { rot: [Math.PI, 0, 0] })` holds it upright
-  out of the fist; `b.update(t, { on: 0..1, hum })` ignites/retracts it.
+- `T.FX3.blade({ color, len: 1, width, intensity: 8, dist: 5 })` → an energy blade on a hilt (held with `camVat()`); `b.update(t, { on: 0..1, hum })` ignites/retracts it.
 - `T.FX3.torch({ color, angle, dist, intensity: 40, beam, shadow })` → a flashlight with a real spotlight and a soft beam along its +y; held with `rot: [0, 0, 0]`
   it points where the forearm points (`armR` raised 80° = straight ahead). `f.update(t, { on })`.
 - `T.FX3.glowLight(obj, { color, intensity, dist, at, flicker, halo })` → a light on any object: a phone screen in the dark (`at: [0, 0, -0.15]` lights the face),
@@ -236,7 +213,7 @@ into the next shot). `count: true` on `pill`/`statCard` counts the first number 
   `init` and the player draws a dark-glass panel over that head every frame (name, gold level chip, green life bar that turns red under 30%).
   Far away it shrinks to the level chip and bar, then to a bare bar, so text never drops under the readable floor. `hp`, `level`, `name` and bar values
   can be numbers, `t => …` or keys `[[0, 0.9], [2.4, 0.2]]` (shot time). `UI.hud(g, {...})` draws one yourself; `UI.counter(g, {...})` one corner tracker.
-- Pin a label to a 3D point: `const [x, y] = T.toScreen(s.hero.headWorld().add(new T.THREE.Vector3(0, 0.45, 0)),
+- Pin a label to a 3D point: `const [x, y] = T.toScreen(s.head.clone().add(new T.THREE.Vector3(0, 0.45, 0)),
   s.st.camera)` in `draw`, store it on `s`, then use it in `overlay` (e.g. a heart pill above a head).
 
 ## Debug
@@ -244,10 +221,10 @@ into the next shot). `count: true` on `pill`/`statCard` counts the first number 
 custom page): `nodof`, `nobloom`, `noshadow`, `noenv`, `msaa=0`.
 
 ## 4.1.0 Vietnamese library
-Moved to `engine-api/vn41.md`: `/engine/vn41_kit.js` (bed, bike, money, holo gear, gestures and faces `CU_CHI`, spacing) and `/engine/vn41_props.js`, the 6 Vietnam 2006 sets, the new faces. Grep it (`grep -n "<name>" references/engine-api/vn41.md`).
+Moved to `engine-api/vn41.md`: `/engine/vn41_kit.js` (bed and bike cameras, money, holo gear, spacing) and `/engine/vn41_props.js`, the 6 Vietnam 2006 sets, the new faces. Grep it (`grep -n "<name>" references/engine-api/vn41.md`).
 
 ## 4.3.0 pond engine
-Moved to `engine-api/vn43.md`: `caRo` lays and flops by itself (`lay`, `flop`, `fishJump`), `ghostGrab` (a 3D hand that wraps an ankle and yanks it), real `bubbles` + `splash`, and `/engine/vn43_kit.js` (helpers promoted from me-doa-1). Grep it.
+Moved to `engine-api/vn43.md`: `caRo` lays and flops by itself (`lay`, `flop`, `fishJump`), real `bubbles` + `splash`, and `/engine/vn43_kit.js` (helpers promoted from me-doa-1). Grep it.
 
 ## 4.5.0 "Mẹ dọa" tập 2
-Moved to `engine-api/vn45.md`: `/engine/vn45_kit.js` (episode 1 helpers moved into the plugin; `ACT45` khoanhTay/namThang/voRau/nhinTay/dem/hoBo; `fearStep`, `quatRun`, `mudPuff`, `dryPrints`, `cuocTroi`, `raoTre`), `/engine/vn45_window.js` (`offscreen`, W1 `waterWindow`, `panels`, `toneShift`, `fadeSpots`), `ghostGrab` free/long/fold/white, `bankShadow` old/man/momFan + walk/blur, ink `maDa`/`scar`/`nonMe`. Camera codes G1–G11, M2, M6, W1, W2 → `camera-codes.md`. Grep it.
+Moved to `engine-api/vn45.md`: `/engine/vn45_kit.js` (episode 1 helpers moved into the plugin; `quatRun`, `mudPuff`, `dryPrints`, `cuocTroi`, `raoTre`), `/engine/vn45_window.js` (`offscreen`, W1 `waterWindow`, `panels`, `toneShift`, `fadeSpots`), `ghostGrab` free/long/fold/white, `bankShadow` old/man/momFan + walk/blur, ink `maDa`/`scar`/`nonMe`. Camera codes G1–G11, M2, M6, W1, W2 → `camera-codes.md`. Grep it.

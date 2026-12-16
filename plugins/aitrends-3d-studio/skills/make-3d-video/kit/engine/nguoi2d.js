@@ -10,7 +10,9 @@ import { veNam } from './nguoi2d_nam.js';
 import { KHUNG, veKhung } from './nguoi2d_khung.js';
 export { KHUNG };
 import { paint } from './nguoi2d_canvas.js';
-import { ageSpec } from './age3d.js';
+// 6.0.0: overall size by age (years), the scale curve of the old age3d.js kept for the 2D people: 1 → 0.52, 10 → 0.74, 30+ → 1
+const AGE_KEYS = [[1, 0.52], [10, 0.74], [30, 1]];
+const ageScale = (age) => { const a = Math.min(30, Math.max(1, +age || 30)); const i = a > 10 ? 1 : 0, [a0, s0] = AGE_KEYS[i], [a1, s1] = AGE_KEYS[i + 1], k = (a - a0) / (a1 - a0), m = k * k * (3 - 2 * k); return s0 + (s1 - s0) * m; };
 export { NVS, paint, tayMat };
 export const tayTen = (ten, xoe) => ten === 'open' || ten === 'flat' || (ten === 'relaxed' && xoe) ? 'xoe' : TAYS[ten] || 'tha';
 const D = Math.PI / 180, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -48,7 +50,7 @@ export function nvOf(o, k0) { if (!o.nv && nvTen(o)) o = { ...o, nv: nvTen(o) };
 }
 // ------------------------------------------------------------ the puppet gets the drawing's proportions (world size = UNIT × cao), so seats, floors and hands fit
 export function bodyOf(outfit, scale) {
-  const p = nvOf(outfit), ag = outfit.age != null ? ageSpec(outfit.age).scale : outfit.kid ? 0.74 : 1, u = UNIT * p.cao / (scale * ag), R = 138 * p.hs * u;
+  const p = nvOf(outfit), ag = outfit.age != null ? ageScale(outfit.age) : outfit.kid ? 0.74 : 1, u = UNIT * p.cao / (scale * ag), R = 138 * p.hs * u;
   return { unit: u, body: { hipY: (p.dui + p.ong + 56) * u, headR: R, neck: Math.max(0.004, 4 * u), chestH: 388 * u, shoulderX: 60 * p.wb * u, shoulderY: 322 * u, hipX: 47 * p.wb * u, upperArm: 150 * u, foreArm: 128 * u, thigh: p.dui * u, shin: p.ong * u, ankleY: 51 * u, limbR: 0.03 } };
 }
 // ------------------------------------------------------------ faces: the engine's expression names → the approved faces + changes

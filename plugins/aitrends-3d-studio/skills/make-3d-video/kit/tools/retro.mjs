@@ -18,15 +18,15 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 // what each kind of problem means and how to avoid it next time (the user reads LESSONS.md in Vietnamese)
 export const CATS = {
-  clip:   { vi: 'Xuyên vật / xuyên người', tip: 'Đặt ghế, bục, bàn bằng anchor của bối cảnh (seat(), podium) và dùng T.act.sitOn; giữ khoảng cách 0,5 m giữa hai người trừ khi ôm / đập tay; chạy --qc trước khi render.', kw: /xuyên|lún|chui|clip|inside|through/i },
-  jerk:   { vi: 'Chuyển động giật, khựng', tip: 'Dùng T.flow3 cho mọi động tác vung, ném, với tay; không nối posesAt3 với khoảng < 0,3 s; xem GIF (--gif) từng cảnh có người cử động.', kw: /giật|khựng|cứng|đơ|jerk|snap|stiff|không tự nhiên/i },
-  slide:  { vi: 'Chân trượt', tip: 'Đi bằng T.walkTo với t0 / t1 đủ dài (≥ 0,8 s cho 1 m); không dời ch.position bằng tay khi chân đang đứng.', kw: /trượt|slide|skat/i },
+  clip:   { vi: 'Xuyên vật / xuyên người', tip: 'Đặt ghế, bục, bàn bằng anchor của bối cảnh (seat(), podium); người 3D ngồi bằng khóa động tác (quy-tac-nguoi-3d.md); giữ khoảng cách 0,5 m giữa hai người trừ khi ôm / đập tay; chạy --qc trước khi render.', kw: /xuyên|lún|chui|clip|inside|through/i },
+  jerk:   { vi: 'Chuyển động giật, khựng', tip: 'Khóa động tác người 3D cách nhau ≥ 0,3 s, mỗi phần cơ thể trễ một chút (engine/nguoi3d); chạy kiem3d; xem GIF (--gif) từng cảnh có người cử động.', kw: /giật|khựng|cứng|đơ|jerk|snap|stiff|không tự nhiên/i },
+  slide:  { vi: 'Chân trượt', tip: 'Bước đi của người 3D theo khóa có chân chạm đất (≥ 0,8 s cho 1 m); không dời người bằng tay khi chân đang đứng; kiem3d bắt chân trượt.', kw: /trượt|slide|skat/i },
   camera: { vi: 'Máy quay (trong tường, nhảy, che mặt)', tip: 'Để máy quay thông minh tự né (đừng tắt avoid), tránh đặt máy quay tay sau tường hoặc bàn; một cảnh hai người dùng twoShot / ots.', kw: /camera|máy quay|góc quay|khung hình|framing/i },
   occluded: { vi: 'Mặt nhân vật bị che', tip: 'Đưa nhân vật chính lên trước, xoay nửa mặt về máy quay; vật ở tiền cảnh đặt thấp hơn cằm.', kw: /che mặt|bị che|không thấy mặt|occlu/i },
   hands:  { vi: 'Tay và ngón tay', tip: 'Dùng tư thế có sẵn (showCount, thumbsUp, peaceSign, raiseHand) và hand mode (count1–5, grip, pinch); oneStrap chỉ dùng khi có ba lô.', kw: /tay|ngón|bàn tay|hand|finger|arm/i },
   face:   { vi: 'Mặt, miệng, khẩu hình', tip: 'Gọi face({ gt: info.globalT }) cho người đang nói; biểu cảm đổi theo nhịp bằng expr: [[t, tên], …].', kw: /mặt|miệng|mắt|khẩu hình|biểu cảm|face|mouth|lip/i },
-  cloth:  { vi: 'Trang phục', tip: 'Lấy trang phục từ channel/cast.js (HERO theo mùa); không tự chế màu cho nhân vật chính.', kw: /áo|quần|giày|khăn|váy|mũ|trang phục|outfit/i },
-  action: { vi: 'Lời dẫn nói mà hình không có (hành động, đạo cụ)', tip: 'Viết story/visual_beats.json từ từng câu (ai, làm gì, đồ vật gì, ở đâu); dùng do: của act33 hoặc cảnh làm tay; chạy tools/line_check.py và shot-auditor trên ảnh tĩnh trước bản xem trước.', kw: /không có (hình|đạo cụ|hình ảnh)|không diễn tả|chưa diễn tả|thiếu đạo cụ|không thấy|chưa được trực quan|cất|huých|xoa tay|giật|chép bài/i },
+  cloth:  { vi: 'Trang phục', tip: 'Dùng đúng mô hình người 3D đã duyệt (engine/nguoi3d/*.json); không tự chế màu cho nhân vật chính.', kw: /áo|quần|giày|khăn|váy|mũ|trang phục|outfit/i },
+  action: { vi: 'Lời dẫn nói mà hình không có (hành động, đạo cụ)', tip: 'Viết story/visual_beats.json từ từng câu (ai, làm gì, đồ vật gì, ở đâu); dựng cảnh làm tay với người 3D; chạy tools/line_check.py và shot-auditor trên ảnh tĩnh trước bản xem trước.', kw: /không có (hình|đạo cụ|hình ảnh)|không diễn tả|chưa diễn tả|thiếu đạo cụ|không thấy|chưa được trực quan|cất|huých|xoa tay|giật|chép bài/i },
   support: { vi: 'Ngồi, nằm trên không / sai tỉ lệ đồ đạc', tip: 'Ngồi thì phải có ghế (khuôn mẫu tự đặt ghế đẩu); QC support báo đỏ khi hông không có vật đỡ; không bỏ qua QC hàng loạt.', kw: /trên không|như đang bay|không có ghế|bàn quá bé|chìm trong chăn|lơ lửng/i },
   roles: { vi: 'Vai chính không nổi bật', tip: 'Mỗi vai chính có một điểm nhận diện riêng mà vai phụ không có; lần đầu xuất hiện là cận mặt kèm nhãn tên.', kw: /nổi bật|không phân biệt|giống nhau/i },
   text: { vi: 'Chữ trên màn hình khó đọc', tip: 'Project tiếng Việt: chữ Nunito đậm, to hơn 25% (tự động từ 3.3.0); kiểm dấu tiếng Việt trên ảnh tĩnh.', kw: /phông|font|chữ khó|khó đọc/i },
@@ -76,7 +76,7 @@ const seasonOf = (d = new Date()) => Object.entries(SEASON).find(([, v]) => v.mo
 // graphics: visual scorecard (tools/qc_metrics.py → build/qc_scorecard.json) outside these ranges, and the upgrade backlog
 const LOOK = { luma: [0.19, 0.40, 'Hình tối', 'Hình quá sáng', 'tăng ambient / dùng style pearl, tường sáng hơn'], sat: [0.35, 0.47, 'Màu nhạt', 'Màu quá rực', 'chỉ giữ áo nhân vật chính rực, nền trầm hơn'],
   murky: [0, 0.12, '', 'Nhiều khung tối khó nhìn', 'cảnh đêm bật faceLight, thêm đèn gần mặt'], gloss: [0.008, 0.06, 'Bề mặt phẳng, thiếu bóng', 'Quá bóng', 'thêm sàn gương / đường ướt, đèn viền'],
-  empty: [0, 0.02, '', 'Khung trống', 'nhân vật to hơn, thêm đạo cụ tiền cảnh'], still: [0, 0.10, '', 'Nhiều đoạn đứng yên', 'máy quay trôi nhẹ, idle3 cho người'], median: [2.0, 2.7, 'Cảnh quá ngắn', 'Cảnh dài, nhịp chậm', 'cắt ngắn, thêm cảnh chèn 1 s'] };
+  empty: [0, 0.02, '', 'Khung trống', 'nhân vật to hơn, thêm đạo cụ tiền cảnh'], still: [0, 0.10, '', 'Nhiều đoạn đứng yên', 'máy quay trôi nhẹ, người 3D thở và đổi trọng tâm'], median: [2.0, 2.7, 'Cảnh quá ngắn', 'Cảnh dài, nhịp chậm', 'cắt ngắn, thêm cảnh chèn 1 s'] };
 export const GFX = [
   ['Ánh sáng thể tích: tia nắng qua cửa sổ, bụi bay trong nắng', 'shafts'], ['Sàn và đường ướt phản chiếu đèn sau mưa', 'wetStreet'], ['Bóng đổ mềm và ánh sáng dội (GI giả) trong phòng', 'softGI'],
   ['Hơi thở, khói, hơi nước có ánh sáng đi qua', 'breath'], ['Viền sáng nhân vật theo màu nguồn sáng trong cảnh', 'rimMatch'], ['Mây và bầu trời chuyển động theo giờ trong ngày', 'skyAnim'],

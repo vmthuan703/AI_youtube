@@ -44,9 +44,9 @@ Read `render-qc.md`.
 5. Lessons: record every piece of user feedback in their words, `node tools/retro.mjs --project projects/<slug> --note "..."`
    (also right when they give it; 5.6.0: the note becomes a check item of the gate in `channel/complaints.json`, so the next video is asked about it), then a short proposal for the next video from `--next`.
 6. **Promote proposal (2.2), always:** `python tools/promote.py --project projects/<slug>` lists what this video built for itself
-   (new roles, sets, props, effects) with uses, past videos that needed the same, advice and `STILL` files. Send the table and the
-   stills, and ask once which go into the plugin. Only after the user's yes: `--accept "<names>"`; roles go in with
-   `--apply-role <ID> --to <studio>/channel/cast.js` and again `--to <plugin kit>/channel/cast.js` (with `--words`); sets follow
+   (sets, props, effects) with uses, past videos that needed the same, advice and `STILL` files. Send the table and the
+   stills, and ask once which go into the plugin. Only after the user's yes: `--accept "<names>"`; a new 3D person goes in as its row in `tools/nguoi3d/dung.py` `NV` plus its
+   `engine/nguoi3d/<id>.bin/.json` (6.0.0: no roster); sets follow
    `set-match.md` → "Adding a set", then `set_match.py --added`. Then one release: version branch, commit, push, PR and merge with
    the user's OK, update the installed plugin, `promote.py --released` and `set_match.py --released`. Nothing chosen: skip.
    An accepted Vietnamese asset also moves its `channel/vn_book.json` entry into the kit's `engine/vn_book.json`, with `"use": "<id>"`.

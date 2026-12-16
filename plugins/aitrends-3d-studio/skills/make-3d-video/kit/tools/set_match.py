@@ -471,9 +471,6 @@ def verify_catalog(cat, quiet=False):
     for s in src.values():
         exports |= set(re.findall(r"export\s+(?:function|const|let)\s+(\w+)", s))
         exports |= set(re.findall(r"export\s*\{\s*(\w+)", s))
-    rig = src.get("rig3d.js", "")
-    m = re.search(r"export const POSES3 = \{(.*?)\n\};", rig, re.S)
-    poses = set(re.findall(r"^  (\w+):", m.group(1), re.M)) if m else set()
     bad, ids = [], set()
     for kind in ("sets", "props", "actions", "fx"):
         for e in cat[kind]:
@@ -484,9 +481,6 @@ def verify_catalog(cat, quiet=False):
             for name in re.findall(r"T\.(?:W\.|act\.|act3\.|cam3\.|ppl\.|topic\.|meta\.|phys\.|FX3\.)?(\w+)", call):
                 if name not in exports:
                     bad.append(f"{kind}/{e['id']}: {name} is not exported by the engine")
-            for p in re.findall(r"'(\w+)'", call) if call.startswith("pose") else []:
-                if p not in poses:
-                    bad.append(f"{kind}/{e['id']}: pose {p} does not exist")
             if kind == "sets" and "demo" not in e:
                 bad.append(f"sets/{e['id']}: no demo recipe")
     for b in bad:

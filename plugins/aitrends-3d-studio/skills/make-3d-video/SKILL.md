@@ -1,21 +1,21 @@
 ---
 name: make-3d-video
-description: "Use when the user wants a narrated 3D animated story video (aiTrends 3D style: flat ink-drawn Vietnamese characters in 3D sets, film-look sets) from a finished script, e.g. \"make a 3D video from this script\", \"tạo video 3D từ kịch bản\", \"làm video what if 3D\", or \"/make-3d-video tiếp <slug>\" to continue one. Takes a finished script; runs voiceover, shot plan, 3D shots, render, sound and the final MP4."
+description: "Use when the user wants a narrated 3D animated story video (aiTrends 3D style: 3D cel-shaded Vietnamese characters (engine/nguoi3d) in 3D sets, film-look sets) from a finished script, e.g. \"make a 3D video from this script\", \"tạo video 3D từ kịch bản\", \"làm video what if 3D\", or \"/make-3d-video tiếp <slug>\" to continue one. Takes a finished script; runs voiceover, shot plan, 3D shots, render, sound and the final MP4."
 metadata:
-  version: "4.4.0"
+  version: "6.0.0"
   author: aiTrends
 ---
 
 # aiTrends 3D Studio: script → finished 3D video (router)
 
 Every frame is built by code (Three.js, rendered frame by frame, ffmpeg); voice is local (Chatterbox; Vietnamese videos: VieNeu-TTS, `lang: vi`). Invent the pictures fresh
-for every script; the style and the channel hero stay fixed. This file is only the map: **read the phase file for the step you
+for every script; the style and the channel's 3D people stay fixed. This file is only the map: **read the phase file for the step you
 are on, nothing else up front.** History: the plugin's `README.md`.
 
-**Folders.** `kit/` is the studio, installed as `aitrends-3d-studio/` (`references/install.md`); `channel/` (brand.json, cast.js,
+**Folders.** `kit/` is the studio, installed as `aitrends-3d-studio/` (`references/install.md`); `channel/` (brand.json,
 LESSONS.md) is never overwritten. References (by need only): `references/stages/*.md` (the steps), `style-bible.md`,
-`story-breakdown.md`, `set-match.md`, `engine-api.md` (+ `engine-api/*.md` for grep), `ink-people.md` (read it before casting or posing), `quy-tac-nguoi-3d.md` (5.7.0 3D people: read it before any shot with them; `tools/kiem3d` must show 0 red), `engine-3.0.md`, `templates.md`,
-`cheatsheet-template.md`, `sound-design.md`, `render-qc.md`, `voiceover.md`. In the studio, grep `examples/INDEX.md` for a call.
+`story-breakdown.md`, `set-match.md`, `engine-api.md` (+ `engine-api/*.md` for grep), `quy-tac-nguoi-3d.md` (the people: 3D only, engine/nguoi3d; read it before any shot with people; `tools/kiem3d` must show 0 red), `engine-3.0.md`,
+`sound-design.md`, `render-qc.md`, `voiceover.md`. In the studio, grep `examples/INDEX.md` for a call.
 
 ## Step 0 (every session)
 Check the plugin agents exist in this session: `aitrends-3d-studio:shot-planner`, `kit-builder`, `shot-builder`, `shot-auditor`, `runner`. If one is missing, say so at once and tell the user
@@ -31,7 +31,7 @@ Never start a new session (`start_session`) for the next phase: the user found m
 rules, plugin ideas) goes in a separate session: say so in one line and do not start it in this context.
 | Model | Work |
 |---|---|
-| **Opus (agents only)** | `shot-planner` (phase 2 plan), first build of `k` batches (shot-builder with Agent `model: opus`), `kit-builder` with `model: opus` only when a NEW set / character / costume is designed |
+| **Opus (agents only)** | `shot-planner` (phase 2 plan), first build of `k` batches (shot-builder with Agent `model: opus`), `kit-builder` with `model: opus` only when a NEW set / 3D person / costume is designed |
 | **Sonnet** | the main session (orchestrating every phase), `kit-builder` (default), `m` batches, all fix rounds, `shot-auditor`, sound, Shorts, docs |
 | **Haiku** | agent `aitrends-3d-studio:runner`: pipeline, QC, render, ffprobe, `token_report.py`, cleanup, STATE/LOG lines; returns ≤ 10 lines. Never run these in the main context |
 
@@ -40,10 +40,10 @@ rules, plugin ideas) goes in a separate session: say so in one line and do not s
 2. **Same style, new pictures**; examples only teach the API. **Show what is said** literally (metaphor, insert, diagram, reaction).
    In a Vietnamese video every place, prop and outfit is Vietnamese and of its period: judged by `tools/assess.py` (2.2b), built new when
    the kit has no right one, remembered in `vn_book.json` for the next video.
-3. **Channel identity is fixed** (hero from `channel/cast.js`, the voice, the purple stage); change only on request, in `channel/`.
+3. **Channel identity is fixed** (the 3D people of `engine/nguoi3d`, the voice, the look); change only on request, in `channel/`.
 4. **Checkpoints:** the voice preview, the video preview + scorecard, the final file (then the promote proposal); each one passes `tools/gate.py --send` first (5.6.0: fix weak spots, never send a list of them). The script is the user's
    own and already checked: never score it, gate it or propose rewrites. User away:
-   take the defaults, say what was assumed, continue. Nothing enters the plugin or the roster without the user's yes.
+   take the defaults, say what was assumed, continue. Nothing enters the plugin without the user's yes.
 5. **Files are the truth:** `projects/<slug>/`, `story/shots.json` owns timing, `story/STATE.md` owns the plan between sessions.
 6. **Right the first time, nothing left for later** (4.1.0): every shot is planned with what must be seen (who, do, props, face,
    hands), built from the library (`engine-api/vn41.md`), self-checked and audited in its own batch. Every error found, light or heavy,
@@ -62,14 +62,14 @@ rules, plugin ideas) goes in a separate session: say so in one line and do not s
   never poll. Short renders (sheet, `--qc`, stills) run in the foreground; read the `RESULT` line.
 - **The plugin's agents, not general-purpose:** `aitrends-3d-studio:kit-builder` (3.1–3.2), `shot-builder`
   (each batch; Agent `model: opus` only for the first build of `k..`), `shot-auditor` (3.6), `runner` (mechanical steps, Haiku). Brief = paths, ids, what is special; they report back briefly. Don't read the code or sheets they opened.
-- **Templates for routine shots; 0 red inside every batch;** no fix-everything pass at the end.
+- **Every shot hand-built from the motion library (`mauCho`), 0 red inside every batch** (6.0.0: no shot templates); no fix-everything pass at the end.
 - **Look at small things:** `--qc` before any image; `--sheet --changed` / `--only`; open each sheet once.
 - Plugin work found on the way goes to the promote step (or a separate session the user opens), never into this context.
 - 4.4.0 **one owner**: only this video's session changes `Decisions` in STATE.md. Another session (the user's own, or a plugin session) writes a line under
   `## Proposals` and the owner asks the user; a proposal is never taken as the user's word.
 - 4.4.0 **approve in groups**: sets, props, motions, faces each go to the user as ONE numbered sheet (`python tools/sheet_images.py --out … label=still …`):
   "1–6 ổn? Số nào cần sửa?" — never one message and one wait per item.
-- 4.1.0: 17–21 shots a minute (the plan fails over 22); templates about 70% where they show the whole beat; agents report in ≤ 5
+- 4.1.0: 17–21 shots a minute (the plan fails over 22); agents report in ≤ 5
   lines; QC and render reuse what did not change (`.qc_stamp`, `build/parts_cache/`).
 
 ## Phases
@@ -77,7 +77,7 @@ rules, plugin ideas) goes in a separate session: say so in one line and do not s
 |---|---|---|---|---|
 | 1 | prepare, voice, timeline | `stages/1-voice.md` | `pipeline.py start`, `voice`, `project` | approved voice, word timings |
 | 2 | needs, match, asset verdicts, bible, plan with tiers A/B/K | `stages/2-plan.md` | `pipeline.py match`, `plan` | shots.json + visual_beats.json, build list |
-| 3 | kit + templates, batches, key shots, line check, audit, QC | `stages/3-shots.md` | `pipeline.py audit`, `qc` | every audited shot passes, 0 red |
+| 3 | kit, batches, key shots, line check, audit, QC | `stages/3-shots.md` | `pipeline.py audit`, `qc` | every audited shot passes, 0 red |
 | 4 | sound, preview, final, lessons, keep, clean up | `stages/4-deliver.md` | `pipeline.py final` (background) | the 4K MP4, library, token report |
 
 At the end of a phase: update STATE.md (head ≤ 40 lines: Next, Decisions with the user's words and date, open issues; log to `story/LOG.md`),

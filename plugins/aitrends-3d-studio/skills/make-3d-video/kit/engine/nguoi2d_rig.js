@@ -201,7 +201,7 @@ export const bong=k=>{const g=k.bt.filter(q=>q[1]+q[2]>k.day-70);return [Math.mi
 export const dat=(p,x,y,sc=1)=>T(`translate(${f1(x)},${f1(y-(p.bay||0)*sc)}) scale(${f1((p.lat?-sc:sc)*(p.bop??1)*1e3)/1e3},${sc}) translate(0,${f1(-khung(p).day)})`,ve(p));
 /** rieng mot ban tay kem cang tay (bang mau). goc: huong ban tay */
 export function tayLe(t,goc){const w=r(90-goc),c=(x,y)=>[x*Math.cos(w)-y*Math.sin(w),x*Math.sin(w)+y*Math.cos(w)],q=TAY[t];return lop([{d:cap(c(-88,0),22,c(0,0),17.5)},{d:noi(phang(q.d).map(z=>c(...z)))}],C.sk,q.n.map(d=>S(noi(phang(d).map(z=>c(...z)),false),2.9)).join(''))}
-// hai canh tay nhin tu mat nhan vat (T.pov): e = khuyu (duoi mep hinh), ct = co tay, k = the ban tay, gl = ben (+1 / -1)
+// hai canh tay nhin tu mat nhan vat: e = khuyu (duoi mep hinh), ct = co tay, k = the ban tay, gl = ben (+1 / -1)
 export function tayMat(nv,ln,e,ct,k,gl){chonNV(nv,ln);const w2=Math.atan2(ct[0]-e[0],ct[1]-e[1])*180/Math.PI,w=r(90-w2),t=TAY[k]||TAY.tha,R=C.rb**.7,h=(x,y)=>(x*=R,y*=R,[ct[0]+x*Math.cos(w)-y*gl*Math.sin(w),ct[1]+x*Math.sin(w)+y*gl*Math.cos(w)]);
  let o=lop([{d:cap(e,30*C.rb,ct,17.5*C.rb)},{d:noi(phang(t.d).map(z=>h(...z)))}],C.sk,t.n.map(d=>S(noi(phang(d).map(z=>h(...z)),false),2.9)).join(''));
  if(C.tay>1){const K1=C.tay>1.6?.8:.45,g=[e[0]+(ct[0]-e[0])*K1,e[1]+(ct[1]-e[1])*K1],d=huong(w2),n=[d[1],-d[0]],m=cong(g,d,12);o+=lop([{d:cap(e,40*C.rb,g,27*C.rb)}],C.mau)+S(noi([cong(m,n,-25*C.rb),cong(m,n,25*C.rb)],false),2.8,C.nep)}

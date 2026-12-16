@@ -10,8 +10,7 @@ import glob, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EX = os.path.join(ROOT, "examples")
 CALL = re.compile(r"\b((?:T\.(?:W|usa|FX3|cam|D)\.|T\.|D\.|FX3\.|W\.)[A-Za-z_]\w*)\s*\(")
-METHOD = re.compile(r"\.(walkTo|sitOn|climbOn|runStop|trip|vault|hug|highFive|carry|door|catchFall|pullRun|armAround|lookAtSpeaker|gaze|react|"
-                    r"posesAt3|idle3|speak3|face|pose|place|crashZoom|punch|smash|ramp|rackFocus|follow|orbit|dolly|establish|craneDown|wordTime|"
+METHOD = re.compile(r"\.(door|place|crashZoom|punch|smash|ramp|rackFocus|follow|orbit|dolly|establish|craneDown|wordTime|"
                     r"frameHead|placeAt|watch|heroLights|powerGlow|backdrop|counters|newsWall|feedDraw|scoreboard3d|billboard|formation|stadium|"
                     r"slice|sparks|debris|smoke|splash|mirror|fire|blade|torch|glowLight)\s*\(")
 

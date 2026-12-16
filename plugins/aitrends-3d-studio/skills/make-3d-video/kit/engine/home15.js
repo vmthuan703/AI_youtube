@@ -1,6 +1,6 @@
 // engine/home15.js — 1.0.5 home sets promoted from past videos (exposed as T.W.* through world3d.js). Five videos each rebuilt a
 // bedroom, four a kitchen, four a close-up phone stage; these are the ready-made versions with the anchors those videos needed.
-// Seats are [x, z, yaw, seatY] for T.act.sitOn / pose 'sit'; tops are [x, y, z].
+// Seats are [x, z, yaw, seatY] for seating people; tops are [x, y, z].
 //
 //   const b = T.W.teenBedroom(st, { night, wall, bed, poster, skate })   // bed against the back-left wall, desk + lamp + chair on the
 //                                       // right, window, rug, poster; b.bedTop [x, y, z] (sit), b.lieAt [x, y, z] (pose 'lie'),

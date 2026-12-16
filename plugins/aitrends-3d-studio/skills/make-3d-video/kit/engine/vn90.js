@@ -412,7 +412,7 @@ export function ruralRoad90(st, o = {}) {
   return { road: [-Lx / 2, Lx / 2, 0], poles };
 }
 
-// 3.3.0 the objects actions imply (act33 ACTION_PROPS): a pen, a food item, a book with pressed flowers; and an open notebook for desks
+// 3.3.0 the objects actions imply : a pen, a food item, a book with pressed flowers; and an open notebook for desks
 export function actionProp(kind) {
   if (kind === 'pen') return group(cyl(0.006, 0.006, 0.14, mat('#2a4a9a', { rough: 0.4 }), 0, 0.07, 0, 8), cone(0.006, 0.02, mat('#d8d0c0'), 0, -0.01, 0, 8).rotateX(Math.PI));
   if (kind === 'food') return iceCreamBar({});

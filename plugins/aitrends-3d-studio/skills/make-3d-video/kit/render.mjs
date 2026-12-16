@@ -33,42 +33,6 @@ if (args.catalog) { const C = JSON.parse(fs.readFileSync(path.join(ROOT, 'engine
   const sets = C.sets; args.project = path.join(ROOT, 'examples', 'catalog'); args.sheet = true; args.only = only;   // shots.json always lists every set; --catalog id,id renders only those and keeps the other stills
   fs.writeFileSync(path.join(args.project, 'story', 'shots.json'), JSON.stringify({ title: 'catalog', duration: sets.length * 2, shots: sets.map((e, i) => ({ id: e.id, start: i * 2, end: i * 2 + 2, line: '', camera: 'manual' })) }, null, 1));
   const cf = path.join(args.project, 'config.json'), cfg = JSON.parse(fs.readFileSync(cf, 'utf8')); cfg.duration = sets.length * 2; fs.writeFileSync(cf, JSON.stringify(cfg, null, 1)); }
-// 2.2: --roles renders one still per role in the project's scenes/roles_new.js (tools/roles_preview_shot.js) -> build/sheets/roles.png
-let ROLES_SRC = null;
-if (args.roles && args.project) { ROLES_SRC = path.resolve(args.project); const rn = path.join(ROLES_SRC, 'scenes', 'roles_new.js');
-  if (!fs.existsSync(rn)) { console.log('RESULT fail this project has no scenes/roles_new.js'); process.exit(1); }
-  const ids = [...fs.readFileSync(rn, 'utf8').matchAll(/^export const (\w+)/gm)].map(m => m[1]);
-  const pv = path.join(ROLES_SRC, 'build', 'roles_preview'); fs.rmSync(pv, { recursive: true, force: true });
-  fs.mkdirSync(path.join(pv, 'scenes', 'shots'), { recursive: true }); fs.mkdirSync(path.join(pv, 'story'), { recursive: true });
-  fs.copyFileSync(rn, path.join(pv, 'scenes', 'shots', '_roles_new.js'));
-  fs.copyFileSync(path.join(ROOT, 'tools', 'roles_preview_shot.js'), path.join(pv, 'scenes', 'shots', 'roles.js'));
-  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'examples', 'catalog', 'config.json'), 'utf8'));
-  Object.assign(cfg, { title: 'new roles', duration: ids.length * 2, style: 'cine' }); fs.writeFileSync(path.join(pv, 'config.json'), JSON.stringify(cfg, null, 1));
-  fs.writeFileSync(path.join(pv, 'story', 'shots.json'), JSON.stringify({ title: 'roles', duration: ids.length * 2, shots: ids.map((id, i) => ({ id, start: i * 2, end: i * 2 + 2, line: '', camera: 'manual' })) }, null, 1));
-  args.project = pv; args.sheet = true; }
-// 5.1.0: --poses [id,id] renders the low-pose sheet of the 2D people (tools/pose_sheet_shot.js) -> <project>/build/pose_sheet/build/sheets
-if (args.poses && args.project) { const pv = path.join(path.resolve(args.project), 'build', 'pose_sheet'); fs.rmSync(pv, { recursive: true, force: true });
-  fs.mkdirSync(path.join(pv, 'scenes', 'shots'), { recursive: true }); fs.mkdirSync(path.join(pv, 'story'), { recursive: true });
-  const src = fs.readFileSync(path.join(ROOT, 'tools', 'pose_sheet_shot.js'), 'utf8'); fs.writeFileSync(path.join(pv, 'scenes', 'shots', 'poses.js'), src);
-  const all = ['xomVo', 'voRau', 'crouch', 'hug', 'sit', 'sitKid', 'sitHi', 'sitBed', 'bet', 'xep', 'quy', 'quySad', 'lie', 'thang', 'lieMe', 'khoanh', 'khoanhMe', 'om'];
-  const ids = args.poses === true ? all : String(args.poses).split(',').filter(i => all.includes(i)); if (!ids.length) { console.log('RESULT fail --poses knows: ' + all.join(',')); process.exit(1); }
-  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'examples', 'catalog', 'config.json'), 'utf8')); Object.assign(cfg, { title: 'pose sheet', duration: ids.length * 2, style: 'veTay' }); fs.writeFileSync(path.join(pv, 'config.json'), JSON.stringify(cfg, null, 1));
-  fs.writeFileSync(path.join(pv, 'story', 'shots.json'), JSON.stringify({ title: 'poses', duration: ids.length * 2, shots: ids.map((id, i) => ({ id, start: i * 2, end: i * 2 + 2, line: '', camera: 'manual' })) }, null, 1));
-  args.project = pv; if (!args.qc) args.sheet = true; }
-// 5.4.0: --khung [ten,ten] renders the approved frames of the hard poses in real sets (tools/khung_mau_shot.js) -> <project>/build/khung_mau/build/sheets
-if (args.khung && args.project) { const pv = path.join(path.resolve(args.project), 'build', 'khung_mau'); fs.rmSync(pv, { recursive: true, force: true });
-  fs.mkdirSync(path.join(pv, 'scenes', 'shots'), { recursive: true }); fs.mkdirSync(path.join(pv, 'story'), { recursive: true }); fs.copyFileSync(path.join(ROOT, 'tools', 'khung_mau_shot.js'), path.join(pv, 'scenes', 'shots', 'khung.js'));
-  const all = ['namNgua', 'namNghieng', 'chamNguoiNam', 'bet', 'xom', 'voRau', 'boGoi', 'xepBang', 'ngoiGhe', 'quy', 'guc', 'om', 'be'], sai = ['saiSauLung', 'saiTrenCao', 'saiOmBang'], ids = args.khung === true ? all : String(args.khung).split(',').filter(i => all.includes(i) || sai.includes(i)); if (!ids.length) { console.log('RESULT fail --khung knows: ' + all.join(',')); process.exit(1); }
-  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'examples', 'catalog', 'config.json'), 'utf8')); Object.assign(cfg, { title: 'khung mau', duration: ids.length * 2, style: 'veTay', fadeIn: 0, fadeOut: 0 }); fs.writeFileSync(path.join(pv, 'config.json'), JSON.stringify(cfg, null, 1));
-  fs.writeFileSync(path.join(pv, 'story', 'shots.json'), JSON.stringify({ title: 'khung mau', duration: ids.length * 2, shots: ids.map((id, i) => ({ id, start: i * 2, end: i * 2 + 2, line: '', camera: 'manual' })) }, null, 1));
-  args.project = pv; if (!args.qc) args.sheet = true; }
-// 5.5.0: --dong-tac [ten,ten] films the way into the approved frames and out of them (tools/dong_tac_shot.js, 5.5 s each) -> <project>/build/dong_tac/build/video_silent.mp4 (with --qc: only the check)
-if (args['dong-tac'] && args.project) { const pv = path.join(path.resolve(args.project), 'build', 'dong_tac'); fs.rmSync(pv, { recursive: true, force: true });
-  fs.mkdirSync(path.join(pv, 'scenes', 'shots'), { recursive: true }); fs.mkdirSync(path.join(pv, 'story'), { recursive: true }); fs.copyFileSync(path.join(ROOT, 'tools', 'dong_tac_shot.js'), path.join(pv, 'scenes', 'shots', 'dt.js'));
-  const all = ['xom', 'voRau', 'ngoiGhe', 'quy', 'xepBang', 'bet', 'boGoi'], ids = args['dong-tac'] === true ? all : String(args['dong-tac']).split(',').filter(i => all.includes(i)); if (!ids.length) { console.log('RESULT fail --dong-tac knows: ' + all.join(',')); process.exit(1); }
-  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'examples', 'catalog', 'config.json'), 'utf8')); Object.assign(cfg, { title: 'dong tac', duration: ids.length * 5.5, fps: 60, style: 'veTay', fadeIn: 0, fadeOut: 0 }); fs.writeFileSync(path.join(pv, 'config.json'), JSON.stringify(cfg, null, 1));
-  fs.writeFileSync(path.join(pv, 'story', 'shots.json'), JSON.stringify({ title: 'dong tac', duration: ids.length * 5.5, shots: ids.map((id, i) => ({ id: 'dt_' + id, start: i * 5.5, end: i * 5.5 + 5.5, line: '', camera: 'manual' })) }, null, 1));
-  args.project = pv; }
 if (!args.project) { console.error('usage: node render.mjs --project projects/<name> [options]'); process.exit(1); }
 // 4.7.0: --project accepts a slug (me-doa-2) or a path (projects/me-doa-2); me-doa-2 agents lost minutes to the mismatch
 if (typeof args.project === 'string' && !fs.existsSync(path.resolve(args.project)) && fs.existsSync(path.join(ROOT, 'projects', args.project))) args.project = path.join(ROOT, 'projects', args.project);
@@ -197,7 +161,7 @@ async function runQC(quiet = false) {
   await browser.close();
   // 4.3.0: 0 samples is not "0 red": the range or the duration was wrong and nothing was checked
   if (n === 0) groups.set('qc|samples', { shot: 'qc', kind: 'samples', sev: 'red', msg: `0 frames sampled (frames ${f0}..${f1} of ${total}${args.only ? ', filtered by --only' : ''}): check story.duration, --from/--to`, times: [0] });
-  const MAU = args.khung || args.poses || args['dong-tac'] || args.roles || args.catalog;   // sample sheets: one still per pose, nothing is meant to move
+  const MAU = args.catalog;   // sample sheets: one still per pose, nothing is meant to move
   if (!MAU) for (const y of YEN) if (y.n >= 2 && (y.vung < YEN_MIN || y.im > 50) && String(y.ly || '').trim().length < 8) groups.set(`${y.id}|still`, { shot: y.id, kind: 'still', sev: 'red', msg: `frozen: only ${y.vung}% of the picture ever changes (needs ${YEN_MIN}%), nothing moves in ${y.im}% of the steps; let people, water, light or the camera move, or say why in shots.json "still"`, times: y.t });
   // a head that a tilt or a pull-out crosses in at most half of the shot, and that is whole at the end of the shot, is a camera move, not a cut head
   const lastT = new Map(YEN.map(y => [y.id, y.cuoi])), daiT = new Map(YEN.map(y => [y.id, y.dai])); for (const g of groups.values()) if (g.kind === 'frame' && /\(drawn\)/.test(g.msg) && g.sev === 'red' && g.times.length * step / fps <= 0.5 * (daiT.get(g.shot) ?? 0) && !g.times.some(t => t >= (lastT.get(g.shot) ?? 0) - 0.1)) g.sev = 'amber';
@@ -415,17 +379,12 @@ async function bench() {
 // 1.0.5: building shots needs a finished set match (every missing set decided, every shots.json set known). Projects made before
 // 1.0.5 have no story/set_match.json and pass with a note. --force renders anyway.
 function setGate() {
-  if (args.catalog || args.roles || args.bench || args.force || PROJECT.startsWith(path.join(ROOT, 'examples'))) return;
+  if (args.catalog || args.bench || args.force || PROJECT.startsWith(path.join(ROOT, 'examples'))) return;
   const py = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
   if (!fs.existsSync(path.join(PROJECT, 'story', 'set_match.json'))) console.log('set match: none for this project (made before 1.0.5), skipped');
   else {
     const r = spawnSync(py, [path.join(ROOT, 'tools', 'set_match.py'), '--project', PROJECT, '--check', '--shots', '--quiet'], { encoding: 'utf8', cwd: ROOT });
     if (r.status) { console.error((r.stdout || '') + (r.stderr || '')); console.error('set match not ready: decide the missing sets (tools/set_match.py --decide) or render anyway with --force'); console.log('RESULT fail set match not ready'); process.exit(3); }
-  }
-  // 1.0.6: every character must come from the channel roster (tools/cast_check.py), same gate as the set match.
-  if (fs.existsSync(path.join(PROJECT, 'scenes', 'cast.js'))) {
-    const c = spawnSync(py, [path.join(ROOT, 'tools', 'cast_check.py'), '--project', PROJECT], { encoding: 'utf8', cwd: ROOT });
-    if (c.status) { console.error((c.stdout || '') + (c.stderr || '')); console.error('cast check failed: use a roster role or a project role (tools/cast_check.py explains) or render anyway with --force'); console.log('RESULT fail cast check'); process.exit(4); }
   }
 }
 if (args['changed-qc'] && args.qc) { const c = changedShots(QC_STAMP); args.only = c;
@@ -438,8 +397,7 @@ if (args.changed && !args.catalog) { const c = changedShots(); args.only = c;
   else console.log(`--changed: ${[...c].join(', ')}`); }
 setGate();
 try { if (args.bench) await bench(); else if (args.qc) { const q = await runQC(); if (q.red) process.exitCode = 2; } else if (args.gif) await renderGifs(); else if (args.sheet || args.stills || args.styles) { await renderStills();
-    if (ROLES_SRC && fs.existsSync(path.join(BUILD, 'sheets', 'sheet_01.png'))) { const to = path.join(ROLES_SRC, 'build', 'sheets', 'roles.png'); fs.mkdirSync(path.dirname(to), { recursive: true });
-      fs.copyFileSync(path.join(BUILD, 'sheets', 'sheet_01.png'), to); RESULT = RESULT.replace(/->.*?(;|$)/, `-> build/sheets/roles.png$1`); } } else await renderVideo(); }
+    } else await renderVideo(); }
 catch (e) { console.error('RENDER FAILED:', e.message); process.exitCode = 1; RESULT = 'fail ' + e.message; }
 finally { for (const b of [...OPEN]) await b.close().catch(() => {}); server.close(); const line = 'RESULT ' + (RESULT || (process.exitCode ? 'fail' : 'ok'));
   console.log(line); try { fs.writeFileSync(path.join(BUILD, args['stills-dir'] ? 'last_result_' + String(args['stills-dir']).replace(/[^\w-]/g, '') + '.txt' : 'last_result.txt'), line + '\n'); } catch {} }

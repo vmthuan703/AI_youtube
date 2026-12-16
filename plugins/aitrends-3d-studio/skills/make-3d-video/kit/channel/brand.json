@@ -9,16 +9,6 @@
       160,
       175
     ],
-    "roles": {
-      "_note": "default voice per roster role (channel/cast.js); a speaker played by that role gets it unless the script's .voices says otherwise",
-      "HERO": "am_liam+3",
-      "BESTIE": "af_sky",
-      "BRO": "af_nova",
-      "RIVAL": "am_onyx",
-      "MOM": "af_sarah",
-      "COACH": "am_fenrir",
-      "SHADY": "am_echo"
-    },
     "vi": {
       "engine": "vieneu",
       "ref": "channel/voices/narrator_vi_ref.wav",
@@ -41,13 +31,6 @@
     "captions": false
   },
   "speechBubbles": false,
-  "subscribeGag": {
-    "enabled": true,
-    "at": 90,
-    "dur": 5,
-    "label": "ĐĂNG KÝ",
-    "done": "ĐÃ ĐĂNG KÝ"
-  },
   "cleanup": {
     "enabled": true,
     "folder": "_xoa_duoc"

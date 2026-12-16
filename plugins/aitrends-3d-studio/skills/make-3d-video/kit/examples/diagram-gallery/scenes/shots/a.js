@@ -2,13 +2,12 @@
 import { E, registerShot } from '/engine/core.js';
 import * as UI from '/engine/ui2d.js';
 import * as D from '/engine/diagrams2d.js';
-import { HERO } from '/channel/cast.js';
 
-const H = { color: HERO.color, hairColor: HERO.hairColor, hair: HERO.hair, seams: true };
+const H = { color: '#e3eaf4', hairColor: '#17141c', hair: 'short', seams: true };   // 6.0.0: the channel hero's white shirt, plain short hair
 
 registerShot('home', {
-  init(T) { const st = T.stage({ mood: 'interiorWarm', fov: 40, fog: [8, 30] }); T.W.room(st, { kind: 'classroom', w: 9, d: 8, h: 3.2, desks: true }); const h = st.add(T.character(HERO).place(0, 0, 0.4, 0)); return { st, h }; },
-  draw(s, t, i, T) { s.h.pose(T.breathe3('relaxed', t)).face({ expr: 'unimpressed', t, blink: true }); T.dolly(s.st.camera, t, [[0, { pos: [0, 1.3, 5.2], look: [0, 1.2, 0] }], [5, { pos: [0, 1.3, 4.8], look: [0, 1.2, 0] }]]); },
+  init(T) { const st = T.stage({ mood: 'interiorWarm', fov: 40, fog: [8, 30] }); T.W.room(st, { kind: 'classroom', w: 9, d: 8, h: 3.2, desks: true }); return { st }; },
+  draw(s, t, i, T) { T.dolly(s.st.camera, t, [[0, { pos: [0, 1.3, 5.2], look: [0, 1.2, 0] }], [5, { pos: [0, 1.3, 4.8], look: [0, 1.2, 0] }]]); },
 });
 // "backdrop" in shots.json puts the home shot behind this 2D shot, blurred and dimmed
 registerShot('blurred', { kind: '2d', draw(g, t) {

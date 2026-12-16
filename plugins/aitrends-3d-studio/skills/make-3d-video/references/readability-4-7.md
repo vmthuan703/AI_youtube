@@ -5,7 +5,7 @@ and the kit did not have the object, so every hand-made shot invented it. These 
 
 ## 1. Readability budget (phase 2, `shot-planner`)
 - A beat is **readable** when a viewer can tell it at 1080p in about 2 s from the framing chosen. Fine detail (`micro` risk: scar, nails, toes, finger count, goosebumps,
-  knuckles, red eyes, lip bite, ...) is not. `plan_shots.py` tags these `micro`, refuses them in a template (B) shot, and refuses any risky shot without `fallback=`.
+  knuckles, red eyes, lip bite, ...) is not. `plan_shots.py` tags these `micro`, refuses them in a routine (B) shot, and refuses any risky shot without `fallback=`.
 - Replace the detail with a **BIG sign** the engine can draw at the size it is shown:
   | Script detail | Big sign |
   |---|---|
@@ -48,8 +48,7 @@ and the kit did not have the object, so every hand-made shot invented it. These 
   TOO DARK / OVEREXPOSED stills are flagged in the audit chunk (`audit_prep.py`).
 
 ## 7. Defaults
-- `speechBubbles` off (the speaker's voice and the face carry the line); the `scream` sting is **not** added to `scare=face` (add `scream=1` when wanted); the subscribe gag
-  is moved off every scare / key shot automatically (`plan_shots.py` warns and proposes a wide shot); director notes `*(...)*` are never voiced or shown: the script assistant (viet-kich-ban 0.2+) produces a clean script before recording; the studio only reads the voiced words.
+- `speechBubbles` off (the speaker's voice and the face carry the line); the `scream` sting is **not** added to `scare=face` (add `scream=1` when wanted); director notes `*(...)*` are never voiced or shown: the script assistant (viet-kich-ban 0.2+) produces a clean script before recording; the studio only reads the voiced words.
 
 ## 8. Parallel-safe tools
 - `render.mjs --stills-dir <name>` (own folder `build/stills_<name>`, own `last_result_<name>.txt`); plain `--stills` refuses to wipe an existing `build/stills` (`--wipe`).
@@ -59,7 +58,7 @@ and the kit did not have the object, so every hand-made shot invented it. These 
 - `line_check.py`: `"shows": ["<character>"]` satisfies a `who` miss as well (after looking at the still).
 
 ## 9. Roles that read apart
-- `cast_check.py` warns for two characters with the same hair style, same top, a near hair colour, no head item and the same size. Give one a hat/scarf/glasses, a different hair style or
+- Two characters with the same hair style, same top, a near hair colour, no head item and the same size are confused. Give one a hat/scarf/glasses, a different hair style or
   a clearly different top colour (and the script gives them different ways of speaking).
 
 ## 10. If the agent types are not offered

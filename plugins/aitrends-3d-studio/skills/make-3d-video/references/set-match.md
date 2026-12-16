@@ -10,8 +10,8 @@
  "fx":      [{"name": "rain storm", "quote": "A storm is rolling in"}],
  "characters": [{"name": "astronaut", "quote": "An astronaut lands in your yard.", "desc": "white suit, adult man", "sex": "m", "age": "adult"}]}
 ```
-- `characters` (2.2): every person the script names or shows, extras included; `sex` m|f, `age` kid|teen|adult|old. Read by
-  `tools/cast_match.py`, which marks ✅ (a roster role), 🟡/❌ (a new role in `scenes/roles_new.js` from the suggested base).
+- `characters` (2.2): every person the script names or shows, extras included; `sex` m|f, `age` kid|teen|adult|old. Each is played by a 3D person
+  of `engine/nguoi3d` (me, teo, batu, bo, ti); a person with no fitting model is a new 3D person (`quy-tac-nguoi-3d.md` 31b; 6.0.0: no roster, no cast_match).
 - 3.6.0: `"era"` on the file or an item, `"uses"` (shots), `"where": "Mỹ"` when the script itself is abroad, and `costumes`, `faces` lists.
 - One entry per distinct place (a school kitchen and a home kitchen are two), named in plain English.
 - Props the narration names or the story turns on; actions beyond walk / talk / stand; `desc` = what makes it readable on screen.
@@ -40,9 +40,9 @@ wishlist) · `--list sets|props|actions|fx` · `--verify-catalog` (verify_kit ru
 **Preferred for a Vietnamese place since 3.5.0: build it in Blender** (baked light, textures, shared props) — `references/blender-sets.md`.
 
 ## After the video: promote (2.2)
-`python tools/promote.py --project projects/<slug>` proposes everything the video built for itself (roles, sets, props, effects),
+`python tools/promote.py --project projects/<slug>` proposes everything the video built for itself (sets, props, effects),
 with uses, the past videos that needed the same, advice and stills. Only the items the user says yes to are recorded (`--accept`)
-and released: roles with `--apply-role` into the studio's and the plugin kit's `channel/cast.js`, sets by "Adding a set" above.
+and released: sets by "Adding a set" above; a new 3D person as its `tools/nguoi3d/dung.py` row and model files.
 
 ## Wishlist
 `channel/set_wishlist.json`: "project" choices (status wanted, with the videos that needed them), sets in the studio waiting for

@@ -81,7 +81,7 @@ def is_vn(P): return SM.vn_project(P)
 def items(P):
     needs = SM.load_json(sub(P, "needs.json"), None)
     if needs is None: sys.exit("RESULT fail story/needs.json is missing (step 2.1)")
-    cat = SM.catalog(); b = book(); cast = SM.load_json(sub(P, "cast_match.json"), {}); out = []
+    cat = SM.catalog(); b = book(); out = []
     for key in KINDS:
         for n in needs.get(key, []):
             it = dict(kind=key, name=n["name"], quote=n.get("quote", ""), uses=n.get("uses", 1), era=n.get("era") or needs.get("era", ""), where=n.get("where", ""), cand=[])
@@ -90,8 +90,6 @@ def items(P):
             if key in CAT:
                 st, best, alts = SM.match_need(n, CAT[key], cat, vn=it["vn"], reject=it["reject"])
                 it["cand"] = list(dict.fromkeys(([e["use"]] if e.get("use") and SM.find(cat, e["use"]) else []) + ([best["id"]] if best else []) + [a["id"] for a in alts]))[:3]
-            elif key == "characters" and n["name"] in cast:
-                c = cast[n["name"]]; it["cand"] = [c.get("role") or c.get("base")]
             out.append(it)
     return out, cat
 

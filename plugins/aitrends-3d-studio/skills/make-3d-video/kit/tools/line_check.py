@@ -14,8 +14,8 @@ chậu nước) were missing; 66 seated/in-bed shots were silenced with qcIgnore
    Each shot is checked against its beat: every `who` in the cast, every `do` acted, every prop held/placed (name match), the place.
    Manual shots are listed for the still audit (tools/audit_prep.py + the shot-auditor agent), which judges the rendered picture.
 
-1. ACTION verbs in a shot's line (Vietnamese and English lexicon below) need, in that shot or the next one: a template cast entry with
-   a matching `do` (engine/act33.js), a walk/run for movement verbs, a hand-made (manual) shot, or a `"shows": ["<word>"]` note on
+1. ACTION verbs in a shot's line (Vietnamese and English lexicon below) need, in that shot or the next one: a walk/run for movement
+   verbs, a hand-made (manual) shot, or a `"shows": ["<word>"]` note on
    the shot after you looked at it.
 2. PROP nouns need a prop/hold whose name matches, a manual shot, or `"shows"`.
 3. Template share over 60% fails (keep the hook, the climax, reveals and props in action hand-made).

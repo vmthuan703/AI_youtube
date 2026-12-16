@@ -12,7 +12,7 @@ Status (decided here, never by the writer):
   red     not in the catalogue and not near anything (needs a new build), or waiting in the promote queue
 
 It only compares words with the catalogue. A green is "the kit has it and no error is logged", not "it will look good": only a still proves that.
-Reads: engine/catalog.json, channel/cast.js, channel/lessons.json, channel/LESSONS.md, channel/set_wishlist.json, channel/promote_queue.json
+Reads: engine/catalog.json, engine/nguoi3d/*.json, channel/lessons.json, channel/LESSONS.md, channel/set_wishlist.json, channel/promote_queue.json
 (missing files are skipped, so it runs inside the plugin kit as well as in the studio).
 """
 import argparse, datetime, glob, json, os, re, sys
@@ -79,27 +79,19 @@ class Capability:
         self.pkit = self._project_kit()
         self.kind_hits = self._kind_hits()
 
-    # ---- roster (channel/cast.js)
+    # ---- the 3D people (engine/nguoi3d/*.json); 6.0.0: the old roster (channel/cast.js) is gone
+    NGUOI3D = {"me": ("MẸ", ["mẹ", "người mẹ"], "mẹ ở quê, áo nâu; sẹo bỏng cổ chân trái", True),
+               "teo": ("TÈO", ["tèo", "thằng tèo", "con"], "Tèo 10 tuổi, áo phông vàng", False),
+               "batu": ("BÀ TƯ", ["bà tư", "bà"], "bà Tư, hàng xóm già", False),
+               "bo": ("BỐ", ["bố", "người bố"], "bố ở quê, sơ mi trắng cộc tay", False),
+               "ti": ("TÍ", ["tí", "thằng tí"], "Tí, bạn của Tèo", False)}
+
     def _roles(self):
-        p = os.path.join(self.root, "channel", "cast.js")
-        try:
-            src = open(p, encoding="utf-8").read()
-        except OSError:
-            return []
-        calls = {}
-        m = re.search(r"export const ROLES = \{(.*?)\n\};", src, re.S)
-        if m:
-            for name, body in re.findall(r"([A-Z][A-Z0-9_]*):\s*\[(.*?)\]", m.group(1), re.S):
-                calls[name] = [x.strip().strip("'\"") for x in re.findall(r"'[^']*'|\"[^\"]*\"", body)]
         out = []
-        for m in re.finditer(r"export const (\w+_ROLE) = \{(.*?)\};[ \t]*(?://[ \t]*([^\n]*))?", src, re.S):
-            name, body, desc = m.group(1), m.group(2), (m.group(3) or "").strip()
-            sp = re.search(r"speaker:\s*'([^']*)'", body)
-            phrases = [x for x in calls.get(name, []) if norm(x) != norm(name)]
-            if sp and sp.group(1):
-                phrases.append(sp.group(1).title() if sp.group(1).isupper() else sp.group(1))
-            desc = re.sub(r"^\d+(\.\d+)* from video [\w-]+:\s*", "", desc)
-            out.append({"id": name, "speaker": (sp.group(1) if sp else ""), "calls": phrases, "desc": desc, "scar": "scar:" in body, "noBlink": "noBlink" in body})
+        for f in sorted(glob.glob(os.path.join(self.root, "engine", "nguoi3d", "*.json"))):
+            ten = os.path.splitext(os.path.basename(f))[0]
+            sp, calls, desc, scar = self.NGUOI3D.get(ten, (ten.upper(), [ten], f"người 3D {ten}", False))
+            out.append({"id": ten, "speaker": sp, "calls": calls, "desc": desc, "scar": scar, "noBlink": False})
         return out
 
     # ---- sets built for a video that the catalogue does not list yet (sets3d/<id>, projects/*/scenes/sets/<id>.js)
@@ -224,7 +216,7 @@ class Capability:
         nt = " " + norm(t) + " "
         best = None
         for r in self.roles:
-            for c in r["calls"] + [r["id"].replace("_ROLE", "").replace("_", " ")]:
+            for c in r["calls"] + [r["id"]]:
                 nc = norm(c)
                 if len(nc) >= 2 and (" " + nc + " ") in nt and len(nc.split()) / max(1, len(nt.split())) >= 0.6 and (best is None or len(nc) > best[0]):
                     best = (len(nc), r)
@@ -237,11 +229,11 @@ class Capability:
         L += ["# Bảng năng lực của plugin 3D (cho người viết kịch bản)",
               "",
               f"Tự sinh {d} bằng `tools/nang_luc.py` (đừng sửa tay; sửa nguồn rồi sinh lại). Nguồn: catalog {self.cat.get('version', '?')} "
-              f"({n['sets']} bối cảnh, {n['props']} đạo cụ, {n['actions']} động tác, {n['fx']} hiệu ứng), {len(self.roles)} vai trong roster, "
+              f"({n['sets']} bối cảnh, {n['props']} đạo cụ, {n['actions']} động tác, {n['fx']} hiệu ứng), {len(self.roles)} người 3D, "
               f"{len(self.lessons)} video trong sổ lỗi.",
               "",
               "Thước đo: một thứ chỉ \"có\" trên hình khi **đọc ra được trong 2 giây ở 1080p**.",
-              f"- {G} dựng tốt: có trong catalog hoặc roster, chưa ghi lỗi lặp.",
+              f"- {G} dựng tốt: có trong catalog hoặc là người 3D có sẵn, chưa ghi lỗi lặp.",
               f"- {A} dựng được nhưng có rủi ro (chi tiết nhỏ, loại hành động hay lỗi, chỉ gần giống): **bắt buộc có `[B: …]`**.",
               f"- {R} chưa có: dựng mới (tốn công) hoặc viết lại cùng Ý.",
               f"- Công cụ chỉ so chữ với catalog. {G} không đảm bảo hình đẹp; chỉ ảnh tĩnh mới chứng minh được.",
@@ -258,7 +250,7 @@ class Capability:
             c = self.kind_hits.get(k, 0)
             L.append(f"| {A if c >= 2 else G} {name} | {c}/{nv} | {tip} |")
         L.append("")
-        L += ["## 3. Vai có sẵn (roster)", "| Vai | Mô tả | Gọi bằng | Lưu ý |", "|---|---|---|---|"]
+        L += ["## 3. Người có sẵn (người 3D, engine/nguoi3d)", "| Vai | Mô tả | Gọi bằng | Lưu ý |", "|---|---|---|---|"]
         for r in self.roles:
             if not r["desc"]:
                 continue

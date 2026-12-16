@@ -66,10 +66,10 @@ The render log prints frames, fps, elapsed time and ETA every 48 frames; report 
 **depth in every outdoor frame** (something near the lens, the subject, far layers: `T.usa.mapleStreet`,
 `mainStreet`, `highSchool`, or `T.usa.backdrop(st, { season })`); **the sun in or near the frame for openings** (`sun: [x, y, z]`);
 wet streets get `T.W.mirror`; at most one lamp cone between lens and subject; a camera move in every shot; expressions on the beat
-(`expr` keys), deadpan as the hero's resting comedy face; **people act, not tween** (engine-api.md → Acting recipe: `posesAt3`,
-`idle3`, `speak3` + `face({ speaker, gt })`, `lookAtSpeaker`, `walkTo`); camera accents on the words that earn them (`crashZoom`,
+; **people act, not tween**: the 3D people of `engine/nguoi3d` move by `mauCho()` motions through Blender, `kiem3d` 0 red
+(`quy-tac-nguoi-3d.md`); camera accents on the words that earn them (`crashZoom`,
 `punch`, `smash`, `ramp`, `rackFocus`); hands and feet in contact, **hands rest on table tops, never through them, seated legs
-visible**; colours from `st.M`/`S()` and the cast; every number the narrator says on screen (`wordTime()`); **no empty stage: every
+visible**; colours from `st.M`/`S()` and the people; every number the narrator says on screen (`wordTime()`); **no empty stage: every
 explainer is a moving picture from `engine/diagrams2d.js`, mostly on the blurred scene (`backdrop`)**; text between y = 90 and
 y = 990; at least one bright or outdoor sequence when the story allows; glowing props light the faces (`FX3.fire/blade/torch/
 glowLight`); game-like powers get one HUD layer; animals are toys; big crowds are instanced; the world reacts on in-world screens;
@@ -77,8 +77,8 @@ breaks show physics; **props read as the real thing** and **every prop the scrip
 `V()` for aspect-dependent values; `draw()` a pure function of `t`; ≤ 5 real lights per shot; `dof` only on close-ups; no
 `Math.random`/`Date.now`.
 **4.1.0 (con_tu_tuong_lai):** frame what the beat must show (head, hands, prop; never a face close-up for a hand action; the head
-never cut by the top edge); shared helpers only in `_kit.js`; walking only with `T.walkTo`; beds, bikes, money, game gear, gestures
-and faces from `/engine/vn41_kit.js` before building new; on-screen text in Vietnamese with accents, real banknotes, made-up names.
+never cut by the top edge); shared helpers only in `_kit.js`; walking only from `mauCho()` motions; bed and bike cameras, money, game gear
+from `/engine/vn41_kit.js` before building new; on-screen text in Vietnamese with accents, real banknotes, made-up names.
 
 ## QC checklist (run on every contact sheet)
 - [ ] No `MISSING SHOT` or red `ERROR` frames, and the console printed no shot errors.
@@ -91,16 +91,15 @@ and faces from `/engine/vn41_kit.js` before building new; on-screen text in Viet
 - [ ] **Props read as the real thing at a glance.** A receipt has printed lines, a total, a torn or zigzag edge and paper proportions, and it is held in the hand, not a plain grey slab standing upright. Give every named prop one detail that says what it is. (v2, 0:02.)
 - [ ] **Every prop the narration names is visible.** Small ones (headphones, earbuds, a ring, a key) get a colour that contrasts with hair and skin, a slightly larger scale, and at least one close-up or insert. (v2, 3:59: headphones could not be seen.)
 - [ ] **Speech bubbles hold still** for the whole line: the box is anchored once per line (engine/player.js) and only the tail moves. If one still jumps, set `shot.bubble = {x, y}` by hand. (v2, 1:12.)
-- [ ] **Cast matches the script**: the hero is a boy and the best friend is a girl, and names and pronouns match the models.
+- [ ] **Cast matches the script**: every role is the right 3D person (me, teo, batu, bo, ti …), and names and pronouns match.
 - [ ] Outfits and screen direction consistent within a scene; same set geometry in every shot of a location.
-- [ ] Light: 1–3 bright accents, faces not too dark, nothing blown out (bloom only on lamps/screens/neon), almost no pure black inside the picture. The hero's outfit reads as loud in every shot.
+- [ ] Light: 1–3 bright accents, faces not too dark, nothing blown out (bloom only on lamps/screens/neon), almost no pure black inside the picture.
 - [ ] Explainers: a moving picture in every one, none is just text on an empty stage, and some sit on the blurred scene.
 - [ ] Bars: nothing important under them; text between y = 90 and y = 990. Speech bubbles sit near the right head and cover no face.
 - [ ] Size variety: giant foreground heads, macro inserts, wides, no run of same-sized faces.
 - [ ] Every shot has camera motion and some atmosphere (dust, bokeh, rain, glows).
-- [ ] **Motion reads as acting** (check in a moving preview): pose changes anticipate and settle (`posesAt3`), nobody stands frozen (`idle3`),
-      speakers nod on their words (`speak3`) and listeners turn toward them with their face still to camera (`lookAtSpeaker`), walks start and stop
-      without sliding feet (`walkTo`), expressions blend (`expr` keys). Camera accents (crash zoom, punch, smash, ramp) land on the word, one per shot at most.
+- [ ] **Motion reads as acting** (check in a moving preview): pose changes anticipate and settle, nobody stands frozen,
+      listeners turn toward the speaker with their face still to camera, walks start and stop without sliding feet (`kiem3d` checks hands and feet). Camera accents (crash zoom, punch, smash, ramp) land on the word, one per shot at most.
 - [ ] Scorecard rows "almost nothing in them" and "nothing moves" are in range; open the listed near-empty times and fill those frames.
 - [ ] Text short, inside the safe area, legible at phone size; numbers match the narration.
 - [ ] Variety: no more than 3 consecutive shots of the same type or framing.
@@ -178,11 +177,8 @@ Watch the motion itself with `--gif` (build/gifs/<shot>.gif, 10 fps): stills can
 - `tools/gate.py` is the last step before the user sees anything: `stages/4-deliver.md`, first box.
 
 ## 4.9.0 additions
-- Motion QC `contrast` (red): a pen person's shirt vs the set right beside the chest, ΔE < 25 on both sides. Fix the colour or the light;
+- Motion QC `contrast` (red): a person's shirt vs the set right beside the chest, ΔE < 25 on both sides. Fix the colour or the light;
   `qcIgnore: ["contrast"]` only for a deliberate silhouette.
-- 5.5.0 `--dong-tac [ten,ten]`: a sample video of the 7 sitting-down / getting-up moves -> `P/build/dong_tac/build/video_silent.mp4` (add `--qc` for the check only).
-- 5.4.0 `--khung [ten,ten]`: the 13 approved frames of the hard poses in real sets -> `P/build/khung_mau/build/sheets` (add `--qc` to check them; see ink-people.md).
-- 5.1.0 `--poses [id,id]`: the low-pose sheet of the 2D people (18 poses × 6 directions) -> `P/build/pose_sheet/build/sheets` (see ink-people.md).
 - 5.1.0 motion QC runs at half size and skips the colour grade (same findings, about 3x faster: 240 shots in 10 min). New kind `pose`: unnatural sitting, squatting, lying or
   camera side. Fix = turn the person or move the camera, not `qcIgnore`.
 - 2D inserts (P5): `engine/khoi2d.js` (handKhoi, bustTeo, bustMe: angular planes, thick outline) and `engine/tay2d.js` (handCanvas / handCard:

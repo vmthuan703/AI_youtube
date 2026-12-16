@@ -3,7 +3,6 @@
 // practical lights (lit windows, street lamps, screens), fog, bloom, optional depth of field.
 // 1 world unit = 1 metre. Characters stand on y = 0 and face +z unless rotated.
 import * as THREE from 'three';
-import { restBoxes } from './rig3d.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -15,7 +14,6 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { E, S, V, mood, shade, rng, key, smoothKey, ease, clamp, lerp, noise } from './core.js';
 import * as CINE from './cine20.js';
-import * as INK from './ink37.js';
 import * as WX20 from './weather20.js';
 import * as W3 from './world3d.js';
 export { THREE };
@@ -182,7 +180,6 @@ export function stage(o = {}) {
   camera.userData.stage = api;
   // 2.0: the film picture. On for the `cine` style (the channel default) or when a look is named; o.cine: false or --legacy keeps the old picture.
   if (!LEGACY && R && o.cine !== false && !QS.has('nocine') && (o.look || E.curShot?.look || st.cine)) CINE.apply({ wx: WX20, W: W3 }, api, o);
-  INK.watch(api);
   return api;
 }
 
@@ -309,7 +306,7 @@ const matKey = (m) => [m.type, m.color?.getHexString(), m.roughness, m.metalness
 export function optimize(st, keep = []) {
   const keepSet = new Set(); const mark = (o) => { if (!o) return; if (Array.isArray(o)) return o.forEach(mark); if (o.isObject3D) o.traverse(x => keepSet.add(x)); else if (typeof o === 'object' && !o.isCamera && o.constructor === Object) Object.values(o).forEach(v => (v && (v.isObject3D || Array.isArray(v)) ? mark(v) : 0)); };
   mark(keep);
-  st.scene.updateMatrixWorld(true); restBoxes(st.scene);   // 1.0.3: hand-rest tops, found before the merge
+  st.scene.updateMatrixWorld(true);
   const buckets = new Map();
   st.scene.traverse(m => {
     if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || keepSet.has(m) || Array.isArray(m.material)) return;
@@ -332,21 +329,18 @@ export function optimize(st, keep = []) {
 }
 
 // re-export the rest of the 3D toolkit so shots only need `T`
-export { FINGERS, restBoxes } from './rig3d.js';
-export { character, POSES3, posesAt3, flow3, exprAt, walkPose3, walkPose2, breathe3, blendPose3, EXPRESSIONS, BODY, BODY2, build2 } from './rig3d.js';
-export { walkTo, idle3, speak3, listen3, lookAtSpeaker, handheld, chase, crashZoom, punch, dutch, rackFocus, pov, povArms, armWrestle, reachPose, body3, squash, climb, jump3, sitDown, turn3, throw3, throwHand, reachTo, toss, lockerDoor } from "./motion3d.js";
+export { handheld, chase, crashZoom, punch, dutch, rackFocus, toss, lockerDoor } from './motion3d.js';   // 6.0.0: camera + prop motion only
 export { camShot, CAMS } from './camera10.js';   // 1.0 named camera framings
 import { vnWrap } from './vn_dress.js';
 import { viText, isVIcfg } from './vi_words.js';
 // 3.3.0: T.W is world3d with every ready-made set wrapped by the Vietnam dressing (only active on a "lang": "vi" project)
 export const W = vnWrap(W3);
 export * as FX3 from './fx3d.js';
-export * as act from './act10.js';   // 1.0.2: action library (door, carry, sitOn, runStop, trip, vault, climbOn, hug, highFive, armAround, pullRun, catchFall, gaze, react, busyCrowd)
 export { rng, key, smoothKey, ease, clamp, lerp, noise };
 export * as cine from './cine20.js';   // 2.0 film picture: T.cine.stage(T, { look })
 export * as usa from './usa20.js';     // 2.0 American sets with depth: T.usa.mapleStreet(st, { season })
 export * as wx from './weather20.js';  // 2.0 weather: T.wx.leaves / rain / snow / motes
-// 3.0: film cameras, topic sets, visual metaphors, baked physics, outside models (5.11.0: T.act3, T.ppl, T.mocap removed with the old rig people)
+// 3.0: film cameras, topic sets, visual metaphors, baked physics, outside models (6.0.0: the old rig people and their actions are gone; people are engine/nguoi3d)
 export * as cam3 from './camera30.js';   // T.cam3.shot(camera, t, name, o) — old + new framings; shake, autoCam, flare
 export * as topic from './topics30.js';  // T.topic.desert(st) ... 23 topic sets; TOPIC_LOOK
 export * as meta from './metaphor30.js'; // T.meta.hourglass() ... visual metaphors with .set(k)

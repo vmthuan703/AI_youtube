@@ -5,7 +5,7 @@ before the project exists); a failed step is retried once (--retries), then the 
 Every run appends one line to story/STATE.md → "## Log" when the project exists, and ends with:  RESULT ok|fail <stage> ...
 
   python tools/pipeline.py start   --slug S --script F                       # step 1.2–1.4: lessons, kit check, words the voice may misread
-  python tools/pipeline.py match   --slug S --script F                       # step 2.2: set match + cast match + table to judge (needs story/needs.json)
+  python tools/pipeline.py match   --slug S --script F                       # step 2.2: set match + table to judge (needs story/needs.json)
   python tools/pipeline.py voice   --slug S --script F [--voices "MAI=preset:Ngọc Linh"] [--lang vi] [--lexicon L] [--preview 6]
   python tools/pipeline.py project --slug S --script F --title "T"           # Stage 3.3–3.5: new_project, timeline, beats
   python tools/pipeline.py plan    --slug S                                  # step 2.4–2.5: story/plan.txt -> shots.json, beats, tiers
@@ -38,7 +38,6 @@ def steps(a):
     if a.stage == "match":
         return [("readiness", [PY, "tools/readiness.py", "--script", a.script, "--json", f"{V}/readiness.json"], False),
                 ("set_match", [PY, "tools/set_match.py", "--project", P, "--script", a.script], True),
-                ("cast_match", [PY, "tools/cast_match.py", "--project", P], True),
                 ("assess", [PY, "tools/assess.py", "--project", P] + (["--from"] if os.path.exists(f"{P}/story/verdicts.json") else []), False)]
     if a.stage == "voice":
         VN = next((p for p in [os.path.join(ROOT, ".venvs", "vieneu", "Scripts", "python.exe"), os.path.join(ROOT, ".venvs", "vieneu", "bin", "python")] if os.path.exists(p)), PY)

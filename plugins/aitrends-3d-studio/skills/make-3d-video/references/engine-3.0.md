@@ -1,15 +1,11 @@
 # 3.0 engine additions (read when a script needs action, a new world, a creature, a metaphor or a film camera move)
 
-Everything is on `T` inside `init`/`draw`. Helpers are pure functions of `t` (shot-local seconds) and place the character
-themselves; two-person helpers return `[poseA, poseB]`.
+Everything is on `T` inside `init`/`draw`. Helpers are pure functions of `t` (shot-local seconds).
+People: only the 3D people of `engine/nguoi3d` (6.0.0; `quy-tac-nguoi-3d.md`).
 
 ## Topic readiness (step 2.2)
 `python tools/readiness.py --script <file>` → the matching topic packs (`packs/topics.json`, 23 topics), % ready, the sets,
 costumes, creatures, metaphors, actions, cameras, look, music mood, palette and shot recipes to use. Use those before inventing.
-
-## Rig (rig3d.js)
-- `chest2: [pitch, yaw, roll]` upper-back bend (max 40°) — hunch, recoil, look up a wall. `clavL/clavR: [up, fwd]` (-1..1) shrug or reach.
-- Outfit `body: {...BODY keys}` overrides proportions; `girth` scales the torso width.
 
 ## Cameras — `T.cam3.shot(camera, t, name, o)` (camera30.js)
 All `T.camShot` names plus: `dollyZoom` (vertigo) · `arc` · `orbit360` · `bulletTime` (half turn, for freezes) · `rail` (side

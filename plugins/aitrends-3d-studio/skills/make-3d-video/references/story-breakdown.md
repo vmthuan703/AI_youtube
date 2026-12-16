@@ -1,13 +1,14 @@
 # Story breakdown (the creative pass)
 
 Read the whole transcript (`timeline/transcript.txt`) twice. Then write `story/bible.md` (short, practical):
-- **Logline and tone** (wonder / suspense / comedy / drama). The "you" of the script is the channel's hero from `channel/cast.js`: a boy.
+- **Logline and tone** (wonder / suspense / comedy / drama). The "you" of the script is played by a 3D person of `engine/nguoi3d` (usually Tèo).
 - **Props list:** every prop the narration names, with the shot that shows it and the one detail that makes it readable (a receipt's printed lines and torn edge, headphones in a contrasting colour).
 - **Palette:** this video's colour world (`dusk`, `cozy`, `tropic`, `alert`, `school`, `midnight`, or a new one). Pick from where most of the story happens. Set `config.json` → `palette`.
 - **Game layer (if the power is game-like):** what the HUD over heads shows and which story variable the corner counter tracks (shots.json `counters`).
 - **Signature device:** one visual invented for this story's power, built in the first minute and recurring all video, with the UI part that draws it. Don't reuse one from a reference.
-- **Cast table.** For each recurring character: id, role, outfit (see engine-api/characters.md), signature colour,
-  personality, the expressions they use most, and their TTS voice. Put the outfits in `scenes/cast.js`: import the hero and the supporting roles (`import { HERO, NURSE, GRANDPA } from '/channel/cast.js'`; `ROLES` maps script words such as "nurse" or "grandpa" to a role, so the costume matches the job and the age), give every speaking character `speaker: 'NAME'` as written in the script, so bubbles and lip-sync find them. **Every character comes from the roster, extras included:** a second or third girl is `CLASSMATE_2` / `CLASSMATE_3`, a second or third boy `BRO_2` / `RIVAL_2`, nameless students `STUDENTS[i]`; change one colour or the hair at most and never write an outfit from scratch. `python tools/cast_check.py --project projects/<slug>` must pass before the style samples.
+- **Cast table.** For each recurring character: id, role, which 3D person of `engine/nguoi3d` plays it (me, teo, batu, bo, ti; a new role
+  is a new 3D person, `quy-tac-nguoi-3d.md` 31b), signature colour, personality, the faces they use most. The fixed facts (a scar's side,
+  an outfit) go into `story/lien_tuc.json` (rule 26).
 - **Locations (sets).** Start from `story/set_match.json` (1.0.5): every place already has a catalogue set (`use`) or the user's choice
   (plugin / project / use:<id>); do not swap in a different set without saying so. For each: name, the `T.W` base (city, suburb, room kind, park, studio, beach, island, snow, farm, underwater, space) or custom build, mood
   (`day|golden|dusk|night|storm|interiorWarm|interiorCool|void|beach|sunrise|snow|arctic|underwater`), and at least one bright or outdoor location when the story allows, time of day, key light and practicals, 4–8 signature
@@ -18,8 +19,8 @@ Read the whole transcript (`timeline/transcript.txt`) twice. Then write `story/b
 
 **Visual beats first (3.3.0).** Before cutting shots, read the script sentence by sentence and plan, in each `story/plan.txt` line (`who=`, `do=`, `props=`; `tools/plan_shots.py`
 writes `story/visual_beats.json`), for
-each future shot, what the viewer must SEE, taken from the words themselves — `who` (cast ids), `do` (the hand/body action: an
-act33 action or "manual: <motion>"), `props` (every object the sentence names), `place`, and `must` (the sentence's picture in
+each future shot, what the viewer must SEE, taken from the words themselves — `who` (cast ids), `do` (the hand/body action: a
+`mauCho()` motion or "new: <motion>"), `props` (every object the sentence names), `place`, and `must` (the sentence's picture in
 one line). Every verb that is a physical action and every concrete noun becomes something on screen; feelings become a face and a
 gesture; a "then vs now" contrast becomes two shots or a split. A sentence that only names a past habit ("chỉ biết đọc báo và ngủ
 gật trước tivi") still shows that habit (the newspaper, the TV, the dozing). `tools/line_check.py` checks every shot against its
@@ -41,7 +42,6 @@ Pacing rules:
 - Every new location opens with an establishing shot.
 - Expect roughly **17–21 shots per minute** of narration (measured in the references).
 - Title card: a silent shot of its own between about 0:30 and 1:15, on a wide of the story's first big image.
-- The subscribe gag plays by itself at about 1:30 over whatever is on screen. Keep the right edge free of important things during those 5 s, or move `subscribeGag.at`.
 - Reuse sets: a scene of 6 shots in one location is cheap; 6 locations in 6 shots is expensive to build and render.
 
 Give the user a 5–10 line summary: the cast (with colours), the locations, the number of shots, and the visual

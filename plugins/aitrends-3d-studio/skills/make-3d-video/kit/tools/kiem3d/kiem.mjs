@@ -16,7 +16,7 @@ const CF = fs.existsSync(P + '/story/kiem3d.json') ? JSON.parse(fs.readFileSync(
 const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.on('pageerror', (e) => console.log('[lỗi trang]', e.message)); const thu = co('thu', ''); await p.addInitScript((x) => { globalThis.THU = x; }, thu);
 const qs = new URLSearchParams({ scale: co('scale', '0.25'), quality: 'standard' }); if (CH.style) qs.set('style', CH.style); await p.goto(`http://localhost:${sv.address().port}/player.html?${qs}`); await p.waitForFunction('window.READY===true||!!window.BOOT_ERROR', null, { timeout: 180000 }); const be = await p.evaluate('window.BOOT_ERROR'); if (be) { console.log('RESULT fail', be); process.exit(1); }
 const kq = await p.evaluate(async ({ CF, LT, only, thu, FPS, VIEN }) => {
-  // 5.9.0: mốc gọi theo tên mesh trong bộ cảnh ("ten"), người vẽ phẳng (ink37: userData.inkSpec) có trong cảnh
+  // 5.9.0: mốc gọi theo tên mesh trong bộ cảnh ("ten"), thẻ phẳng (userData.inkSpec) có trong cảnh
   const mocCua = (st, L) => { const m = { ...(st.moc || {}) }; for (const k in L?.moc || {}) { const ten = L.moc[k].ten; if (!m[k] && ten) st.set?.root?.traverse((o) => { if (!m[k] && o.name === ten) m[k] = o; }); } return m; };
   const phangCua = (st) => { const r = [], sc = st.st?.scene || st.scene; sc?.traverse((o) => { if (o.userData?.inkSpec) r.push(o); }); return r; };
   const { Kiem } = await import('/KIEM/kiem3d.js'), T = thu ? (await import('/project/story/kiem_thu.js')).THU[thu] : null, K = new Kiem(), out = {}; const tong = window.TOTAL_FRAMES;

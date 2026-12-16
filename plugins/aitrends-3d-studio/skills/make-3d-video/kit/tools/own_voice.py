@@ -54,7 +54,7 @@ NARR = "NARRATOR"
 TOKEN_RX = re.compile(r'\([^)]*\)|"[^"]*"|“[^”]*”|//|/|[^\s/"“”()]+')
 SIL_RX = re.compile(r"LẶNG\s*([\d]+(?:[.,]\d+)?)\s*s", re.I)
 
-# tone note -> ink face (engine/ink37.js EXPR). First keyword found wins; accents ignored.
+# tone note -> face name for the people's faces. First keyword found wins; accents ignored.
 FACE_WORDS = [
     ("khóc to", "khocTo"), ("nức nở", "meu"), ("mếu", "meu"), ("khóc", "meu"),
     ("nghẹn", "matRung"), ("tuyệt vọng", "matRung"), ("như van", "matRung"), ("đau", "matRung"), ("thương", "tender"),

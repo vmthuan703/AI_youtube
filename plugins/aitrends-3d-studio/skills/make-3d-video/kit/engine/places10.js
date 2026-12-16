@@ -2,14 +2,13 @@
 // returns anchors, so a shot only picks a set and places people. All sets use the 1.0 look helpers (mirror floors, sky
 // dome, light shafts, AO strips, string lights), which switch off with ?legacy.
 //
-//   const s = T.W.stairwell(st)    // school stairwell, two flights + landing; s.up = climb path (T.climb), s.landing, s.window
+//   const s = T.W.stairwell(st)    // school stairwell, two flights + landing; s.up = climb path, s.landing, s.window
 //   const c = T.W.classroom(st)    // 4×3 desks facing the board at z = -d/2; c.seat(row, col) → [x, z, yaw]; c.teacher, c.board
 //   const b = T.W.cityBusStop(st)  // shelter + city bus at the curb; b.door, b.step, b.walk, b.bench(i) → [x, z, yaw]
 //   const p = T.W.shopStreet(st)   // shophouses with awnings, signs, string lights, café tables; p.shops[i].door, p.walk, p.table(i)
 //   const r = T.W.residential(st)  // brownstone row with stoops; r.stoops[i] = { base, top, door, up (climb path) }
 //   const f = T.W.streetFood(st)   // night food stall, steam, low tables and stools; f.vendor, f.seat(i), f.counter
 //   const k = T.W.cafe(st)         // café interior: counter, espresso machine, pendants, window; k.seat(i), k.barista, k.counter
-//   T.W.passersby(st, { cast: [...], lane: [-20, 20, 0.2], n: 6 }) // roster extras walking along a sidewalk (they tick themselves)
 // Props: stairs, cityBus, awning, stool, lowTable, pendantLamp, scooter, menuBoard, aFrame, acUnit, planter.
 import * as THREE from 'three';
 import { S, mood, shade, mix, rng, clamp, lerp, noise } from './core.js';
@@ -17,7 +16,6 @@ import { mat, box, rbox, cyl, sphere, plane, group, at, canvasTex, lamp, glow, g
 import { tree, bench, streetLamp, trashCan, table, chair, desk, bulletinBoard, wallClock, poster, plant, car, building, skyline, cup, book, hydrant, door as doorProp, whiteboard, shelf } from './world3d.js';
 import { mirror, skyDome, shafts, aoStrip, stringLights } from './look10.js';
 import { smoke } from './fx3d.js';
-import { character, walkPose3 } from './rig3d.js';
 
 const PI = Math.PI, R2 = PI / 2, SEAT = 0.42;
 const sign = (txt, w, h, bg, fg, size = 64, font = 'Nunito') => mat('#ffffff', { map: textTex(txt, { w: 512, h: Math.max(32, Math.round(512 * h / w)), bg, color: fg, size, font }), rough: 0.6 });
@@ -131,7 +129,7 @@ const put = (st, obj, x, z, yaw = 0, y = 0, cs = true) => { obj.position.set(x, 
 // ================================================================ STAIRWELL (school / apartment), interior
 // Flight A climbs toward -z on the left (x ≈ -1.05) from z = 1 to the landing (y = H1) at the back; flight B climbs back
 // toward +z on the right (x ≈ +1.05) to the upper floor (y = 2·H1) at z ≈ 1. A low wall with a handrail runs between them.
-// s.up = the whole climb path for T.climb (floor → flight A → landing → flight B → upper floor); s.upA / s.upB = one flight each.
+// s.up = the whole climb path (floor → flight A → landing → flight B → upper floor); s.upA / s.upB = one flight each.
 export function stairwell(st, o = {}) {
   const M = st.M, n = o.n || 9, rise = 0.17, run = 0.28, H1 = n * rise, L = n * run, w = 4.4, d = 8, h = 2 * H1 + 3.0, night = isNight(st);
   const wallC = o.wall || mix(M.wall, '#d8d0c4', 0.45), stepC = o.steps || '#a49aa8', nose = o.nose || '#e0b64a';
@@ -164,7 +162,7 @@ export function stairwell(st, o = {}) {
 
 // ================================================================ CLASSROOM, interior with daylight from tall windows on the left
 // Board on the back wall (z = -d/2), 4 columns × 3 rows of desks facing it; a teacher's desk front-left of the board.
-// c.seat(row, col) → [x, z, yaw] for T.character(..., { pose: 'sitStudy' }) (row 0 = front; desks are 0.645 high so forearms rest on them). c.teacher → [x, z, yaw] standing at the board.
+// c.seat(row, col) → [x, z, yaw] for a seated pupil (row 0 = front; desks are 0.645 high so forearms rest on them). c.teacher → [x, z, yaw] standing at the board.
 export function classroom(st, o = {}) {
   const M = st.M, w = o.w || 10, d = o.d || 9.5, h = o.h || 3.3, night = isNight(st), rows = o.rows || 3, cols = o.cols || 4;
   const wallC = o.wall || mix(M.wall, '#e4d8c4', 0.5);
@@ -285,7 +283,7 @@ export function shopStreet(st, o = {}) {
 
 // ================================================================ RESIDENTIAL street (khu dân cư): brownstone row with stoops
 // Houses face +z with fronts at z = -5; stoops climb from the sidewalk (z ≈ -2.6) to the doors (y ≈ 1.45). Sidewalk z ∈ [-5, 1].
-// r.stoops[i] = { base:[x,y,z], top:[x,y,z], door:[x,y,z], up: climb path for T.climb }.
+// r.stoops[i] = { base:[x,y,z], top:[x,y,z], door:[x,y,z], up: climb path }.
 export function residential(st, o = {}) {
   const M = st.M, night = isNight(st), r = rng(o.seed || 21), n = o.houses || 7, hw = 5.2;
   const pal = o.palette || ['#9a5a48', '#7a4a42', '#a86a54', '#8a5a5a', '#6a4a48'];
@@ -388,16 +386,4 @@ export function cafe(st, o = {}) {
   put(st, plant({ color: '#3a7a4a' }), -w / 2 + 0.5, -d / 2 + 0.6); put(st, plant({ color: '#4a8a5a', seed: 7 }), w / 2 - 0.5, d / 2 - 0.6); put(st, shelf({}), w / 2 - 0.25, 1.0, -R2);
   mirror(st, { w, d, strength: 0.16, blur: 1.8 });
   return { seat: (i = 0) => seats[i % seats.length], seats, barista: [-0.6, cz - 0.7, 0], counter: [0, 1.06, cz + 0.2], window: wv, w, d, h };
-}
-
-// ================================================================ passers-by: roster extras walking along a sidewalk lane, looping
-// passersby(st, { cast: [outfit, …] (from channel/cast.js; required), lane: [x0, x1, z], n, speed, seed, y, both: walk both ways })
-// Returns the characters (already added; they tick themselves). Keep them behind the action: lane z further from the camera.
-export function passersby(st, o = {}) {
-  const cast = o.cast || []; if (!cast.length) return [];
-  const [x0, x1, z] = o.lane || [-20, 20, -1.5], n = o.n || 5, r = rng(o.seed || 7), span = x1 - x0, y = o.y ?? 0.15, out = [];
-  for (let i = 0; i < n; i++) { const ch = character(cast[i % cast.length]); const dir = o.both === false ? 1 : (i % 2 ? -1 : 1), sp = (o.speed || 1.25) * (0.85 + r() * 0.3), off = r() * span, lz = z + (r() - 0.5) * (o.spread ?? 0.8), seed = i * 3 + 1;
-    st.add(ch); out.push(ch);
-    st.onTick((t) => { const s = ((off + t * sp) % span + span) % span; ch.position.set(dir > 0 ? x0 + s : x1 - s, y, lz); ch.rotation.y = dir > 0 ? R2 : -R2; const ph = ((off + t * sp) / 1.45) * PI * 2; ch.pose(walkPose3(ph)); ch.face?.({ expr: 'neutral', t, blink: true }); }); }
-  return out;
 }

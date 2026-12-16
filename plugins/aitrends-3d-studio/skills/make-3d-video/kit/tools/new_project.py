@@ -2,7 +2,7 @@
 
   python tools/new_project.py --name my-video --voice "path/voiceover.mp3" [--script path] [--lines path/lines.json] --title "..."
 
-Everything else defaults to channel/brand.json (style, palette, bars, resolution, fps, quality, upscale, bubbles, subscribe gag), so
+Everything else defaults to channel/brand.json (style, palette, bars, resolution, fps, quality, upscale, bubbles), so
 a new video starts with the channel's choices. Any option can still be given for one video:
   --aspect 16:9|9:16 --resolution 720p|1080p|1440p|2160p --fps 24|30|60 --quality draft|standard|high|max
   --style cine|pearl --palette dusk|cozy|tropic|alert|school|midnight --bars cine|none --captions --upscale 1440p --no-gag --no-bubbles
@@ -38,7 +38,7 @@ ap.add_argument("--upscale", default=EX.get("upscale"), choices=["1440p", "2160p
 ap.add_argument("--title", default="")
 ap.add_argument("--lang", default=BRAND.get("lang", "en"), choices=["en", "vi"], help="3.2: video language (vi: Vietnamese fonts, captions, voice)")
 ap.add_argument("--captions", action="store_true", default=bool(EX.get("captions")), help="burn word-by-word captions (recommended for 9:16)")
-ap.add_argument("--no-gag", action="store_true", help="no mid-video subscribe gag in this video")
+ap.add_argument("--no-gag", action="store_true", help="kept for old commands; 6.0.0 has no subscribe gag")
 ap.add_argument("--no-bubbles", action="store_true", help="no automatic speech bubbles in this video")
 a = ap.parse_args()
 
@@ -55,9 +55,7 @@ if a.script:
 if a.lines:
     shutil.copy2(a.lines, os.path.join(root, "timeline", "lines.json"))
 dur = probe_duration(os.path.join(root, voice_dst))
-gag = dict(BRAND.get("subscribeGag") or {"enabled": True, "at": 90, "dur": 5})
-if a.no_gag or vertical or dur < float(gag.get("at", 90)) + float(gag.get("dur", 5)) + 5:
-    gag["enabled"] = False
+gag = {"enabled": False}   # 6.0.0: the subscribe gag (a rig hero pressing a button) is gone
 upscale = None if a.upscale in (None, "none") else a.upscale
 cfg = {"title": a.title or a.name, "aspect": a.aspect, "resolution": "2160p" if a.resolution == "4k" else a.resolution, "fps": a.fps, "quality": a.quality,
        "style": a.style, "palette": a.palette, "voiceover": voice_dst.replace("\\", "/"), "script": script_dst.replace("\\", "/") if script_dst else None,

@@ -91,7 +91,7 @@ export function handCard(st, o = {}) {
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.5, color: o.tint || '#ffffff', depthWrite: true, depthTest: o.depthTest ?? false, fog: false, side: THREE.DoubleSide, toneMapped: true }));
   m.renderOrder = 1000; st.add(m);
   const reg = () => { if (m.reg || !st.inkScene || !st.inkCards) return; const d = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, colorWrite: false, side: THREE.DoubleSide })); d.frustumCulled = false; st.inkScene.add(d); st.inkCards.push([m, d]); m.reg = 1; };   // depth card: fog/paint/edges treat the hand as near (like a pen person)
-  reg(); m.onBeforeRender = reg;   // ink37 makes st.inkScene lazily, at render time
+  reg(); m.onBeforeRender = reg;   // st.inkScene is made lazily, at render time
   if (o.shadow !== false) {   // soft contact shadow the hand throws on the hair, so the hand sits ON the head instead of floating
     const sc = document.createElement('canvas'); sc.width = sc.height = 1024; const g = sc.getContext('2d'), L = layout(o); g.filter = 'blur(22px)'; if (o.side === 'L') { g.translate(1024, 0); g.scale(-1, 1); } drawParts(g, L, 6, '#000');
     const st2 = new THREE.CanvasTexture(sc); const sh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: st2, transparent: true, opacity: o.shadowA ?? 0.55, depthWrite: false, depthTest: false, fog: false, side: THREE.DoubleSide }));

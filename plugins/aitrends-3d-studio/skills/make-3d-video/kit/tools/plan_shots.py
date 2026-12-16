@@ -7,10 +7,10 @@ story/plan.txt, one line per shot, in order (fields split by " | "; # starts a c
     s001 | Đồng hồ reo | bedroom26vn | insert | A | bàn tay đập đồng hồ | who=HERO do=grab props=đồng hồ sfx=tick@.2
     s002 | nhưng hôm nay ~ bạn | bedroom26vn | closeup | K | HERO nhận ra có điều lạ | who=HERO in=flash
   id | anchor (first words said; "before ~ anchor" when the words repeat) | place | camera | tier | what the viewer sees | options
-  tier: A hand-made, B template, K key shot (hook, climax, the one or two emotional peaks: built by the strongest model)
+  tier: A acting, B routine (6.0.0: both hand-built, no templates), K key shot (hook, climax, the one or two emotional peaks: built by the strongest model)
   options: who= do= props= face= hands= (comma lists: what MUST be seen; 4.1.0 face= mếu,khóc to,cười rạng rỡ,mắt rưng… hands= 3 ngón,like,đập tay,nhún vai…)
            sfx=name@sec[:gain],... in=type[:dur] hold=0 none (no physical beat) look= weather=
-  4.1.0: 17-21 shots/min (over 22 fails unless --pace-ok); template share target 70% (soft, only where the template shows the whole beat)
+  4.1.0: 17-21 shots/min (over 22 fails unless --pace-ok)
   "@ key=value ..." sets what follows: look=, weather=, music=mood:intensity:reason (4.3.0: a section starts here and ends at the next music= line;
            music=off closes it: silence with a 1.5 s fade; config.music.mode "accent" (default) = music only at hook/climax/turns/ending, "bed" = old contiguous), amb=name[:gain] (amb=off)
   4.3.0 shot options: scare=face|hand|sound  jump scare at this cut: in=smash:0.25 (flash for sound), sfx stinger+hit at the cut (4.7.0: scream=1 adds the scream; it is no longer added by default), camera 'boom' shake,
@@ -137,7 +137,7 @@ for k, r in enumerate(rows):
             if len(q) != 3: err.append(f"{r['id']}: redub={x} (at:from:dur)"); continue
             s["redub"].append(dict(at=float(q[0]), **{"from": float(q[1])}, dur=float(q[2])))
     rk = spl(o.get("risk", "")) if o.get("risk", "") not in ("", "none") else ([] if o.get("risk") == "none" else risk_of(" ".join([o.get("do", ""), o.get("props", ""), o.get("hands", ""), r["scene"]])))
-    if "micro" in rk and r["tier"] == "B": err.append(f"{r['id']}: micro-detail ({risk_of(r['scene'] + ' ' + o.get('do', '') + ' ' + o.get('props', '') + ' ' + o.get('hands', ''))}) in a template shot: make it tier A/K with a big sign, or risk=none if it is not needed to read")
+    if "micro" in rk and r["tier"] == "B": err.append(f"{r['id']}: micro-detail ({risk_of(r['scene'] + ' ' + o.get('do', '') + ' ' + o.get('props', '') + ' ' + o.get('hands', ''))}) in a routine (B) shot: make it tier A/K with a big sign, or risk=none if it is not needed to read")
     if rk and r["tier"] != "B":
         s["risk"] = rk
         # 4.7.0: a risky shot needs a fallback WRITTEN BY THE PLANNER that keeps the story meaning (me-doa-2: many risky shots had none, fix agents rebuilt blind)
@@ -190,19 +190,9 @@ gtxt = " ".join(str(x) for x in [cfg.get("genre"), J.get("genre"), cfg.get("tags
 if re.search(r"ghost|horror|\bma\b|truyen ma|truyện ma|kinh dị|kinh di|mystery|bí ẩn", gtxt, re.I) and not scares: warn.append("ghost/horror/mystery video with 0 scares: add 2-3 scare=face|hand|sound at reveal moments")
 if any(not (v.get("none") or v["who"] or v["props"] or v["do"]) for v in beats.values()): warn.append("no who/do/props: " + " ".join(k for k, v in beats.items() if not (v.get("none") or v["who"] or v["props"] or v["do"])))
 hook = [s["id"] for s in b if s["start"] < 10]; bad = []
-if hook: bad.append("template shots in the 10 s hook: " + " ".join(hook))
+if hook: bad.append("routine (B) shots in the 10 s hook: " + " ".join(hook))
 # 4.1.0: 22+ shots/min costs ~25% more building, audit and render and the scorecard flags it (con_tu_tuong_lai: 24.4/min, 212 shots)
-# 4.1.0: the subscribe gag covers the bottom-right corner: put it on a wide shot with no face (it sat on faces in con_tu_tuong_lai)
-G = cfg.get("subscribeGag") or {}
-if G.get("enabled"):
-    at, gd = float(G.get("at", 90)), float(G.get("dur", 5)); under = [x for x in shots if x["start"] < at + gd and x["end"] > at]
-    if any(x["tier"] == "K" or x.get("scare") or not re.search(r"wide|establish|aerial|drone", str(x.get("camera", "")), re.I) for x in under):
-        alt = [x for x in shots if 60 <= x["start"] <= 150 and x["tier"] != "K" and re.search(r"wide|establish|aerial|drone", str(x.get("camera", "")), re.I) and x["end"] - x["start"] >= min(gd, 3)]
-        warn.append(f"subscribe gag at {at:.0f} s is over a close or key shot" + (f": set config subscribeGag.at to {alt[0]['start']:.1f} ({alt[0]['id']}, {alt[0]['camera']})" if alt else ": no wide shot between 1:00 and 2:30"))
 if pm > 22 and not a.pace_ok: bad.append(f"{pm:.1f} shots/min: merge shots to 17-21 (about {round(19 * DUR / 60)} shots); words stay as they are (--pace-ok if the user wants fast cuts)")
-# 4.1.0: template target 70% is soft: a template only where the shot still shows its beat (who/do/props/face/hands); K always hand-made
-if share < a.template_target: warn.append(f"template share {share:.0f}% (target {a.template_target:.0f}%: make a routine shot B when a template shows its whole beat)")
-if share > a.max_template: bad.append(f"{share:.0f}% template shots (max {a.max_template:.0f}%)")
 if not any(s["tier"] == "K" for s in shots): bad.append("no K shot: mark the hook, the climax and the emotional peak")
 for d, p in ((J, sp), (beats, os.path.join(P, "story", "visual_beats.json"))): json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 for w in bad + warn: print("  " + w)

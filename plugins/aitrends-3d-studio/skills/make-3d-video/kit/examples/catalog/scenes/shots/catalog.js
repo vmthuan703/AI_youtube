@@ -1,9 +1,8 @@
-// examples/catalog (1.0.5): one shot per set in engine/catalog.json, built from its "demo" recipe, with the hero standing in it for
-// scale and the set's Vietnamese name in a pill. `node render.mjs --catalog` rewrites story/shots.json from the catalogue and renders
+// examples/catalog (1.0.5): one shot per set in engine/catalog.json, built from its "demo" recipe (6.0.0: no stand-in person) and
+// the set's Vietnamese name in a pill. `node render.mjs --catalog` rewrites story/shots.json from the catalogue and renders
 // the contact sheets (build/sheets), so the user can see what the kit already has before a script's sets are planned.
 import * as THREE from 'three';
 import { registerShot } from '/engine/core.js';
-import { HERO } from '/channel/cast.js';
 
 const CAT = await (await fetch('/engine/catalog.json')).json();
 // camera presets: [position, look-at, fov, where the hero stands (null = no hero)]
@@ -39,13 +38,12 @@ for (const e of CAT.sets) {
       const st = T.stage({ ...so, fov: cam[2], fog: so.fog || [30, 220] });
       const path = (e.call || '').replace(/^T\./, '').split('.'), fn = path.length > 1 ? path.reduce((o, k) => o[k], T) : T.W[path[0]]; const set = fn(st, { ...(e.opts || {}), ...(d.opts || {}) });   // 3.0: T.topic.* sets too
       if (d.extra === 'planet') T.W.planet(st, { r: 2.2, pos: [0, 1.2, -2] });
-      let hero = null; if (cam[3] && d.hero !== false) hero = st.add(T.character(HERO).place(cam[3][0], set?.heightAt ? set.heightAt(cam[3][0], cam[3][1]) : 0, cam[3][1], -0.3));
+      const hero = null;   // 6.0.0: no stand-in person (the old rig hero is gone); the sets read on their own
       return { st, set, hero };
     },
     draw(s, t, info, T) {
       const c = s.st.camera; if (!s.pos) { s.st.scene.updateMatrixWorld(true); s.pos = clearCam(s.st, cam[0], cam[1], o => { let p = o; while (p) { if (p === s.hero) return true; p = p.parent; } return false; }); }
       c.position.set(...s.pos); c.lookAt(...cam[1]); if (c.fov !== cam[2]) { c.fov = cam[2]; c.updateProjectionMatrix(); }
-      s.hero?.pose(T.idle3('relaxed', t)).face({ expr: 'smile', t, blink: true });
     },
     overlay(g) { pill(g, e.vi || e.id, (e.call || '') + (e.since ? `  ·  mới ${e.since}` : '')); },
   });

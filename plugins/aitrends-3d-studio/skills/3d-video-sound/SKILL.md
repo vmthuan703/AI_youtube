@@ -40,7 +40,7 @@ ambience silent for 0.8 s before the cut. Details in `../make-3d-video/reference
 
 ## 3. Mix and mux
 `python audio/mix.py --project projects/<slug> [--upscale 1440p]`: ducks music −6 dB and ambience −4 dB under the
-voice with a quick recovery in the pauses, adds the subscribe gag's small sounds, normalises to `config.loudness` (−14 LUFS), writes `build/mix.wav`, and (if `build/video_silent.mp4` exists)
+voice with a quick recovery in the pauses, normalises to `config.loudness` (−14 LUFS), writes `build/mix.wav`, and (if `build/video_silent.mp4` exists)
 `out/<title>.mp4` with AAC 48 kHz (384 kb/s for quality high/max).
 Levels: `config.music.gainDb` (default −15), `duckDb` (−6), `releaseS` (0.16), `config.sfx.gainDb` (default −6); change by 2–3 dB per iteration and let the user judge by ear. QC the
 loudness with `ffmpeg -i out/<file>.mp4 -af ebur128=framelog=quiet -f null -` (≈ −14 LUFS).

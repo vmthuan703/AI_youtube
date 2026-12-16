@@ -5,7 +5,6 @@ import { E, V, setStyle, getShot, clamp, ease, prog, alpha, text, FONTS } from '
 import { STYLES } from './styles.js';
 import { GIO, datGio, tatGio, hatCua } from './nguoi2d_song.js';
 import { captions, speech, hud as drawHud, counter } from './ui2d.js';
-import { prepareGag, drawGag } from './gag.js';
 
 const q = new URLSearchParams(location.search);
 const PROJ = '/project';
@@ -53,7 +52,6 @@ async function boot() {
   for (const f of list) { try { await import(f); } catch (e) { errors.push(`import ${f}: ${e.message}`); console.log('IMPORT ERROR', f, e.message); } }
   if (E.shots.some(s => getShot(s.id)?.kind === '3d' || s.backdrop || getShot(s.id)?.backdrop)) { three = await import('./kit3d.js'); glCanvas = mk(outW, outH); three.getRenderer(glCanvas); accA = mk(outW, outH); }
   if (E.shots.some(s => s.scare)) { try { camShake = (await import('./camera30.js')).shake; } catch (e) { errors.push(`scare shake: ${e.message}`); } }
-  await prepareGag(three, mk);
   const dur = Math.max(story.duration || 0, E.shots[E.shots.length - 1].end);   // 4.3.0: a story.duration shorter than the timeline no longer cuts the picture (motion QC sampled 0 frames)
   window.DURATION = dur; window.TOTAL_FRAMES = Math.ceil(dur * E.fps); window.OUT = [outW, outH];
   globalThis.E3D_LINE_RULE = E.cfg.lineRule ?? false;   // 1.0.2: camera 180° rule (camera10.js)
@@ -263,7 +261,6 @@ function paintFrame(f) {
     else mg.drawImage(bufA, 0, 0);
   } else mg.drawImage(bufA, 0, 0);
   mg.globalAlpha = 1; mg.filter = 'none'; mg.setTransform(1, 0, 0, 1, 0, 0);
-  drawGag(mg, t);   // the subscribe gag runs across cuts, under the grade so it sits in the picture
   mg.save(); mg.setTransform(E.PX, 0, 0, E.PX, 0, 0); drawCounters(mg, t, shot); mg.restore(); mg.setTransform(1, 0, 0, 1, 0, 0);
   if (q.has('prof')) mg.getImageData(0, 0, 1, 1);
   const T1 = performance.now(); applyGrade(W, H, GL.lut); PROF.grade = performance.now() - T1; PROF.before = T1 - T0;

@@ -85,7 +85,7 @@ and raise their arms in waves; `cheer` 0–1 (or a function of t) sets how many 
   `stoops[i] = { base, top, door, up }`. `T.W.streetFood(st, { name, menu, tables, wet })` → food stall with steam and bulbs; `vendor`, `seat(i)`, `counter`.
   `T.W.cafe(st, { rain, menu, tables })` → counter, espresso machine, pendants, big window; `seat(i)`, `barista`, `counter`.
   Props: `T.W.stairs({ n, rise, run, w, rails })` (`.path(x)` → climb path once placed), `cityBus`, `awning`, `stool`, `lowTable`, `pendantLamp`, `scooter`,
-  `menuBoard`, `aFrame`, `acUnit`, `planter`. Extras: `T.W.passersby(st, { cast: [roster outfits], lane: [x0, x1, z], n })` walk the sidewalk on their own.
+  `menuBoard`, `aFrame`, `acUnit`, `planter`.
   These sets animate through `st.onTick` (dust in light shafts, steam, rain on glass, passers-by, the sky dome); the player ticks them after draw().
 - **More places** (engine/places10b.js, 1.0): `T.W.supermarket(st, { aisles, names, checkouts, name })` → shelves along z; `aisle(i)` → x of aisle i,
   `checkout(i)` → [x, z], `cashier(i)` → [x, z, yaw]. `T.W.hospitalHall(st, { sign, room })` → corridor along z; `door(i, side)` → { x, z, yaw, n },
@@ -104,9 +104,9 @@ and raise their arms in waves; `cheer` 0–1 (or a function of t) sets how many 
   stools, jukebox, neon) → `booth(i, side)`, `stool(i)`, `jukebox` · `suburbStop` (porch houses, mailboxes, stop sign, the yellow bus: move
   `bus.position.x`; `{ autumn, wet }`) → `stop`, `busDoor`, `porch(i)`. Props: `bookcase bankerLamp labBench beaker trophyCase usFlag bleachers scoreboard
   goalPost musicStand drumKit piano examBed mailbox stopSign pickup jukebox discoBall balloon balloonArch paSpeaker testPaper tray milkshake umbrella gradCap
-  football pompom newspaper ballotBox sinkUnit`, `T.W.bell(st, { pos, yaw, t0, dur })` (rings), `T.W.LETTERMAN` (spread into an outfit for a varsity jacket).
+  football pompom newspaper ballotBox sinkUnit`, `T.W.bell(st, { pos, yaw, t0, dur })` (rings).
 - **swingDoor** (1.0.2): `T.W.swingDoor({ w, h, color, hinge: 'L' | 'R' })` a door on a real hinge (`.setAngle(a)`, `.handle`); open it
-  with `T.act.door`.
+  yourself with `door.setAngle(a)` in `draw` (engine/door3d.js).
 - **School weather, seasons, time of day** (engine/season10.js, 1.0.1, all tick themselves): `T.stage({ ...T.W.schoolTime('afterSchool') })` (morning ·
   noon · afterSchool · evening · night · storm · snow); `T.W.fallDay(st, { area, y })` maple leaves + piles; `T.W.snowDay(st, { area, groundY })` snow caps +
   snowfall (after the set); `T.W.breath(st, ch, { every })` cold breath; `T.W.windowRain(st, { pos, w, h, yaw })` drops running down a window (inside);

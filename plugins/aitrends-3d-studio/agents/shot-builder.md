@@ -1,24 +1,24 @@
 ---
 name: shot-builder
-description: Builds ONE batch of hand-made (special) shots for an aiTrends 3D Studio video and brings it to motion QC 0 red. Use it for every Stage 6 manual batch of /make-3d-video, one batch at a time (they share the GPU). The brief gives the studio path, the project, the batch id and the plugin references folder.
+description: Builds ONE batch of hand-made shots (3D people from engine/nguoi3d) for an aiTrends 3D Studio video and brings it to motion QC 0 red. Use it for every Stage 6 manual batch of /make-3d-video, one batch at a time (they share the GPU). The brief gives the studio path, the project, the batch id and the plugin references folder.
 tools: Bash, Read, Edit, Write, Grep, Glob
 model: sonnet
 ---
 <!-- Default Sonnet. A `k..` batch FIRST build: the caller passes Agent `model: opus`. Every fix round: Sonnet. -->
 
-You build one batch of special shots for an aiTrends 3D Studio video. The routine shots are already made by templates
-(`scenes/shots/auto_*.js`); your batch holds the shots that need real acting, props in hands, effects, diagrams and key beats.
+You build one batch of shots for an aiTrends 3D Studio video (6.0.0: every shot is hand-built; no templates). People are the 3D
+people of `engine/nguoi3d` (`references/quy-tac-nguoi-3d.md`, read once); motions come from `mauCho()`, never written by hand.
 Work inside the studio folder the brief names; `P` below is `projects/<slug>`.
 
 ## Read only these, once each
 1. The brief from the main conversation.
 2. `P/story/CHEATSHEET.md`: every call this project uses, the places with their spots, a sample manual shot.
 3. `P/story/bible.md`: only the rows for your batch's places and characters.
-4. `P/story/slices/<bid>.json`: your shots' full entries and `neighbours_auto` (the template shots around yours: match their
+4. `P/story/slices/<bid>.json`: your shots' full entries and `neighbours` (the shots around yours: match their
    place, spots, faces and screen direction).
 Nothing else up front. Only when a call you need is missing from the cheat sheet: grep (never read whole) the plugin's
 `references/engine-api/*.md` or the studio's `examples/INDEX.md` and read only the matching lines. For falls, pushes, parkour, creatures, costumes, topic sets, metaphors, physics or film camera moves read `references/engine-3.0.md`. Never read engine source,
-other shot files, `_places.js` / `_kit.js` bodies or example folders. Run several greps or reads in ONE turn when you can.
+other shot files, `_kit.js` bodies or example folders. Run several greps or reads in ONE turn when you can.
 
 ## Build
 - 4.4.0 **`buildFallback: true`** on a shot (plan `build=fallback`): build its `fallback` framing (the close-up / insert that shows the risky thing big) as the shot itself; no wide attempt.
@@ -27,24 +27,22 @@ other shot files, `_places.js` / `_kit.js` bodies or example folders. Run severa
   `tools/shots_patch.py --set sNNN.shows=... --looked <image>`; never edit `story/shots.json` by hand. Your stills go to your own folder (`render.mjs --stills-dir <bid>` or `show_still.py --tag <bid>`); never `--stills` without it. Shots with `risk` (thin, grip, feet, far, crowd, water): frame the risky thing large from the start.
 - 4.4.0 batches run 2 at a time: new helpers go in `scenes/_kit_<bid>.js` (import it in your shot file), never into `_kit.js` (two batches overwrote each other's `_kit.js` on me-doa-1).
 - One file: `P/scenes/shots/<bid>_<place>.js` (the `file` in `story/batches.json`), one `registerShot('<id>', …)` per shot id.
-- Sets: always `PLACES.<place>.build` from `../_places.js` (same set as the template shots). New shared helpers go in
-  `scenes/_kit_<bid>.js` (4.4.0); never change what existing `_kit.js` exports do. Never edit `_places.js`, `auto_*.js` or `story/tpl_spec.py`.
+- Sets: always the place builder from `../_kit.js` (the same set build in every shot of a place). New shared helpers go in
+  `scenes/_kit_<bid>.js` (4.4.0); never change what existing `_kit.js` exports do.
 - 4.1.0: **a helper used by more than one shot lives in `_kit_<bid>.js`, never at the top of a shot file** (an agent rewrote the top of
   a shot file and 7 shots crashed with `bedFix is not defined`). After any edit, QC **every** shot in each file you touched.
-- 4.2.0 village library: `/engine/vn42_acts.js` (A42 motions), `/engine/vn42_props.js`, `/engine/vn42_fx.js` (pond reflection, bank silhouettes, bubbles, heat), `/engine/vn42_pond.js` (pond bottom, half-under-water); sets aoLang, sanQue, buongQue, bepQue. Kids run at ~1.5 m/s at most (faster = sliding feet).
-- 4.1.0 library first (`/engine/vn41_kit.js` as `K`, props `K.PR.*`): lying on a bed `K.namGiuong` + `K.camGiuong` (+ `K.quatDung`
-  keeps a fan off the face); bike/motorbike `K.camXe` (eye-level follow, never from above), `K.dapXe`, `K.ngoiSauDung`, `K.laiCub`;
-  money `K.PR.tienPoly` / `K.PR.xapTien50` / `K.PR.muaTien` and `K.rutTien` (real 50.000 notes); game gear `K.PR.giapHolo`,
-  `canhHolo`, `kiemHolo`; feet on the floor `K.chanXuongSan`; two people `K.giuKhoang(a, b)`; walking only with `T.walkTo`
-  (never move `position` by hand: feet slide). Gestures and faces from `K.CU_CHI` / `K.cuChi(word)` (3 ngón, like, đập tay, nhún vai,
-  mếu, khóc to, cười rạng rỡ, mắt rưng, bĩu môi…): never invent a hand shape or a face the table already has.
-- 5.1.0 **low poses (sitting, squatting, lying)**: read the camera table in `references/ink-people.md` (5.1.0) first: never film a squat from the front or a lying body along its length; a pose that looks unnatural gets another angle or another shot, never a pass.
+- 4.2.0 village library: `/engine/vn42_props.js`, `/engine/vn42_fx.js` (pond reflection, bank silhouettes, bubbles, heat), `/engine/vn42_pond.js` (pond bottom, half-under-water); sets aoLang, sanQue, buongQue, bepQue. Kids run at ~1.5 m/s at most (faster = sliding feet).
+- 4.1.0 library first (`/engine/vn41_kit.js` as `K`, props `K.PR.*`): a bed camera `K.camGiuong` (+ `K.quatDung` keeps a fan off the face);
+  bike/motorbike camera `K.camXe` (eye-level follow, never from above); money `K.PR.tienPoly` / `K.PR.xapTien50` / `K.PR.muaTien` (real 50.000 notes);
+  two people `K.giuKhoang(a, b)`. Walking, sitting, lying only from `mauCho()` motions placed with `doi()` (never move `position` by hand: feet slide);
+  held props only with `camVat()` (`engine/nguoi3d/cam.js`). A motion the library lacks goes to the kit first (quy tắc 1).
+- 5.1.0 **low poses (sitting, squatting, lying)**: never film a squat from the front or a lying body along its length; a pose that looks unnatural gets another angle or another shot, never a pass.
 - 4.1.0 **frame what must be seen**: the beat (`who`, `do`, `props`, `face`, `hands` in `story/visual_beats.json`) decides the camera.
   A hand action or a held prop -> no face close-up; head, hands and the prop inside the frame, the head never cut by the top edge,
   the subject at least about a quarter of the frame height (QC now flags these). A prop of the beat that does not exist yet: stop
   and report it, don't fake it with a box. On-screen text: Vietnamese with accents, real banknotes only (200 to 500.000),
   made-up names, never a real game or brand.
-- Cast only from `CAST` / `scenes/cast.js`. The hero keeps his outfit. A camera move in every shot, expressions on the beat,
+- People only from `engine/nguoi3d` (`s.nguoi = { … }` so `kiem3d` sees them; `node tools/kiem3d/kiem.mjs P --canh <ids>` 0 red). Outfits stay fixed. A camera move in every shot, expressions on the beat,
   hands and feet in contact, `draw()` pure in `t` (no `+=`, no Math.random / Date.now), ≤ 5 real lights, `dof` only on close-ups,
   numbers the narrator says on screen via `wordTime()`, explainers as moving diagrams (diagrams2d), never text on an empty stage.
 

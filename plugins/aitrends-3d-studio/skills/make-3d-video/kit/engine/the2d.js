@@ -18,7 +18,7 @@ const nhuom = (k) => (c) => { if (!/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(c || '')
 const sm = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
 /** slow push into a flat drawing: k = 0.08 is 8 % over s seconds, around (x, y) */
 export const tien = (g, t, k = 0.06, x = 960, y = 540, s = 4) => { const z = 1 + k * sm(0, s, t); g.translate(x, y); g.scale(z, z); g.translate(-x, -y); };
-/** the ink layer of the frame. ink37.js opens it only when a puppet is in the set: without it the lines of the set and the brush texture run through a card */
+/** the ink layer of the frame. it opens only when a card is in the set: without it the lines of the set and the brush texture run through a card */
 export function moMuc(st) {
   if (st.inkScene || !st.cine) return !!st.inkScene; st.inkScene = new THREE.Scene(); st.scene.userData.stage = st; st.inkCards = []; const A = st.cine.ao, a0 = A.render.bind(A);
   A.render = (r) => { const rt = r.getRenderTarget(), ac = r.autoClear; for (const [m, d] of st.inkCards) { d.visible = m.visible; d.position.copy(m.position); d.quaternion.copy(m.quaternion); d.scale.copy(m.scale); const k = m.userData.aoK; if (k) { d.position.sub(st.camera.position).multiplyScalar(k).add(st.camera.position); d.scale.multiplyScalar(k); } } r.autoClear = false; r.setRenderTarget(st.cine.depthRT); r.render(st.inkScene, st.camera); r.autoClear = ac; r.setRenderTarget(rt); a0(r); }; return true;

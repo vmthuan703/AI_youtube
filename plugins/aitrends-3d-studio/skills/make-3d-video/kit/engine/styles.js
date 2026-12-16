@@ -24,7 +24,7 @@ export const BASE_MOODS = {
 const UI = { card: 'rgba(16,14,36,.92)', cardLine: 'rgba(170,150,255,.28)', text: '#c4b8ff', sub: '#8a80b8', accent: '#ff5a6a', gold: '#ffd23a', cream: '#fff4e2', blueprint: '#8fb8ff', bpBg: '#0b0f24', good: '#5fd39a' };
 
 // light: multipliers for the 3D stage (ambient hemisphere, key sun, fill/back light, fresnel rim, practical lamps, exposure)
-// skin / outline / paleSkin: kept for props and creatures; people are always drawn by the pen (ink37.js)
+// skin / outline / paleSkin: kept for props and creatures; people are the 3D people of engine/nguoi3d (6.0.0)
 // toon: shading ramp for every material (null = soft PBR); outline/outlineW: character outline colour and width (m)
 export const STYLES = {
   pearl: {

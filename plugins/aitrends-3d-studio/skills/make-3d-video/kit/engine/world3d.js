@@ -506,5 +506,5 @@ export { lopHoc90, quanNet2000, phoHienDai, pho2006, ngo2006, phongNgu2006, bep2
 export * from './vn90.js';    // 3.3.0: Vietnam late 1990s (classroom90, schoolYard90, alley90, home90, clinic90 + bicycle90, cub90, crtTV, ceilingFan, ...)
 export * from './chungcu.js';   // 3.4.0: Vietnamese apartment block (duongPho, sanChungCu, sanhChungCu, hanhLang, banCong, quangTruong, xeDo)
 export * from './home15.js';   // 1.0.5: home sets promoted from past videos (teenBedroom, homeKitchen, livingRoom, phoneClose) + ambulance, fireTruck, ladder, skateboard, cake
-export { swingDoor } from './act10.js';   // 1.0.2: a door on a real hinge (T.act.door opens it by the handle)
+export { swingDoor } from './door3d.js';   // 1.0.2: a door on a real hinge; open it with door.setAngle(a) (6.0.0: moved out of act10.js)
 export { mapleStreet, mainStreet, highSchool, backdrop, usHouse, storefront, maple, pine as pineUS, mailbox, stopSign, busStopSign, powerPole, lampUS, waterTower } from './usa20.js';   // 2.0 American sets with depth

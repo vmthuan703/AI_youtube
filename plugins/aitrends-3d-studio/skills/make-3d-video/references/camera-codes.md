@@ -14,10 +14,10 @@ The scene plans (`KE_HOACH_DUNG_CANH*.md`) give each shot's angle as a code. Thi
 | G8 | Dolly zoom (vertigo) | `camera30` `dollyZoom` |
 | G9 | Close to the floor, following wet footprints | `camera30` `groundTrack` (slow) + `wetPrints` / `dryPrints` |
 | G10 | Peeking through window bars or a bamboo thicket | `camera30` `fgPass` (standing still) / `raoTre` |
-| G11 | Extreme close-up of an eye, dead still, looking into the lens | `eyeMacro` / `closeFace` (vn45) |
+| G11 | Extreme close-up of an eye, dead still, looking into the lens | `T.aim(camera, eyePoint, { dist })` on the 3D face, fov ~24 |
 | M2 | The exact same frame repeated | copy the camera numbers of the earlier shot |
 | M6 | Hold the frame after the person leaves | keep the camera, let the person walk out, hold ≥ 2 s |
 | W1 | Water window: the mouth of a chum, chậu or bát seen from below | `offscreen` + `waterWindow` (vn45) |
-| W2 | Close on a hand gripping a stone step or a quạt nan, knuckles white | `ghostGrab({free: true, skin…})` + `update({grip: 1, white: 1, shake})` |
+| W2 | Close on a hand gripping a stone step or a quạt nan, knuckles white | a 3D hand of `engine/nguoi3d` (`camVat`, `NGON_NAM`), tight `T.aim` close-up; else the plan's fallback |
 
 When the plan's "Tình trạng" column says "Thiếu" and the engine call above exists, build the shot. Otherwise use the plan's "Dự phòng" (fallback) and note it in `risk`.

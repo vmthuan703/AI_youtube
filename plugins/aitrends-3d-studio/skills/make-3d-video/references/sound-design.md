@@ -30,7 +30,6 @@ time-stop → `slowmo` going in, `freeze` on the flash, `riser` back out; school
 **Export audio:** the final MP4 carries AAC-LC 48 kHz stereo at 384 kb/s for quality `high`/`max` (YouTube's
 recommended upload setting), 192 kb/s otherwise.
 
-**Subscribe gag:** `config.subscribeGag` adds its own quiet `pop`, `blip` and `ding` at the right moments. Nothing to place by hand.
 
 ## 4.1.0 Vietnamese sounds (synthesised, no licence needed; approved by ear on con_tu_tuong_lai)
 Use these first in a Vietnamese video (`sfx=name@sec[:gain]`, `amb=name[:gain]` in `story/plan.txt`):

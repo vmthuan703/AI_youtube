@@ -6,7 +6,7 @@
 //   const echo = T.FX3.ghosts(st, HERO, 5, { color: '#7fd8ff' });           echo.update(t, tt => ({ pos, yaw, pose }))
 import * as THREE from 'three';
 import { S, rng, clamp, lerp, ease, prog, noise } from './core.js';
-import { dotTex, glow, glowMat, mat, color, character, canvasTex, cached, cyl, group, lightCone, renderer } from './kit3d.js';
+import { dotTex, glow, glowMat, mat, color, canvasTex, cached, cyl, group, lightCone, renderer } from './kit3d.js';
 
 const pts = (n, size, c, o = {}) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); const m = new THREE.PointsMaterial({ color: color(c), size, map: dotTex(), transparent: true, opacity: o.opacity ?? 0.7, depthWrite: false, blending: o.additive === false ? THREE.NormalBlending : THREE.AdditiveBlending, sizeAttenuation: true, fog: o.fog ?? true, toneMapped: false }); const p = new THREE.Points(g, m); p.frustumCulled = false; return p; };
 // floating dust motes / pollen / embers. area: [x0, x1, y0, y1, z0, z1]
@@ -34,14 +34,6 @@ export function speedLines(st, o = {}) {
   const ax = { x: 0, y: 1, z: 2 }[axis], base = Array.from({ length: n }, () => { const a = r() * Math.PI * 2, rr = lerp(radius[0], radius[1], Math.sqrt(r())); return [Math.cos(a) * rr, Math.sin(a) * rr, r() * span, lerp(length[0], length[1], r()), 0.7 + r() * 0.6]; });
   const update = (t) => { base.forEach(([u, v, off, len, k], i) => { const s = ((off + t * speed * k) % span) - span / 2; const p0 = [...around], p1 = [...around]; const oth = [0, 1, 2].filter(q => q !== ax); p0[oth[0]] += u; p0[oth[1]] += v; p1[oth[0]] += u; p1[oth[1]] += v; p0[ax] += dir * s; p1[ax] += dir * (s - len); pos.set([...p0, ...p1], i * 6); }); g.attributes.position.needsUpdate = true; };
   update(0); const api = { obj: L, update, set visible(v) { L.visible = v; } }; return api;
-}
-// afterimages: n translucent copies of a character that trail behind it.
-// update(t, at) where at(tt) -> { pos:[x,y,z], yaw, pose } gives the hero state at an earlier time tt.
-export function ghosts(st, outfit, n = 5, o = {}) {
-  const { c = '#8fd8ff', opacity = 0.32, gap = 0.045 } = o;
-  const list = Array.from({ length: n }, (_, i) => { const g = character(outfit, { ghost: { color: c, opacity: opacity * (1 - i / (n + 0.5)) } }); st.add(g); return g; });
-  const update = (t, at) => { list.forEach((g, i) => { const s = at(t - (i + 1) * gap); if (!s) { g.visible = false; return; } g.visible = true; g.position.set(...s.pos); g.rotation.y = s.yaw || 0; if (s.pose) g.pose(s.pose); }); };
-  return { list, update, set visible(v) { list.forEach(g => (g.visible = v)); } };
 }
 // expanding ring on the ground or in the air (impacts, landings, time-stop pulses). update(t) with t0 = start time
 export function shockwave(st, o = {}) {

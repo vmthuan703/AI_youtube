@@ -155,9 +155,6 @@ def main():
                 f = min(secs(0.4), len(loop) // 2); loop[:f] *= np.linspace(0, 1, f)[:, None]; loop[-f:] *= np.linspace(1, 0, f)[:, None]
                 place(bed, loop, secs(s["start"]), db(am.get("gain", -20)))
         for c in story.get("sfx", []) or []: cues.append({**c, "t": float(c["t"])})
-        gag = cfg.get("subscribeGag") or {}
-        if gag.get("enabled") and cfg.get("aspect") != "9:16":   # the subscribe gag's own small sounds (engine/gag.js timing)
-            at = float(gag.get("at", 90)); cues += [{"name": "pop", "t": at + 0.32, "gain": -14}, {"name": "blip", "t": at + 2.05, "gain": -12}, {"name": "ding", "t": at + 2.1, "gain": -18}]
         for c in cues:
             nm = c["name"]
             if re.search(r"\.(wav|mp3|ogg|flac|m4a)$", nm, re.I): snd = load_any(os.path.join(P, nm))

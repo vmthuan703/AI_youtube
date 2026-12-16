@@ -1,14 +1,12 @@
 """tools/promote.py - 2.2 after the video: what this video built for itself, and which of it should go into the plugin.
 
-  python tools/promote.py --project projects/<slug>            the proposal: new roles, sets, props, effects; stills to send; story/promote.md
-  python tools/promote.py --project P --accept "ASTRONAUT,moon base"   record the user's yes (channel/promote_queue.json)
-  python tools/promote.py --apply-role ASTRONAUT --project P --to <path>/channel/cast.js [--words "astronaut,spaceman"]
-                                                               copy a new role into a roster file (studio and plugin kit), with ROLES keywords
+  python tools/promote.py --project projects/<slug>            the proposal: new sets, props, effects; stills to send; story/promote.md
+  python tools/promote.py --project P --accept "moon base,quat nan"   record the user's yes (channel/promote_queue.json)
   python tools/promote.py --queue                              what the user accepted and is not released yet
   python tools/promote.py --released                           mark the queue released (after the plugin update)
 
 Nothing is added anywhere without --accept, and --accept is only run after the user said yes in chat.
-A role goes in with --apply-role (twice: the studio's channel/cast.js and the plugin kit's). A set, prop or effect follows
+6.0.0: no roster roles any more (the 3D people live in engine/nguoi3d). A set, prop or effect follows
 references/set-match.md -> "Adding a set" (a T.W builder + a catalogue entry), then `set_match.py --added`.
 """
 import argparse, glob, json, os, re, sys, unicodedata
@@ -39,27 +37,6 @@ def norm(s):
     s = unicodedata.normalize("NFD", str(s).lower()).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
-
-def roles_in(P):
-    """roles_new.js: name -> {base, role, line}. 4.7.1: a role may span several lines (up to the line that ends with '};')."""
-    f = os.path.join(P, "scenes", "roles_new.js")
-    out = {}
-    if os.path.exists(f):
-        lines = open(f, encoding="utf-8").read().splitlines()
-        i = 0
-        while i < len(lines):
-            m = re.match(r"export const (\w+)\s*=\s*\{\s*\.\.\.\s*(\w+)", lines[i])
-            if not m:
-                i += 1
-                continue
-            j = i
-            while j < len(lines) - 1 and not re.search(r"\}\s*;", re.sub(r"//.*$", "", lines[j])):
-                j += 1
-            block = chr(10).join(lines[i:j + 1])
-            r = re.search(r"//\s*role:\s*([^|" + chr(10) + r"]+)", block)
-            out[m.group(1)] = {"base": m.group(2), "role": r.group(1).strip() if r else m.group(1).lower(), "line": block.strip()}
-            i = j + 1
-    return out
 
 
 def shot_uses(P):
@@ -92,13 +69,6 @@ def proposal(P):
     slug = os.path.basename(os.path.normpath(P))
     shots, by_set, src = shot_uses(P)
     rows = []
-    # roles
-    others = {q: roles_in(q) for q in other_projects(P)}
-    for rid, r in roles_in(P).items():
-        n_shots = len(re.findall(r"\b" + rid + r"\b", src)) - 1
-        past = [os.path.basename(q) for q, rs in others.items() if rid in rs or any(norm(x["role"]) == norm(r["role"]) for x in rs.values())]
-        rows.append({"kind": "role", "name": rid, "what": f"{r['role']} (từ {r['base']})", "uses": max(0, n_shots), "past": past,
-                     "still": os.path.join(P, "build", "sheets", "roles.png") if os.path.exists(os.path.join(P, "build", "sheets", "roles.png")) else None})
     # sets / props / effects built in this video
     sm = load(os.path.join(P, "story", "set_match.json"), {"items": []})
     wish = {norm(w["name"]): w for w in load(WISH, {"items": []})["items"]}
@@ -121,9 +91,6 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--project")
     ap.add_argument("--accept")
-    ap.add_argument("--apply-role")
-    ap.add_argument("--to")
-    ap.add_argument("--words")
     ap.add_argument("--queue", action="store_true")
     ap.add_argument("--released", action="store_true")
     a = ap.parse_args()
@@ -144,33 +111,6 @@ def main():
     if not a.project:
         ap.error("--project is required")
     P = os.path.abspath(a.project)
-    if a.apply_role:
-        r = roles_in(P).get(a.apply_role)
-        if not r:
-            sys.exit(f"{a.apply_role} is not in {P}/scenes/roles_new.js")
-        src = open(a.to, encoding="utf-8").read()
-        if re.search(r"^export const " + a.apply_role + r"\s*=", src, re.M):
-            print(f"{a.apply_role} is already in {a.to}")
-            return
-        if not re.search(r"^export const " + r["base"] + r"\s*=", src, re.M):
-            sys.exit(f"base role {r['base']} is not in {a.to}")
-        line = re.sub(r"//\s*role:.*$", "", r["line"], flags=re.M).rstrip() + f"   // 2.2 from video {os.path.basename(P)}: {r['role']}"
-        words = [w.strip() for w in (a.words or r["role"]).split(",") if w.strip()]
-        i = src.index("export const ROLES = {")
-        mb = re.search(r"^export const " + re.escape(r["base"]) + r"\s*=", src, re.M)
-        if mb and mb.start() > i:   # 4.7.2: the base role is defined AFTER ROLES: the new role goes after the base's statement, never before it (TDZ error)
-            e = mb.start()
-            while e < len(src):
-                nl = src.find(chr(10), e); nl = len(src) if nl < 0 else nl
-                if re.sub(r"//.*$", "", src[e:nl]).rstrip().endswith(";"):
-                    break
-                e = nl + 1
-            i = min(len(src), (src.find(chr(10), e) if src.find(chr(10), e) >= 0 else len(src)) + 1)
-        src = src[:i] + line + "\n\n" + src[i:]
-        src = src.replace("export const ROLES = {\n", "export const ROLES = {\n  " + a.apply_role + ": [" + ", ".join(repr(w) for w in words) + "],\n", 1)
-        open(a.to, "w", encoding="utf-8").write(src)
-        print(f"added {a.apply_role} to {a.to} (ROLES: {', '.join(words)})")
-        return
     rows = proposal(P)
     if a.accept:
         names = [n.strip() for n in a.accept.split(",") if n.strip()]

@@ -1,5 +1,5 @@
 // engine/fall11.js — 1.0.3 an American November (exposed as T.W.* through world3d.js). Sets return anchors like school10.js
-// ([x, z, yaw] spots; seats as [x, z, yaw, seatY] for T.act.sitOn).
+// ([x, z, yaw] spots; seats as [x, z, yaw, seatY]).
 //
 //   const d = T.W.thanksgivingDinner(st)   // the family dining room on Thanksgiving: long table, roast turkey, pies, candles, a fall
 //                                          // wreath, dusk in the window; d.seat(i) (0 = head of the table, then round), d.turkey, d.carve

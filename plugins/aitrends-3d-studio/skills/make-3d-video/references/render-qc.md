@@ -157,6 +157,10 @@ a locker or a person, or jumping mid-shot), **slide** (a planted foot skating), 
 change of speed). RED blocks the final render (`--force` to override), amber is a warning: hands resting on a desk and feet at the
 start of a walk show up amber and are usually fine. Silence an intended case per shot with `"qcIgnore": ["clip"]`.
 Watch the motion itself with `--gif` (build/gifs/<shot>.gif, 10 fps): stills cannot show a jerk.
+**6.1.0:** the 3D people are checked again (label = their name in capitals: `TEO`, `ME`, `BO`, `BATU`, `TI`). Give every shot with a
+person its `"qcSubject": "TEO"` (`YOU` matches nobody, so face, framing and head-out checks stay off). New reds: **floating** (nothing
+under the feet or the hips), **head out of frame** above the top edge (a hands insert: `"qcIgnore": ["frame"]`). Shirt contrast for
+3D people: red under ΔE 10, amber 10–15. `tools/kiem3d` still runs as well (it checks things qc3d does not: hands, props, continuity).
 
 ## 1.0.3 additions
 - Clipping: a hand / elbow / knee / foot that only touches a surface (less than 4 cm in) is contact, not a clip. Hands now rest on

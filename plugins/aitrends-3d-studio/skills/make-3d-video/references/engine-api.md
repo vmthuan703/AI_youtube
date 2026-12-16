@@ -174,7 +174,7 @@ Build in `init`, then `fx.update(t)` in `draw` (or `st.onTick(fx.update)` once +
   `T.W.campfire(st, { pos, size })` puts it on logs in a ring of stones.
 - `T.FX3.blade({ color, len: 1, width, intensity: 8, dist: 5 })` → an energy blade on a hilt (held with `camVat()`); `b.update(t, { on: 0..1, hum })` ignites/retracts it.
 - `T.FX3.torch({ color, angle, dist, intensity: 40, beam, shadow })` → a flashlight with a real spotlight and a soft beam along its +y; held with `rot: [0, 0, 0]`
-  it points where the forearm points (`armR` raised 80° = straight ahead). `f.update(t, { on })`.
+  it points where the hand points (3D people: `camVat()` in `engine/nguoi3d/cam.js`). `f.update(t, { on })`.
 - `T.FX3.glowLight(obj, { color, intensity, dist, at, flicker, halo })` → a light on any object: a phone screen in the dark (`at: [0, 0, -0.15]` lights the face),
   a lantern, an orb. Night shots that use it: lower `ambient`/`keyIntensity` on the stage so the prop is the key light.
 **Things that break, burn and splash** (0.2.7): `T.FX3.slice(st, obj, { t0, normal, gap, tilt, drop, capColor, glow })` → cuts a prop in two along a plane: the halves
@@ -227,4 +227,4 @@ Moved to `engine-api/vn41.md`: `/engine/vn41_kit.js` (bed and bike cameras, mone
 Moved to `engine-api/vn43.md`: `caRo` lays and flops by itself (`lay`, `flop`, `fishJump`), real `bubbles` + `splash`, and `/engine/vn43_kit.js` (helpers promoted from me-doa-1). Grep it.
 
 ## 4.5.0 "Mẹ dọa" tập 2
-Moved to `engine-api/vn45.md`: `/engine/vn45_kit.js` (episode 1 helpers moved into the plugin; `quatRun`, `mudPuff`, `dryPrints`, `cuocTroi`, `raoTre`), `/engine/vn45_window.js` (`offscreen`, W1 `waterWindow`, `panels`, `toneShift`, `fadeSpots`), `ghostGrab` free/long/fold/white, `bankShadow` old/man/momFan + walk/blur, ink `maDa`/`scar`/`nonMe`. Camera codes G1–G11, M2, M6, W1, W2 → `camera-codes.md`. Grep it.
+Moved to `engine-api/vn45.md`: `/engine/vn45_kit.js` (episode 1 helpers moved into the plugin; `quatRun`, `mudPuff`, `dryPrints`, `cuocTroi`, `raoTre`), `/engine/vn45_window.js` (`offscreen`, W1 `waterWindow`, `panels`, `toneShift`, `fadeSpots`), `bankShadow` old/man/momFan + walk/blur (6.1.0: `ghostGrab` and the ink people are gone). Camera codes G1–G11, M2, M6, W1, W2 → `camera-codes.md`. Grep it.

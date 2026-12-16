@@ -97,3 +97,4 @@ Chỉnh ngưỡng trên mẹ dọa tập 2 (240 shot, 12 phút). Video này đã
 - **Sổ liên tục:** chép `tools/kiem3d/lien_tuc.mau.json` thành `story/lien_tuc.json`. kiem3d tự đọc tệp này, không cần cờ.
 - **Lỗi gài:** chép `tools/kiem3d/kiem_thu.mau.js` thành `story/kiem_thu.js` của dự án, sửa cho hợp cảnh; `bash tools/kiem3d/thu_het.sh projects/<dự án>` → mỗi lỗi in `BẮT ĐƯỢC`.
 - **Bẫy:** Chromium mở với `channel: 'chromium'` lỗi "spawn UNKNOWN" (bỏ channel); dự án giữ bản chép riêng của nguoi3d.js thì sửa engine xong phải chép lại.
+- **6.1.0:** `render.mjs --qc` lại kiểm người 3D (xuyên vật, lơ lửng, che mặt, cắt đầu, áo lẫn nền). Mỗi shot có người ghi `"qcSubject": "TEO"` (tên viết hoa) trong shots.json.

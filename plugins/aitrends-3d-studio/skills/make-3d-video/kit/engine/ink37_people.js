@@ -1,5 +1,5 @@
 // engine/ink37_people.js — 3.7.0 what each flat inked person wears. specOf(outfit) reads the outfit every role already has (cast.js,
-// roles_new.js, people30), so the whole roster can be drawn with the pen. outfit.ink = 'MINH' | 'ME' picks a hand-made design,
+// roles_new.js), so the whole roster can be drawn with the pen. outfit.ink = 'MINH' | 'ME' picks a hand-made design,
 // outfit.ink = { ... } overrides single values. Hair = one hairline (longitude -> latitude on the head) plus a back mass, tails or a swept front.
 import { extrasOf, tankCloth, EXTRA_KEYS, wetTone } from './vn42_people.js';
 const zig = (knots) => (a) => { const x = ((a + 540) % 360) - 180; for (let i = 0; i < knots.length - 1; i++) { const [a0, l0] = knots[i], [a1, l1] = knots[i + 1]; if (x >= a0 && x <= a1) return l0 + (l1 - l0) * (x - a0) / ((a1 - a0) || 1); } return -50; };

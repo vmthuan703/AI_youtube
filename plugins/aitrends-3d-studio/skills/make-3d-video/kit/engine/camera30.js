@@ -10,7 +10,7 @@
 //   flyThrough  o.path [[x,y,z]...] spline flight, looking ahead (or at o.look)  ·  whipPan: fast pan from o.from look to a
 //   fgPass      the lens slides past a foreground object o.fg [x,y,z] onto a (a natural wipe)  ·  overhead: high crane above two
 //   dutchPush   tilted push-in for unease  ·  rackPush: push in while focus moves from o.b to a
-//   shake(camera, t, times, profile)  profile 'impact' | 'land' | 'boom' | 'rumble'  (times: T.act3.impacts(...))
+//   shake(camera, t, times, profile)  profile 'impact' | 'land' | 'boom' | 'rumble'
 //   autoCam(shot) → a camera name from shot.tags / shot.mood / the words ("fall", "run", "reveal", "sad", ...)
 //   flare(st, pos, color)  anamorphic horizontal streak on a bright light
 import * as THREE from 'three';

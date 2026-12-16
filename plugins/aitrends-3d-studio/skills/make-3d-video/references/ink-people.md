@@ -158,9 +158,6 @@ A project made before 4.0.0 renders with the new people if it is rendered again.
 - **Palette (P2):** shirts are strong and the set stays calm: TÈO yellow `#f6d43c` + blue shorts, TÍ teal `#5fb0aa`, MẸ QUÊ violet `#8a74b8`,
   BỐ QUÊ off-white `#eef1ec` + green shorts, BÀ TƯ indigo `#3f4f80`. Motion QC now reds a shirt that melts into the set beside it
   (`contrast`: ΔE < 25): change the shirt or the light, or `qcIgnore: ["contrast"]` for a deliberate silhouette.
-- **360 sheet (P3) + close-ups (P4):** `node render.mjs --project P --turn360 TEO_ROLE,MOM_QUE_ROLE` (roster or the project's roles_new.js) ->
-  `P/build/turn360/<ROLE>/` 15 PNG: 8 turns every 45°, high (~28°), from above (~50°, never straight down), low (~12°), lying, and three face
-  close-ups sợ / khóc / giận, plus `<ROLE>_360.jpg`. Use it to check a new role before building shots, and as 2D reference for inserts.
 - **Cool shadow (P7):** with the Miko face the shadow side of arms, legs and clothes leans violet like the face. The body shape is unchanged
   (a muscled, folded body was tried and rejected: keep the simple body).
 - **Night (P8):** `nightTint(st, k)` (vn43_kit) also darkens the pen people (`st.inkNight`, 60% of the set's tint so they still read).

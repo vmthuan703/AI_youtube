@@ -22,11 +22,6 @@
     "battery",
     "calendar"
    ],
-   "acts": [
-    "crawl",
-    "fall",
-    "stumble"
-   ],
    "cams": [
     "craneUp",
     "groundTrack",
@@ -39,7 +34,7 @@
     "#5a8ad8"
    ],
    "recipes": [
-    "day count: calendar flips + hero crawls (T.act3.crawl) + topDown on the footprints",
+    "day count: calendar flips + topDown on the footprints",
     "heat: dollyZoom on the face, haze, battery draining"
    ]
   },
@@ -56,11 +51,6 @@
     "cave"
    ],
    "look": "fogMorning",
-   "acts": [
-    "crawl",
-    "wallClimb",
-    "slideUnder"
-   ],
    "cams": [
     "steadicam",
     "rail",
@@ -89,10 +79,6 @@
     "cave"
    ],
    "look": "night",
-   "acts": [
-    "crawl",
-    "ladder"
-   ],
    "cams": [
     "steadicam",
     "dutchPush"
@@ -117,11 +103,6 @@
     "ruinedCity"
    ],
    "look": "dusk",
-   "acts": [
-    "fall",
-    "stumble",
-    "jumpDownRoll"
-   ],
    "fx": [
     "fire",
     "smoke",
@@ -152,10 +133,6 @@
     "arctic"
    ],
    "look": "snowDay",
-   "acts": [
-    "slip",
-    "crawl"
-   ],
    "fx": [
     "T.wx.snow",
     "breath"
@@ -185,12 +162,6 @@
     "egyptTemple",
     "desert"
    ],
-   "costumes": [
-    "pharaoh"
-   ],
-   "creatures": [
-    "skeleton"
-   ],
    "cams": [
     "craneUp",
     "heroLow"
@@ -216,17 +187,6 @@
    "sets": [
     "castleHall",
     "medievalVillage"
-   ],
-   "costumes": [
-    "knight",
-    "king",
-    "queen",
-    "wizard"
-   ],
-   "acts": [
-    "push",
-    "kick",
-    "hitReact"
    ],
    "cams": [
     "heroLow",
@@ -254,13 +214,6 @@
     "desert",
     "canyon"
    ],
-   "costumes": [
-    "cowboy"
-   ],
-   "acts": [
-    "speedVault",
-    "dodge"
-   ],
    "cams": [
     "rail",
     "whipPan",
@@ -284,14 +237,6 @@
    ],
    "sets": [
     "romanForum"
-   ],
-   "costumes": [
-    "roman"
-   ],
-   "acts": [
-    "push",
-    "kick",
-    "fall"
    ],
    "cams": [
     "arc",
@@ -317,14 +262,6 @@
    "sets": [
     "trench",
     "ruinedCity"
-   ],
-   "costumes": [
-    "soldier"
-   ],
-   "acts": [
-    "crawl",
-    "jumpDownRoll",
-    "drag"
    ],
    "fx": [
     "smoke",
@@ -389,9 +326,6 @@
     "courtroom",
     "prisonCell"
    ],
-   "costumes": [
-    "detective"
-   ],
    "meta": [
     "scale"
    ],
@@ -418,10 +352,6 @@
    ],
    "sets": [
     "airplaneCabin"
-   ],
-   "acts": [
-    "stumble",
-    "fall"
    ],
    "cams": [
     "snorricam",
@@ -472,10 +402,6 @@
     "subwayCar",
     "trainStation"
    ],
-   "acts": [
-    "stumble",
-    "push"
-   ],
    "cams": [
     "rail",
     "steadicam"
@@ -498,9 +424,6 @@
    "sets": [
     "operatingRoom",
     "hospitalHall"
-   ],
-   "costumes": [
-    "surgeon"
    ],
    "meta": [
     "heart",
@@ -563,13 +486,6 @@
     "spaceStation",
     "space"
    ],
-   "costumes": [
-    "astronaut"
-   ],
-   "creatures": [
-    "alien",
-    "robot"
-   ],
    "meta": [
     "globe"
    ],
@@ -602,17 +518,6 @@
     "ruinedCity",
     "cave"
    ],
-   "creatures": [
-    "ghost",
-    "zombie",
-    "skeleton",
-    "monster"
-   ],
-   "acts": [
-    "crawl",
-    "fall",
-    "dodge"
-   ],
    "cams": [
     "dutchPush",
     "dollyZoom",
@@ -636,15 +541,6 @@
    "sets": [
     "ruinedCity",
     "desert"
-   ],
-   "creatures": [
-    "zombie"
-   ],
-   "acts": [
-    "speedVault",
-    "wallClimb",
-    "drag",
-    "piggyback"
    ],
    "fx": [
     "T.phys.debris",
@@ -717,14 +613,6 @@
     "cave",
     "medievalVillage"
    ],
-   "costumes": [
-    "wizard",
-    "king",
-    "knight"
-   ],
-   "creatures": [
-    "monster"
-   ],
    "fx": [
     "glowLight",
     "sparks"
@@ -755,17 +643,6 @@
     "mainStreet",
     "ruinedCity",
     "rooftop"
-   ],
-   "costumes": [
-    "superhero",
-    "ninja"
-   ],
-   "acts": [
-    "kongVault",
-    "wallClimb",
-    "jumpDownRoll",
-    "push",
-    "kick"
    ],
    "cams": [
     "bulletTime",

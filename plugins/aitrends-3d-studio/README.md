@@ -4,6 +4,12 @@ Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D 
 nhân vật vẽ nét mực mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
+## 5.11.0 — dọn bộ người cũ (đợt 1)
+- Bỏ phần chỉ dành cho người khung xương cũ, không dự án nào còn dùng: `T.act3` (act30.js, 17 động tác phức tạp), `T.ppl` (people30.js: tuổi, vóc dáng, trang phục, sinh vật), `T.mocap` (mocap30.js), demo `examples/v3-action`.
+- Bỏ `render.mjs --turn360` (bảng xoay 360 cho vai roster) và `--ages` (bảng tuổi chibi) cùng `tools/turn360_shot.js`, `tools/turn360_sheet.py`, `tools/age_sheet_shot.js`.
+- `packs/topics.json` không còn gợi ý trang phục, sinh vật, động tác `T.act3`; `engine/catalog.json` bỏ 17 mục `act3.*`.
+- Đã kiểm: dựng ảnh tĩnh Chương 4 (người 3D) và set nhà bà Tư (người cũ) giống hệt từng điểm ảnh với 5.10.0.
+
 ## 5.10.0 — bài học từ lỗi: cầm vật, che mặt, viền đen
 - `engine/nguoi3d/cam.js`: `camVat` đặt cán đi ngang lòng tay, ngón ôm quanh; dáng cầm quạt rủ và đang quạt làm sẵn.
 - kiem3d: vật cầm lệch khỏi lòng tay (`vat-lech-tay`), vật che mắt miệng (`vat-che-mat`); `cat-dau` tính cả viền đen điện ảnh; `st.san` cho người đứng trên bậc.

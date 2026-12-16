@@ -31,7 +31,7 @@ const smin = (a, b, k = 0.02) => { const m = Math.min(a, b); return m - k * Math
 //          legL/legR: [lift, side, knee, twist] | {to:[x,y,z], pole?:[x,y,z]},
 //          handL/handR: 'fist'|'open'|'point'|'relaxed', foot?,
 //          3.0: chest2:[pitch,yaw,roll] upper-back bend (max 40), clavL/clavR:[up,fwd] shoulder shrug/reach (-1..1) }
-// Skeleton map (3.0, names used by mocap30 and docs): hips=pelvis, spine=chest, chest2=upper back, neck, head, clav/upperArm/foreArm/hand,
+// Skeleton map (3.0, names used by docs): hips=pelvis, spine=chest, chest2=upper back, neck, head, clav/upperArm/foreArm/hand,
 // thigh/shin/foot per side. Outfit: body:{...BODY keys} overrides proportions, girth scales the torso width.
 // Degrees. pitch + = lean/nod forward; yaw + = turn to the character's LEFT; arm raise 0 = hanging, 90 = horizontal,
 // 180 = straight up; az 0 = forward, 90 = out to the side, negative = across the body; bend = elbow flex.

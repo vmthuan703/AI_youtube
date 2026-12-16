@@ -1,7 +1,7 @@
 # Engine reference (3D)
 
-> 3.0: complex actions (`T.act3`), film cameras (`T.cam3`), ages/builds/costumes/creatures (`T.ppl`), 23 topic sets (`T.topic`),
-> metaphors (`T.meta`), baked physics (`T.phys`), mocap (`T.mocap`) and CC0 models (`T.assets`): see `references/engine-3.0.md`.
+> 3.0: film cameras (`T.cam3`), 23 topic sets (`T.topic`),
+> metaphors (`T.meta`), baked physics (`T.phys`) and CC0 models (`T.assets`): see `references/engine-3.0.md`.
 
 ## 2.0 film picture (style `cine`; 4.9: `veTay` = cine + cel sets + ink edges + the Miko face, the channel default)
 Every `T.stage({ mood })` is now a film stage: the mood (and the shot's `"look"` / `"weather"` in shots.json) picks a **look** that sets the

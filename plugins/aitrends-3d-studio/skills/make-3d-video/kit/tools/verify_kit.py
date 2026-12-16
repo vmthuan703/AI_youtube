@@ -8,43 +8,14 @@ import hashlib, os, sys
 if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 4.3.0: accented names never crash a cp1252 console
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXPECTED = {
-    "engine/nguoi3d/cam.js": "cb64619f641d41fd",   # 5.10.0
-    "engine/nguoi3d/dang.js": "672f72b009c84bb0",   # 5.7.0
-    "engine/nguoi3d/dau_net.js": "d8d4420cd80dfd28",   # 5.7.0
-    "engine/nguoi3d/dien2.js": "dbb2533bc1a0b2e6",   # 5.7.0
-    "engine/nguoi3d/dien_mau.js": "02bc4c191f4c4a63",   # 5.7.0
-    "engine/nguoi3d/mau.js": "608d5a69ffb11b88",   # 5.7.0
-    "engine/nguoi3d/me.bin": "c056413660ded1f7",   # 5.7.0
-    "engine/nguoi3d/me.json": "d352d19db20080cf",   # 5.7.0
-    "engine/nguoi3d/nguoi3d.js": "e557ca528c55f033",   # 5.7.0
-    "engine/nguoi3d/teo.bin": "873216b765a7cc44",   # 5.7.0
-    "engine/nguoi3d/teo.json": "39aeb763abe32cb2",   # 5.7.0
-    "tools/kiem3d/kiem.mjs": "3cdb0bd5a3401b47",   # 5.7.0
-    "tools/kiem3d/kiem3d.js": "befd7f584703faaf",   # 5.7.0
-    "tools/kiem3d/kiem_thu.mau.js": "982a3d0267a343f5",   # 5.7.0
-    "tools/kiem3d/lien_tuc.mau.json": "ecff4a6964fc6b34",   # 5.8.0
-    "tools/toan_tap.py": "a2a7ab07f8075598",   # 5.9.0
-    "tools/nguoi3d/dung.py": "3416569d08c2d6f1",   # 5.9.0
-    "engine/nguoi3d/batu.json": "a399ba67e7d6365b",   # 5.9.0
-    "engine/nguoi3d/bo.json": "cf617dd469be2f07",   # 5.9.0
-    "engine/nguoi3d/ti.json": "fce9e601c426359a",   # 5.9.0
-    "tools/kiem3d/thu_het.sh": "9cfd07fe8e0cc7f4",   # 5.7.0
-    "tools/nguoi3d/.gitignore": "b46c2e7546c6251c",   # 5.7.0
-    "tools/nguoi3d/bl/a_cong_mau.py": "460e7a96af611678",   # 5.7.0
-    "tools/nguoi3d/bl/a_moc_mau.mjs": "611f8333d0cd0b15",   # 5.7.0
-    "tools/nguoi3d/chay_mau.sh": "7ef399824f33597a",   # 5.7.0
-    "tools/nguoi3d/ghep_bang.py": "0e32816bb0d725bc",   # 5.7.0
-    "tools/nguoi3d/mau_dai.py": "387559b728057262",   # 5.7.0
-    "tools/nguoi3d/tap_mau.js": "9a04a191db9f9870",   # 5.7.0
-    "tools/nguoi3d/xem_mau.html": "a34556b4dcd5f267",   # 5.7.0
-    "tools/nguoi3d/xem_mau.mjs": "9af485f9457393cb",   # 5.7.0
     ".gitignore": "f1a9a09b226cf8e9",
     "package.json": "e91a54a8a979245e",
     "player.html": "08a49664938a7765",
-    "render.mjs": "08149a23f8c3b413",
+    "render.mjs": "60fa27ce39bfbf3a",
     "audio/dsp.py": "73fddd7f75fc4b12",
     "audio/mix.py": "b0c418740776929c",
     "audio/music.py": "c67cff9bf7cd0376",
+    "audio/rural.py": "6494e259c92039d8",
     "audio/sfx.py": "6be285487f3e740c",
     "audio/real/real.json": "7cee9d65ba7a2a0f",
     "audio/real/that_dong_lua.ogg": "32596108a74d7654",
@@ -57,6 +28,7 @@ EXPECTED = {
     "blender/_run.py": "e47fdf07202ed5b7",
     "blender/bl_kit.py": "fd97f2e8daa81a92",
     "blender/build_set.py": "a97a0b6cc8cbeec3",
+    "blender/chuyen_dong.py": "86941051d7c71cb0",
     "blender/props_vn.py": "cb29778fa6a7eeac",
     "blender/tex.py": "b74a0f4575554f1b",
     "blender/tex_ctl.py": "7fe0c7d58826f044",
@@ -117,7 +89,6 @@ EXPECTED = {
     "blender/tex/wall_pink.jpg": "28240e0ee8ca07e0",
     "blender/tex/wood.jpg": "227058622e610eaf",
     "engine/act10.js": "0234887d92214b03",
-    "engine/act30.js": "7e62dee52d5f6701",
     "engine/act33.js": "a46a5d4da49c7318",
     "engine/age3d.js": "9d73c1e44c2ca2fd",
     "engine/animals3d.js": "aec1c2d0f2216fc1",
@@ -125,8 +96,8 @@ EXPECTED = {
     "engine/baked35.js": "66bc16691f29fd76",
     "engine/baked_specs.js": "020259b8b1c85147",
     "engine/camera10.js": "de25295ecdbffdc2",
-    "engine/camera30.js": "0de6d577b639c54f",
-    "engine/catalog.json": "c8d69cf0d7f0adec",
+    "engine/camera30.js": "1a26173c502a24c2",
+    "engine/catalog.json": "d0e894fa41967504",
     "engine/chungcu.js": "abe97724d7d57d00",
     "engine/cine20.js": "b81abc9c783e3949",
     "engine/core.js": "a174cc2fa09985a6",
@@ -139,14 +110,22 @@ EXPECTED = {
     "engine/home15.js": "e66b45793e1654e9",
     "engine/icons2d.js": "e0eab43b5fd93c7a",
     "engine/ink37.js": "a4fc48813e7da215",
-    "engine/ink37_people.js": "9398fc98debca77b",
-    "engine/kit3d.js": "d6b8750e8d5641b4",
+    "engine/ink37_people.js": "dc1680adbaf80e66",
+    "engine/khoi2d.js": "75faea8f0b35fe10",
+    "engine/kit3d.js": "24ddfadaf516a1d5",
     "engine/look10.js": "fae86ea7e9e8c453",
     "engine/metaphor30.js": "2dc3e73cc92deb62",
-    "engine/mocap30.js": "eedb1552a74645cb",
     "engine/motion3d.js": "641c0b06ee6227b5",
     "engine/nature3d.js": "a058ae18ad5745ab",
-    "engine/people30.js": "b9f6764863e24afb",
+    "engine/nguoi2d.js": "aa86f8bd6db8e21c",
+    "engine/nguoi2d_canvas.js": "739b44a535e48f3c",
+    "engine/nguoi2d_dan.js": "49703c0b0849f5d6",
+    "engine/nguoi2d_dau.js": "a1b380d4893af717",
+    "engine/nguoi2d_khung.js": "6985f2e0fdaacbd1",
+    "engine/nguoi2d_nam.js": "bc58d4593146b9d2",
+    "engine/nguoi2d_nhip.js": "acb7fdee51bd5dad",
+    "engine/nguoi2d_rig.js": "4c6f6b3615936e05",
+    "engine/nguoi2d_song.js": "8edd503858003c7b",
     "engine/phys30.js": "3b789f7bb9957aa4",
     "engine/places10.js": "7a8aa74bc0ba11c0",
     "engine/places10b.js": "c4e6873ad2fee0f4",
@@ -154,7 +133,7 @@ EXPECTED = {
     "engine/props_vn.js": "04824056d3434682",
     "engine/qc3d.js": "81e30d2da262d6ef",
     "engine/rig2d.js": "ec2a665e0aa8ffed",
-    "engine/rig3d.js": "798c88f8e3f511b8",
+    "engine/rig3d.js": "2ff2d46483d595c5",
     "engine/school10.js": "4cbe56af2a18c1a4",
     "engine/school3d.js": "c4976fb25941187e",
     "engine/screens3d.js": "250bbf664fff717b",
@@ -162,7 +141,9 @@ EXPECTED = {
     "engine/sports3d.js": "982dcacc06b10a13",
     "engine/strength12.js": "062c8a2108816f1f",
     "engine/styles.js": "b4bab033ffff5688",
+    "engine/tay2d.js": "4899687d35cfcb55",
     "engine/templates3d.js": "7e122b6b9b0a0c7d",
+    "engine/the2d.js": "04e89f744b150a6e",
     "engine/topics30.js": "143944491189ff84",
     "engine/ui2d.js": "e3ab683464450bc9",
     "engine/usa20.js": "858e5da9329195e1",
@@ -183,6 +164,23 @@ EXPECTED = {
     "engine/weather10.js": "e779f93c3f487886",
     "engine/weather20.js": "11918a74218824f1",
     "engine/world3d.js": "fa35c4d8115c47d5",
+    "engine/nguoi3d/batu.bin": "43e8466a020afab0",
+    "engine/nguoi3d/batu.json": "a399ba67e7d6365b",
+    "engine/nguoi3d/bo.bin": "d4ecccc3697ce8bc",
+    "engine/nguoi3d/bo.json": "cf617dd469be2f07",
+    "engine/nguoi3d/cam.js": "cb64619f641d41fd",
+    "engine/nguoi3d/dang.js": "672f72b009c84bb0",
+    "engine/nguoi3d/dau_net.js": "d8d4420cd80dfd28",
+    "engine/nguoi3d/dien2.js": "dbb2533bc1a0b2e6",
+    "engine/nguoi3d/dien_mau.js": "02bc4c191f4c4a63",
+    "engine/nguoi3d/mau.js": "608d5a69ffb11b88",
+    "engine/nguoi3d/me.bin": "c056413660ded1f7",
+    "engine/nguoi3d/me.json": "d352d19db20080cf",
+    "engine/nguoi3d/nguoi3d.js": "e557ca528c55f033",
+    "engine/nguoi3d/teo.bin": "873216b765a7cc44",
+    "engine/nguoi3d/teo.json": "39aeb763abe32cb2",
+    "engine/nguoi3d/ti.bin": "7c94dea488cbc34e",
+    "engine/nguoi3d/ti.json": "fce9e601c426359a",
     "examples/INDEX.md": "48f5de578e1d8a5d",
     "examples/catalog/config.json": "c982623eb1bed15e",
     "examples/catalog/scenes/shots/catalog.js": "aa235e1da4520cd8",
@@ -252,11 +250,6 @@ EXPECTED = {
     "examples/v201-body/scenes/cast.js": "265485a933d54e31",
     "examples/v201-body/scenes/shots/body.js": "c65b869f3e10e941",
     "examples/v201-body/story/shots.json": "44f54e4b118b7e19",
-    "examples/v3-action/config.json": "aa4e360fc2c8746c",
-    "examples/v3-action/mocap/wave.bvh": "a411012785b20e37",
-    "examples/v3-action/scenes/cast.js": "2e65eec180e2da2e",
-    "examples/v3-action/scenes/shots/action.js": "4933e578cf1f91aa",
-    "examples/v3-action/story/shots.json": "8063f5a9f9dbad8c",
     "examples/worlds-demo/config.json": "671ee315983c112c",
     "examples/worlds-demo/scenes/cast.js": "19cc3da1956f35d8",
     "examples/worlds-demo/scenes/shots/hudpov.js": "66e30f597c30b418",
@@ -267,7 +260,7 @@ EXPECTED = {
     "examples/worlds-demo/story/shots.json": "027b7888e446b0e4",
     "packs/asset_sources.json": "1ee005200b5761b4",
     "packs/metaphors.json": "69f2ad95df29db50",
-    "packs/topics.json": "d6a5ae91e45fde2b",
+    "packs/topics.json": "abefb20a82912791",
     "sets3d/aoLang/lm_day.webp": "7499eac27bf8fedb",
     "sets3d/aoLang/set.glb": "618cc493d41b67e4",
     "sets3d/aoLang/set.json": "03565efaaa942cdd",
@@ -321,7 +314,6 @@ EXPECTED = {
     "sets3d/sanQue/lm_day.webp": "f0f5b99b2ba41275",
     "sets3d/sanQue/set.glb": "35c982401ce03f4c",
     "sets3d/sanQue/set.json": "5258b78097690fe9",
-    "tools/age_sheet_shot.js": "eb5f94fc21823920",
     "tools/assess.py": "b0768d4b3406f02a",
     "tools/audit_prep.py": "ebf732554529e47e",
     "tools/beats.py": "3c09b68858d7540d",
@@ -329,17 +321,23 @@ EXPECTED = {
     "tools/cast_check.py": "76f84f2910f2839f",
     "tools/cast_match.py": "b06124cc8d826a5f",
     "tools/common.py": "6fada2b791e07dd7",
+    "tools/complaints.json": "00573e94b8880cf0",
     "tools/doctor.py": "1f5324fe07289e02",
+    "tools/dong_tac_shot.js": "877a8b7550cbbb8b",
     "tools/example_index.py": "9f1f1a8796f0bd8f",
+    "tools/gate.py": "26503b6f3006c98f",
     "tools/gen_shots.py": "6e200600b527cc32",
     "tools/keep_library.py": "5fec8de04a6df217",
+    "tools/khung_mau_shot.js": "bfc95d6d9e1046d2",
     "tools/line_check.py": "9d3aa2bceed5d431",
     "tools/make_short.py": "2e8011a0aadbdcbc",
+    "tools/nang_luc.py": "1f829bb7142603c4",
     "tools/new_project.py": "b78e636b8d0a608c",
     "tools/own_voice.py": "1f1d4e2bb4041faa",
     "tools/parse_script.py": "7e9c81df84dd93bd",
     "tools/pipeline.py": "c3f8bdbcbcb909c4",
     "tools/plan_shots.py": "1aa56bb3e48baab3",
+    "tools/pose_sheet_shot.js": "74ade056c39bb62a",
     "tools/promote.py": "ea7b41e094452e74",
     "tools/qc_metrics.py": "0e4360b690debe96",
     "tools/readiness.py": "b5290a862f43613c",
@@ -353,33 +351,28 @@ EXPECTED = {
     "tools/show_still.py": "8d46221db106c4b8",
     "tools/sync_kit.py": "18638f13c7e44e80",
     "tools/tidy_project.py": "7c8e0c9d23877c86",
+    "tools/toan_tap.py": "a2a7ab07f8075598",
     "tools/token_report.py": "b1fc00e82f8741ed",
     "tools/transcribe.py": "520d2886f30128bf",
     "tools/tts.py": "cfc426880e2559ed",
     "tools/tts_chatterbox.py": "25c54431e0544fd0",
     "tools/tts_vieneu.py": "8b1249a737ebd06f",
     "tools/yield_report.py": "0328532dcbebc612",
-    "engine/khoi2d.js": "75faea8f0b35fe10",
-    "engine/nguoi2d.js": "aa86f8bd6db8e21c",
-    "engine/nguoi2d_canvas.js": "739b44a535e48f3c",
-    "engine/nguoi2d_dan.js": "49703c0b0849f5d6",
-    "engine/nguoi2d_dau.js": "a1b380d4893af717",
-    "engine/nguoi2d_khung.js": "6985f2e0fdaacbd1",
-    "engine/nguoi2d_nhip.js": "acb7fdee51bd5dad",
-    "tools/dong_tac_shot.js": "877a8b7550cbbb8b",
-    "blender/chuyen_dong.py": "86941051d7c71cb0",
-    "engine/nguoi2d_nam.js": "bc58d4593146b9d2",
-    "engine/nguoi2d_rig.js": "4c6f6b3615936e05",
-    "engine/tay2d.js": "4899687d35cfcb55",
-    "tools/nang_luc.py": "1f829bb7142603c4",
-    "tools/khung_mau_shot.js": "bfc95d6d9e1046d2",
-    "tools/pose_sheet_shot.js": "74ade056c39bb62a",
-    "tools/turn360_sheet.py": "5fc62e44ab5a8139",
-    "engine/nguoi2d_song.js": "8edd503858003c7b",
-    "engine/the2d.js": "04e89f744b150a6e",
-    "tools/gate.py": "26503b6f3006c98f",
-    "tools/complaints.json": "00573e94b8880cf0",
-    "tools/turn360_shot.js": "79f494f93a8604c5",
+    "tools/kiem3d/kiem.mjs": "3cdb0bd5a3401b47",
+    "tools/kiem3d/kiem3d.js": "befd7f584703faaf",
+    "tools/kiem3d/kiem_thu.mau.js": "982a3d0267a343f5",
+    "tools/kiem3d/lien_tuc.mau.json": "ecff4a6964fc6b34",
+    "tools/kiem3d/thu_het.sh": "9cfd07fe8e0cc7f4",
+    "tools/nguoi3d/.gitignore": "b46c2e7546c6251c",
+    "tools/nguoi3d/chay_mau.sh": "7ef399824f33597a",
+    "tools/nguoi3d/dung.py": "3416569d08c2d6f1",
+    "tools/nguoi3d/ghep_bang.py": "0e32816bb0d725bc",
+    "tools/nguoi3d/mau_dai.py": "387559b728057262",
+    "tools/nguoi3d/tap_mau.js": "9a04a191db9f9870",
+    "tools/nguoi3d/xem_mau.html": "a34556b4dcd5f267",
+    "tools/nguoi3d/xem_mau.mjs": "9af485f9457393cb",
+    "tools/nguoi3d/bl/a_cong_mau.py": "460e7a96af611678",
+    "tools/nguoi3d/bl/a_moc_mau.mjs": "611f8333d0cd0b15",
 }
 bad = 0
 for rel, want in EXPECTED.items():

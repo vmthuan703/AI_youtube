@@ -10,7 +10,7 @@ metadata:
 
 Every frame is built by code (Three.js, rendered frame by frame, ffmpeg); voice is local (Chatterbox; Vietnamese videos: VieNeu-TTS, `lang: vi`). Invent the pictures fresh
 for every script; the style and the channel's 3D people stay fixed. This file is only the map: **read the phase file for the step you
-are on, nothing else up front.** History: the plugin's `README.md`.
+are on, nothing else up front.** History: the plugin's `CHANGELOG.md`.
 
 **Folders.** `kit/` is the studio, installed as `aitrends-3d-studio/` (`references/install.md`); `channel/` (brand.json,
 LESSONS.md) is never overwritten. References (by need only): `references/stages/*.md` (the steps), `style-bible.md`,

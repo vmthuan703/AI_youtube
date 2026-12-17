@@ -14,34 +14,34 @@
 <!-- DAILY:START -->
 ## Báo cáo hôm nay
 
-_Cập nhật tự động 2026-12-01. Số liệu từ YouTube Data API, đối chiếu bằng tay trước khi quyết định._
+_Cập nhật tự động 2026-12-17. Số liệu từ YouTube Data API, đối chiếu bằng tay trước khi quyết định._
 
-### Tóm tắt thu thập 2026-12-01
+### Tóm tắt thu thập 2026-12-17
 
-- Quota đã dùng: 2192 / ngân sách 6000 đơn vị
-- Kênh theo dõi: 60 · video đã chụp: 2159
+- Quota đã dùng: 2210 / ngân sách 6000 đơn vị
+- Kênh theo dõi: 60 · video đã chụp: 2476
 
 #### What-If Fiction × Mỹ
 
 - Truy vấn đã chạy: 20 · bỏ qua: 0 · lỗi: 0
 - Kênh mới thêm vào theo dõi: không
 - Kênh bỏ khỏi theo dõi vì lệch ngách: không
-- Bảng chấm nhanh (chỉ dữ liệu hôm nay): **CẦN THEO DÕI** · tuổi trung vị top 5: 58.2 tháng · video ≥ 100k: 457
+- Bảng chấm nhanh (chỉ dữ liệu hôm nay): **CỬA MỞ** · tuổi trung vị top 5: 2.0 tháng · video ≥ 100k: 562
 
 | Kênh mới thắng | Tuổi (ngày) | Sub | Video to nhất |
 |---|---|---|---|
-| Born in Lore | 33 | 61.100 | 5.826.658 |
-| ConChaser | 38 | 37.000 | 3.386.445 |
-| Minute Zero | 51 | 24.100 | 2.499.775 |
-| IfYou Films | 37 | 9.490 | 2.490.221 |
-| The Hidden Why | 52 | 4.940 | 2.067.952 |
-|  Jeremy Bearimy | 50 | 68.900 | 2.062.404 |
-| DOOMPERK | 41 | 26.900 | 1.823.396 |
-| OminiAM | 55 | 8.670 | 1.739.238 |
-| Miko | 44 | 20.600 | 1.692.861 |
-| Araragi | 142 | 26.600 | 1.685.876 |
+| Miko | 60 | 92.900 | 8.005.074 |
+| Born in Lore | 49 | 84.200 | 7.886.358 |
+| ConChaser | 54 | 41.200 | 3.894.879 |
+| IfYou Films | 53 | 14.600 | 2.825.298 |
+| Minute Zero | 67 | 24.500 | 2.572.585 |
+| DOOMPERK | 57 | 35.000 | 2.261.597 |
+| The Hidden Why | 69 | 5.960 | 2.125.186 |
+|  Jeremy Bearimy | 67 | 72.400 | 2.083.123 |
+| OminiAM | 71 | 9.030 | 1.930.035 |
+| Araragi | 158 | 27.800 | 1.801.717 |
 
-Xem thêm: [dữ liệu ngày 2026-12-01](https://github.com/vmthuan703/AI_youtube/blob/research/reports/data/2026-12-01/TOM_TAT.md)
+Xem thêm: [dữ liệu ngày 2026-12-17](https://github.com/vmthuan703/AI_youtube/blob/research/reports/data/2026-12-17/TOM_TAT.md)
 
 <!-- DAILY:END -->
 

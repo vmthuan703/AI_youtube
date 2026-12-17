@@ -1,6 +1,6 @@
 {
   "snapshot_date": "2026-12-17",
-  "started_at": "2026-12-17T09:50:28.478643+00:00",
+  "started_at": "2026-12-17T15:04:34.390439+00:00",
   "quota_budget": 6000,
   "markets": {
     "whatif-us": {
@@ -68,7 +68,6 @@
         "Derpy Wurpy",
         "Trevor Bearimy",
         "IFCONTROL",
-        "Darkmere",
         "Stick Saga",
         "Bandana Kid",
         "Stick Knows",
@@ -78,8 +77,8 @@
         "What IF Lab",
         "What If Goggles",
         "Gus Maybe",
-        "If Ball Tales",
         "Altera Realitas",
+        "If Ball Tales",
         "Iftales"
       ]
     }
@@ -89,5 +88,5 @@
   "tracked_videos": 2476,
   "tracking_skipped": [],
   "quota_used": 2210,
-  "finished_at": "2026-12-17T09:51:03.064294+00:00"
+  "finished_at": "2026-12-17T15:05:05.801587+00:00"
 }

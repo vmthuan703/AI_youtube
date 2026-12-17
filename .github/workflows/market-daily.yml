@@ -48,23 +48,23 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin "$DATA_BRANCH" > /dev/null; then
             git fetch origin "$DATA_BRANCH"
-            git worktree add -B "$DATA_BRANCH" research "origin/$DATA_BRANCH"
+            git worktree add -B "$DATA_BRANCH" _data_branch "origin/$DATA_BRANCH"
           else
-            git worktree add --orphan -b "$DATA_BRANCH" research
+            git worktree add --orphan -b "$DATA_BRANCH" _data_branch
           fi
 
       - name: Thu thập (discovery + snapshot đối thủ)
-        run: python market_watch.py daily --config config/markets.json --root research
+        run: python market_watch.py daily --config config/markets.json --root _data_branch
 
       - name: Số liệu tuần (chủ nhật giờ VN)
         run: |
           if [ "$(TZ=Asia/Ho_Chi_Minh date +%u)" = "7" ]; then
-            python market_watch.py weekly --config config/markets.json --root research
+            python market_watch.py weekly --config config/markets.json --root _data_branch
           fi
 
       - name: Đẩy dữ liệu lên nhánh research/reports
         run: |
-          cd research
+          cd _data_branch
           git add -A
           if git diff --cached --quiet; then echo "Không có gì mới"; exit 0; fi
           git commit -m "Dữ liệu thị trường $(TZ=Asia/Ho_Chi_Minh date +%F)"
@@ -78,7 +78,7 @@ jobs:
       - name: Cập nhật báo cáo hôm nay vào README của main
         if: github.ref == 'refs/heads/main'
         run: |
-          python market_watch.py readme --root research --readme README.md --repo "$GITHUB_REPOSITORY"
+          python market_watch.py readme --root _data_branch --readme README.md --repo "$GITHUB_REPOSITORY"
           git add README.md
           if git diff --cached --quiet; then echo "README không đổi"; exit 0; fi
           git commit -m "README: báo cáo thị trường $(TZ=Asia/Ho_Chi_Minh date +%F) [skip ci]"

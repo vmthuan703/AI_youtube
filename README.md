@@ -26,20 +26,20 @@ _Cập nhật tự động 2026-12-17. Số liệu từ YouTube Data API, đối
 - Truy vấn đã chạy: 20 · bỏ qua: 0 · lỗi: 0
 - Kênh mới thêm vào theo dõi: không
 - Kênh bỏ khỏi theo dõi vì lệch ngách: không
-- Bảng chấm nhanh (chỉ dữ liệu hôm nay): **CỬA MỞ** · tuổi trung vị top 5: 2.0 tháng · video ≥ 100k: 562
+- Bảng chấm nhanh (chỉ dữ liệu hôm nay): **CỬA MỞ** · tuổi trung vị top 5: 2.0 tháng · video ≥ 100k: 563
 
 | Kênh mới thắng | Tuổi (ngày) | Sub | Video to nhất |
 |---|---|---|---|
-| Miko | 60 | 92.900 | 8.005.074 |
-| Born in Lore | 49 | 84.200 | 7.886.358 |
-| ConChaser | 54 | 41.200 | 3.894.879 |
-| IfYou Films | 53 | 14.600 | 2.825.298 |
-| Minute Zero | 67 | 24.500 | 2.572.585 |
-| DOOMPERK | 57 | 35.000 | 2.261.597 |
-| The Hidden Why | 69 | 5.960 | 2.125.186 |
-|  Jeremy Bearimy | 67 | 72.400 | 2.083.123 |
-| OminiAM | 71 | 9.030 | 1.930.035 |
-| Araragi | 158 | 27.800 | 1.801.717 |
+| Miko | 60 | 93.900 | 8.023.065 |
+| Born in Lore | 50 | 84.400 | 7.907.487 |
+| ConChaser | 54 | 41.200 | 3.896.641 |
+| IfYou Films | 53 | 14.700 | 2.826.352 |
+| Minute Zero | 67 | 24.500 | 2.572.933 |
+| DOOMPERK | 58 | 35.000 | 2.264.029 |
+| The Hidden Why | 69 | 5.970 | 2.125.379 |
+|  Jeremy Bearimy | 67 | 72.400 | 2.083.335 |
+| OminiAM | 72 | 9.030 | 1.930.920 |
+| Araragi | 159 | 27.800 | 1.802.852 |
 
 Xem thêm: [dữ liệu ngày 2026-12-17](https://github.com/vmthuan703/AI_youtube/blob/research/reports/data/2026-12-17/TOM_TAT.md)
 

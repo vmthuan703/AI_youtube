@@ -14,12 +14,12 @@
 <!-- DAILY:START -->
 ## Báo cáo hôm nay
 
-_Cập nhật tự động 2026-12-17. Số liệu từ YouTube Data API, đối chiếu bằng tay trước khi quyết định._
+_Cập nhật tự động 2026-12-18. Số liệu từ YouTube Data API, đối chiếu bằng tay trước khi quyết định._
 
-### Tóm tắt thu thập 2026-12-17
+### Tóm tắt thu thập 2026-12-18
 
 - Quota đã dùng: 2210 / ngân sách 6000 đơn vị
-- Kênh theo dõi: 60 · video đã chụp: 2476
+- Kênh theo dõi: 60 · video đã chụp: 2501
 
 #### What-If Fiction × Mỹ
 
@@ -30,18 +30,18 @@ _Cập nhật tự động 2026-12-17. Số liệu từ YouTube Data API, đối
 
 | Kênh mới thắng | Tuổi (ngày) | Sub | Video to nhất |
 |---|---|---|---|
-| Miko | 60 | 93.900 | 8.023.065 |
-| Born in Lore | 50 | 84.400 | 7.907.487 |
-| ConChaser | 54 | 41.200 | 3.896.641 |
-| IfYou Films | 53 | 14.700 | 2.826.352 |
-| Minute Zero | 67 | 24.500 | 2.572.933 |
-| DOOMPERK | 58 | 35.000 | 2.264.029 |
-| The Hidden Why | 69 | 5.970 | 2.125.379 |
-|  Jeremy Bearimy | 67 | 72.400 | 2.083.335 |
-| OminiAM | 72 | 9.030 | 1.930.920 |
-| Araragi | 159 | 27.800 | 1.802.852 |
+| Miko | 61 | 98.000 | 8.107.271 |
+| Born in Lore | 51 | 85.600 | 8.009.297 |
+| ConChaser | 55 | 41.500 | 3.905.258 |
+| IfYou Films | 54 | 14.900 | 2.831.723 |
+| Minute Zero | 68 | 24.500 | 2.574.488 |
+| DOOMPERK | 59 | 35.200 | 2.276.516 |
+| The Hidden Why | 70 | 5.990 | 2.126.671 |
+|  Jeremy Bearimy | 68 | 72.600 | 2.084.165 |
+| OminiAM | 73 | 9.040 | 1.938.141 |
+| Zack Mils | 45 | 79.100 | 1.811.809 |
 
-Xem thêm: [dữ liệu ngày 2026-12-17](https://github.com/vmthuan703/AI_youtube/blob/research/reports/data/2026-12-17/TOM_TAT.md)
+Xem thêm: [dữ liệu ngày 2026-12-18](https://github.com/vmthuan703/AI_youtube/blob/research/reports/data/2026-12-18/TOM_TAT.md)
 
 <!-- DAILY:END -->
 

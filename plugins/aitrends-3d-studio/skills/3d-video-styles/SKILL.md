@@ -13,7 +13,7 @@ Work inside `aitrends-3d-studio/` on the active project (`projects/<slug>`; ask 
 
 ## 1. Something representative to show
 The grid uses the user's own shots, never the bundled example. If fewer than 3 shots exist, first build (following
-`style-bible.md` and `engine-api.md`) the 3D people of the bible, the 1–2 most-used sets, and: a wide with ≥ 2 characters, a
+`style-bible.md` and `engine-api.md`) the people of the bible (engine/nguoi25d), the 1–2 most-used sets, and: a wide with ≥ 2 characters, a
 face close-up with `dof`, and an action or night-exterior shot. Pick one time ~45% into each.
 
 ## 2. Render the grid

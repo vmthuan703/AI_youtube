@@ -17,15 +17,15 @@ batches in the plugin's agents, long runs in the background, every `render.mjs` 
 context (`shot-auditor` / `runner` look). Fix rounds are lean: one Sonnet fix agent per batch, one re-audit of the fixed ids, then the planned fallback; no third round
 (`../make-3d-video/references/workflow-rules.md`).
 
-## 1. Build or repair shots (6.0.0: every shot hand-built in batches, 3D people only)
+## 1. Build or repair shots (6.0.0: every shot hand-built in batches, Tiệm Ảnh Thờ 2.5D people only)
 - **Building a whole video:** follow `../make-3d-video/references/stages/3-shots.md`: one `aitrends-3d-studio:kit-builder` agent for the
   kit and `story/batches.json` (`tools/batches.py`), then one `aitrends-3d-studio:shot-builder` agent
   per batch in `story/batches.json`, each to 0 red. A repair of a few shots goes to one `shot-builder` with the shot ids.
-- People: only the 3D people of `engine/nguoi3d` (`../make-3d-video/references/quy-tac-nguoi-3d.md`); `node tools/kiem3d/kiem.mjs projects/<slug>` 0 red.
+- People: only the Tiệm Ảnh Thờ 2.5D people of `engine/nguoi25d` (`../make-3d-video/references/quy-tac-nguoi-25d.md`); `node tools/kiem25d/kiem.mjs projects/<slug>` 0 red.
 - `node render.mjs --project projects/<slug> --sheet --scale 0.4 [--only id,id]` writes `build/sheets/sheet_XX.png` (or
   `sheet_only.png`); its RESULT line lists MISSING shots and errors. Fix rounds: `--sheet --changed` (only the shots edited since).
 - Write `scenes/sets/*.js` and `scenes/shots/NN_name.js` (`registerShot(id, { init, draw, overlay })`); look calls up in
-  `examples/INDEX.md`. Explainers use `engine/diagrams2d.js`, never just text. A new role is a new 3D person (quy-tac-nguoi-3d.md 31b).
+  `examples/INDEX.md`. Explainers use `engine/diagrams2d.js`, never just text. A new role: quy-tac-nguoi-25d.md rule 16.
 - After each batch: `--qc --only <ids>` to 0 red first, then open the batch's sheet **once** against the QC checklist; after a fix,
   open only the `--changed` sheet. Repeat until clean.
 - Motion: `--gif` (1.0.2: one small looping GIF per shot in `build/gifs/`, `--gif id,id` for some) — open the GIFs of every

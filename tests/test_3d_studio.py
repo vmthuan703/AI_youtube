@@ -10,7 +10,7 @@ need_ffmpeg = pytest.mark.skipif(not shutil.which("ffmpeg"), reason="cần ffmpe
 
 
 def run(args, cwd):
-    return subprocess.run([sys.executable, *args], cwd=cwd, capture_output=True, text=True)
+    return subprocess.run([sys.executable, *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", env={**os.environ, "PYTHONUTF8": "1"})
 
 
 def test_kit_files_match_hash_table():
@@ -19,9 +19,9 @@ def test_kit_files_match_hash_table():
 
 
 def test_manifests_and_skills_have_frontmatter():
-    pj = json.load(open(os.path.join(PLUGIN, ".claude-plugin", "plugin.json")))
+    pj = json.load(open(os.path.join(PLUGIN, ".claude-plugin", "plugin.json"), encoding="utf-8"))
     assert pj["name"] == "aitrends-3d-studio"
-    mk = json.load(open(os.path.join(ROOT, ".claude-plugin", "marketplace.json")))
+    mk = json.load(open(os.path.join(ROOT, ".claude-plugin", "marketplace.json"), encoding="utf-8"))
     assert any(p["name"] == "aitrends-3d-studio" and p["source"] == "./plugins/aitrends-3d-studio" for p in mk["plugins"])
     for name in ["make-3d-video", "new-3d-video", "3d-video-styles", "render-3d-video", "3d-video-sound"]:
         txt = open(os.path.join(PLUGIN, "skills", name, "SKILL.md"), encoding="utf-8").read()
@@ -88,11 +88,21 @@ def test_assess_refuses_foreign_assets(tmp_path):
         "characters": [{"name": "MẸ", "sex": "f", "age": 35}]}), encoding="utf-8")
     (p / "story" / "verdicts.json").write_text(json.dumps({"quán net": {"verdict": "use", "id": "dinerUS", "why": "thử một món nước ngoài", "vn": "yes"},
         "ôm mẹ khóc": {"verdict": "redo", "id": "hug", "why": "thiếu phần khóc nấc", "vn": "neutral"}}), encoding="utf-8")
-    assert run(["tools/cast_match.py", "--project", str(p)], KIT).returncode == 0
     r = run(["tools/assess.py", "--project", str(p), "--from"], KIT)
     assert r.returncode == 1 and "SAI  quán net" in r.stdout and "quanNet2000" in r.stdout
     assert run(["tools/assess.py", "--project", str(p), "--built"], KIT).returncode == 2
-    assert json.loads((p / "story" / "cast_match.json").read_text(encoding="utf-8"))["MẸ"].get("base") == "MOM"
+
+
+def test_assess_offers_the_default_people(tmp_path):
+    """7.0.0: tuyến Tiệm Ảnh Thờ là mặc định, bước đánh giá phải gợi ý vai có sẵn và chặn vai không tồn tại."""
+    p = tmp_path / "v"; (p / "story").mkdir(parents=True)
+    (p / "config.json").write_text('{"lang": "vi"}', encoding="utf-8")
+    (p / "story" / "needs.json").write_text(json.dumps({"era": "2004", "characters": [{"name": "bà Tư"}], "actions": [{"name": "vái lạy"}]}), encoding="utf-8")
+    r = run(["tools/assess.py", "--project", str(p)], KIT)
+    assert "ba_tu" in r.stdout and "nguoi.vai" in r.stdout
+    (p / "story" / "verdicts.json").write_text(json.dumps({"bà Tư": {"verdict": "use", "id": "batu", "why": "vai cũ đã gỡ ở 7.0.0", "vn": "yes"}}), encoding="utf-8")
+    assert "không có vai 'batu'" in run(["tools/assess.py", "--project", str(p), "--from"], KIT).stdout
+    assert not os.path.exists(os.path.join(KIT, "engine", "nguoi3d")) and json.load(open(os.path.join(KIT, "channel", "brand.json"), encoding="utf-8"))["characterLine"] == "tiem-anh-tho-25d"
 
 
 def test_assess_wants_samples_from_vietnam():

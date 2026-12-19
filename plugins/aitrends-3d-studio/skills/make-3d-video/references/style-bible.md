@@ -20,7 +20,7 @@ never copy a reference's devices, gags or wording.
   the hair, keep close-ups on a blurred background.
 
 ## The channel's identity (does not change between videos)
-- **People:** the 3D cel-shaded Vietnamese people of `engine/nguoi3d` (me, teo, batu, bo, ti; 6.0.0). Each wears its own Vietnamese clothes; a new role is a new 3D person (`quy-tac-nguoi-3d.md` 31b).
+- **People:** the **Tiệm Ảnh Thờ 2.5D** people of `engine/nguoi25d` (7.0.0, the channel default): hand-drawn, jointed cards with 5 views that take the light and cast shadows in the 3D set. Each wears its own Vietnamese clothes; a new role follows `quy-tac-nguoi-25d.md` rule 16.
 - **Voice:** the user's own recording for every role (`tools/own_voice.py`); TTS (VieNeu, Chatterbox) only as a stand-in.
 - **Picture:** a 2:1 frame with black bars (`bars: "cine"`), soft contrast, lifted shadows (`pearl`).
 - **Purple stage:** muted aubergine with a faint grid and warm gold labels, the same in every palette.
@@ -28,20 +28,20 @@ never copy a reference's devices, gags or wording.
   The script's power decides it; it recurs all video and is what people remember.
 
 ## The look in one paragraph
-**3D cel-shaded people** (flat colours, an ink edge, warm skin, Vietnamese clothes) act inside **solid 3D sets**,
+**Hand-drawn jointed 2.5D people** (Tiệm Ảnh Thờ line: ink edge, hatching, muted skin, Vietnamese clothes) act inside **solid 3D sets**,
 baked in Blender where one exists, lit like a film: a **colour world picked for this story** (`config.palette`), **warm practical lights**. Shadows stay
 lifted, almost no pure black inside the picture. Low and wide camera angles, constant slow camera motion, shallow depth of field on close-ups,
 light bloom and grain. The tone is "a cartoon shot by a cinematographer":
 simple characters, real staging, real light.
 
 ## Characters
-- **Read `quy-tac-nguoi-3d.md` first.** Every role in a 3D frame is a 3D person of `engine/nguoi3d`; proportions, skin, faces and line come from
-  those models: do not restyle them per video. Flat 2D people only in full-frame 2D inserts (rule 32).
+- **Read `quy-tac-nguoi-25d.md` first.** Every role in a 3D frame is a person of `engine/nguoi25d`; proportions, skin, faces and line come from
+  those cards: do not restyle them per video. Flat 2D people only in full-frame 2D inserts (rule 32).
 - **Roles read at a glance**: the outfit and one detail of the role (a nón lá, an apron, a cane). Age shows in the body (a stoop, grey hair).
   Colours stay deep and muted: brick `#7a3a34`, navy `#2c3e6e`, plum `#8d4a6b`, teal `#2f6f6a`, forest `#3f6a58`, olive `#5f6a2e`, charcoal `#33313f`.
-- **Faces are the acting.** Change faces (`n.mat(...)`) on the beat of the words, not randomly. Narrator: never lip-synced.
-- **Bodies read as silhouettes**: clear motions from `mauCho()`, nobody frozen; contact (feet on the floor, hands on the object, `camVat`),
-  checked by `tools/kiem3d` (0 red).
+- **Faces are the acting.** Change faces (`mat:` in `n.dat`) on the beat of the words, not randomly. Narrator: never lip-synced.
+- **Bodies read as silhouettes**: clear motions from `MAU.*`, nobody frozen; contact (feet on the floor, hands on the object, `n.gan`),
+  checked by `tools/kiem25d` (0 red).
 - **Super-human moments** (speed, strength, powers): `FX3.speedLines`, `FX3.trail`, `mblur: 3`, camera shake, a `whoosh` SFX, a slow-motion `ramp` on the peak.
 
 ## Sets and environments
@@ -162,7 +162,7 @@ the central ~900×1500, captions at ~79% of the height. Check with `--sheet` in 
 
 ## Measured from the reference videos
 Six English "What if" videos (10–11 min, one channel), measured frame by frame: one winning template, not a rule. Kept for the numbers;
-their sets (casino, diner, US school), faces and subscribe gag are not this channel's (Vietnamese places, `engine/nguoi3d` people).
+their sets (casino, diner, US school), faces and subscribe gag are not this channel's (Vietnamese places, `engine/nguoi25d` people).
 - **Pacing:** median shot 2.2–2.5 s (p25 1.3–1.5 s, p75 3.3–3.9 s), 17–21 shots per minute, 18–33 in the first minute, 8–16% under 1 s, 4–7% over 8 s.
   Explainer segments hold longer (5–11 s) while their graphics build up.
 - **Picture (bars excluded):** 2:1. Median brightness 0.20–0.40, near-black pixels 3–20%, mean saturation 0.35–0.44 (`tools/qc_metrics.py`).

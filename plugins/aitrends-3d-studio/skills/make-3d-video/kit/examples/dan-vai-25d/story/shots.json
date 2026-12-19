@@ -1,0 +1,102 @@
+{
+ "title": "dan-vai-25d",
+ "duration": 42.8,
+ "shots": [
+  {
+   "id": "di_xach_den",
+   "start": 0,
+   "end": 5.4,
+   "line": "",
+   "camera": "manual",
+   "set": "ao"
+  },
+  {
+   "id": "gap_nhau",
+   "start": 5.4,
+   "end": 10.4,
+   "line": "",
+   "camera": "manual",
+   "set": "ao"
+  },
+  {
+   "id": "gap_nhau_2",
+   "start": 10.4,
+   "end": 12.8,
+   "line": "",
+   "camera": "manual",
+   "set": "ao"
+  },
+  {
+   "id": "chi_tay",
+   "start": 12.8,
+   "end": 15.4,
+   "line": "",
+   "camera": "manual",
+   "set": "ao"
+  },
+  {
+   "id": "mo_ao",
+   "start": 15.4,
+   "end": 18.6,
+   "line": "",
+   "camera": "manual",
+   "set": "ao2"
+  },
+  {
+   "id": "vai_lay",
+   "start": 18.6,
+   "end": 22.0,
+   "line": "",
+   "camera": "manual",
+   "set": "buong"
+  },
+  {
+   "id": "giat_minh",
+   "start": 22.0,
+   "end": 25.0,
+   "line": "",
+   "camera": "manual",
+   "set": "buong2"
+  },
+  {
+   "id": "duoi_day_ao",
+   "start": 25.0,
+   "end": 28.0,
+   "line": "",
+   "camera": "manual",
+   "set": "day"
+  },
+  {
+   "id": "bo_voi",
+   "start": 28.0,
+   "end": 30.8,
+   "line": "",
+   "camera": "manual",
+   "set": "day2"
+  },
+  {
+   "id": "quay_tiem",
+   "start": 30.8,
+   "end": 34.8,
+   "line": "",
+   "camera": "manual",
+   "set": "q1"
+  },
+  {
+   "id": "quay_md_1",
+   "start": 34.8,
+   "end": 38.8,
+   "line": "",
+   "camera": "manual",
+   "set": "q2"
+  },
+  {
+   "id": "quay_md_2",
+   "start": 38.8,
+   "end": 42.8,
+   "line": "",
+   "camera": "manual",
+   "set": "q3"
+  }
+ ]
+}

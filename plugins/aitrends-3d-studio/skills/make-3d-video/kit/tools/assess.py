@@ -78,6 +78,12 @@ def sub(P, f): return os.path.join(P, "story", f)
 def is_vn(P): return SM.vn_project(P)
 
 
+def vai_co_san():
+    """The people the kit has (engine/nguoi25d/vai): id -> (speaker, names, what they look like, scar)."""
+    import nang_luc
+    return {k: v for k, v in nang_luc.Capability.NGUOI25D.items() if os.path.exists(os.path.join(ROOT, "engine", "nguoi25d", "vai", k + ".json"))}
+
+
 def items(P):
     needs = SM.load_json(sub(P, "needs.json"), None)
     if needs is None: sys.exit("RESULT fail story/needs.json is missing (step 2.1)")
@@ -90,6 +96,8 @@ def items(P):
             if key in CAT:
                 st, best, alts = SM.match_need(n, CAT[key], cat, vn=it["vn"], reject=it["reject"])
                 it["cand"] = list(dict.fromkeys(([e["use"]] if e.get("use") and SM.find(cat, e["use"]) else []) + ([best["id"]] if best else []) + [a["id"] for a in alts]))[:3]
+            if key == "characters":   # 7.0.0: the built-in people (engine/nguoi25d) that answer to this name
+                w = f" {SM.low(n['name'])} "; it["cand"] = list(dict.fromkeys(i for _, i in sorted((-len(c), i) for i, (_, cs, _, _) in vai_co_san().items() for c in cs if f" {SM.low(c)} " in w)))[:3]
             out.append(it)
     return out, cat
 
@@ -120,6 +128,7 @@ def problems(it, v, cat, P):
         if out: bad.append("mẫu không phải ở Việt Nam: " + ", ".join(out) + " (trang Việt, hoặc ghi 'url | nơi chụp ở Việt Nam, năm' theo chú thích của trang)")
     if it["vn"] and kind in ("places", "costumes") and not (v.get("era") or it["era"]): bad.append("chưa ghi thời kỳ (era)")
     if kind == "characters" and vd == "use" and not v.get("id"): bad.append("thiếu vai (id)")
+    if kind == "characters" and vd == "use" and v.get("id") and v["id"] not in vai_co_san(): bad.append(f"không có vai '{v['id']}' (có: {', '.join(vai_co_san())}); vai mới thì verdict new, quy-tac-nguoi-25d.md mục E")
     return bad
 
 
@@ -195,7 +204,7 @@ def main():
     if todo:
         print(QUESTIONS)
         for i in todo:
-            cs = ", ".join(f"{c} = {SM.find(cat, c).get('vi', '')} [{SM.country(SM.find(cat, c))}]" if i["kind"] in CAT else c for c in i["cand"]) or "không có → new"
+            cs = ", ".join(f"{c} = {SM.find(cat, c).get('vi', '')} [{SM.country(SM.find(cat, c))}]" if i["kind"] in CAT else (f"{c} = {vai_co_san()[c][2]}" if c in vai_co_san() else c) for c in i["cand"]) or "không có → new"
             print(f"- {KINDS[i['kind']]}: {i['name']} ×{i['uses']}{' · ' + str(i['era']) if i['era'] else ''}{' · ' + i['where'] if i['where'] else ''} — ứng viên: {cs}")
             if i["book"]:
                 e = book()[i["book"]]; print("    sổ: " + "; ".join(x for x in [f"dùng {e['use']}" if e.get("use") else "", f"đã loại {', '.join(e['reject'])}" if e.get("reject") else "", f"mẫu: {'; '.join(e['details'][:8])}" if e.get("details") else "", f"đã dựng: {e['built']} ({e.get('where', '')})" if e.get("built") else ""] if x))

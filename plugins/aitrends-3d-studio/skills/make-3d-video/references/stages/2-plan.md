@@ -7,9 +7,9 @@ Read the script once, then work from your own files. Read `story-breakdown.md` o
 | 2.1 | From one reading write `story/needs.json` (places, props, actions, fx, `characters`, `costumes`, `faces`; `era` and `uses` = how many shots; schema in `set-match.md`) | every sentence has a picture |
 | 2.2 | `pipeline.py match --slug <slug> --script <file>`; its output is the whole report. It only compares words. Grep `library/INDEX.md` for what past videos built | the table to judge is printed |
 | 2.2b | **Judge every asset** (below): write `story/verdicts.json`, `python tools/assess.py --project P --from` | `assess.py --check` ok |
-| 2.3 | `story/bible.md`, one page: logline, palette, places with light, cast rows (each role = a 3D person of `engine/nguoi3d`: me, teo, batu, bo, ti; a new role is a new 3D person, `quy-tac-nguoi-3d.md` 31b), signature device; `story/lien_tuc.json` (quy tắc 26) | about one page |
+| 2.3 | `story/bible.md`, one page: logline, palette, places with light, cast rows (each role = a Tiệm Ảnh Thờ 2.5D person of `engine/nguoi25d`; a new role per `quy-tac-nguoi-25d.md` rule 16), signature device; `story/lien_tuc.json` (quy tắc 26) | about one page |
 | 2.4 | `story/plan.txt`, one line per shot anchored to the words (format: header of `tools/plan_shots.py`; `--show 12` prints the words from 12 s) | RESULT ok |
-| 2.5 | Tier in the same line: **K** hook, climax, emotional peaks · **A** acting, hands on props, effects, reveals · **B** routine (arrivals, plain dialogue, links) | no B in the first 10 s (6.0.0: B shots are hand-built too, from `mauCho` motions; there are no shot templates) |
+| 2.5 | Tier in the same line: **K** hook, climax, emotional peaks · **A** acting, hands on props, effects, reveals · **B** routine (arrivals, plain dialogue, links) | no B in the first 10 s (6.0.0: B shots are hand-built too, from `MAU` motions; there are no shot templates) |
 | 2.6 | Build list = the 🆕 / 🔧 rows of `story/assets.md`, most used first, copied under `## Build` in STATE.md: a place used in many shots → Blender (`blender-sets.md`, its own session); hand props and one-off places → Three.js | all of it Vietnamese |
 
 ## 2.2b Judge the assets: are they right, and are they Vietnamese?
@@ -32,7 +32,7 @@ Never edit `shots.json` by hand: change `plan.txt` and run it again (`qcIgnore`,
 Rules: cuts follow the phrases, 17–21 shots a minute (4.1.0: over 22 fails the plan: merge shots, never the words; `--pace-ok` only when the user
 asked for fast cuts), at least three skies (`look`), an establishing shot per new place, camera varied.
 4.1.0 **what must be seen**: every shot line carries `who= do= props=` and, when the line names them, `face=` (mếu, khóc to, cười rạng rỡ,
-mắt rưng, bĩu môi…) and `hands=` (3 ngón, like, đập tay, nhún vai…): the builders frame and act from these (faces of the 3D people, motions from `mauCho()`).
+mắt rưng, bĩu môi…) and `hands=` (3 ngón, like, đập tay, nhún vai…): the builders frame and act from these (faces of the 2.5D people, motions from `MAU.*`).
 4.3.0 plan rules: **music** only at hook, climax, turns and ending, each with a reason word (`music=<reason>`); `music=off` everywhere else (`config.music.mode` "accent", the default).
 **Ghost / mystery videos**: 2–3 beats `scare=face|hand|sound` at reveal moments, at least 60 s apart, each preceded by 8–10 s with no music; a `scare=` shot is a hand-made A or K shot with the
 frightening subject ≥ 40% of the frame on the cut. **Fallbacks**: every risky shot (K, effects, thin props, crowds) gets `fallback=<close-up|insert|cutaway>` written now; lean fix rounds end there.

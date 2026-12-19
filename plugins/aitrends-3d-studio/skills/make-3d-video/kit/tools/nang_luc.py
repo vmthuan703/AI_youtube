@@ -12,7 +12,7 @@ Status (decided here, never by the writer):
   red     not in the catalogue and not near anything (needs a new build), or waiting in the promote queue
 
 It only compares words with the catalogue. A green is "the kit has it and no error is logged", not "it will look good": only a still proves that.
-Reads: engine/catalog.json, engine/nguoi3d/*.json, channel/lessons.json, channel/LESSONS.md, channel/set_wishlist.json, channel/promote_queue.json
+Reads: engine/catalog.json, engine/nguoi25d/vai/*.json, channel/lessons.json, channel/LESSONS.md, channel/set_wishlist.json, channel/promote_queue.json
 (missing files are skipped, so it runs inside the plugin kit as well as in the studio).
 """
 import argparse, datetime, glob, json, os, re, sys
@@ -79,18 +79,28 @@ class Capability:
         self.pkit = self._project_kit()
         self.kind_hits = self._kind_hits()
 
-    # ---- the 3D people (engine/nguoi3d/*.json); 6.0.0: the old roster (channel/cast.js) is gone
-    NGUOI3D = {"me": ("MẸ", ["mẹ", "người mẹ"], "mẹ ở quê, áo nâu; sẹo bỏng cổ chân trái", True),
-               "teo": ("TÈO", ["tèo", "thằng tèo", "con"], "Tèo 10 tuổi, áo phông vàng", False),
-               "batu": ("BÀ TƯ", ["bà tư", "bà"], "bà Tư, hàng xóm già", False),
-               "bo": ("BỐ", ["bố", "người bố"], "bố ở quê, sơ mi trắng cộc tay", False),
-               "ti": ("TÍ", ["tí", "thằng tí"], "Tí, bạn của Tèo", False)}
+    # ---- the Tiệm Ảnh Thờ 2.5D people (engine/nguoi25d/vai/*.json); 7.0.0: the default and only people in 3D shots
+    NGUOI25D = {"me": ("MẸ", ["mẹ", "người mẹ"], "mẹ ở quê, áo cánh nâu, tóc búi; sẹo bỏng cổ chân trái", True),
+                "me_bun": ("MẸ", ["mẹ lấm bùn"], "mẹ lội ao, quần xắn, lấm bùn", True),
+                "teo": ("TÈO", ["tèo", "thằng tèo", "con"], "Tèo 10 tuổi, áo phông vàng", False),
+                "teo_hon": ("TÈO", ["hồn tèo"], "hồn Tèo dưới ao, da xanh, dính bèo", False),
+                "dua_kia": ("ĐỨA KIA", ["đứa kia"], "Đèn trong xác Tèo: như Tèo, ướt, mắt sâu", False),
+                "den": ("ĐÈN", ["đèn", "thằng đèn", "ma da"], "Đèn, con bà Tư: áo xám vá, quần lửng", False),
+                "ba_tu": ("BÀ TƯ", ["bà tư", "bà"], "bà Tư, hàng xóm già, lưng còng, nón lá", False),
+                "bo": ("BỐ", ["bố", "người bố"], "bố ở quê, sơ mi trắng cộc tay, quần lửng", False),
+                "bo_bun": ("BỐ", ["bố lấm bùn"], "bố lội ao, lấm bùn", False),
+                "ti": ("TÍ", ["tí", "thằng tí"], "Tí, bạn của Tèo, áo kẻ đỏ, tàn nhang", False),
+                "khoa": ("KHOA", ["khoa"], "Khoa, học sinh áo trắng khăn đỏ", False),
+                "be_na": ("NA", ["bé na", "na"], "bé gái tóc hai bím, váy vàng", False),
+                "ba_noi": ("BÀ NỘI", ["bà nội"], "bà nội tóc bạc búi, áo đỏ mận", False),
+                "bo_tiem": ("BỐ", ["bố của khoa"], "bố thành phố, áo xanh rêu quần tây", False),
+                "me_tiem": ("MẸ", ["mẹ của khoa"], "mẹ thành phố, áo đỏ, tóc dài", False)}
 
     def _roles(self):
         out = []
-        for f in sorted(glob.glob(os.path.join(self.root, "engine", "nguoi3d", "*.json"))):
+        for f in sorted(glob.glob(os.path.join(self.root, "engine", "nguoi25d", "vai", "*.json"))):
             ten = os.path.splitext(os.path.basename(f))[0]
-            sp, calls, desc, scar = self.NGUOI3D.get(ten, (ten.upper(), [ten], f"người 3D {ten}", False))
+            sp, calls, desc, scar = self.NGUOI25D.get(ten, (ten.upper(), [ten], f"người 2.5D {ten}", False))
             out.append({"id": ten, "speaker": sp, "calls": calls, "desc": desc, "scar": scar, "noBlink": False})
         return out
 
@@ -229,11 +239,11 @@ class Capability:
         L += ["# Bảng năng lực của plugin 3D (cho người viết kịch bản)",
               "",
               f"Tự sinh {d} bằng `tools/nang_luc.py` (đừng sửa tay; sửa nguồn rồi sinh lại). Nguồn: catalog {self.cat.get('version', '?')} "
-              f"({n['sets']} bối cảnh, {n['props']} đạo cụ, {n['actions']} động tác, {n['fx']} hiệu ứng), {len(self.roles)} người 3D, "
+              f"({n['sets']} bối cảnh, {n['props']} đạo cụ, {n['actions']} động tác, {n['fx']} hiệu ứng), {len(self.roles)} người Tiệm Ảnh Thờ 2.5D, "
               f"{len(self.lessons)} video trong sổ lỗi.",
               "",
               "Thước đo: một thứ chỉ \"có\" trên hình khi **đọc ra được trong 2 giây ở 1080p**.",
-              f"- {G} dựng tốt: có trong catalog hoặc là người 3D có sẵn, chưa ghi lỗi lặp.",
+              f"- {G} dựng tốt: có trong catalog hoặc là người có sẵn, chưa ghi lỗi lặp.",
               f"- {A} dựng được nhưng có rủi ro (chi tiết nhỏ, loại hành động hay lỗi, chỉ gần giống): **bắt buộc có `[B: …]`**.",
               f"- {R} chưa có: dựng mới (tốn công) hoặc viết lại cùng Ý.",
               f"- Công cụ chỉ so chữ với catalog. {G} không đảm bảo hình đẹp; chỉ ảnh tĩnh mới chứng minh được.",
@@ -250,7 +260,7 @@ class Capability:
             c = self.kind_hits.get(k, 0)
             L.append(f"| {A if c >= 2 else G} {name} | {c}/{nv} | {tip} |")
         L.append("")
-        L += ["## 3. Người có sẵn (người 3D, engine/nguoi3d)", "| Vai | Mô tả | Gọi bằng | Lưu ý |", "|---|---|---|---|"]
+        L += ["## 3. Người có sẵn (Tiệm Ảnh Thờ 2.5D, engine/nguoi25d)", "| Vai | Mô tả | Gọi bằng | Lưu ý |", "|---|---|---|---|"]
         for r in self.roles:
             if not r["desc"]:
                 continue

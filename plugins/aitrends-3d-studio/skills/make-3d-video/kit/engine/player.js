@@ -207,6 +207,7 @@ function drawShot(buf, shot, lt, opts = {}) {
       // a light hand-held drift on every 3D shot (config.handheld, shots.json/shot "handheld"), added only for the render
       const hh = shot.handheld ?? def.handheld ?? E.cfg.handheld ?? 0.35, cam = stg.camera, hseed = 1 + Math.round(shot.start * 7) % 97;
       const render = (gt) => { let sv = null; if (hh && cam && three.handheld) { sv = [cam.position.clone(), cam.quaternion.clone()]; three.handheld(cam, gt, hh, hseed); cam.updateMatrixWorld(); } stg.render(); if (sv) { cam.position.copy(sv[0]); cam.quaternion.copy(sv[1]); cam.updateMatrixWorld(); } };
+      if (!stg.userData7) { stg.userData7 = 1; const a0 = rampT(shot, lt); def.draw(st, a0, info, three); stg.tick?.(a0); render(shot.start + lt); }   // 7.0.0: draw a new shot twice: indoorCheck, shadows and late lights settle on the first pass, so a shot's first frame came out about 6% off
       if (nb <= 1) { const a = performance.now(); const at = rampT(shot, lt); def.draw(st, at, info, three); stg.tick?.(at); const b = performance.now(); render(shot.start + lt); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(glCanvas, 0, 0, buf.width, buf.height); g.restore(); PROF.anim = b - a; PROF.gl = performance.now() - b; PROF.calls = stg.calls; PROF.tris = stg.tris; }
       else {   // motion blur: average nb sub-frames across a 180° shutter
         const ax = accA.getContext('2d'); ax.globalAlpha = 1;

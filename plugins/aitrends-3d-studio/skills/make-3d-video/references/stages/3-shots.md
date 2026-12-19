@@ -3,9 +3,9 @@ Shot rules: `render-qc.md` → "Shot non-negotiables". One batch at a time (they
 
 | Step | Who | Do | Passes when |
 |---|---|---|---|
-| 3.1 | `kit-builder` agent (Sonnet; `model: opus` only for a new set / 3D person design) | every 🆕 / 🔧 row of `story/assets.md` (props, new 3D people or motions per `quy-tac-nguoi-3d.md`, small sets; big Vietnamese places in Blender), checked against its details list, `scenes/_kit.js`, `CHEATSHEET.md`; one still per new thing (actions: 3–4 frames), opened, then `assess.py --done "<name>=<still>" --by <id>` | 0 red, `assess.py --built` ok |
+| 3.1 | `kit-builder` agent (Sonnet; `model: opus` only for a new set / new person design) | every 🆕 / 🔧 row of `story/assets.md` (props, new people or motions per `quy-tac-nguoi-25d.md`, small sets; big Vietnamese places in Blender), checked against its details list, `scenes/_kit.js`, `CHEATSHEET.md`; one still per new thing (actions: 3–4 frames), opened, then `assess.py --done "<name>=<still>" --by <id>` | 0 red, `assess.py --built` ok |
 | 3.2 | same agent, same run | `story/batches.json`: the shots cut into batches of about 18 (`b..` routine, `m..` acting, `k..` key) | every shot is in one batch |
-| 3.3 | `shot-builder` (Sonnet), one per `b..` / `m..` batch | hand-made B and A shots (about 18 per batch) with 3D people from `mauCho`, `kiem3d` 0 red, self-check vs beat, `selfCheck` | batch 0 red, **then audited at once** (below) |
+| 3.3 | `shot-builder` (Sonnet), one per `b..` / `m..` batch | hand-made B and A shots (about 18 per batch) with 2.5D people moved by `MAU.*`, `kiem25d` 0 red, self-check vs beat, `selfCheck` | batch 0 red, **then audited at once** (below) |
 | 3.4 | `shot-builder` first build with Agent `model: opus`, one per `k..` batch; its fix rounds Sonnet | K shots; look at them **moving** (`--gif <ids>`), not only stills | 0 red and the motion reads |
 | 3.5 | `runner` | `python tools/line_check.py --project projects/<slug>` | no verb or prop of the narration is missing |
 | 3.6 | `shot-auditor` (Sonnet) | 4.1.0: **after each batch**, not at the end: `pipeline.py audit --only <batch ids>`, one auditor, fix in the same batch agent, re-audit the fixed ids; a last pass only for what was never audited | every audited shot passes |

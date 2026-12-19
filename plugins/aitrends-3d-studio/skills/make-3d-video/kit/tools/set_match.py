@@ -481,6 +481,8 @@ def verify_catalog(cat, quiet=False):
             for name in re.findall(r"T\.(?:W\.|act\.|act3\.|cam3\.|ppl\.|topic\.|meta\.|phys\.|FX3\.)?(\w+)", call):
                 if name not in exports:
                     bad.append(f"{kind}/{e['id']}: {name} is not exported by the engine")
+            for name in re.findall(r"MAU\.(\w+)", call):   # 7.0.0: the motions of engine/nguoi25d/mau25d.js
+                if not re.search(rf"export (?:const|function) {name}\b", open(os.path.join(eng, "nguoi25d", "mau25d.js"), encoding="utf-8").read()): bad.append(f"{kind}/{e['id']}: MAU.{name} is not in mau25d.js")
             if kind == "sets" and "demo" not in e:
                 bad.append(f"sets/{e['id']}: no demo recipe")
     for b in bad:

@@ -3,7 +3,7 @@
   python tools/batches.py --project projects/<slug>                  story/batches.json and story/slices/<bid>.json
   python tools/batches.py --project projects/<slug> --batch-size 18
 
-Every shot is hand-built with the 3D people (engine/nguoi3d, references/quy-tac-nguoi-3d.md). Shots go in story order, about
+Every shot is hand-built with the Tiệm Ảnh Thờ 2.5D people (engine/nguoi25d, references/quy-tac-nguoi-25d.md). Shots go in story order, about
 --batch-size per batch, each cut nudged (±2) onto a place change: m01, m02 … ; tier K shots get their own batches of ≤ 10, k01 …,
 built by the strongest model. Each slice holds its shots' full entries and the ids just before and after it (neighbours) so a
 batch can match their spots, faces and screen direction. Ends with one line: RESULT ok|fail ...

@@ -236,7 +236,7 @@ async function renderVideo() {
   // 6.1.0 (from studio P-05, 16/12): every other file under scenes/ counts too (_*.js helpers, .json motion curves, .bin, a shot file made through a helper)
   { const di = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const fp = path.join(d, e.name); if (e.isDirectory()) di(fp); else if (!Object.values(fileOf).includes(fp) && !shared.includes(fp)) shared.push(fp); } }; if (fs.existsSync(path.join(PROJECT, 'scenes'))) di(path.join(PROJECT, 'scenes')); }
   const mt = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
-  // 6.1.0: engine sub-folders count (engine/nguoi3d/*.js used to be missed, so a fix to the people reused stale parts)
+  // 6.1.0: engine sub-folders count (people files used to be missed, so a fix to the people reused stale parts)
   const engineM = Math.max(0, ...fs.readdirSync(path.join(ROOT, 'engine'), { recursive: true }).map(f => mt(path.join(ROOT, 'engine', f))), mt(path.join(ROOT, 'render.mjs')), mt(path.join(ROOT, 'player.html')));
   const base = JSON.stringify({ shared: shared.map(mt), engineM, OUTW, OUTH, fps, QN, ENCODER, SS, crf: args.crf, cq: args.cq, preset: args.preset, style: args.style });
   const starts = [...new Set([f0, ...SL.map(x => Math.round(x.start * fps)).filter(f => f > f0 && f < f1)])].sort((x, y) => x - y);

@@ -7,6 +7,7 @@ Look up the call you need, then read only those lines (Read with offset/limit). 
 | Folder | Files | First comment |
 |---|---|---|
 | catalog | 1 | examples/catalog (1.0.5): one shot per set in engine/catalog.json, built from its "demo" recipe (6.0.0: no stand-in person) and |
+| dan-vai-25d | 1 | mau.js — 7.0.0: the default people (Tiệm Ảnh Thờ 2.5D): walk with a lamp, turn, reach, point, wade, pray with a fan in hand, a family startle, float, crawl, and all 15 roles turning. Copy the calls from here. |
 | diagram-gallery | 1 | a.js — every picture in engine/diagrams2d.js, plus a diagram on a blurred scene. Learn the calls from here, don't copy the layouts. |
 
 ## Calls -> where they are used (up to 3 places)

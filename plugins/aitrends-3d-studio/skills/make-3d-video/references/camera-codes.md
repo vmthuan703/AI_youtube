@@ -18,6 +18,6 @@ The scene plans (`KE_HOACH_DUNG_CANH*.md`) give each shot's angle as a code. Thi
 | M2 | The exact same frame repeated | copy the camera numbers of the earlier shot |
 | M6 | Hold the frame after the person leaves | keep the camera, let the person walk out, hold ≥ 2 s |
 | W1 | Water window: the mouth of a chum, chậu or bát seen from below | `offscreen` + `waterWindow` (vn45) |
-| W2 | Close on a hand gripping a stone step or a quạt nan, knuckles white | a 3D hand of `engine/nguoi3d` (`camVat`, `NGON_NAM`), tight `T.aim` close-up; else the plan's fallback |
+| W2 | Close on a hand gripping a stone step or a quạt nan, knuckles white | a full-frame 2D insert (`nguoi2d*`) of the hand; a `engine/nguoi25d` hand only down to a medium close-up; else the plan's fallback |
 
 When the plan's "Tình trạng" column says "Thiếu" and the engine call above exists, build the shot. Otherwise use the plan's "Dự phòng" (fallback) and note it in `risk`.

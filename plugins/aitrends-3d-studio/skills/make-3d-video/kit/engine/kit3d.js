@@ -340,7 +340,7 @@ export { rng, key, smoothKey, ease, clamp, lerp, noise };
 export * as cine from './cine20.js';   // 2.0 film picture: T.cine.stage(T, { look })
 export * as usa from './usa20.js';     // 2.0 American sets with depth: T.usa.mapleStreet(st, { season })
 export * as wx from './weather20.js';  // 2.0 weather: T.wx.leaves / rain / snow / motes
-// 3.0: film cameras, topic sets, visual metaphors, baked physics, outside models (6.0.0: the old rig people and their actions are gone; people are engine/nguoi3d)
+// 3.0: film cameras, topic sets, visual metaphors, baked physics, outside models (6.0.0: the old rig people and their actions are gone; people are engine/nguoi25d)
 export * as cam3 from './camera30.js';   // T.cam3.shot(camera, t, name, o) — old + new framings; shake, autoCam, flare
 export * as topic from './topics30.js';  // T.topic.desert(st) ... 23 topic sets; TOPIC_LOOK
 export * as meta from './metaphor30.js'; // T.meta.hourglass() ... visual metaphors with .set(k)

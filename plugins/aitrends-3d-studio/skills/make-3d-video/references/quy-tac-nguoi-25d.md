@@ -1,0 +1,109 @@
+# QUY TẮC NGƯỜI TIỆM ẢNH THỜ 2.5D (7.0.0)
+Người dùng duyệt 20/12/2026: dàn 15 vai, clip cả nhà, clip Mẹ dọa 4. Đây là **tuyến nhân vật chính và mặc định** (`tiem-anh-tho-25d`) của mọi video mới.
+Đọc trước khi dựng cảnh có người. Mỗi quy tắc có lý do và cách kiểm.
+
+**Là gì:** người vẽ kiểu Tiệm Ảnh Thờ, cắt thành thẻ có khớp, đứng trong bối cảnh 3D thật: nhận đèn, đổ bóng, bị đồ vật che đúng chiều sâu. Mỗi vai vẽ 5 góc (trước 0, chéo 45, nghiêng 90, sau chéo 135, lưng 180); nhìn từ bên kia thì lật gương.
+**Ba tuyến đã có tên:** `tiem-anh-tho-25d` (mặc định, mọi khung 3D) · `me-doa-2d` (`engine/nguoi2d*`, chỉ ảnh chèn 2D toàn khung) · `xom-lang-3d` (đã gỡ ở 7.0.0).
+
+## A. Gọi người
+```js
+import { nguoi, vao } from '/engine/nguoi25d/nguoi25d.js'; import * as MAU from '/engine/nguoi25d/mau25d.js'; import { dem, denDau } from '/engine/nguoi25d/dem.js';
+const TEO = await nguoi('teo'), ME = await nguoi('me');            // một lần mỗi tệp shot
+registerShot('s012', {
+  init(T) { const st = T.stage({ mood: 'day', fov: 30, ground: false }), set = T.W.sanQue(st); vao(st, [TEO, ME]); return { st, set, nguoi: { teo: TEO, me: ME }, vat: {} }; },
+  draw(s, t, info) { vao(s.st, [TEO, ME]); /* đặt MÁY trước, rồi mới đặt người */ const c = s.st.camera;
+    TEO.dat({ at: [-.4, 0, .1], huong: 45, ...MAU.tho(t), ...MAU.net(t, 'thuong'), mieng: MAU.mieng(info.globalT, 'TÈO') }, c); } });
+```
+- Vai: `khoa be_na ba_noi bo_tiem me_tiem` (Tiệm Ảnh Thờ) · `teo teo_hon dua_kia den ti me me_bun ba_tu bo bo_bun` (Mẹ dọa).
+- `dat({...})`: `at` [x, y, z] mét · `huong` độ, 0 = nhìn +z (về máy mặc định), 90 = đi sang phải · `dx dy than1 than2 co dau` thân · `tayA/B` đích bàn tay [x, y] (680 = sàn, 0 = trên đầu) hoặc `gocA/B` [bắp, cẳng] · `chanA/B footA/B` · `mat` (thuong so soc nham khoc mem) · `mieng` (flat down A E O oNho breath scream) · `A/B` kiểu bàn tay (relax hold point spread halfFist) · `non: true` đội nón · `nuoc` lội nước · `noi` lơ lửng · `nam` nằm. A = tay chân gần máy/bên trái hình, B = bên kia.
+- `n.diem('BanTayA', [0, 26], z)` điểm trên người, `n.gan('BanTayA', vat, { q: [0, 14], z: .035, lat: 240 })` gắn vật vào tay (gọi trong `init`; `lat` 180 = chĩa theo cẳng tay, 240 = quạt dựng chếch lên), `n.cao` hệ số cao. Vật phải đứng thẳng (đèn dầu, xô nước) thì đặt theo `n.diem`, không `gan`.
+- Cảnh mẫu chép được ngay: `examples/dan-vai-25d/scenes/shots/mau.js` (đi xách đèn, quay người, với tay, chỉ tay, mò ao, vái, cả nhà giật mình, lơ lửng, bò, bảng góc).
+
+## B. Động tác
+1. **Lấy từ thư viện `MAU.*`, không viết tay từ đầu:** `tho net di/doDi dung quay vai chi hoang nuc voi noi bo mo ngoi xach noiMieng mieng`. Nối bằng `tron(a, b, k)` trong 0,3–0,8 giây, không cắt cứng (`giat-khop`). Thiếu động tác thì `kit-builder` thêm vào `mau25d.js` trước, kiểm 0 đỏ rồi mới dùng.
+2. **Đi bộ:** `at` đứng yên ở điểm xuất phát, thêm `ngang: true`, để `MAU.di` tự tiến. Tự dời `at` là chân trượt (`truot-chan`). Điểm dừng tính bằng `MAU.doDi(n, o)`.
+3. **Mỗi động tác vẽ cho một góc nhìn** (`MAU.GOC`). Xoay người hoặc chọn chỗ máy cho đúng góc; sai là đỏ `sai-goc`.
+4. **Không ai đứng chết:** luôn trộn `MAU.tho` và `MAU.net` (chớp mắt), nhiều người thì mỗi người một `lech`/`hat` khác nhau (`dung-chet`).
+5. **Quay người** chỉ bằng `MAU.quay`; không để hướng đứng sát ranh đổi góc 20/66/112/157° (`nhay-goc`), kẹt thì khoá bằng `goc`.
+6. **Hai người chạm nhau** cách nhau ≥ 12 cm chiều sâu (z), tay với ra bằng `MAU.voi`; trùng lớp là thẻ đan vào nhau (`chong-nguoi`). Ôm chặt: không dựng toàn thân, dùng cận tay hoặc ảnh chèn 2D.
+
+## C. Máy quay
+7. **Máy ngang tầm người, cao thấp trong 28°.** Nhìn từ trên cao xuống thì thẻ bẹp (`may-qua-cao`): cần góc cao thì dùng cảnh rộng người nhỏ, cận đồ vật, hoặc ảnh chèn 2D.
+8. **Người đi `ngang: true` thì máy vuông góc đường đi** (lệch ≤ 38°), máy được trượt theo, không vòng quanh (`the-cheo`).
+9. **Vòng máy quanh người: tối đa 40° một shot.** Muốn hơn thì cắt shot.
+10. **Không cắt ngang mặt** (`cat-dau`), không để mẩu người ở mép khung (`mau-nguoi-o-mep`), mặt không bị vật hay người che (`che-mat`). Cận mặt: chọn góc 0 hoặc 45.
+11. **Mỗi cảnh khai `nhin`:** thứ người xem PHẢI thấy (mặt người nói, chân bị bỏng `me.seo`, cái đèn).
+
+## D. Ánh sáng, nước, đồ vật
+12. **Cảnh đêm trong bối cảnh nướng sẵn:** `const N = dem(st)` (bối cảnh nướng không tự tối theo `mood`), đèn thật bằng `N.den({ at })`, đèn dầu `denDau()`. Kín tối nhưng phải đọc được (quy tắc 42).
+13. **Lội nước:** `at.y` = mặt nước trừ mực ngập, `nuoc: true`; phần dưới nước mờ theo màu nước.
+14. **Vật có bên giữ đúng bên:** vết bỏng của Mẹ ở chân trái; kit tự đổi chân khi lật gương (`doiChan`). Vai mới có dấu một bên phải khai cờ này.
+15. **Áo không chìm vào nền** (`--qc` báo `contrast`): Khoa, bố, Tí áo trắng thì tránh tường vôi sáng phía sau.
+
+## E. Vai mới
+16. Vẽ trong `tools/the25d/vai.mjs` (chép một vai gần giống, đổi số đo, tóc, áo), rồi `bash tools/the25d/lam_vai.sh <vai> "<Tên>" '<cờ>'` (khoảng 1 phút rưỡi): vẽ thẻ 5 góc, tách, làm nổi khối, đóng gói vào `engine/nguoi25d/vai/`. Thêm tên vào `VAI` (nguoi25d.js) và `NGUOI25D` (tools/nang_luc.py).
+17. **Gửi ảnh 5 góc và một dáng diễn cho người dùng duyệt** trước khi cho vào cảnh. Đồ Việt Nam đúng thời; không áo ba lỗ; tay chân không to hơn dàn cũ.
+
+## F. Tự bắt lỗi
+18. **Chạy `node tools/kiem25d/kiem.mjs P` trước khi dựng hình**, sau mỗi lần sửa động tác, máy hay đồ. Cổng: **0 đỏ**. Vàng thì mở ảnh `build/kiem25d/` xem từng dòng.
+19. **Mỗi dòng đỏ có 3 kết luận:** lỗi thật → sửa cảnh · báo nhầm (người xem không thể thấy) → sửa luật đo trong `kiem25d.js` · chủ ý → `boQua` kèm `vi`, hẹp nhất có thể (đúng loại, đúng người, có `tu`/`den`).
+20. **Không dò bằng mắt lỗi trượt, hụt, chìm:** công cụ đo trên xương, mắt chỉ soát bố cục và diễn xuất.
+21. **Mỗi loại lỗi có một lỗi gài trong `kiem_thu.js` và phải ra ĐỎ** (`bash tools/kiem25d/thu_het.sh examples/dan-vai-25d`: 21/21). Sửa ngưỡng xong chạy lại cả thu_het lẫn cảnh sạch.
+22. Cổng trước khi gửi: kiem25d 0 đỏ + `render.mjs --qc` 0 đỏ + tự xem video cỡ điện thoại. Shot có người ghi `"qcSubject": "TEO"` trong shots.json.
+
+| Loại đỏ | Nghĩa | Cách sửa |
+|---|---|---|
+| truot-chan | chân chạm sàn mà trôi | `MAU.di` + `ngang: true`, `at` đứng yên |
+| hut-dich | tay chân không với tới đích | đưa người lại gần, đổi đích, `than1/than2` cúi thêm |
+| giat-khop | khớp nhảy trong một khung | trộn bằng `tron`, mốc cách nhau ≥ 0,3 s |
+| chim-san, lo-lung | chân dưới hoặc trên sàn | `at.y`, `san`, bậc thềm |
+| sai-goc, the-cheo, may-qua-cao, nhay-goc | thẻ bị nhìn sai góc | quy tắc 3, 5, 7, 8 |
+| chong-nguoi | hai người cùng lớp | đổi z ≥ 12 cm |
+| tron-kieu-nguoi | người kiểu khác chung khung | quy tắc 31 |
+
+## H. Liên tục trong cả tập (5.8.0)
+Một video 10 phút có hàng trăm shot dựng rời. Một sự thật đúng ở shot này phải đúng ở mọi shot, nhưng kiểm từng shot không thấy được chuyện đó.
+26. **Mỗi tập có sổ liên tục** `story/lien_tuc.json`, lập TRƯỚC khi dựng shot đầu tiên, chép từ kịch bản (`[DÀN VAI]`, `[DẤU HIỆU]`):
+    - `co_dinh`: sự thật không đổi cả tập, ví dụ `"me.seo": "T"` (vết bỏng ở chân trái);
+    - `theo_thu_tu`: trạng thái chỉ tăng hoặc chỉ giảm theo thứ tự cảnh, ví dụ `"nuocAo": "giam"`;
+    - `moc`: vật phải đứng một chỗ trong mọi cảnh của một không gian, ví dụ `"oNuoc": { "o": [x,y,z], "sai": 0.05, "khongGian": "ao" }`.
+27. **Vết thương có bên thì vẽ đúng bên.** Dấu vẽ sẵn trên thẻ, kit tự giữ bên khi lật gương (quy tắc 14); trong kế hoạch ghi rõ bên, kiem25d đọc chữ để bắt ghi ngược (quy tắc 29).
+28. **Cảnh khai trạng thái** của mình, đặt trong `s.trangThai` hoặc trong khoá `trangThai` của cảnh trong `story/kiem25d.json`. Mốc khai trong `s.moc = { oNuoc: mesh }`. Cảnh ở một không gian có mốc mà không đặt mốc thì báo vàng.
+29. **Soát chữ trước khi thu giọng và trước khi dựng.** `tu_khoa` (vd. `"me.seo": ["cổ chân", "vết bỏng"]`) cùng `kich_ban` (danh sách tệp) làm kiem25d đọc kịch bản và kế hoạch. Từ khoá mà đi kèm bên ngược với sổ (vd. "cổ chân phải") là đỏ, kèm số dòng.
+30. **Sửa sổ là sửa cả tập.** Đổi một dòng `co_dinh` thì chạy lại kiem25d cho mọi cảnh, không chỉ cảnh vừa sửa. Lỗi gài `khai`, `nguoc`, `moc` (mẫu trong `kiem_thu.mau.js`) phải ra đỏ.
+
+## I. Một video, một kiểu người (5.9.0)
+31. **Mọi vai đứng trong khung 3D đều là người Tiệm Ảnh Thờ 2.5D** (`engine/nguoi25d`). Người kiểu khác đứng chung khung là đỏ `tron-kieu-nguoi`. Dự án dựng dở bằng người 3D cũ (trước 7.0.0) thì giữ bản kit cũ của nó, không trộn.
+31b. **Vai mới:** quy tắc 16–17.
+32. Người `me-doa-2d` (`engine/nguoi2d*`) chỉ ở **ảnh chèn 2D toàn khung**, đặt giữa các shot 3D.
+
+## J. Không gian giữa các shot (5.9.0)
+33. **Trục 180°.** Hai shot liền nhau cùng bộ cảnh: hai người không được đổi bên trên màn hình. kiem25d so chỗ của hai cái đầu ở khung cuối shot trước và khung đầu shot sau, đổi bên là đỏ `vuot-truc`. Bằng chứng: cảnh 10 k6 qua vai mẹ, Tèo bên trái, sang k7 qua vai Tèo thì mẹ cũng bên trái. Cố ý thì ghi `"vuotTruc": "lý do"` vào cảnh sau trong `story/kiem25d.json`, và phải có một shot cho người xem thấy máy đi qua trục.
+34. **Hướng đi.** Một người đang đi sang phải ở shot trước thì không đi sang trái ở shot sau cùng bộ cảnh: đi nhanh là đỏ, đi chậm là vàng (`doi-huong`). Cố ý (quay đầu lại) thì ghi `"doiHuong"`.
+35. **Sơ đồ không gian bằng mốc.** Đồ lớn của mỗi không gian (chum, chõng, bậc đá, ô nước) khai trong `lien_tuc.json` `moc` với `"ten": "<tên mesh trong bộ cảnh>"` và `"khongGian"`; shot nào dời chúng quá `sai` là đỏ (quy tắc 26).
+
+## K. Cả tập trên video đã dựng: `tools/toan_tap.py` (5.9.0)
+Chỉnh ngưỡng trên mẹ dọa tập 2 (240 shot, 12 phút). Video này đã bị chê bếp đêm tối và lặp khung; kiểm bắt đúng cả hai, 4/4 cặp lặp xem tận mắt là lặp thật.
+36. **Khung lặp.** Cùng bố cục và cùng màu trong 60 s: vàng, lặp từ 3 lần trở lên là đỏ. Mốc lặp có chủ ý thì ghi `"lapCoY"` vào shot.
+37. **Không đoạn nào phẳng.** 40 s mà chỉ ≤ 4 shot và độ to gần như không đổi là đỏ, trừ đoạn `"lang"`.
+38. **Cú giật có hạn và là đỉnh.** `story/toan_tap.json` `"giat_toi_da"`. Nhiều shot `scare` hơn số đó là đỏ. Tiếng hét/stinger ở shot không phải cú giật là đỏ. Chỗ to nhất cả tập phải nằm ở một cú giật.
+39. **Độ to đều.** Phần có giọng của mỗi shot lệch trung vị cả tập quá 5 dB là vàng, quá 8 dB là đỏ. Shot `"lang"` phải nhỏ hơn ít nhất 6 dB.
+40. **Giọng luôn nổi.** Giọng phải nổi ít nhất 8 dB trên nền ngay cạnh (dưới 4 dB là đỏ). Đo bằng tệp giọng gốc `input/voiceover.*`.
+41. **Tiếng nền theo không gian.** Cùng bộ cảnh mà đổi nền giữa hai shot là vàng (cố ý thì ghi `"doiNen"`). Với `"lang_que": true`, tiếng xe, còi, phố là đỏ.
+42. **Cảnh tối phải đọc được.** Vùng giữa khung có 90% điểm sáng nhất dưới 0.21 là đỏ (tập 2: bếp đêm s136 đo 0.14).
+43. **Tông đúng nhãn.** `"tong": "am"` thì R−B > 0.03; `"lanh"` thì R−B < 0. Tập 2 đáy ao đo +0.13, tức chưa lạnh.
+44. **Không bong bóng thoại** (`speechBubbles` bật là đỏ). Độ dài shot theo `"nhip"`: cảm xúc 2–4 s, thông tin 1–1.75 s (ngoài khoảng là vàng).
+
+## L. Quy trình video dài (5.9.0)
+45. **Duyệt theo đoạn.** Mỗi 2–3 phút dựng xong thì chạy `toan_tap.py --tu A --den B` trên bản dựng đoạn đó, sửa hết đỏ rồi mới dựng đoạn sau. Hai điểm dừng cho bạn xem vẫn giữ: bảng ảnh tĩnh của kit, mẫu 60–90 s.
+46. **Shot hành động xem 3 khung** (đầu, giữa, cuối): `gate.py --sheets` đã in 3 khung mỗi shot; kiem25d xét mọi khung của người.
+47. **Không ghi chung tệp.** Mỗi người dựng hoặc mỗi tác tử ghi vào tệp và thư mục riêng (`build/<tên>/`). Tập 2 mất ảnh vì `last_result.txt`, `sheet_only.png`, `shots.json` bị ghi đè.
+48. **Gần hết 5 giờ thì dừng sau một đoạn trọn vẹn**, commit, viết `TIEP_TUC.md`.
+49. **Cổng gửi chạy toan_tap.** `gate.py --send` trên video trọn từ 2 phút trở lên (hoặc khi có `story/toan_tap.json`) chạy `toan_tap.py`; còn đỏ là không gửi. `--bang` in bảng xem nhanh (mỗi shot một ảnh, kèm đường độ to).
+50. **Chứng minh công cụ.** `python tools/toan_tap.py --project P --thu-het` gài 11 lỗi (lap, toi, tong, lang, giat, dinh, to, giong, phang, xe, chu), mỗi lỗi phải ra `BẮT ĐƯỢC`. kiem25d gài thêm `truc`, `huong`, `kieu`.
+
+## G. Dùng trong kit (chạy trong thư mục kit)
+- `story/kiem25d.json`: `{ "<cảnh>": { "nhin": ["me.seo", {"gi": "me.dau", "tu": 0, "den": 1}], "boQua": ["loai:ai", {"gi": "cat-dau", "tu": 2.4, "den": 4.4}], "bay": ["den"], "vi": "lý do" } }`. Có file này thì `tools/gate.py --send` tự chạy kiem25d và chặn khi còn đỏ.
+- Bộ phận dùng trong `nhin`: `dau nguc hong tayA tayB khuyuA khuyuB banA banB goiA goiB seo`.
+- Sổ liên tục: chép `tools/kiem25d/lien_tuc.mau.json` thành `story/lien_tuc.json`. Lỗi gài: chép `tools/kiem25d/kiem_thu.mau.js` thành `story/kiem_thu.js`, đổi tên cảnh và người.
+- `node tools/kiem25d/kiem.mjs P [--canh s012,s013] [--fps 15] [--thu <lỗi gài>]` → RESULT, `build/kiem25d.json`, ảnh `build/kiem25d/`.

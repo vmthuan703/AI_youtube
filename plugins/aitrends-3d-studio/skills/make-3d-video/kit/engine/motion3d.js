@@ -1,5 +1,5 @@
 // engine/motion3d.js — camera moves and prop motion (all re-exported on T). 6.0.0: the old rig acting (walkTo, idle3, speak3,
-// sitDown, jump3, pov ...) is gone with the rig people; the 3D people (engine/nguoi3d) move with their own keys (see quy-tac-nguoi-3d.md).
+// sitDown, jump3, pov ...) is gone with the rig people; the people (engine/nguoi25d) move with MAU motions (see quy-tac-nguoi-25d.md).
 // Everything here is a pure function of time, so render workers that start on different frames agree.
 //   T.handheld(cam, t, 0.6); T.crashZoom(cam, t, { at: 1.2, to: 18 }); T.punch(cam, t, 2.1); T.rackFocus(st, t, [[0, a], [1.6, b]]);
 import * as THREE from 'three';

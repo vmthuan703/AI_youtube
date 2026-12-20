@@ -1,16 +1,16 @@
 # aiTrends 3D Studio
 
 Plugin Claude Code biến **một kịch bản** thành **video hoạt hình 3D hoàn chỉnh** theo phong cách "What if…":
-người 3D tô phẳng (cel) mặc trang phục Việt Nam, bối cảnh 3D dựng và nướng sáng bằng Blender,
+người Tiệm Ảnh Thờ 2.5D (vẽ tay, có khớp) đứng trong bối cảnh 3D thật, bối cảnh 3D dựng và nướng sáng bằng Blender,
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
 
 Bản hiện tại: **6.2.0**. Lịch sử: `CHANGELOG.md`.
 
 ## Hiện có
-- **Người:** chỉ người 3D có khớp (`engine/nguoi3d`: Tèo, mẹ, bố, bà Tư, Tí…), tô cel, viền mực, mặt vẽ dán lên đầu; thư viện động tác `mauCho`, cầm vật `camVat`. Người vẽ phẳng chỉ dùng trong cảnh chèn 2D toàn khung.
+- **Người (mặc định):** tuyến **Tiệm Ảnh Thờ 2.5D** (`engine/nguoi25d`): 15 vai vẽ 5 góc, có khớp, nhận đèn và đổ bóng trong bối cảnh 3D; thư viện động tác `MAU`, gắn vật `n.gan`. Tuyến `me-doa-2d` chỉ dùng trong cảnh chèn 2D toàn khung.
 - **Bối cảnh:** bộ cảnh Việt Nam dựng và nướng sáng bằng Blender (`sets3d/`, `blender/`), bộ cảnh dựng bằng code, đạo cụ Việt Nam.
-- **Kiểm lỗi:** `render.mjs --qc` (xuyên vật, lơ lửng, khung hình, che mặt, áo lẫn nền, trượt chân, giật khớp), `tools/kiem3d` (tay, vật cầm, liên tục), `tools/gate.py --send` trước mỗi lần gửi, `tools/toan_tap.py` cho cả tập.
+- **Kiểm lỗi:** `render.mjs --qc` (xuyên vật, lơ lửng, khung hình, che mặt, áo lẫn nền, trượt chân, giật khớp), `tools/kiem25d` (chân trượt, tay hụt, sai góc, che mặt, liên tục), `tools/gate.py --send` trước mỗi lần gửi, `tools/toan_tap.py` cho cả tập.
 - **Giọng:** giọng bạn tự thu (`tools/own_voice.py`), VieNeu-TTS cho tiếng Việt, Chatterbox, Kokoro dự phòng; mốc thời gian từng từ.
 - **Âm thanh:** nhạc theo cảm xúc, hiệu ứng, tiếng thu thật ở Việt Nam, mix −14 LUFS.
 

@@ -2,6 +2,19 @@
 
 Mô tả của từng bản là ảnh chụp lúc phát hành: nhiều thứ trong các bản cũ (khung xương `T.character`, người mực, roster `cast.js`, shot mẫu) đã gỡ ở 5.11.0 và 6.0.0.
 
+## 7.0.0 — Tiệm Ảnh Thờ 2.5D là tuyến nhân vật mặc định, gỡ người 3D xóm làng
+- **Tuyến mới `tiem-anh-tho-25d`** (`engine/nguoi25d`): 15 vai (Khoa, bé Na, bà nội, bố, mẹ · Tèo, hồn Tèo, đứa kia, Đèn, Tí, mẹ, bà Tư, bố và hai bản lấm bùn), mỗi vai vẽ 5 góc, có khớp, nhận đèn, đổ bóng và bị che đúng chiều sâu trong bối cảnh 3D. Ảnh của cả dàn 19 MB (tuyến cũ 70 MB).
+- **Người vẽ lại ở từng khung** (`net25d.js`, người dùng duyệt clip 2 ngày 20/12): khung xương 3D thật chiếu qua máy quay rồi vẽ nét, cả 15 vai, nhìn từ góc nào cũng liền. Diễn xuất `dien25d.js` (tư thế, nét mặt, đi, quay người, thở, tóc trễ), 11 góc máy theo nghĩa `may25d.js`, bộ kiểm `kiemnet.js` (20 ca gài, đúng cả 20). Thẻ 5 góc chỉ còn để dựng lại clip cũ. Cảnh mẫu: `examples/dien-vai-net`, `examples/clip-goc-may-25d`.
+- Thư viện động tác của thẻ 5 góc `mau25d.js` (thở, nét mặt, đi, quay, vái, chỉ, hoảng, nức, với, lơ lửng, bò, mò ao, ngồi, xách, miệng khớp lời thật); `dem.js` làm tối bối cảnh nướng sẵn và thêm đèn thật, đèn dầu.
+- Vai mới: `tools/the25d/lam_vai.sh` vẽ thẻ, tách, làm nổi khối, đóng gói (khoảng 1 phút rưỡi một vai).
+- Bộ kiểm mới `tools/kiem25d` (21 lỗi gài, bắt đủ 21): chân trượt, tay hụt, giật khớp, chìm/lơ lửng, cắt đầu, che mặt, sai góc, thẻ chéo, máy quá cao, nhảy góc, hai người đan thẻ, đứng chết, trộn kiểu người, trục 180°, hướng đi, sổ liên tục. `gate.py --send` chạy khi có `story/kiem25d.json`.
+- **Kiểm chuỗi cảnh** `tools/canh_bao.py` theo `references/luat-chuoi-canh.md` (từ nhận xét về Mẹ dọa tập 3): giọng chưa soát, cảnh chưa đạt mà chưa soát lại, câu hỏi còn chờ, miệng khép khi đang nói, giờ trong ngày, vật ở tay ai, máy quay đơn điệu. Ghi `story/canh_bao.json` cho app Bàn dựng; còn mục chặn thì `pipeline.py final` không dựng. `plan.txt` thêm `@ gio=`, `@ vat=`, `giu=`, `trao=`, `cam=`. 33 ca gài (`thu_canh_bao.py`) cộng 4 ca miệng trong kiem25d.
+- **Giữ chỉnh tay**: những gì người dùng cắt, đổi trong app (`story/sua_tay.jsonl`) được đặt lại sau mỗi lần lập kế hoạch; đụng nhau thì dừng và hỏi (`--bo-tay`).
+- **Xem trực tiếp trong app**: `render.mjs` ghi cảnh đang vẽ và ảnh nhỏ vào `build/ban_dung/truc_tiep`; `tools/bao_app.mjs` báo việc đang làm, hỏi và nhận góp ý.
+- Sửa: `audit_prep.py --merge` lấy lần soát mới nhất theo giờ ghi tệp (trước đây theo tên tệp, bản cũ có thể đè bản mới); `thu_het.sh` chạy 3 lỗi một lúc và đếm đủ số lỗi.
+- Gỡ `engine/nguoi3d`, `tools/nguoi3d`, `tools/kiem3d`, `references/quy-tac-nguoi-3d.md`, `bang-dong-tac.mp4`. **Dự án dựng bằng người 3D cũ không dựng lại được bằng bản này**: giữ kit 6.2.0 trong studio cho dự án đó.
+- Mặc định mới trong `channel/brand.json`: `characterLine`, `insertLine` (`me-doa-2d`, chỉ ảnh chèn 2D toàn khung). Quy tắc: `references/quy-tac-nguoi-25d.md`. Cảnh mẫu: `examples/dan-vai-25d`.
+
 ## 6.2.0 — mặt quay cận thêm chi tiết
 - `engine/nguoi3d/can_mat.js`: `n.mat('meu', { can: 'B' })` cho cận mặt thường, `'C'` cho cận cao trào. Có cho mẹ, Tèo, Tí, bà Tư, bố với 5 nét mếu, khóc, sợ, sốc, cười. Không ghi `can` thì hình như cũ. Quy tắc chọn mức ở shot-planner, shot-builder và `quy-tac-nguoi-3d.md`.
 - Sửa vệt đen trên mũi khi người cúi hoặc ngẩng mà máy nhìn chính diện: nét mũi vẽ `<` giờ tắt theo cả góc dọc.

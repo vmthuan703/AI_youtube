@@ -1,0 +1,12 @@
+import { registerShot } from '/engine/core.js'; import { nguoi, nguoiTren, vao } from '/engine/nguoi25d/nguoi25d.js'; import * as MAU from '/engine/nguoi25d/mau25d.js'; import { dem, denDau } from '/engine/nguoi25d/dem.js';
+const A = await nguoi('teo', { muot: true }), B = await nguoi('ti', { muot: true }), C = await nguoi('teo', { muot: true }), TR = await nguoiTren('teo');
+const may = (st, p, l, fov) => { const c = st.camera; c.position.set(...p); c.lookAt(...l); c.fov = fov; c.updateProjectionMatrix(); c.updateMatrixWorld(); return c; };
+const san = (id, ds, ve) => registerShot(id, { init(T) { const st = T.stage({ mood: 'day', fov: 30, ground: false }), set = T.W.sanQue(st); vao(st, ds); return { st, set }; }, draw(s, t) { vao(s.st, ds); ve(s, t); } });
+const ao = (id, ds, ve) => registerShot(id, { init(T) { const st = T.stage({ mood: 'night', fov: 30, ground: false }), set = T.W.aoLang(st), N = dem(st), lua = N.den({ at: [0, .2, 0] }), den = denDau(); st.add(den); vao(st, ds); return { st, set, den, datDen(x, y, z, t) { den.position.set(x, y, z); den.lua(t); lua.dat([x, y + .165, z]).manh(1.1); } }; }, draw(s, t) { vao(s.st, ds); ve(s, t); } });
+const tho = (t, m) => ({ ...MAU.tho(t), mat: m });
+san('c1', [A, B], (s, t) => { const c = may(s.st, [1.2, 2.75, 2.5], [.05, .5, 0], 32); A.dat({ at: [-.4, 0, .1], huong: 62, ...tho(t, 'so') }, c); B.dat({ at: [.5, 0, .25], huong: -38, ...tho(t, 'thuong') }, c); });
+san('c2', [A], (s, t) => { const c = may(s.st, [.42, .16, 1.25], [.02, .98, 0], 50); A.dat({ at: [0, 0, 0], huong: -8, ...tho(t, 'so') }, c); });
+san('c3', [TR], (s, t) => { may(s.st, [.15, 3.6, 1.15], [.05, .3, .22], 30); TR.dat({ at: [0, 0, .1], huong: 20, ngoai: -22 }); });
+san('c4', [A, B], (s, t) => { const c = may(s.st, [-.62, 1.28, 1.75], [.22, .92, -.9], 34); A.dat({ at: [-.42, 0, .55], huong: 158, ...tho(t, 'thuong') }, c); B.dat({ at: [.48, 0, -.65], huong: -28, ...tho(t, 'so') }, c); });
+ao('c5', [A], (s, t) => { const c = may(s.st, [-.9, 2.5, -2.7], [.05, .4, -.5], 34); s.datDen(-.32, 0, -.72, t); A.dat({ at: [.12, 0, -.5], huong: 190, ngoai: 22, ...tho(t, 'so') }, c); });
+ao('c6', [A], (s, t) => { const c = may(s.st, [.2, 1.0, 1.25], [-.1, .9, -.6], 32); s.datDen(.35, .35, -.3, t); A.dat({ at: [0, 0, -.62], huong: 148, ngoai: -72, ...tho(t, 'so') }, c); });

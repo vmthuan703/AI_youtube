@@ -19,6 +19,8 @@ build/audit/index.md (the chunk list). Each auditor writes story/audit/chunk_NN.
 import argparse, glob, json, os, subprocess, sys
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from canh_bao import audit_cuoi
 CELLS = ['top-left', 'top-right', 'bottom-left', 'bottom-right']
 
 
@@ -113,9 +115,7 @@ def describe(sh, t, B):
 
 def merge(P):
     out, fails = {}, []
-    for f in sorted(glob.glob(os.path.join(P, 'story', 'audit', '*.json'))):
-        try: out.update(json.load(open(f, encoding='utf-8')))
-        except Exception as e: print('bad', f, e)
+    out = {k: v for k, (v, _) in audit_cuoi(P).items()}   # 7.0.0: the LATEST audit of a shot wins (by file time; by name "fix1" was overwritten by the older "sample"), and a stray cp1252 byte no longer loses a whole file
     json.dump(out, open(os.path.join(P, 'story', 'audit.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     kinds = {}
     for k, v in out.items():

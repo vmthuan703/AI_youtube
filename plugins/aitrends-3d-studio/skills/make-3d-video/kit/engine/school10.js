@@ -184,7 +184,7 @@ export function newspaper(o = {}) { const t = canvasTex(256, 320, (g, W, H) => {
 export function ballotBox(o = {}) { return group(box(0.4, 0.4, 0.3, mat('#2a3a8a', { rough: 0.5 }), 0, 0.2, 0), box(0.16, 0.01, 0.03, mat('#111'), 0, 0.401, 0), at(plane(0.36, 0.12, sign(o.text || 'VOTE!', 0.36, 0.12, '#f2b632', '#1a2a5a', 110)), 0, 0.22, 0.151)); }
 export function sinkUnit(o = {}) { const w = o.w || 0.9; return group(box(w, 0.08, 0.55, mat('#e8e4dc', { rough: 0.2, clearcoat: 0.6 }), 0, 0.84, 0), box(0.42, 0.05, 0.32, mat('#f4f4f4', { rough: 0.15 }), 0, 0.86, 0.04), cyl(0.012, 0.012, 0.2, mat('#d8dce4', { metal: 0.9, rough: 0.15 }), 0, 0.98, -0.18, 8), box(w, 0.8, 0.04, mat('#c8c4bc'), 0, 0.4, -0.2)); }
 
-// a varsity (letterman) jacket: spread into an outfit, e.g. on a 3D person (engine/nguoi3d)
+// a varsity (letterman) jacket: spread into an outfit, e.g. (colours for tools/the25d/vai.mjs)
 export const LETTERMAN = { top: 'jacket', color: '#2a3a8a', sleeves: '#f2ece0', patch: 'E', patchColor: '#f2b632', patchBg: '#2a3a8a', collar: '#f2b632' };
 // bell(st, { pos, yaw, t0, dur }) — the class bell on a wall: the dome shakes and blurs while it rings (pair with a bell SFX)
 export function bell(st, o = {}) { const g = group(cyl(0.05, 0.05, 0.06, mat('#3a3a42'), 0, 0, -0.03, 10), sphere(0.13, mat('#c8282a', { keepSat: true, clearcoat: 0.8, rough: 0.2, metal: 0.3 }), 0, 0, 0.04, 20, 12)); g.children[0].rotation.x = R2; g.children[1].scale.z = 0.5;

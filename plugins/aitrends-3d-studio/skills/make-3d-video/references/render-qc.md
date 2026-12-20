@@ -66,8 +66,8 @@ The render log prints frames, fps, elapsed time and ETA every 48 frames; report 
 **depth in every outdoor frame** (something near the lens, the subject, far layers: `T.usa.mapleStreet`,
 `mainStreet`, `highSchool`, or `T.usa.backdrop(st, { season })`); **the sun in or near the frame for openings** (`sun: [x, y, z]`);
 wet streets get `T.W.mirror`; at most one lamp cone between lens and subject; a camera move in every shot; expressions on the beat
-; **people act, not tween**: the 3D people of `engine/nguoi3d` move by `mauCho()` motions through Blender, `kiem3d` 0 red
-(`quy-tac-nguoi-3d.md`); camera accents on the words that earn them (`crashZoom`,
+; **people act, not tween**: the people of `engine/nguoi25d` move by `dien25d.js`, `kiem25d` 0 red
+(`quy-tac-nguoi-25d.md`); camera accents on the words that earn them (`crashZoom`,
 `punch`, `smash`, `ramp`, `rackFocus`); hands and feet in contact, **hands rest on table tops, never through them, seated legs
 visible**; colours from `st.M`/`S()` and the people; every number the narrator says on screen (`wordTime()`); **no empty stage: every
 explainer is a moving picture from `engine/diagrams2d.js`, mostly on the blurred scene (`backdrop`)**; text between y = 90 and
@@ -77,7 +77,7 @@ breaks show physics; **props read as the real thing** and **every prop the scrip
 `V()` for aspect-dependent values; `draw()` a pure function of `t`; ≤ 5 real lights per shot; `dof` only on close-ups; no
 `Math.random`/`Date.now`.
 **4.1.0 (con_tu_tuong_lai):** frame what the beat must show (head, hands, prop; never a face close-up for a hand action; the head
-never cut by the top edge); shared helpers only in `_kit.js`; walking only from `mauCho()` motions; bed and bike cameras, money, game gear
+never cut by the top edge); shared helpers only in `_kit.js`; walking only from `D.diBo`; bed and bike cameras, money, game gear
 from `/engine/vn41_kit.js` before building new; on-screen text in Vietnamese with accents, real banknotes, made-up names.
 
 ## QC checklist (run on every contact sheet)
@@ -91,7 +91,7 @@ from `/engine/vn41_kit.js` before building new; on-screen text in Vietnamese wit
 - [ ] **Props read as the real thing at a glance.** A receipt has printed lines, a total, a torn or zigzag edge and paper proportions, and it is held in the hand, not a plain grey slab standing upright. Give every named prop one detail that says what it is. (v2, 0:02.)
 - [ ] **Every prop the narration names is visible.** Small ones (headphones, earbuds, a ring, a key) get a colour that contrasts with hair and skin, a slightly larger scale, and at least one close-up or insert. (v2, 3:59: headphones could not be seen.)
 - [ ] **Speech bubbles hold still** for the whole line: the box is anchored once per line (engine/player.js) and only the tail moves. If one still jumps, set `shot.bubble = {x, y}` by hand. (v2, 1:12.)
-- [ ] **Cast matches the script**: every role is the right 3D person (me, teo, batu, bo, ti …), and names and pronouns match.
+- [ ] **Cast matches the script**: every role is the right person of `engine/nguoi25d`, and names and pronouns match.
 - [ ] Outfits and screen direction consistent within a scene; same set geometry in every shot of a location.
 - [ ] Light: 1–3 bright accents, faces not too dark, nothing blown out (bloom only on lamps/screens/neon), almost no pure black inside the picture.
 - [ ] Explainers: a moving picture in every one, none is just text on an empty stage, and some sit on the blurred scene.
@@ -99,7 +99,7 @@ from `/engine/vn41_kit.js` before building new; on-screen text in Vietnamese wit
 - [ ] Size variety: giant foreground heads, macro inserts, wides, no run of same-sized faces.
 - [ ] Every shot has camera motion and some atmosphere (dust, bokeh, rain, glows).
 - [ ] **Motion reads as acting** (check in a moving preview): pose changes anticipate and settle, nobody stands frozen,
-      listeners turn toward the speaker with their face still to camera, walks start and stop without sliding feet (`kiem3d` checks hands and feet). Camera accents (crash zoom, punch, smash, ramp) land on the word, one per shot at most.
+      listeners turn toward the speaker with their face still to camera, walks start and stop without sliding feet (`kiem25d` checks hands and feet). Camera accents (crash zoom, punch, smash, ramp) land on the word, one per shot at most.
 - [ ] Scorecard rows "almost nothing in them" and "nothing moves" are in range; open the listed near-empty times and fill those frames.
 - [ ] Text short, inside the safe area, legible at phone size; numbers match the narration.
 - [ ] Variety: no more than 3 consecutive shots of the same type or framing.
@@ -152,8 +152,8 @@ The scorecard row `gloss` is the share of pixels that are small near-white highl
 ## Motion QC
 `node render.mjs --project P --qc [--every 0.5]` probes frames (and the frames either side) of every 3D shot (half size, no grade) and
 writes `build/qc_motion.json`. RED blocks the final render (`--force` overrides), amber warns. Silence an intended case per shot with
-`"qcIgnore": ["clip"]`. Watch motion with `--gif` (build/gifs/<shot>.gif): stills cannot show a jerk. `tools/kiem3d` runs as well
-(hands, held props, continuity). People: the 3D people, labelled by name in capitals (`TEO`, `ME`, `BO`, `BATU`, `TI`); give every shot
+`"qcIgnore": ["clip"]`. Watch motion with `--gif` (build/gifs/<shot>.gif): stills cannot show a jerk. `tools/kiem25d` runs as well
+(hands, held props, continuity). People are labelled by name in capitals (`TEO`, `ME`, `BO`, `BA_TU`, `TI`); give every shot
 with a person `"qcSubject": "TEO"` (the default `YOU` matches nobody, so the subject checks stay off).
 - **clip**: a hand, elbow, knee, foot, head or chest inside a prop or another body, or a limb segment through a surface (red when the
   surface is big). Touching (under 4 cm in) is contact, not a clip.
@@ -161,7 +161,7 @@ with a person `"qcSubject": "TEO"` (the default `YOU` matches nobody, so the sub
 - **frame** (subject): head cut by the top edge or within 6 % of it, head out of frame above the top edge (6.1.0; a hands insert: ignore
   `frame`), subject under 25 % of the frame height in a non-wide shot, subject not in frame.
 - **occluded** (subject): the face more than half hidden. **camera**: lens inside a wall, a prop or a person, or jumping mid-shot.
-- **contrast**: shirt vs the set beside the chest; 3D people red under ΔE 10, amber 10–15, close-ups skipped (6.1.0).
+- **contrast**: shirt vs the set beside the chest; people red under ΔE 10, amber 10–15, close-ups skipped (6.1.0).
 - **slide** (a planted foot skating), **jerk** (a joint snapping), **still** (5.6.0: under 7 % of the picture changes in a shot of 1.5 s
   or more; `"still": "reason"` only for a hold the story wants), **pose** (2D people sitting or lying badly: turn them or move the camera).
 
@@ -174,11 +174,11 @@ with a person `"qcSubject": "TEO"` (the default `YOU` matches nobody, so the sub
   the weather named in shots.json is visible in the frame, faces are not darker than the background.
 
 ## 5.6.0 additions
-- Drawn heads (cards, 2D shots) have the 6 % top rule of the 3D people (`frame`, red).
+- Drawn heads (cards, 2D shots) have the 6 % top rule of the people (`frame`, red).
 - `tools/gate.py` is the last step before the user sees anything: `stages/4-deliver.md`, first box.
 
 ## 2D inserts (4.9.0)
 - 2D inserts (P5): `engine/khoi2d.js` (handKhoi, bustTeo, bustMe: angular planes, thick outline) and `engine/tay2d.js` (handCanvas / handCard:
-  a painted hand; 6.0.0+: only in a full-frame 2D insert, never a card inside a 3D shot, `quy-tac-nguoi-3d.md` rule 32). Use 2D for a hand or a face detail the 3D body cannot show at 1080p (a hand stroking hair, a tear,
+  a painted hand; 6.0.0+: only in a full-frame 2D insert, never a card inside a 3D shot, `quy-tac-nguoi-25d.md` rule 32). Use 2D for a hand or a face detail the 2.5D body cannot show at 1080p (a hand stroking hair, a tear,
   a scar); keep people moving through a place in 3D. Rule of thumb per shot: action of the whole body or a place -> 3D; one hand, one face
   detail, a memory flash -> 2D insert, 1–2 s, cut back to 3D.

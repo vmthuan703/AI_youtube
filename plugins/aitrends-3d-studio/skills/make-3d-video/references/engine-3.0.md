@@ -1,7 +1,7 @@
 # 3.0 engine additions (read when a script needs action, a new world, a creature, a metaphor or a film camera move)
 
 Everything is on `T` inside `init`/`draw`. Helpers are pure functions of `t` (shot-local seconds).
-People: only the 3D people of `engine/nguoi3d` (6.0.0; `quy-tac-nguoi-3d.md`).
+People: only the Tiệm Ảnh Thờ 2.5D people of `engine/nguoi25d` (7.0.0; `quy-tac-nguoi-25d.md`).
 
 ## Topic readiness (step 2.2)
 `python tools/readiness.py --script <file>` → the matching topic packs (`packs/topics.json`, 23 topics), % ready, the sets,

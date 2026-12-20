@@ -1,0 +1,6 @@
+{
+ "di_xach_den": { "nhin": ["ba_tu.dau", "den"] },
+ "gap_nhau": { "nhin": ["ba_tu.dau"] },
+ "chi_tay": { "nhin": ["ti.tayA", "teo.dau"] },
+ "vai_lay": { "nhin": ["ba_noi.dau", "quat"] }
+}

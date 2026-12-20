@@ -2,7 +2,7 @@
  "about": "5.6.0: every complaint of the user is a check item. how=machine: measured on every run (check = the QC kind or gate measure). how=eye: the machine cannot see it, so somebody opens the gate sheets and writes what was seen (tools/gate.py --looked). New complaints go in by themselves: tools/retro.mjs --note \"...\" adds an eye item to channel/complaints.json; when a measure exists for it, set how to machine.",
  "items": [
   {"id": "dung-hinh", "how": "machine", "check": "still", "vi": "Cảnh đứng hình, người vẽ như tượng"},
-  {"id": "cat-dau", "how": "machine", "check": "frame", "vi": "Đầu, tóc, nón bị cắt ở mép trên (cả người 3D và người vẽ)"},
+  {"id": "cat-dau", "how": "machine", "check": "frame", "vi": "Đầu, tóc, nón bị cắt ở mép trên (mọi kiểu người)"},
   {"id": "ngoi-treo", "how": "machine", "check": "support", "vi": "Ngồi, nằm trên không, không có vật đỡ"},
   {"id": "xuyen-vat", "how": "machine", "check": "clip", "vi": "Người xuyên vật, người xuyên người"},
   {"id": "truot-chan", "how": "machine", "check": "slide", "vi": "Chân trượt, chuyển động giật"},

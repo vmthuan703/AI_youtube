@@ -22,7 +22,7 @@ export { THREE };
 let R = null;
 export function getRenderer(canvas) {
   if (R) return R;
-  R = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, alpha: false, powerPreference: 'high-performance' });
+  R = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, alpha: false, powerPreference: 'high-performance' }); canvas.addEventListener('webglcontextlost', () => { window.GL_MAT = true; });   // 7.0.0: card đồ họa hết bộ nhớ giữa chừng thì báo lỗi, không ghi khung đen
   R.setPixelRatio(1); R.setSize(Math.round(E.W * E.PX), Math.round(E.H * E.PX), false);
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0; R.outputColorSpace = THREE.SRGBColorSpace;
@@ -340,7 +340,7 @@ export { rng, key, smoothKey, ease, clamp, lerp, noise };
 export * as cine from './cine20.js';   // 2.0 film picture: T.cine.stage(T, { look })
 export * as usa from './usa20.js';     // 2.0 American sets with depth: T.usa.mapleStreet(st, { season })
 export * as wx from './weather20.js';  // 2.0 weather: T.wx.leaves / rain / snow / motes
-// 3.0: film cameras, topic sets, visual metaphors, baked physics, outside models (6.0.0: the old rig people and their actions are gone; people are engine/nguoi3d)
+// 3.0: film cameras, topic sets, visual metaphors, baked physics, outside models (6.0.0: the old rig people and their actions are gone; people are engine/nguoi25d)
 export * as cam3 from './camera30.js';   // T.cam3.shot(camera, t, name, o) — old + new framings; shake, autoCam, flare
 export * as topic from './topics30.js';  // T.topic.desert(st) ... 23 topic sets; TOPIC_LOOK
 export * as meta from './metaphor30.js'; // T.meta.hourglass() ... visual metaphors with .set(k)

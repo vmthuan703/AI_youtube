@@ -1,21 +1,21 @@
 ---
 name: make-3d-video
-description: "Use when the user wants a narrated 3D animated story video (aiTrends 3D style: 3D cel-shaded Vietnamese characters (engine/nguoi3d) in 3D sets, film-look sets) from a finished script, e.g. \"make a 3D video from this script\", \"tạo video 3D từ kịch bản\", \"làm video what if 3D\", or \"/make-3d-video tiếp <slug>\" to continue one. Takes a finished script; runs voiceover, shot plan, 3D shots, render, sound and the final MP4."
+description: "Use when the user wants a narrated 3D animated story video (aiTrends 3D style: the hand-drawn jointed Vietnamese 2.5D characters of the Tiệm Ảnh Thờ line (engine/nguoi25d) in real 3D sets, film-look sets) from a finished script, e.g. \"make a 3D video from this script\", \"tạo video 3D từ kịch bản\", \"làm video what if 3D\", or \"/make-3d-video tiếp <slug>\" to continue one. Takes a finished script; runs voiceover, shot plan, 3D shots, render, sound and the final MP4."
 metadata:
-  version: "6.1.0"
+  version: "7.0.0"
   author: aiTrends
 ---
 
 # aiTrends 3D Studio: script → finished 3D video (router)
 
 Every frame is built by code (Three.js, rendered frame by frame, ffmpeg); voice is local (Chatterbox; Vietnamese videos: VieNeu-TTS, `lang: vi`). Invent the pictures fresh
-for every script; the style and the channel's 3D people stay fixed. This file is only the map: **read the phase file for the step you
+for every script; the style and the channel's people stay fixed. This file is only the map: **read the phase file for the step you
 are on, nothing else up front.** History: the plugin's `CHANGELOG.md`.
 
 **Folders.** `kit/` is the studio, installed as `aitrends-3d-studio/` (`references/install.md`); `channel/` (brand.json,
 LESSONS.md) is never overwritten. References (by need only): `references/stages/*.md` (the steps), `style-bible.md`,
-`story-breakdown.md`, `set-match.md`, `engine-api.md` (+ `engine-api/*.md` for grep), `quy-tac-nguoi-3d.md` (the people: 3D only, engine/nguoi3d; read it before any shot with people; `tools/kiem3d` must show 0 red), `engine-3.0.md`,
-`sound-design.md`, `render-qc.md`, `voiceover.md`. In the studio, grep `examples/INDEX.md` for a call.
+`story-breakdown.md`, `set-match.md`, `engine-api.md` (+ `engine-api/*.md` for grep), `quy-tac-nguoi-25d.md` (the people: the Tiệm Ảnh Thờ 2.5D line, engine/nguoi25d, default; read it before any shot with people; `tools/kiem25d` must show 0 red), `engine-3.0.md`,
+`luat-chuoi-canh.md` (rules across shots: voice gate, lip-sync, time of day, who holds what, camera variety; read in phases 2 and 3), `sound-design.md`, `render-qc.md`, `voiceover.md`. In the studio, grep `examples/INDEX.md` for a call.
 
 ## Step 0 (every session)
 Check the plugin agents exist in this session: `aitrends-3d-studio:shot-planner`, `kit-builder`, `shot-builder`, `shot-auditor`, `runner`. If one is missing, say so at once and tell the user
@@ -31,7 +31,7 @@ Never start a new session (`start_session`) for the next phase: the user found m
 rules, plugin ideas) goes in a separate session: say so in one line and do not start it in this context.
 | Model | Work |
 |---|---|
-| **Opus (agents only)** | `shot-planner` (phase 2 plan), first build of `k` batches (shot-builder with Agent `model: opus`), `kit-builder` with `model: opus` only when a NEW set / 3D person / costume is designed |
+| **Opus (agents only)** | `shot-planner` (phase 2 plan), first build of `k` batches (shot-builder with Agent `model: opus`), `kit-builder` with `model: opus` only when a NEW set / new person is designed |
 | **Sonnet** | the main session (orchestrating every phase), `kit-builder` (default), `m` batches, all fix rounds, `shot-auditor`, sound, Shorts, docs |
 | **Haiku** | agent `aitrends-3d-studio:runner`: pipeline, QC, render, ffprobe, `token_report.py`, cleanup, STATE/LOG lines; returns ≤ 10 lines. Never run these in the main context |
 
@@ -40,7 +40,7 @@ rules, plugin ideas) goes in a separate session: say so in one line and do not s
 2. **Same style, new pictures**; examples only teach the API. **Show what is said** literally (metaphor, insert, diagram, reaction).
    In a Vietnamese video every place, prop and outfit is Vietnamese and of its period: judged by `tools/assess.py` (2.2b), built new when
    the kit has no right one, remembered in `vn_book.json` for the next video.
-3. **Channel identity is fixed** (the 3D people of `engine/nguoi3d`, the voice, the look); change only on request, in `channel/`.
+3. **Channel identity is fixed** (`characterLine` in `channel/brand.json` = `tiem-anh-tho-25d`: the 2.5D people of `engine/nguoi25d`, the voice, the look); change only on request, in `channel/`.
 4. **Checkpoints:** the voice preview, the video preview + scorecard, the final file (then the promote proposal); each one passes `tools/gate.py --send` first (5.6.0: fix weak spots, never send a list of them). The script is the user's
    own and already checked: never score it, gate it or propose rewrites. User away:
    take the defaults, say what was assumed, continue. Nothing enters the plugin without the user's yes.
@@ -62,7 +62,7 @@ rules, plugin ideas) goes in a separate session: say so in one line and do not s
   never poll. Short renders (sheet, `--qc`, stills) run in the foreground; read the `RESULT` line.
 - **The plugin's agents, not general-purpose:** `aitrends-3d-studio:kit-builder` (3.1–3.2), `shot-builder`
   (each batch; Agent `model: opus` only for the first build of `k..`), `shot-auditor` (3.6), `runner` (mechanical steps, Haiku). Brief = paths, ids, what is special; they report back briefly. Don't read the code or sheets they opened.
-- **Every shot hand-built from the motion library (`mauCho`), 0 red inside every batch** (6.0.0: no shot templates); no fix-everything pass at the end.
+- **Every shot hand-built from the motion library (`engine/nguoi25d/dien25d.js`, cameras `may25d.js`), 0 red inside every batch** (6.0.0: no shot templates); no fix-everything pass at the end.
 - **Look at small things:** `--qc` before any image; `--sheet --changed` / `--only`; open each sheet once.
 - Plugin work found on the way goes to the promote step (or a separate session the user opens), never into this context.
 - 4.4.0 **one owner**: only this video's session changes `Decisions` in STATE.md. Another session (the user's own, or a plugin session) writes a line under

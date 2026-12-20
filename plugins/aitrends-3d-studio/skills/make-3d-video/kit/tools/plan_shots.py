@@ -24,15 +24,22 @@ story/plan.txt, one line per shot, in order (fields split by " | "; # starts a c
            fallback ("close-up: <props>") when the line has none. `build=fallback` builds the shot AS its fallback from the start (use it when you already
            know the full shot cannot read, e.g. a hand action far from camera). me-doa-1 measured: first audit 85/129 pass, one fix round 16/44,
            so after ONE failed audit of kind action/light/role the fix agent builds the fallback at once (workflow-rules.md).
+  7.0.0 rules across shots (references/luat-chuoi-canh.md, checked by tools/canh_bao.py):
+           @ gio=trưa  time of day of what follows: sáng | trưa | chiều xế | tắt nắng | đêm ("trưa>chiều xế" when it changes inside the shot). Every shot needs one.
+           @ vat=rau/mồng tơi:me,đèn dầu:batu  the objects the story follows and who has each at the start (other names after "/").
+           giu=rau:me  who has it in this shot (needed when a person and the object are both in the shot)   trao=rau:batu  handed over in this shot.
+  7.0.0 what the user cut or set by hand in the editing app (story/sua_tay.jsonl) is put back after every run; where the plan changed the same spot the run
+           stops and writes nothing: ask the user, then --bo-tay s012.start,s031.amb to follow the plan there.
 Every key a shot already has in shots.json (tpl, manual, auto, selfCheck, captions, qcIgnore, shows ...) is kept, except the generated ones
-(id start end line scene set place camera tier look weather amb sfx in handheld music scare fallback risk buildFallback). Ends with RESULT ok|fail.
+(id start end line scene set place camera tier look weather amb sfx in handheld music scare fallback risk buildFallback gio giu trao cam). Ends with RESULT ok|fail.
 """
 import argparse, json, os, re, sys, unicodedata
 sys.stdout.reconfigure(encoding="utf-8")
 ap = argparse.ArgumentParser(); ap.add_argument("--project", required=True); ap.add_argument("--show", type=float); ap.add_argument("--lead", type=float, default=.12)
 ap.add_argument("--max-template", type=float, default=85); ap.add_argument("--template-target", type=float, default=70)
 ap.add_argument("--allow-auto-fallback", action="store_true", help="4.7.0: accept the generated 'close-up: ...' fallback for risky shots")
-ap.add_argument("--pace-ok", action="store_true", help="4.1.0: allow more than 22 shots/min (the user asked for fast cuts)"); a = ap.parse_args(); P = a.project
+ap.add_argument("--pace-ok", action="store_true", help="4.1.0: allow more than 22 shots/min (the user asked for fast cuts)")
+ap.add_argument("--bo-tay", default="", help="7.0.0: hand edits to drop (keys printed by the last run), only after the user said so"); a = ap.parse_args(); P = a.project
 norm = lambda w: re.sub(r"[^\w]", "", unicodedata.normalize("NFC", w).lower())
 load = lambda p: json.load(open(p, encoding="utf-8-sig"))
 wj = load(os.path.join(P, "timeline", "words.json")); WJ = wj.get("words", wj) if isinstance(wj, dict) else wj
@@ -41,8 +48,8 @@ t_ = lambda w: w.get("start", w.get("s"))
 if a.show is not None:
     print(" ".join(f"[{t_(w):.1f}]{txt(w)}" if i % 8 == 0 else txt(w) for i, w in enumerate(w for w in WJ if a.show <= t_(w) < a.show + 12))); sys.exit()
 W = [norm(txt(w)) for w in WJ]; cfg = load(os.path.join(P, "config.json")); DUR = max(cfg.get("duration") or 0, WJ[-1].get("end", 0))
-err, warn, rows, state, music, amb = [], [], [], {}, [], None
-GEN = {"id", "start", "end", "line", "scene", "set", "place", "camera", "tier", "look", "weather", "amb", "sfx", "in", "handheld", "music", "scare", "fallback", "fallbackAuto", "risk", "buildFallback", "sfxHint", "hush", "muffle", "redub"}
+err, warn, rows, state, music, amb, VAT = [], [], [], {}, [], None, []
+GEN = {"id", "start", "end", "line", "scene", "set", "place", "camera", "tier", "look", "weather", "amb", "sfx", "in", "handheld", "music", "scare", "fallback", "fallbackAuto", "risk", "buildFallback", "sfxHint", "hush", "muffle", "redub", "gio", "giu", "trao", "cam"}
 MODE = (cfg.get("music") or {}).get("mode", "accent")
 
 
@@ -56,6 +63,10 @@ for n, l in enumerate(open(os.path.join(P, "story", "plan.txt"), encoding="utf-8
     if l.startswith("@"):
         o = opts(l[1:].strip())
         if "music" in o: state["_music"] = o.pop("music")
+        if "vat" in o:
+            for x in o.pop("vat").split(","):
+                t, _, ai = x.rpartition(":"); VAT.append(dict(ten=[q.strip() for q in t.split("/") if q.strip()], ai=ai.strip()))
+                if not VAT[-1]["ten"] or not ai.strip(): err.append(f"line {n}: vat={x.strip()} (name/other name:who)"); VAT.pop()
         state.update(o); continue
     f = [x.strip() for x in l.split(" | ")]
     if len(f) < 6: err.append(f"line {n}: needs 6 fields, has {len(f)}"); continue
@@ -91,6 +102,9 @@ risk_of = lambda t: [k for k, rx in RISK.items() if re.search(rx, t.lower())]
 # 4.9 P6: village sets and the town sounds they must not get: audio/rural.py (shared with mix.py)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "audio"))
 from rural import town_sounds
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from canh_bao import gio_chuan
+from sua_tay import ap_dung
 # 4.9 P6: action words -> the sound that sells them (first match per sound)
 ACT_SFX = [(r"vuốt tóc", "vuot_toc"), (r"xoa đầu|xoa tóc", "xoa_dau"), (r"mở cửa|đẩy cửa|cửa gỗ|cánh cửa", "cua_go_ket"), (r"võng", "vong_ket"),
            (r"vung nồi|mở nồi|nồi cơm|nấu cơm", "vung_noi"), (r"bếp rơm|nhóm bếp|bếp củi|thổi lửa", "bep_rom"), (r"lật vở|lật trang|giở vở|giở sách", "lat_vo"),
@@ -105,6 +119,16 @@ for k, r in enumerate(rows):
     o = {**r["st"], **r["o"]}
     for x in ("look", "weather"):
         if o.get(x) and o[x] != "off": s[x] = o[x]
+    if o.get("gio"):   # 7.0.0 C7
+        g = gio_chuan(o["gio"])
+        if g: s["gio"] = ">".join(g)
+        else: err.append(f"{r['id']}: gio={o['gio']} (sáng | trưa | chiều xế | tắt nắng | đêm)")
+    if o.get("cam"): s["cam"] = o["cam"]
+    for x in ("giu", "trao"):   # 7.0.0 C8
+        for q in spl(o.get(x, "")):
+            t, _, ai = q.rpartition(":"); v = next((v for v in VAT if t.strip().lower() in [y.lower() for y in v["ten"]]), None)
+            if not v or not ai.strip(): err.append(f"{r['id']}: {x}={q} (object:who, the object declared before with @ vat=)")
+            else: s.setdefault(x, {})[v["ten"][0]] = ai.strip()
     if o.get("amb") and o["amb"] != "off": nm, _, g = o["amb"].partition(":"); s["amb"] = dict(name=nm, gain=float(g or -26))
     if o.get("sfx"):
         s["sfx"] = []
@@ -173,6 +197,13 @@ else:
 J.update(title=J.get("title") or cfg.get("title"), duration=DUR, shots=shots)
 if M: J["music"] = M
 else: J.pop("music", None)
+if VAT: J["vat"] = VAT
+else: J.pop("vat", None)
+J, GIU_TAY, LECH = ap_dung(J, P, [x.strip() for x in a.bo_tay.split(",") if x.strip()])   # 7.0.0: the user's own cuts and levels survive a new plan
+if LECH:
+    for e in LECH: print("  " + e)
+    print(f"RESULT fail plan: {len(LECH)} hand edit(s) of the user no longer fit the new plan, nothing written; ask the user, then --bo-tay <keys>"); sys.exit(1)
+shots, M = J["shots"], J.get("music", [])
 cov = 100 * sum(m["end"] - m["start"] for m in M) / DUR
 scares = [s for s in shots if s.get("scare")]
 D = [s["end"] - s["start"] for s in shots]; pm = len(shots) / DUR * 60; n = len(shots); b = [s for s in shots if s["tier"] == "B"]; share = 100 * len(b) / n
@@ -196,5 +227,5 @@ if pm > 22 and not a.pace_ok: bad.append(f"{pm:.1f} shots/min: merge shots to 17
 if not any(s["tier"] == "K" for s in shots): bad.append("no K shot: mark the hook, the climax and the emotional peak")
 for d, p in ((J, sp), (beats, os.path.join(P, "story", "visual_beats.json"))): json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 for w in bad + warn: print("  " + w)
-print(f"RESULT {'fail' if bad else 'ok'} plan: {n} shots, {pm:.1f}/min, median {sorted(D)[n // 2]:.2f} s, A {sum(s['tier'] == 'A' for s in shots)} B {len(b)} ({share:.0f}%) K {sum(s['tier'] == 'K' for s in shots)}, {len(M)} music sections ({MODE}, {cov:.0f}% of runtime), {len(scares)} scare(s), {sum(bool(s.get('risk')) for s in shots)} risky ({sum(bool(s.get('buildFallback')) for s in shots)} fallback-first), {len(warn)} warning(s)")
+print(f"RESULT {'fail' if bad else 'ok'} plan: {n} shots, {pm:.1f}/min, median {sorted(D)[n // 2]:.2f} s, A {sum(s['tier'] == 'A' for s in shots)} B {len(b)} ({share:.0f}%) K {sum(s['tier'] == 'K' for s in shots)}, {len(M)} music sections ({MODE}, {cov:.0f}% of runtime), {len(scares)} scare(s), {sum(bool(s.get('risk')) for s in shots)} risky ({sum(bool(s.get('buildFallback')) for s in shots)} fallback-first), {len(warn)} warning(s)" + (f", {GIU_TAY} hand edit(s) of the user kept" if GIU_TAY else ""))
 sys.exit(2 if bad else 0)

@@ -18,13 +18,15 @@ Never read engine code, shot files or old projects.
 - One line per shot, anchored to the first words said (`python tools/plan_shots.py --project P --show <sec>` prints the words).
 - 4.7.0 readability (`references/readability-4-7.md`): no `micro` detail (scar, fingers, slats, goosebumps, toes, thin line) without a BIG sign or its own prop; every risky shot has a `fallback=` that keeps the story meaning (`plan_shots.py` fails
   on the default text); a feeling passage over 4 s gets a small repeated action in `do=`; a sentence with no single frame is `none`.
-- Every A/K line: `who= do= props=` (+ `face=`, `hands=` when the line names them). Face close-ups of me/teo/ti/batu/bo with face meu/khoc/so/soc/cuoi get a detail level in `face=`: `can=B` for an ordinary close-up, `can=C` only for a climax close-up; medium, wide and over-the-shoulder shots get none. Risky beats (thin props, grips, feet on trays/steps,
+- Every A/K line: `who= do= props=` (+ `face=`, `hands=` when the line names them). People are the Tiệm Ảnh Thờ 2.5D line: faces thuong/lang_nghe/so/hoang/lo/to_mo/mung/khoc/vo_hon/cuoi_ma/kinh; any camera angle works, so name one by meaning (`cam=` toan_trong tren_cao dinh_dau sat_dat nhin_len ngang_mat can_mat nghieng_mat sau_lung rinh vong, `quy-tac-nguoi-25d.md` C) and never more than 4 shots in a row at eye level; a tight hug gets a close-up of hands / objects or a full-frame 2D insert as `fallback=`. Risky beats (thin props, grips, feet on trays/steps,
   far subjects, crowds, water detail) get a concrete `fallback=`; when the full shot clearly cannot read (a hand action far away),
   write `build=fallback`.
+- 7.0.0 rules across shots (`<references>/luat-chuoi-canh.md`, checked by `canh_bao.py`): `@ gio=` before the first shot and at every change of hour; `@ vat=<name>/<other name>:<who>` for each object the story follows, `giu=` in shots with a person and that object, `trao=` where it changes hands; `cam=` on every shot, slow push + still at most 60%.
+- The run stops on hand edits of the user (`sua_tay.jsonl`): copy the printed keys into your report, never pass `--bo-tay` yourself.
 - Music: `music=mood:intensity:reason` only at hook, climax, turns, ending; `music=off` elsewhere. Ghost videos: 2–3 `scare=`.
 - When the script has Shorts (3 per script from `viet-kich-ban`): write `story/shorts.md` with, per Short, the hook line, the segment
   times (from the plan) and the two end cards, ready for `projects/<slug>-short/story/short<N>.json` (`references/shorts.md`).
 - `python tools/pipeline.py plan --slug <slug>` until `RESULT ok`; fix every warning you can.
 
 ## Report (max 6 lines)
-The RESULT line, shots per minute, A/B/K, risky and fallback-first counts, warnings left and why, whether `story/shorts.md` was written.
+The RESULT line, shots per minute, A/B/K, risky and fallback-first counts, warnings left and why, hand-edit conflicts for the user, whether `story/shorts.md` was written.

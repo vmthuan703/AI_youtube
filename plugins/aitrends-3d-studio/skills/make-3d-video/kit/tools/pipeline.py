@@ -34,7 +34,8 @@ def steps(a):
                 ("say", [PY, "tools/say_check.py", "--script", a.script, "--lexicon", a.lexicon or f"{V}/lexicon.txt"], False)]
     if a.stage == "plan":   # 3.6.0: story/plan.txt -> shots.json + visual_beats.json
         return [("assess", [PY, "tools/assess.py", "--project", P, "--check"], True),
-                ("plan", [PY, "tools/plan_shots.py", "--project", P], True)]
+                ("plan", [PY, "tools/plan_shots.py", "--project", P] + (["--bo-tay", a.bo_tay] if getattr(a, "bo_tay", None) else []), True),
+                ("canh bao", [PY, "tools/canh_bao.py", "--project", P, "--ke-hoach"], True)]   # 7.0.0: giờ trong ngày, vật ở tay ai, giọng đã qua cổng
     if a.stage == "match":
         return [("readiness", [PY, "tools/readiness.py", "--script", a.script, "--json", f"{V}/readiness.json"], False),
                 ("set_match", [PY, "tools/set_match.py", "--project", P, "--script", a.script], True),
@@ -52,12 +53,14 @@ def steps(a):
                 ("beats", [PY, "tools/beats.py", "--project", P], True)]
     if a.stage == "audit":   # 3.3.0: stills per shot for the shot-auditor agent
         return [("assess", [PY, "tools/assess.py", "--project", P, "--built"], True),
-                ("audit stills", [PY, "tools/audit_prep.py", "--project", P] + (["--only", a.only] if getattr(a, "only", None) else []) + (["--all"] if getattr(a, "all", False) else []) + (["--merge"] if getattr(a, "merge", False) else []) + (["--ids", a.ids] if getattr(a, "ids", None) else []) + (["--tag", a.tag] if getattr(a, "tag", None) else []), True)]
+                ("audit stills", [PY, "tools/audit_prep.py", "--project", P] + (["--only", a.only] if getattr(a, "only", None) else []) + (["--all"] if getattr(a, "all", False) else []) + (["--merge"] if getattr(a, "merge", False) else []) + (["--ids", a.ids] if getattr(a, "ids", None) else []) + (["--tag", a.tag] if getattr(a, "tag", None) else []), True)]\
+            + ([("canh bao", [PY, "tools/canh_bao.py", "--project", P], False)] if getattr(a, "merge", False) else [])
     if a.stage == "qc":
         return [("assess", [PY, "tools/assess.py", "--project", P, "--built"], True),
-                ("qc", ["node", "render.mjs", "--project", P, "--qc"] + ([] if getattr(a, "all", False) else ["--changed-qc"]), True), ("line check", [PY, "tools/line_check.py", "--project", P], True)]   # 3.3.0
+                ("qc", ["node", "render.mjs", "--project", P, "--qc"] + ([] if getattr(a, "all", False) else ["--changed-qc"]), True), ("line check", [PY, "tools/line_check.py", "--project", P], True), ("canh bao", [PY, "tools/canh_bao.py", "--project", P], False)]   # 3.3.0; 7.0.0: cập nhật story/canh_bao.json cho app
     if a.stage == "final":
-        return [("render", ["node", "render.mjs", "--project", P] + (["--no-qc"] if a.no_qc else []), True),
+        return [("canh bao", [PY, "tools/canh_bao.py", "--project", P], True),   # 7.0.0: còn mục chặn (C4 chưa soát lại, C5 chưa trả lời, C6 miệng khép…) thì không dựng bản cuối
+                ("render", ["node", "render.mjs", "--project", P] + (["--no-qc"] if a.no_qc else []), True),
                 ("mix", [PY, "audio/mix.py", "--project", P], True)] + shorts_steps(s, P) + [
                 ("scorecard", [PY, "tools/qc_metrics.py", "--project", P], False),
                 ("gate sheets", [PY, "tools/gate.py", "--project", P, "--sheets"], False),   # 5.6.0: then look (--todo, --looked) and gate.py --send
@@ -122,6 +125,7 @@ def main():
     ap.add_argument("--lang", default=BRAND_LANG, choices=["en", "vi"], help="vi: VieNeu voice, Vietnamese project")
     ap.add_argument("--lexicon"); ap.add_argument("--preview", type=int)
     ap.add_argument("--retries", type=int, default=1); ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--bo-tay", help="plan: hand edits of the user to drop, only after they said so (keys printed by plan_shots.py)")
     ap.add_argument("--no-qc", dest="no_qc", action="store_true", help="final: the user skipped motion QC")
     ap.add_argument("--force-context", action="store_true", help="run even when this session's context is over 150k")
     a = ap.parse_args()

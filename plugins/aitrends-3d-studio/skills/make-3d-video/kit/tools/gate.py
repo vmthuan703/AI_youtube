@@ -8,7 +8,7 @@
   python tools/gate.py --project P [--video V] --reason sat --note "why this number stays"      a scorecard number that is right for this video
   python tools/gate.py --project P [--video V] --send               everything; only then out/CHUA_QUA_CONG_<name>.mp4 becomes out/<name>.mp4
 
-Red (always blocks): a frozen shot, a motion QC red, a red of tools/kiem3d (projects with story/kiem3d.json), a scorecard number that means frozen / unreadable / empty pictures. A shot that must stand
+Red (always blocks): a frozen shot, a motion QC red, a red of tools/kiem25d (projects with story/kiem25d.json), a scorecard number that means frozen / unreadable / empty pictures. A shot that must stand
 still says why in shots.json: "still": "the reason". Eye notes belong to one video file: a new render needs new looks.
 Last line: RESULT ok|fail gate …   Exit 0 passed, 2 blocked, 1 could not run.
 """
@@ -172,10 +172,13 @@ def main():
         if final and own and os.path.exists(os.path.join(P, "story", "visual_beats.json")):   # the narration says it, the picture does not show it
             q = subprocess.run([sys.executable, os.path.join(KIT, "tools", "line_check.py"), "--project", P], capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
             if q.returncode and "line" not in mine["reason"]: red.append("line check: " + ((q.stdout + q.stderr).strip().splitlines() or ["failed"])[-1])
-        if own and os.path.exists(os.path.join(P, "story", "kiem3d.json")):   # 5.7.0 người 3D: tự bắt lỗi trên xương (references/quy-tac-nguoi-3d.md); cố ý thì ghi boQua + vi trong kiem3d.json, không cãi ở đây
-            q = subprocess.run(["node", os.path.join(KIT, "tools", "kiem3d", "kiem.mjs"), P], cwd=KIT, capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
-            if q.returncode: red.append("người 3D (kiem3d): " + (([l for l in q.stdout.splitlines() if l.startswith("RESULT")] or (q.stdout + q.stderr).strip().splitlines() or ["không chạy được"])[-1]))
-        if own and t0 is None and (final and dur >= 120 or os.path.exists(os.path.join(P, "story", "toan_tap.json"))):   # 5.9.0 kiểm cả tập: lặp khung, đoạn phẳng, cú giật, độ to, giọng chìm, cảnh đêm, tông, chữ (references/quy-tac-nguoi-3d.md I–L)
+        if own and os.path.exists(os.path.join(P, "story", "kiem25d.json")):   # 7.0.0 người Tiệm Ảnh Thờ 2.5D: tự bắt lỗi trên xương (references/quy-tac-nguoi-25d.md); cố ý thì ghi boQua + vi trong kiem25d.json, không cãi ở đây
+            q = subprocess.run(["node", os.path.join(KIT, "tools", "kiem25d", "kiem.mjs"), P], cwd=KIT, capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
+            if q.returncode: red.append("người 2.5D (kiem25d): " + (([l for l in q.stdout.splitlines() if l.startswith("RESULT")] or (q.stdout + q.stderr).strip().splitlines() or ["không chạy được"])[-1]))
+        if final and own and os.path.exists(os.path.join(P, "story", "plan.txt")):   # 7.0.0 chuỗi cảnh (references/luat-chuoi-canh.md); người dùng giữ nguyên thì bấm "Có chủ ý" trong app, không cãi ở đây
+            q = subprocess.run([sys.executable, os.path.join(KIT, "tools", "canh_bao.py"), "--project", P], capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
+            if q.returncode: red.append("chuỗi cảnh (canh_bao): " + (([l for l in q.stdout.splitlines() if l.startswith("RESULT")] or (q.stdout + q.stderr).strip().splitlines() or ["không chạy được"])[-1]))
+        if own and t0 is None and (final and dur >= 120 or os.path.exists(os.path.join(P, "story", "toan_tap.json"))):   # 5.9.0 kiểm cả tập: lặp khung, đoạn phẳng, cú giật, độ to, giọng chìm, cảnh đêm, tông, chữ (references/quy-tac-nguoi-25d.md I–L)
             q = subprocess.run([sys.executable, os.path.join(KIT, "tools", "toan_tap.py"), "--project", P, "--video", v], capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
             if q.returncode: red.append("kiểm cả tập (toan_tap): " + (([l for l in q.stdout.splitlines() if l.startswith("RESULT")] or (q.stdout + q.stderr).strip().splitlines() or ["không chạy được"])[-1]))
         au = load(os.path.join(P, "story", "audit.json"), {}) if own else {}; no = [k for k, x in au.items() if isinstance(x, dict) and not x.get("ok", True) and k in inside]

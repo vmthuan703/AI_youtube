@@ -1,13 +1,13 @@
 # Story breakdown (the creative pass)
 
 Read the whole transcript (`timeline/transcript.txt`) twice. Then write `story/bible.md` (short, practical):
-- **Logline and tone** (wonder / suspense / comedy / drama). The "you" of the script is played by a 3D person of `engine/nguoi3d` (usually Tèo).
+- **Logline and tone** (wonder / suspense / comedy / drama). The "you" of the script is played by a person of `engine/nguoi25d` (usually Tèo or Khoa).
 - **Props list:** every prop the narration names, with the shot that shows it and the one detail that makes it readable (a receipt's printed lines and torn edge, headphones in a contrasting colour).
 - **Palette:** this video's colour world (`dusk`, `cozy`, `tropic`, `alert`, `school`, `midnight`, or a new one). Pick from where most of the story happens. Set `config.json` → `palette`.
 - **Game layer (if the power is game-like):** what the HUD over heads shows and which story variable the corner counter tracks (shots.json `counters`).
 - **Signature device:** one visual invented for this story's power, built in the first minute and recurring all video, with the UI part that draws it. Don't reuse one from a reference.
-- **Cast table.** For each recurring character: id, role, which 3D person of `engine/nguoi3d` plays it (me, teo, batu, bo, ti; a new role
-  is a new 3D person, `quy-tac-nguoi-3d.md` 31b), signature colour, personality, the faces they use most. The fixed facts (a scar's side,
+- **Cast table.** For each recurring character: id, role, which person of `engine/nguoi25d` plays it (a new role:
+  `quy-tac-nguoi-25d.md` rule 16), signature colour, personality, the faces they use most. The fixed facts (a scar's side,
   an outfit) go into `story/lien_tuc.json` (rule 26).
 - **Locations (sets).** Start from `story/set_match.json` (1.0.5): every place already has a catalogue set (`use`) or the user's choice
   (plugin / project / use:<id>); do not swap in a different set without saying so. For each: name, the `T.W` base (city, suburb, room kind, park, studio, beach, island, snow, farm, underwater, space) or custom build, mood
@@ -20,7 +20,7 @@ Read the whole transcript (`timeline/transcript.txt`) twice. Then write `story/b
 **Visual beats first (3.3.0).** Before cutting shots, read the script sentence by sentence and plan, in each `story/plan.txt` line (`who=`, `do=`, `props=`; `tools/plan_shots.py`
 writes `story/visual_beats.json`), for
 each future shot, what the viewer must SEE, taken from the words themselves — `who` (cast ids), `do` (the hand/body action: a
-`mauCho()` motion or "new: <motion>"), `props` (every object the sentence names), `place`, and `must` (the sentence's picture in
+`dien25d.js` pose or motion, or "new: <motion>"), `props` (every object the sentence names), `place`, and `must` (the sentence's picture in
 one line). Every verb that is a physical action and every concrete noun becomes something on screen; feelings become a face and a
 gesture; a "then vs now" contrast becomes two shots or a split. A sentence that only names a past habit ("chỉ biết đọc báo và ngủ
 gật trước tivi") still shows that habit (the newspaper, the TV, the dozing). `tools/line_check.py` checks every shot against its

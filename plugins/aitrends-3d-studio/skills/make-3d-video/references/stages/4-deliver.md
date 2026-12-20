@@ -8,6 +8,8 @@ a file together with a list of what is still weak. Ask the user only when they h
 3. `python tools/gate.py --project P [--video V] --send` → `RESULT ok gate: may be sent`. Only then does `out/CHUA_QUA_CONG_<name>.mp4` get its real name. A file that
    still carries `CHUA_QUA_CONG_` is never sent. Shorts pass one by one with `--video`.
 
+4. Before the final: no C5 question still at `hoi` in `story/gop_y.json`, no user comment waiting (`tools/bao_app.mjs doc`), no shot left at `ok:false` in `story/audit/` without a later pass (`luat-chuoi-canh.md` C4), and every dialogue shot seen moving (C6). 7.0.0: `pipeline.py final` runs `tools/canh_bao.py` first and stops while a blocking line is left; fix it, re-audit, or get the user's own "có chủ ý" (never yours). Read "chưa kiểm được" in its RESULT line: those shots still need eyes.
+
 Steps: 4.1 sound · 4.2 three preview windows (**the user approves**) · 4.3 final 1440p → mix → 4K · 4.4 file check (**the user gets the MP4**) · 4.5 lessons in their words · 4.6 keep + promote · 4.7 clean up + tokens.
 
 4.4.0 **Shorts ride along**: before the final, `python tools/short_project.py --project projects/<slug>` makes the 9:16 copy; write
@@ -45,8 +47,8 @@ Read `render-qc.md`.
    (also right when they give it; 5.6.0: the note becomes a check item of the gate in `channel/complaints.json`, so the next video is asked about it), then a short proposal for the next video from `--next`.
 6. **Promote proposal (2.2), always:** `python tools/promote.py --project projects/<slug>` lists what this video built for itself
    (sets, props, effects) with uses, past videos that needed the same, advice and `STILL` files. Send the table and the
-   stills, and ask once which go into the plugin. Only after the user's yes: `--accept "<names>"`; a new 3D person goes in as its row in `tools/nguoi3d/dung.py` `NV` plus its
-   `engine/nguoi3d/<id>.bin/.json` (6.0.0: no roster); sets follow
+   stills, and ask once which go into the plugin. Only after the user's yes: `--accept "<names>"`; a new person goes in as its row in `VAI`
+   (`engine/nguoi25d/net25d.js`); sets follow
    `set-match.md` → "Adding a set", then `set_match.py --added`. Then one release: version branch, commit, push, PR and merge with
    the user's OK, update the installed plugin, `promote.py --released` and `set_match.py --released`. Nothing chosen: skip.
    An accepted Vietnamese asset also moves its `channel/vn_book.json` entry into the kit's `engine/vn_book.json`, with `"use": "<id>"`.

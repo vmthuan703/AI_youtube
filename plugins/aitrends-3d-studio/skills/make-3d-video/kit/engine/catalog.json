@@ -266,7 +266,20 @@
   {"id": "chase", "call": "T.chase", "vi": "đuổi theo", "aliases": ["chase", "run after", "đuổi theo", "rượt"]},
   {"id": "toss", "call": "T.toss", "vi": "tung", "aliases": ["toss", "tung"]},
   {"id": "lockerDoor", "call": "T.lockerDoor", "vi": "mở / đóng sầm tủ khóa", "aliases": ["slam the locker", "đóng sầm tủ"]},
-  {"id": "punch", "call": "T.punch", "vi": "đấm", "aliases": ["punch", "hit", "đấm", "đánh"]}
+  {"id": "punch", "call": "T.punch", "vi": "đấm", "aliases": ["punch", "hit", "đấm", "đánh"]},
+  {"id": "nguoi.tho", "call": "D.song(t, pose)", "vi": "đứng thở, đứng yên", "aliases": ["stand idle", "breathe", "đứng thở", "đứng yên", "đứng nhìn"]},
+  {"id": "nguoi.di", "call": "D.diBo(t, o)", "vi": "đi bộ", "aliases": ["walk", "đi bộ", "bước đi", "đi ngang qua", "đi tới"]},
+  {"id": "nguoi.xach", "call": "D.TU_THE.giu_den", "vi": "cầm đồ đưa ra trước (đèn, chén, nhang)", "aliases": ["hold out a lamp", "cầm đèn", "xách đèn", "bưng bát"]},
+  {"id": "nguoi.quay", "call": "D.quayNguoi(t, o)", "vi": "quay người lại", "aliases": ["turn around", "quay người", "quay lại", "ngoảnh lại"]},
+  {"id": "nguoi.vai", "call": "D.TU_THE.vai_lay", "vi": "vái lạy thắp hương", "aliases": ["bow and pray", "vái lạy", "thắp hương", "khấn vái"]},
+  {"id": "nguoi.chi", "call": "D.TU_THE.chi", "vi": "chỉ tay", "aliases": ["point", "chỉ tay", "trỏ tay"]},
+  {"id": "nguoi.hoang", "call": "D.TU_THE.giat_minh", "vi": "giật mình hoảng sợ", "aliases": ["startle", "jump scare", "giật mình", "hoảng sợ", "hét lên"]},
+  {"id": "nguoi.nuc", "call": "D.nuc(t)", "vi": "khóc nức", "aliases": ["sob", "cry", "khóc nức", "khóc nấc", "khóc"]},
+  {"id": "nguoi.voi", "call": "D.TU_THE.voi", "vi": "với tay ra", "aliases": ["reach out", "với tay", "đưa tay ra"]},
+  {"id": "nguoi.noi", "call": "D.troi(t)", "vi": "lơ lửng dưới nước", "aliases": ["float underwater", "lơ lửng", "trôi dưới nước"]},
+  {"id": "nguoi.bo", "call": "D.boLe(t, o)", "vi": "bò, vươn tay", "aliases": ["crawl", "bò", "trườn"]},
+  {"id": "nguoi.mo", "call": "D.mo(t)", "vi": "lội ao mò", "aliases": ["wade and grope", "mò ao", "lội ao", "mò ốc", "bắt ốc"]},
+  {"id": "nguoi.ngoi", "call": "D.ngoiGhe(cao, hs)", "vi": "ngồi ghế thấp", "aliases": ["sit on a low stool", "ngồi ghế", "ngồi xuống"]}
  ],
  "fx": [
   {"id": "schoolTime", "call": "T.W.schoolTime(time)", "vi": "giờ trong ngày (sáng, trưa, chiều, tối, đêm, bão, tuyết)", "aliases": ["morning", "noon", "afternoon", "evening", "night", "midnight", "sáng", "trưa", "chiều", "tối", "đêm", "nửa đêm"]},

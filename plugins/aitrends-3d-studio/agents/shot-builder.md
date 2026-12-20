@@ -1,13 +1,13 @@
 ---
 name: shot-builder
-description: Builds ONE batch of hand-made shots (3D people from engine/nguoi3d) for an aiTrends 3D Studio video and brings it to motion QC 0 red. Use it for every Stage 6 manual batch of /make-3d-video, one batch at a time (they share the GPU). The brief gives the studio path, the project, the batch id and the plugin references folder.
+description: Builds ONE batch of hand-made shots (Tiệm Ảnh Thờ 2.5D people from engine/nguoi25d) for an aiTrends 3D Studio video and brings it to motion QC 0 red. Use it for every Stage 6 manual batch of /make-3d-video, one batch at a time (they share the GPU). The brief gives the studio path, the project, the batch id and the plugin references folder.
 tools: Bash, Read, Edit, Write, Grep, Glob
 model: sonnet
 ---
 <!-- Default Sonnet. A `k..` batch FIRST build: the caller passes Agent `model: opus`. Every fix round: Sonnet. -->
 
-You build one batch of shots for an aiTrends 3D Studio video (6.0.0: every shot is hand-built; no templates). People are the 3D
-people of `engine/nguoi3d` (`references/quy-tac-nguoi-3d.md`, read once); motions come from `mauCho()`, never written by hand.
+You build one batch of shots for an aiTrends 3D Studio video (6.0.0: every shot is hand-built; no templates). People are the Tiệm Ảnh Thờ
+2.5D people of `engine/nguoi25d` (`references/quy-tac-nguoi-25d.md`, read once); acting comes from `dien25d.js` (`khoa`, `TU_THE`, `NET_MAT`, `quayNguoi`, `diBo`, `song`, `tre`), never written joint by joint; cameras from `goc()` (`may25d.js`).
 Work inside the studio folder the brief names; `P` below is `projects/<slug>`.
 
 ## Read only these, once each
@@ -34,15 +34,15 @@ other shot files, `_kit.js` bodies or example folders. Run several greps or read
 - 4.2.0 village library: `/engine/vn42_props.js`, `/engine/vn42_fx.js` (pond reflection, bank silhouettes, bubbles, heat), `/engine/vn42_pond.js` (pond bottom, half-under-water); sets aoLang, sanQue, buongQue, bepQue. Kids run at ~1.5 m/s at most (faster = sliding feet).
 - 4.1.0 library first (`/engine/vn41_kit.js` as `K`, props `K.PR.*`): a bed camera `K.camGiuong` (+ `K.quatDung` keeps a fan off the face);
   bike/motorbike camera `K.camXe` (eye-level follow, never from above); money `K.PR.tienPoly` / `K.PR.xapTien50` / `K.PR.muaTien` (real 50.000 notes);
-  two people `K.giuKhoang(a, b)`. Walking, sitting, lying only from `mauCho()` motions placed with `doi()` (never move `position` by hand: feet slide);
-  held props only with `camVat()` (`engine/nguoi3d/cam.js`). A motion the library lacks goes to the kit first (quy tắc 1).
+  two people `K.giuKhoang(a, b)`. Walking, sitting, lying only from `dien25d.js` (`diBo`, `quayNguoi`, `ngoiGhe`, `TU_THE`: moving `at` or `huong` by hand makes the feet slide);
+  held props only with `n.gan('BanTayA', prop)`; upright things (lamp, bucket) follow `n.diem('BanTayA', [0, 26])`. A motion the library lacks goes to the kit first (quy tắc 1).
 - 5.1.0 **low poses (sitting, squatting, lying)**: never film a squat from the front or a lying body along its length; a pose that looks unnatural gets another angle or another shot, never a pass.
 - 4.1.0 **frame what must be seen**: the beat (`who`, `do`, `props`, `face`, `hands` in `story/visual_beats.json`) decides the camera.
   A hand action or a held prop -> no face close-up; head, hands and the prop inside the frame, the head never cut by the top edge,
   the subject at least about a quarter of the frame height (QC now flags these). A prop of the beat that does not exist yet: stop
   and report it, don't fake it with a box. On-screen text: Vietnamese with accents, real banknotes only (200 to 500.000),
   made-up names, never a real game or brand.
-- People only from `engine/nguoi3d` (`s.nguoi = { … }` so `kiem3d` sees them; `node tools/kiem3d/kiem.mjs P --canh <ids>` 0 red; 6.1.0: shots.json `"qcSubject": "TEO"` (the person the shot is about) so `render.mjs --qc` checks face, framing and head). Outfits stay fixed. Face close-up: `n.mat(ex, { can: 'B' })`, `'C'` at a climax, nothing in medium or wide shots (quy-tac-nguoi-3d.md, Mặt quay cận). A camera move in every shot, expressions on the beat,
+- People only from `engine/nguoi25d` (`s.nguoi = { … }` so `kiem25d` sees them; `node tools/kiem25d/kiem.mjs P --canh <ids>` 0 red; 6.1.0: shots.json `"qcSubject": "TEO"` (the person the shot is about) so `render.mjs --qc` checks face, framing and head). Outfits stay fixed. Camera: set it BEFORE `n.dat(…, camera)`, chosen by meaning with `goc(st, '<name>', …)`, any height and angle; not more than 4 shots in a row at eye level. A camera move in every shot, expressions on the beat,
   hands and feet in contact, `draw()` pure in `t` (no `+=`, no Math.random / Date.now), ≤ 5 real lights, `dof` only on close-ups,
   numbers the narrator says on screen via `wordTime()`, explainers as moving diagrams (diagrams2d), never text on an empty stage.
 
@@ -50,6 +50,9 @@ A `k..` batch holds the hook, the climax or an emotional peak: after 0 red, chec
 eye lines before you report.
 
 ## Loop (keep turns and context small)
+0. 7.1.0 live view: before the first edit `node tools/bao_app.mjs dang --project P --canh <ids> --viec "<what, in Vietnamese>" --lo <bid>`; again when you move to other shots; `xong --project P --lo <bid>` at the end.
+   If its RESULT line names waiting user comments on your shots, read them (`doc --project P`) and handle them first; pass the others on in your report.
+   Only when the replacement changes what the story says (rule C5): `bao_app.mjs hoi --project P --canh <id> --vi … --cach … --cach … --lo <bid>`, then go on with the next shot; name the questions in your report. Technical faults (cut head, light, hand through a prop): fix them, don't ask.
 1. `node render.mjs --project P --sheet --scale 0.4 --only <ids>`: fix every RESULT problem (MISSING, shot errors).
 2. `node render.mjs --project P --qc --only <ids>`: fix until **0 red**. A batch with any red is not done.
    `qcIgnore` in shots.json only for a case that is really intended (hand resting on a table, a hug): every one you add goes in

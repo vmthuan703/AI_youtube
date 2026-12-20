@@ -6,7 +6,7 @@
   python tools/promote.py --released                           mark the queue released (after the plugin update)
 
 Nothing is added anywhere without --accept, and --accept is only run after the user said yes in chat.
-6.0.0: no roster roles any more (the 3D people live in engine/nguoi3d). A set, prop or effect follows
+6.0.0: no roster roles any more (the people live in engine/nguoi25d). A set, prop or effect follows
 references/set-match.md -> "Adding a set" (a T.W builder + a catalogue entry), then `set_match.py --added`.
 """
 import argparse, glob, json, os, re, sys, unicodedata

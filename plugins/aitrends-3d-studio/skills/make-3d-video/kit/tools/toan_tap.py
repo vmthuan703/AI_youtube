@@ -1,5 +1,5 @@
-"""tools/toan_tap.py — 5.9.0: kiểm CẢ TẬP trên video đã dựng (quy tắc 31–45, references/quy-tac-nguoi-3d.md mục I–L).
-Cổng từng shot (gate.py, kiem3d) không thấy lỗi nằm GIỮA các shot và trên cả đường dài: khung lặp, đoạn phẳng, cú giật thừa, cảnh to nhỏ thất thường,
+"""tools/toan_tap.py — 5.9.0: kiểm CẢ TẬP trên video đã dựng (quy tắc 31–45, references/quy-tac-nguoi-25d.md mục I–L).
+Cổng từng shot (gate.py, kiem25d) không thấy lỗi nằm GIỮA các shot và trên cả đường dài: khung lặp, đoạn phẳng, cú giật thừa, cảnh to nhỏ thất thường,
 tiếng nền đổi giữa chừng, giọng chìm, cảnh đêm không đọc được, tông ấm/lạnh sai nhãn, chữ đè mặt.
 
   python tools/toan_tap.py --project P [--video V] [--tu 0 --den 180]     kiểm (một đoạn: --tu/--den, giây của video)

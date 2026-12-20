@@ -22,7 +22,7 @@ export { THREE };
 let R = null;
 export function getRenderer(canvas) {
   if (R) return R;
-  R = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, alpha: false, powerPreference: 'high-performance' });
+  R = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, alpha: false, powerPreference: 'high-performance' }); canvas.addEventListener('webglcontextlost', () => { window.GL_MAT = true; });   // 7.0.0: card đồ họa hết bộ nhớ giữa chừng thì báo lỗi, không ghi khung đen
   R.setPixelRatio(1); R.setSize(Math.round(E.W * E.PX), Math.round(E.H * E.PX), false);
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0; R.outputColorSpace = THREE.SRGBColorSpace;

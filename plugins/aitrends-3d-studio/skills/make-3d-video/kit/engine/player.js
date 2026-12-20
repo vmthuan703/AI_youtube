@@ -230,7 +230,7 @@ const barVal = (s) => (typeof (s?.bars ?? E.cfg.bars) === 'number' ? (s.bars ?? 
 
 const PROF = (window.PROF = {});
 // 3.5.0: a shot whose Blender set is still loading is drawn again when it has arrived (its state was built without the model)
-window.renderFrame = function (f) {
+window.renderFrame = function (f) { if (window.GL_MAT) throw new Error('GL context lost: the graphics card ran out of memory (another program is using it?). Close it or render with --workers 1, then run again.');
   paintFrame(f); const B = three?.baked; if (!B?.pending()) return;
   return B.ready().then(() => { for (const v of cache3D.values()) { v.dispose?.(); (v.stage || v.st)?.dispose?.(); } cache3D.clear(); backdrops.clear(); return window.renderFrame(f); });
 };

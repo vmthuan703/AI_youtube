@@ -5,8 +5,9 @@ const SAN = .05; // mặt sân gạch
 const TEO = await net('teo'), TI = await net('ti'), { L, e, e5, bat, khoa, gop, song, tre, quayNguoi, diBo, NGHI } = D, R = Math.PI / 180;
 const may = (st, p, l, fov, nghieng = 0) => { const c = st.camera; c.up.set(Math.sin(nghieng * R), Math.cos(nghieng * R), 0); c.position.set(...p); c.lookAt(...l); c.fov = fov; c.updateProjectionMatrix(); c.updateMatrixWorld(); return c; };
 const rung = (t, t0, k) => { const u = t - t0; return u > 0 ? k * Math.exp(-7 * u) * Math.sin(38 * u) : 0; };
-const san = (id, ds, ve, them) => registerShot(id, { init(T) { const st = T.stage({ mood: 'day', fov: 30, ground: false }), set = T.W.sanQue(st), s = { st, set }; them?.(s); vao(st, ds); return s; }, draw(s, t) { vao(s.st, ds); ve(s, t); } });
-const ao = (id, ds, ve) => registerShot(id, { init(T) { const st = T.stage({ mood: 'night', fov: 30, ground: false }), set = T.W.aoLang(st), N = dem(st), lua = N.den({ at: [0, .2, 0], nguoi: .5 }), den = denDau({ quangSau: false }); st.add(den); vao(st, ds); return { st, set, den, lua }; }, draw(s, t) { vao(s.st, ds); s.set.water?.update?.(t); s.set.water?.tick?.(t); ve(s, t); } });
+const ten = (ds) => Object.fromEntries(ds.map((n) => [n.id, n]));   // khai người cho tools/kiem25d
+const san = (id, ds, ve, them) => registerShot(id, { init(T) { const st = T.stage({ mood: 'day', fov: 30, ground: false }), set = T.W.sanQue(st), s = { st, set, nguoi: ten(ds) }; them?.(s); vao(st, ds); return s; }, draw(s, t) { vao(s.st, ds); ve(s, t); } });
+const ao = (id, ds, ve) => registerShot(id, { init(T) { const st = T.stage({ mood: 'night', fov: 30, ground: false }), set = T.W.aoLang(st), N = dem(st), lua = N.den({ at: [0, .2, 0], nguoi: .5 }), den = denDau({ quangSau: false }); st.add(den); vao(st, ds); return { st, set, den, lua, nguoi: ten(ds), vat: { den } }; }, draw(s, t) { vao(s.st, ds); s.set.water?.update?.(t); s.set.water?.tick?.(t); ve(s, t); } });
 // đồ cầm tay: đặt ở bàn tay, kéo nhẹ về phía máy để nằm trước ngón tay, giữ nguyên cỡ trên hình
 const cam = (o, p, c, xa = .94, co = 1) => { const m = c.position, S = TEO.S, n = S.J.mayN; if (p.clone().sub(S.J.vai).dot(n) < -.05) xa = 2 - xa;   // tay ở sau thân thì đồ cũng ở sau thân
   o.position.set(...['x', 'y', 'z'].map((q) => m[q] + (p[q] - m[q]) * xa)); o.scale.setScalar(xa * co); };

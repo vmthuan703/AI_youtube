@@ -62,7 +62,7 @@ rules, plugin ideas) goes in a separate session: say so in one line and do not s
   never poll. Short renders (sheet, `--qc`, stills) run in the foreground; read the `RESULT` line.
 - **The plugin's agents, not general-purpose:** `aitrends-3d-studio:kit-builder` (3.1–3.2), `shot-builder`
   (each batch; Agent `model: opus` only for the first build of `k..`), `shot-auditor` (3.6), `runner` (mechanical steps, Haiku). Brief = paths, ids, what is special; they report back briefly. Don't read the code or sheets they opened.
-- **Every shot hand-built from the motion library (`MAU`, `engine/nguoi25d/mau25d.js`), 0 red inside every batch** (6.0.0: no shot templates); no fix-everything pass at the end.
+- **Every shot hand-built from the motion library (`engine/nguoi25d/dien25d.js`, cameras `may25d.js`), 0 red inside every batch** (6.0.0: no shot templates); no fix-everything pass at the end.
 - **Look at small things:** `--qc` before any image; `--sheet --changed` / `--only`; open each sheet once.
 - Plugin work found on the way goes to the promote step (or a separate session the user opens), never into this context.
 - 4.4.0 **one owner**: only this video's session changes `Decisions` in STATE.md. Another session (the user's own, or a plugin session) writes a line under

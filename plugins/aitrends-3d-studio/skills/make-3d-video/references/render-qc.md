@@ -66,7 +66,7 @@ The render log prints frames, fps, elapsed time and ETA every 48 frames; report 
 **depth in every outdoor frame** (something near the lens, the subject, far layers: `T.usa.mapleStreet`,
 `mainStreet`, `highSchool`, or `T.usa.backdrop(st, { season })`); **the sun in or near the frame for openings** (`sun: [x, y, z]`);
 wet streets get `T.W.mirror`; at most one lamp cone between lens and subject; a camera move in every shot; expressions on the beat
-; **people act, not tween**: the people of `engine/nguoi25d` move by `MAU.*` motions, `kiem25d` 0 red
+; **people act, not tween**: the people of `engine/nguoi25d` move by `dien25d.js`, `kiem25d` 0 red
 (`quy-tac-nguoi-25d.md`); camera accents on the words that earn them (`crashZoom`,
 `punch`, `smash`, `ramp`, `rackFocus`); hands and feet in contact, **hands rest on table tops, never through them, seated legs
 visible**; colours from `st.M`/`S()` and the people; every number the narrator says on screen (`wordTime()`); **no empty stage: every
@@ -77,7 +77,7 @@ breaks show physics; **props read as the real thing** and **every prop the scrip
 `V()` for aspect-dependent values; `draw()` a pure function of `t`; ≤ 5 real lights per shot; `dof` only on close-ups; no
 `Math.random`/`Date.now`.
 **4.1.0 (con_tu_tuong_lai):** frame what the beat must show (head, hands, prop; never a face close-up for a hand action; the head
-never cut by the top edge); shared helpers only in `_kit.js`; walking only from `MAU.*` motions; bed and bike cameras, money, game gear
+never cut by the top edge); shared helpers only in `_kit.js`; walking only from `D.diBo`; bed and bike cameras, money, game gear
 from `/engine/vn41_kit.js` before building new; on-screen text in Vietnamese with accents, real banknotes, made-up names.
 
 ## QC checklist (run on every contact sheet)

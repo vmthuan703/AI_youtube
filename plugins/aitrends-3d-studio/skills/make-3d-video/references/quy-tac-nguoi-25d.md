@@ -1,64 +1,88 @@
 # QUY TẮC NGƯỜI TIỆM ẢNH THỜ 2.5D (7.0.0)
-Người dùng duyệt 20/12/2026: dàn 15 vai, clip cả nhà, clip Mẹ dọa 4. Đây là **tuyến nhân vật chính và mặc định** (`tiem-anh-tho-25d`) của mọi video mới.
+Người dùng duyệt 20/12/2026: dàn 15 vai, rồi clip 2 của Tèo vẽ theo từng khung ("cái này tôi thấy là ok rồi, hãy thêm vào plugin"). Đây là **tuyến nhân vật chính và mặc định** (`tiem-anh-tho-25d`) của mọi video mới.
 Đọc trước khi dựng cảnh có người. Mỗi quy tắc có lý do và cách kiểm.
 
-**Là gì:** người vẽ kiểu Tiệm Ảnh Thờ, cắt thành thẻ có khớp, đứng trong bối cảnh 3D thật: nhận đèn, đổ bóng, bị đồ vật che đúng chiều sâu. Mỗi vai vẽ 5 góc (trước 0, chéo 45, nghiêng 90, sau chéo 135, lưng 180); nhìn từ bên kia thì lật gương.
+**Là gì:** người có khung xương 3D thật, được chiếu qua đúng máy quay của cảnh rồi **vẽ lại ở từng khung** bằng nét và mảng màu Tiệm Ảnh Thờ (`engine/nguoi25d/net25d.js`). Đứng trong bối cảnh 3D thật: nhận đèn, đổ bóng, bị đồ che đúng chiều sâu. Nhìn từ đâu cũng đúng: quay người, ngoái đầu, máy trên đỉnh đầu hay sát đất đều liền mạch.
 **Ba tuyến đã có tên:** `tiem-anh-tho-25d` (mặc định, mọi khung 3D) · `me-doa-2d` (`engine/nguoi2d*`, chỉ ảnh chèn 2D toàn khung) · `xom-lang-3d` (đã gỡ ở 7.0.0).
+**Hai cách vẽ của tuyến mặc định:** `net()` là cách dùng cho mọi video mới. `nguoi()` (thẻ 5 góc, `mau25d.js`) giữ lại để dựng lại clip cũ; luật riêng của nó ở mục M. Không trộn hai cách trong một cảnh (đỏ `tron-kieu-nguoi`).
 
 ## A. Gọi người
 ```js
-import { nguoi, vao } from '/engine/nguoi25d/nguoi25d.js'; import * as MAU from '/engine/nguoi25d/mau25d.js'; import { dem, denDau } from '/engine/nguoi25d/dem.js';
-const TEO = await nguoi('teo'), ME = await nguoi('me');            // một lần mỗi tệp shot
+import { registerShot } from '/engine/core.js'; import { vao } from '/engine/nguoi25d/nguoi25d.js'; import { net } from '/engine/nguoi25d/net25d.js'; import * as D from '/engine/nguoi25d/dien25d.js'; import * as MAU from '/engine/nguoi25d/mau25d.js';
+import { goc } from '/engine/nguoi25d/may25d.js'; import { dem, denDau } from '/engine/nguoi25d/dem.js';
+const TEO = await net('teo'), ME = await net('me');            // một lần mỗi tệp shot; MAU ở đây chỉ để lấy khẩu hình MAU.mieng
 registerShot('s012', {
-  init(T) { const st = T.stage({ mood: 'day', fov: 30, ground: false }), set = T.W.sanQue(st); vao(st, [TEO, ME]); return { st, set, nguoi: { teo: TEO, me: ME }, vat: {} }; },
-  draw(s, t, info) { vao(s.st, [TEO, ME]); /* đặt MÁY trước, rồi mới đặt người */ const c = s.st.camera;
-    TEO.dat({ at: [-.4, 0, .1], huong: 45, ...MAU.tho(t), ...MAU.net(t, 'thuong'), mieng: MAU.mieng(info.globalT, 'TÈO') }, c); } });
+  init(T) { const st = T.stage({ mood: 'day', fov: 30, ground: false }), set = T.W.sanQue(st); vao(st, [TEO, ME]); return { st, set, nguoi: { teo: TEO, me: ME }, vat: {} }; },   // `nguoi` để kiem25d đo được
+  draw(s, t, info) { vao(s.st, [TEO, ME]);
+    const f = (q) => D.song(q, { at: [-.4, .05, .1], huong: 20, ...D.khoa(q, [[-1, 'thuong', .1], [.6, { ...D.TU_THE.so_co, net: 'so' }, .3, 'bat']]) }, { lech: 0 });   // tư thế là hàm của thời gian
+    const c = goc(s.st, 'ngang_mat', { at: [-.4, .05, .1], huong: 20, cao: TEO.cao1, u: t / info.dur });   // đặt MÁY trước
+    TEO.dat(D.mieng(D.tre(f, t), MAU.mieng(info.globalT, 'TÈO')), c); } });                                  // rồi mới đặt người
 ```
-- Vai: `khoa be_na ba_noi bo_tiem me_tiem` (Tiệm Ảnh Thờ) · `teo teo_hon dua_kia den ti me me_bun ba_tu bo bo_bun` (Mẹ dọa).
-- `dat({...})`: `at` [x, y, z] mét · `huong` độ, 0 = nhìn +z (về máy mặc định), 90 = đi sang phải · `dx dy than1 than2 co dau` thân · `tayA/B` đích bàn tay [x, y] (680 = sàn, 0 = trên đầu) hoặc `gocA/B` [bắp, cẳng] · `chanA/B footA/B` · `mat` (thuong so soc nham khoc mem) · `mieng` (flat down A E O oNho breath scream) · `A/B` kiểu bàn tay (relax hold point spread halfFist) · `non: true` đội nón · `nuoc` lội nước · `noi` lơ lửng · `nam` nằm. A = tay chân gần máy/bên trái hình, B = bên kia.
-- `n.diem('BanTayA', [0, 26], z)` điểm trên người, `n.gan('BanTayA', vat, { q: [0, 14], z: .035, lat: 240 })` gắn vật vào tay (gọi trong `init`; `lat` 180 = chĩa theo cẳng tay, 240 = quạt dựng chếch lên), `n.cao` hệ số cao. Vật phải đứng thẳng (đèn dầu, xô nước) thì đặt theo `n.diem`, không `gan`.
-- Cảnh mẫu chép được ngay: `examples/dan-vai-25d/scenes/shots/mau.js` (đi xách đèn, quay người, với tay, chỉ tay, mò ao, vái, cả nhà giật mình, lơ lửng, bò, bảng góc).
+- Vai: `khoa be_na ba_noi bo_tiem me_tiem` (Tiệm Ảnh Thờ) · `teo teo_hon dua_kia den ti me me_bun ba_tu bo bo_bun` (Mẹ dọa). Màu, tóc, áo, nếp nhăn nằm trong bảng `VAI` của `net25d.js`.
+- Tư thế (đủ khoá ở đầu `net25d.js`): `at huong hong hongQ lungQ dauQ nhunVai tayT tayP chanT chanP mat mieng`. **T = tay chân TRÁI của người đó, P = phải**, không phải trái phải trên hình. Sân quê cao 0,05 m: `at[1] = .05`.
+- Đồ cầm tay: `n.gan('P', vat)` trong `init`, hoặc đặt theo `n.tay('P')` mỗi khung; vật phải đứng thẳng (đèn dầu, xô nước) thì chỉ lấy vị trí, không lấy độ xoay. Với tay tới một vật: `tayP: { den: […], toi: { w: [X, Y, Z], k: 0..1 } }`.
+- Cảnh mẫu chép được ngay: `examples/dien-vai-net` (15 vai, 8 góc máy) và `examples/clip-goc-may-25d` (clip người dùng đã duyệt: đi, nghe, giật quay, cúi nhặt quạt, xách đèn, qua vai).
 
-## B. Động tác
-1. **Lấy từ thư viện `MAU.*`, không viết tay từ đầu:** `tho net di/doDi dung quay vai chi hoang nuc voi noi bo mo ngoi xach noiMieng mieng`. Nối bằng `tron(a, b, k)` trong 0,3–0,8 giây, không cắt cứng (`giat-khop`). Thiếu động tác thì `kit-builder` thêm vào `mau25d.js` trước, kiểm 0 đỏ rồi mới dùng.
-2. **Đi bộ:** `at` đứng yên ở điểm xuất phát, thêm `ngang: true`, để `MAU.di` tự tiến. Tự dời `at` là chân trượt (`truot-chan`). Điểm dừng tính bằng `MAU.doDi(n, o)`.
-3. **Mỗi động tác vẽ cho một góc nhìn** (`MAU.GOC`). Xoay người hoặc chọn chỗ máy cho đúng góc; sai là đỏ `sai-goc`.
-4. **Không ai đứng chết:** luôn trộn `MAU.tho` và `MAU.net` (chớp mắt), nhiều người thì mỗi người một `lech`/`hat` khác nhau (`dung-chet`).
-5. **Quay người** chỉ bằng `MAU.quay`; không để hướng đứng sát ranh đổi góc 20/66/112/157° (`nhay-goc`), kẹt thì khoá bằng `goc`.
-6. **Hai người chạm nhau** cách nhau ≥ 12 cm chiều sâu (z), tay với ra bằng `MAU.voi`; trùng lớp là thẻ đan vào nhau (`chong-nguoi`). Ôm chặt: không dựng toàn thân, dùng cận tay hoặc ảnh chèn 2D.
+## B. Diễn xuất (`dien25d.js`)
+1. **Lấy từ thư viện, không gõ tay từng góc khớp:** `khoa` nối tư thế · `TU_THE.*` (nghi so_co giat_minh bit_mieng om_dau chi voi xach giu_den chap_tay chong_hong khoanh_tay ngoi_xom quy vai_lay) · `ngoiGhe(cao, hs)` · `NET_MAT` (thuong lang_nghe so hoang lo to_mo mung khoc vo_hon cuoi_ma kinh) · `quayNguoi` · `diBo` · `boLe` (bò, `giat` để bò giật cục) · `nuc` (khóc nấc) · `mo` (mò ao) · `troi` (lơ lửng) · `song` · `tre` · `doiTay`. Thiếu thì `kit-builder` thêm vào `dien25d.js`.
+2. **Đi bằng `diBo`, quay bằng `quayNguoi`.** Chân tự ghim vào sàn. Tự dời `at` hoặc đổi `huong` là chân trượt, người quay như tượng (`truot-chan`).
+3. **Mắt đi trước, rồi đầu, ngực, hông, chân.** `khoa` đã tự lệch nhịp; đừng xoá. Người dùng chê bản đầu "quay người còn cứng", "đầu, mặt lúc đổi hướng" vì mọi phần quay cùng một lúc.
+4. **Không ai đứng đơ.** Mọi tư thế bọc trong `song(t, p, { lech })`: thở, dồn trọng tâm, chớp mắt, đảo mắt; mỗi người một `lech` (`dung-chet`). Chủ ý đứng im như xác: `tho: .2, chop: false, dao: 0`.
+5. **Kiểu chuyển:** `'em'` việc thường · `'nang'` chậm, nặng (cúi, ngoái từ từ) · `'bat'` giật mình. Đầu xoay tối đa 80° so với vai; hơn là `veo-co`. Ma bẻ cổ thì ghi `boQua` kèm lý do.
+6. **Mặt `kinh`** (đồng tử đầu kim, há miệng lộ răng, bóng đổ) chỉ dùng ở cú giật, tối đa 2–3 lần một tập. Trước nó để `vo_hon`, đầu nghiêng chậm.
 
-## C. Máy quay
-7. **Máy ngang tầm người, cao thấp trong 28°.** Nhìn từ trên cao xuống thì thẻ bẹp (`may-qua-cao`): cần góc cao thì dùng cảnh rộng người nhỏ, cận đồ vật, hoặc ảnh chèn 2D.
-8. **Người đi `ngang: true` thì máy vuông góc đường đi** (lệch ≤ 38°), máy được trượt theo, không vòng quanh (`the-cheo`).
-9. **Vòng máy quanh người: tối đa 40° một shot.** Muốn hơn thì cắt shot.
-10. **Không cắt ngang mặt** (`cat-dau`), không để mẩu người ở mép khung (`mau-nguoi-o-mep`), mặt không bị vật hay người che (`che-mat`). Cận mặt: chọn góc 0 hoặc 45.
+## C. Máy quay: chọn theo nghĩa (`may25d.js`)
+Người dùng: "trong video mẫu toàn chỉ thấy những cảnh quay ngang".
+7. **Gọi `goc(st, '<tên>', …)`**; máy luôn chạy nhẹ và người lệch khỏi giữa khung sẵn.
+
+| Góc | Dùng khi |
+|---|---|
+| `toan_trong` | mở đầu một nơi: người nhỏ, quanh người trống |
+| `tren_cao` | nhỏ bé, bị nhìn từ trên |
+| `dinh_dau` | lạc, không có ai quanh |
+| `sat_dat` | có vật ở tiền cảnh, người bước tới |
+| `nhin_len` | người này đáng sợ, lấn át |
+| `ngang_mat` | nói chuyện, diễn tay và mặt |
+| `can_mat` | phản ứng: thấy mặt trước, nguyên nhân sau |
+| `nghieng_mat` | nghe ngóng, khoảng trống sau gáy |
+| `sau_lung` | đi theo, thấy thứ trước mặt họ |
+| `rinh` | có ai nhìn trộm: ống kính dài, trôi chậm |
+| `vong` | nhận ra điều gì, phía sau lộ dần |
+
+8. **Không quá 4 shot liền máy ngang tầm người** (chếch < 12°): 5 là vàng, 7 là đỏ (`may-ngang-mai`).
+9. **Hai shot liền nhau đổi ít nhất hai thứ** trong: cỡ người, độ cao máy, phía máy. Đổi ít hơn trông như nhảy hình.
+10. **Không cắt ngang đầu** (`cat-dau`), không để mẩu người ở mép khung (`mau-nguoi-o-mep`), mặt không bị vật hay người che (`che-mat`). Góc `rinh` và `tren_cao` hay vướng lá cây, cột nhà của bối cảnh: chạy kiem25d rồi đổi `ben` hoặc `u`.
 11. **Mỗi cảnh khai `nhin`:** thứ người xem PHẢI thấy (mặt người nói, chân bị bỏng `me.seo`, cái đèn).
 
 ## D. Ánh sáng, nước, đồ vật
-12. **Cảnh đêm trong bối cảnh nướng sẵn:** `const N = dem(st)` (bối cảnh nướng không tự tối theo `mood`), đèn thật bằng `N.den({ at })`, đèn dầu `denDau()`. Kín tối nhưng phải đọc được (quy tắc 42).
-13. **Lội nước:** `at.y` = mặt nước trừ mực ngập, `nuoc: true`; phần dưới nước mờ theo màu nước.
-14. **Vật có bên giữ đúng bên:** vết bỏng của Mẹ ở chân trái; kit tự đổi chân khi lật gương (`doiChan`). Vai mới có dấu một bên phải khai cờ này.
+12. **Cảnh đêm trong bối cảnh nướng sẵn:** `const N = dem(st)`, đèn thật bằng `N.den({ at })`, đèn dầu `denDau({ quangSau: false })`. Kín tối nhưng phải đọc được (quy tắc 42).
+13. **Lội nước:** `at.y` = mặt nước trừ mực ngập, `nuoc: true`.
+14. **Vật có bên giữ đúng bên:** vết bỏng của Mẹ ở chân trái (`seo`), khung xương tự giữ bên.
 15. **Áo không chìm vào nền** (`--qc` báo `contrast`): Khoa, bố, Tí áo trắng thì tránh tường vôi sáng phía sau.
 
 ## E. Vai mới
-16. Vẽ trong `tools/the25d/vai.mjs` (chép một vai gần giống, đổi số đo, tóc, áo), rồi `bash tools/the25d/lam_vai.sh <vai> "<Tên>" '<cờ>'` (khoảng 1 phút rưỡi): vẽ thẻ 5 góc, tách, làm nổi khối, đóng gói vào `engine/nguoi25d/vai/`. Thêm tên vào `VAI` (nguoi25d.js) và `NGUOI25D` (tools/nang_luc.py).
+16. Thêm một dòng vào `VAI` trong `net25d.js` (chép vai gần giống, đổi số đo, màu, `kieu` tóc, `dang` mặt, `tay`, `ong`, `coAo`), thêm tên vào `NGUOI25D` (tools/nang_luc.py). Kiểu tóc hoặc cổ áo chưa có thì vẽ thêm nhánh trong `veDau`, `veThan`. Cần bản thẻ để dựng lại clip cũ mới chạy `tools/the25d/lam_vai.sh`.
 17. **Gửi ảnh 5 góc và một dáng diễn cho người dùng duyệt** trước khi cho vào cảnh. Đồ Việt Nam đúng thời; không áo ba lỗ; tay chân không to hơn dàn cũ.
 
 ## F. Tự bắt lỗi
 18. **Chạy `node tools/kiem25d/kiem.mjs P` trước khi dựng hình**, sau mỗi lần sửa động tác, máy hay đồ. Cổng: **0 đỏ**. Vàng thì mở ảnh `build/kiem25d/` xem từng dòng.
 19. **Mỗi dòng đỏ có 3 kết luận:** lỗi thật → sửa cảnh · báo nhầm (người xem không thể thấy) → sửa luật đo trong `kiem25d.js` · chủ ý → `boQua` kèm `vi`, hẹp nhất có thể (đúng loại, đúng người, có `tu`/`den`).
 20. **Không dò bằng mắt lỗi trượt, hụt, chìm:** công cụ đo trên xương, mắt chỉ soát bố cục và diễn xuất.
-21. **Mỗi loại lỗi có một lỗi gài trong `kiem_thu.js` và phải ra ĐỎ** (`bash tools/kiem25d/thu_het.sh examples/dan-vai-25d`: 21/21). Sửa ngưỡng xong chạy lại cả thu_het lẫn cảnh sạch.
+21. **Mỗi loại lỗi có một lỗi gài trong `kiem_thu.js` và phải ra ĐỎ** (người vẽ theo khung: `bash tools/kiem25d/thu_het.sh examples/dien-vai-net`, 16/16; thẻ cũ: `examples/dan-vai-25d`, 21/21). Sửa ngưỡng xong chạy lại cả thu_het lẫn cảnh sạch.
 22. Cổng trước khi gửi: kiem25d 0 đỏ + `render.mjs --qc` 0 đỏ + tự xem video cỡ điện thoại. Shot có người ghi `"qcSubject": "TEO"` trong shots.json.
 
 | Loại đỏ | Nghĩa | Cách sửa |
 |---|---|---|
-| truot-chan | chân chạm sàn mà trôi | `MAU.di` + `ngang: true`, `at` đứng yên |
-| hut-dich | tay chân không với tới đích | đưa người lại gần, đổi đích, `than1/than2` cúi thêm |
-| giat-khop | khớp nhảy trong một khung | trộn bằng `tron`, mốc cách nhau ≥ 0,3 s |
+| truot-chan | chân chạm sàn mà trôi hoặc xoay | `D.diBo`, `D.quayNguoi` |
+| hut-dich | tay chân không với tới đích | đưa người lại gần, đổi đích, `lungQ` cúi thêm |
+| giat-khop | khớp nhảy trong một khung | mốc `khoa` cách nhau ≥ 0,3 s, dùng `'em'`/`'nang'` |
 | chim-san, lo-lung | chân dưới hoặc trên sàn | `at.y`, `san`, bậc thềm |
-| sai-goc, the-cheo, may-qua-cao, nhay-goc | thẻ bị nhìn sai góc | quy tắc 3, 5, 7, 8 |
-| chong-nguoi | hai người cùng lớp | đổi z ≥ 12 cm |
+| veo-co | đầu xoay quá 92° so với vai | cho `lungQ`, `hongQ` xoay theo |
+| dam-xuyen | cổ tay, khuỷu chui vào thân | đích `den` z ≥ 40, hướng khuỷu ra ngoài |
+| dung-chet | im hoàn toàn trên 1,2 s | bọc trong `D.song` |
+| may-ngang-mai | 7 shot liền máy ngang tầm người | xen góc cao, thấp, sau lưng (quy tắc 7–8) |
+| sai-goc, the-cheo, may-qua-cao, nhay-goc | chỉ có ở thẻ cũ | mục M |
+| chong-nguoi | hai người lồng vào nhau | cách ≥ 24 cm, hoặc trước sau ≥ 12 cm theo hướng máy |
 | tron-kieu-nguoi | người kiểu khác chung khung | quy tắc 31 |
 
 ## H. Liên tục trong cả tập (5.8.0)
@@ -67,7 +91,7 @@ Một video 10 phút có hàng trăm shot dựng rời. Một sự thật đúng
     - `co_dinh`: sự thật không đổi cả tập, ví dụ `"me.seo": "T"` (vết bỏng ở chân trái);
     - `theo_thu_tu`: trạng thái chỉ tăng hoặc chỉ giảm theo thứ tự cảnh, ví dụ `"nuocAo": "giam"`;
     - `moc`: vật phải đứng một chỗ trong mọi cảnh của một không gian, ví dụ `"oNuoc": { "o": [x,y,z], "sai": 0.05, "khongGian": "ao" }`.
-27. **Vết thương có bên thì vẽ đúng bên.** Dấu vẽ sẵn trên thẻ, kit tự giữ bên khi lật gương (quy tắc 14); trong kế hoạch ghi rõ bên, kiem25d đọc chữ để bắt ghi ngược (quy tắc 29).
+27. **Vết thương có bên thì vẽ đúng bên.** Khung xương tự giữ bên (quy tắc 14); trong kế hoạch ghi rõ bên, kiem25d đọc chữ để bắt ghi ngược (quy tắc 29).
 28. **Cảnh khai trạng thái** của mình, đặt trong `s.trangThai` hoặc trong khoá `trangThai` của cảnh trong `story/kiem25d.json`. Mốc khai trong `s.moc = { oNuoc: mesh }`. Cảnh ở một không gian có mốc mà không đặt mốc thì báo vàng.
 29. **Soát chữ trước khi thu giọng và trước khi dựng.** `tu_khoa` (vd. `"me.seo": ["cổ chân", "vết bỏng"]`) cùng `kich_ban` (danh sách tệp) làm kiem25d đọc kịch bản và kế hoạch. Từ khoá mà đi kèm bên ngược với sổ (vd. "cổ chân phải") là đỏ, kèm số dòng.
 30. **Sửa sổ là sửa cả tập.** Đổi một dòng `co_dinh` thì chạy lại kiem25d cho mọi cảnh, không chỉ cảnh vừa sửa. Lỗi gài `khai`, `nguoc`, `moc` (mẫu trong `kiem_thu.mau.js`) phải ra đỏ.
@@ -104,6 +128,19 @@ Chỉnh ngưỡng trên mẹ dọa tập 2 (240 shot, 12 phút). Video này đã
 
 ## G. Dùng trong kit (chạy trong thư mục kit)
 - `story/kiem25d.json`: `{ "<cảnh>": { "nhin": ["me.seo", {"gi": "me.dau", "tu": 0, "den": 1}], "boQua": ["loai:ai", {"gi": "cat-dau", "tu": 2.4, "den": 4.4}], "bay": ["den"], "vi": "lý do" } }`. Có file này thì `tools/gate.py --send` tự chạy kiem25d và chặn khi còn đỏ.
-- Bộ phận dùng trong `nhin`: `dau nguc hong tayA tayB khuyuA khuyuB banA banB goiA goiB seo`.
-- Sổ liên tục: chép `tools/kiem25d/lien_tuc.mau.json` thành `story/lien_tuc.json`. Lỗi gài: chép `tools/kiem25d/kiem_thu.mau.js` thành `story/kiem_thu.js`, đổi tên cảnh và người.
+- Bộ phận dùng trong `nhin`: `dau nguc hong tayT tayP khuyuT khuyuP banT banP goiT goiP seo` (thẻ cũ: `…A …B`).
+- Sổ liên tục: chép `tools/kiem25d/lien_tuc.mau.json` thành `story/lien_tuc.json`. Lỗi gài: chép `examples/dien-vai-net/story/kiem_thu.js` thành `story/kiem_thu.js`, đổi tên cảnh và người (thẻ cũ: `tools/kiem25d/kiem_thu.mau.js`).
 - `node tools/kiem25d/kiem.mjs P [--canh s012,s013] [--fps 15] [--thu <lỗi gài>]` → RESULT, `build/kiem25d.json`, ảnh `build/kiem25d/`.
+
+## M. Thẻ 5 góc cũ (`nguoi()` + `MAU.*`), chỉ để dựng lại clip trước đây
+- M1. **Lấy từ thư viện `MAU.*`, không viết tay từ đầu:** `tho net di/doDi dung quay vai chi hoang nuc voi noi bo mo ngoi xach noiMieng mieng`. Nối bằng `tron(a, b, k)` trong 0,3–0,8 giây, không cắt cứng (`giat-khop`). Thiếu động tác thì `kit-builder` thêm vào `mau25d.js` trước, kiểm 0 đỏ rồi mới dùng.
+- M2. **Đi bộ:** `at` đứng yên ở điểm xuất phát, thêm `ngang: true`, để `MAU.di` tự tiến. Tự dời `at` là chân trượt (`truot-chan`). Điểm dừng tính bằng `MAU.doDi(n, o)`.
+- M3. **Mỗi động tác vẽ cho một góc nhìn** (`MAU.GOC`). Xoay người hoặc chọn chỗ máy cho đúng góc; sai là đỏ `sai-goc`.
+- M4. **Không ai đứng chết:** luôn trộn `MAU.tho` và `MAU.net` (chớp mắt), nhiều người thì mỗi người một `lech`/`hat` khác nhau (`dung-chet`).
+- M5. **Quay người** chỉ bằng `MAU.quay`; không để hướng đứng sát ranh đổi góc 20/66/112/157° (`nhay-goc`), kẹt thì khoá bằng `goc`.
+- M6. **Hai người chạm nhau** cách nhau ≥ 12 cm chiều sâu (z), tay với ra bằng `MAU.voi`; trùng lớp là thẻ đan vào nhau (`chong-nguoi`). Ôm chặt: không dựng toàn thân, dùng cận tay hoặc ảnh chèn 2D.
+- M7. **Máy ngang tầm người, cao thấp trong 28°.** Nhìn từ trên cao xuống thì thẻ bẹp (`may-qua-cao`): cần góc cao thì dùng cảnh rộng người nhỏ, cận đồ vật, hoặc ảnh chèn 2D.
+- M8. **Người đi `ngang: true` thì máy vuông góc đường đi** (lệch ≤ 38°), máy được trượt theo, không vòng quanh (`the-cheo`).
+- M9. **Vòng máy quanh người: tối đa 40° một shot.** Muốn hơn thì cắt shot.
+- M10. **Không cắt ngang mặt** (`cat-dau`), không để mẩu người ở mép khung (`mau-nguoi-o-mep`), mặt không bị vật hay người che (`che-mat`). Cận mặt: chọn góc 0 hoặc 45.
+- M11. **Mỗi cảnh khai `nhin`:** thứ người xem PHẢI thấy (mặt người nói, chân bị bỏng `me.seo`, cái đèn).

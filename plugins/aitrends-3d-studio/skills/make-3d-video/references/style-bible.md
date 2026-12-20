@@ -20,7 +20,7 @@ never copy a reference's devices, gags or wording.
   the hair, keep close-ups on a blurred background.
 
 ## The channel's identity (does not change between videos)
-- **People:** the **Tiệm Ảnh Thờ 2.5D** people of `engine/nguoi25d` (7.0.0, the channel default): hand-drawn, jointed cards with 5 views that take the light and cast shadows in the 3D set. Each wears its own Vietnamese clothes; a new role follows `quy-tac-nguoi-25d.md` rule 16.
+- **People:** the **Tiệm Ảnh Thờ 2.5D** people of `engine/nguoi25d` (7.0.0, the channel default): a real 3D skeleton redrawn in ink every frame (`net25d.js`), right from any camera angle, taking the light and casting shadows in the 3D set. Each wears its own Vietnamese clothes; a new role follows `quy-tac-nguoi-25d.md` rule 16.
 - **Voice:** the user's own recording for every role (`tools/own_voice.py`); TTS (VieNeu, Chatterbox) only as a stand-in.
 - **Picture:** a 2:1 frame with black bars (`bars: "cine"`), soft contrast, lifted shadows (`pearl`).
 - **Purple stage:** muted aubergine with a faint grid and warm gold labels, the same in every palette.
@@ -40,7 +40,7 @@ simple characters, real staging, real light.
 - **Roles read at a glance**: the outfit and one detail of the role (a nón lá, an apron, a cane). Age shows in the body (a stoop, grey hair).
   Colours stay deep and muted: brick `#7a3a34`, navy `#2c3e6e`, plum `#8d4a6b`, teal `#2f6f6a`, forest `#3f6a58`, olive `#5f6a2e`, charcoal `#33313f`.
 - **Faces are the acting.** Change faces (`mat:` in `n.dat`) on the beat of the words, not randomly. Narrator: never lip-synced.
-- **Bodies read as silhouettes**: clear motions from `MAU.*`, nobody frozen; contact (feet on the floor, hands on the object, `n.gan`),
+- **Bodies read as silhouettes**: clear poses from `dien25d.js` (`TU_THE`, `khoa`), nobody frozen; contact (feet on the floor, hands on the object, `n.gan`),
   checked by `tools/kiem25d` (0 red).
 - **Super-human moments** (speed, strength, powers): `FX3.speedLines`, `FX3.trail`, `mblur: 3`, camera shake, a `whoosh` SFX, a slow-motion `ramp` on the peak.
 

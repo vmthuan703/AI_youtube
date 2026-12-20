@@ -54,7 +54,7 @@ aitrends-3d-studio/
   render.mjs  player.html  package.json
   channel/  brand.json LESSONS.md     (the channel's choices; updates never overwrite this folder)
   engine/   core.js styles.js kit3d.js motion3d.js nguoi2d.js nguoi2d_rig.js nguoi2d_dau.js nguoi2d_dan.js nguoi2d_canvas.js baked35.js world3d.js nature3d.js animals3d.js sports3d.js screens3d.js school3d.js fx3d.js player.js   (+ ui2d.js diagrams2d.js icons2d.js fx2d.js rig2d.js for 2D overlays/cards)
-  engine/nguoi25d/  nguoi25d.js mau25d.js dem.js vai/<id>* (15 roles)   (7.0.0: the default and only people in 3D shots, line `tiem-anh-tho-25d`)
+  engine/nguoi25d/  net25d.js (the people, redrawn every frame) dien25d.js (acting) may25d.js (camera by meaning) dem.js · nguoi25d.js mau25d.js vai/<id>* (old 5-view cards)   (7.0.0: the default and only people in 3D shots, line `tiem-anh-tho-25d`)
   tools/    doctor.py verify_kit.py tts_chatterbox.py tts.py own_voice.py say_check.py plan_shots.py keep_library.py token_report.py new_project.py parse_script.py transcribe.py beats.py qc_metrics.py tidy_project.py common.py
   audio/    dsp.py sfx.py music.py mix.py
   examples/catalog/         (one still per catalogue set and prop: node render.mjs --catalog <id>)
@@ -118,10 +118,11 @@ paths (`'/engine/core.js'`) and project files relatively (`'../_kit.js'`, `'../s
 import { E, V, registerShot, ease, prog, key, wordTime, talkFor, clamp } from '/engine/core.js';
 import * as UI from '/engine/ui2d.js';            // optional 2D overlays (titles, badges, data cards, captions)
 import * as D from '/engine/diagrams2d.js';       // animated explainer pictures
-import { nguoi, vao } from '/engine/nguoi25d/nguoi25d.js';
-import * as MAU from '/engine/nguoi25d/mau25d.js';   // the approved motions
+import { vao } from '/engine/nguoi25d/nguoi25d.js'; import { net } from '/engine/nguoi25d/net25d.js';
+import * as D from '/engine/nguoi25d/dien25d.js';   // the approved acting library
+import { goc } from '/engine/nguoi25d/may25d.js';   // camera chosen by meaning
 import { cityNight } from '../sets/city.js';
-const ME = await nguoi('me');                       // a person, loaded once per worker (top-level await)
+const ME = await net('me');                       // a person, loaded once per worker (top-level await)
 
 registerShot('s012', {
   init(T, info) {                                 // build once per shot
@@ -133,8 +134,9 @@ registerShot('s012', {
   },
   draw(s, t, info, T) {                           // pure function of t: set everything that animates, every frame
     vao(s.st, [ME]); s.car.position.x = -20 + t * 3;
-    T.dolly(s.st.camera, t, [[0, { pos: [1.5, 1.4, 8], look: [0, 1.2, 0] }], [3, { pos: [1.2, 1.3, 7], look: [0, 1.2, 0] }]]);
-    ME.dat({ at: [0, 0, 5], huong: 45, ...MAU.tho(t), ...MAU.net(t, 'so'), mieng: MAU.mieng(info.globalT, 'MẸ') }, s.st.camera);   // camera first, then the people
+    const f = (q) => D.song(q, { at: [0, 0, 5], huong: 30, ...D.khoa(q, [[-1, 'thuong', .1], [.8, { ...D.TU_THE.so_co, net: 'so' }, .3, 'bat']]) });
+    const c = goc(s.st, 'ngang_mat', { at: [0, 0, 5], huong: 30, cao: ME.cao1, u: t / info.dur });   // camera first (or T.dolly(s.st.camera, …))
+    ME.dat(D.tre(f, t), c);                         // then the people
   },
   overlay(g, t, info, s) { UI.badge(g, { str: '10x' }); },   // optional, 2D in logical units (1920×1080 or 1080×1920)
   // optimize: false,  mblur: 3
@@ -143,9 +145,9 @@ registerShot('s013', { kind: '2d', draw(g, t, info) { D.stage2d(g); D.scale(g, {
 ```
 
 **People** (7.0.0): only the Tiệm Ảnh Thờ 2.5D people of `engine/nguoi25d` (khoa be_na ba_noi bo_tiem me_tiem teo teo_hon dua_kia den
-ti me me_bun ba_tu bo bo_bun). Pose with `n.dat({ at, huong, ...MAU.<motion>(t) }, camera)` after the camera is set; motions come from
-`engine/nguoi25d/mau25d.js` (`tho net di dung quay vai chi hoang nuc voi noi bo mo ngoi xach`, joined with `tron`); held props with
-`n.gan('BanTayA', prop)`; night in a baked set with `dem(st)` (`engine/nguoi25d/dem.js`). Copy from `examples/dan-vai-25d`. Rules and the
+ti me me_bun ba_tu bo bo_bun). `await net('<id>')`, pose with `n.dat(pose, camera)` after the camera is set (any angle works); poses come from
+`dien25d.js` (`khoa TU_THE NET_MAT quayNguoi diBo ngoiGhe song tre mieng`), cameras from `goc(st, '<name>', …)` in `may25d.js`; held props with
+`n.gan('P', prop)`; night in a baked set with `dem(st)` (`engine/nguoi25d/dem.js`). Copy from `examples/dien-vai-net` and `examples/clip-goc-may-25d`. Rules and the
 checker: `references/quy-tac-nguoi-25d.md` (read it before any shot with people; `node tools/kiem25d/kiem.mjs P` 0 red). Flat 2D people
 (`engine/nguoi2d*.js`) only in full-frame 2D inserts, never in a 3D frame.
 
@@ -174,7 +176,7 @@ Build in `init`, then `fx.update(t)` in `draw` (or `st.onTick(fx.update)` once +
   `T.W.campfire(st, { pos, size })` puts it on logs in a ring of stones.
 - `T.FX3.blade({ color, len: 1, width, intensity: 8, dist: 5 })` → an energy blade on a hilt (held with `n.gan()`); `b.update(t, { on: 0..1, hum })` ignites/retracts it.
 - `T.FX3.torch({ color, angle, dist, intensity: 40, beam, shadow })` → a flashlight with a real spotlight and a soft beam along its +y; held with `rot: [0, 0, 0]`
-  it points where the hand points (`n.gan('BanTayA', f)` in `engine/nguoi25d`). `f.update(t, { on })`.
+  it points where the hand points (`n.gan('P', f)` in `engine/nguoi25d`). `f.update(t, { on })`.
 - `T.FX3.glowLight(obj, { color, intensity, dist, at, flicker, halo })` → a light on any object: a phone screen in the dark (`at: [0, 0, -0.15]` lights the face),
   a lantern, an orb. Night shots that use it: lower `ambient`/`keyIntensity` on the stage so the prop is the key light.
 **Things that break, burn and splash** (0.2.7): `T.FX3.slice(st, obj, { t0, normal, gap, tilt, drop, capColor, glow })` → cuts a prop in two along a plane: the halves

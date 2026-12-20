@@ -20,7 +20,7 @@ TARGETS = {
     "murky": (0.0, 0.12, "share of frames too dark to read (median < 0.13)", "Night scenes: keep the stage faceLight on, add a practical lamp near the faces, lighter walls."),
     "gloss": (0.008, 0.06, "share of pixels with a small bright highlight (glossy skin, hair, floors)", "Too flat: keep style gloss/env on (1.0 defaults), add a mirror floor or wet street, a light shaft, practical lights near faces; too high: lower mirror strength."),
     "empty": (0.0, 0.02, "share of frames with almost nothing in them", "Fill the purple stage: a bigger figure (a third of the height), a bigger diagram, a backdrop; see style-bible Explainers."),
-    "still": (0.0, 0.10, "share of half-seconds where nothing moves", "Every shot moves: a camera drift, breathing people (MAU.tho), a diagram that builds."),
+    "still": (0.0, 0.10, "share of half-seconds where nothing moves", "Every shot moves: a camera drift, breathing people (D.song), a diagram that builds."),
     "cuts": (16.0, 22.0, "shots per minute", "Add or merge cuts on phrase boundaries."),
     "median": (2.0, 2.7, "median shot, seconds", "Shorten holds or add inserts."),
     "p25": (1.2, 1.7, "a quarter of shots are shorter than, seconds", "Add one-second inserts and reaction cuts."),

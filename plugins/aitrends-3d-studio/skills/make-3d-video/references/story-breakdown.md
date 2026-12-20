@@ -20,7 +20,7 @@ Read the whole transcript (`timeline/transcript.txt`) twice. Then write `story/b
 **Visual beats first (3.3.0).** Before cutting shots, read the script sentence by sentence and plan, in each `story/plan.txt` line (`who=`, `do=`, `props=`; `tools/plan_shots.py`
 writes `story/visual_beats.json`), for
 each future shot, what the viewer must SEE, taken from the words themselves — `who` (cast ids), `do` (the hand/body action: a
-`MAU.*` motion or "new: <motion>"), `props` (every object the sentence names), `place`, and `must` (the sentence's picture in
+`dien25d.js` pose or motion, or "new: <motion>"), `props` (every object the sentence names), `place`, and `must` (the sentence's picture in
 one line). Every verb that is a physical action and every concrete noun becomes something on screen; feelings become a face and a
 gesture; a "then vs now" contrast becomes two shots or a split. A sentence that only names a past habit ("chỉ biết đọc báo và ngủ
 gật trước tivi") still shows that habit (the newspaper, the TV, the dozing). `tools/line_check.py` checks every shot against its

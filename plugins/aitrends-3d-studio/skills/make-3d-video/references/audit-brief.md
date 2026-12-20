@@ -38,7 +38,7 @@ You audit one chunk of a video's shots by LOOKING at them. The brief gives the p
      the fix "closer, subject larger, dark around it".
 3. Write `story/audit/chunk_NN.json` (the chunk's number): `{"<id>": {"ok": true}}` or `{"<id>": {"ok": false, "problems": [{"kind": "action|prop|place|light|physics|framing|role|text|scare",
    "what": "<what is wrong, one sentence>", "fix": "<the concrete fix: a do action, a prop, a seat, a camera change, a manual shot>"}]}}`.
-   Fixes use the studio's means: a motion from `MAU.*` (or a new one for the kit), `n.gan()` for a held prop, props from
+   Fixes use the studio's means: a pose or motion from `dien25d.js` (or a new one for the kit), `n.gan()` for a held prop, props from
    engine/catalog.json, the vn90 sets, camera kinds (`full`, `wide`, `insert` at a point), the 4.1.0 library (`/engine/vn41_kit.js`:
    camGiuong, camXe, 50.000 notes), or the shot's `fallback`.
 4. Be strict: when in doubt, fail the shot. A shot that only "suggests" the line fails.

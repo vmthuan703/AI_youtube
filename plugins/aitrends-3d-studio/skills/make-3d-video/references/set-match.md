@@ -42,7 +42,7 @@ wishlist) · `--list sets|props|actions|fx` · `--verify-catalog` (verify_kit ru
 ## After the video: promote (2.2)
 `python tools/promote.py --project projects/<slug>` proposes everything the video built for itself (sets, props, effects),
 with uses, the past videos that needed the same, advice and stills. Only the items the user says yes to are recorded (`--accept`)
-and released: sets by "Adding a set" above; a new person as its `tools/the25d/vai.mjs` row and card files (`engine/nguoi25d/vai/`).
+and released: sets by "Adding a set" above; a new person as its row in `VAI` (`engine/nguoi25d/net25d.js`).
 
 ## Wishlist
 `channel/set_wishlist.json`: "project" choices (status wanted, with the videos that needed them), sets in the studio waiting for

@@ -1,0 +1,10 @@
+import { registerShot } from '/engine/core.js'; import { nguoi, vao } from '/engine/nguoi25d/nguoi25d.js'; import * as MAU from '/engine/nguoi25d/mau25d.js';
+const N = 9, D = []; for (let i = 0; i < N; i++) D.push(await nguoi('teo', { muot: true }));
+const may = (st, p, l, fov) => { const c = st.camera; c.position.set(...p); c.lookAt(...l); c.fov = fov; c.updateProjectionMatrix(); c.updateMatrixWorld(); return c; };
+const day = (id, f, cam) => registerShot(id, { init(T) { const st = T.stage({ mood: 'day', fov: 30 }); vao(st, D); return { st }; }, draw(s, t) { vao(s.st, D); const c = may(s.st, ...cam); D.forEach((n, i) => { n.root.visible = true; n.dat({ at: [(i - 4) * .56, 0, 0], ...f(i) }, c); }); } });
+day('xoay', (i) => ({ huong: i * 22.5 + (i < 8 ? 0.1 : 0) }), [[0, 1, 9], [0, .62, 0], 22]);
+day('xoay2', (i) => ({ huong: i * 11.25 + .1 }), [[0, 1, 9], [0, .62, 0], 22]);
+day('ngoai', (i) => ({ huong: 45, ngoai: -72 + i * 18 }), [[0, 1, 9], [0, .62, 0], 22]);
+day('quay', (i) => ({ ...MAU.quayMuot(.1 + i * .1, 180, 315, 1), mat: i == 1 || i == 2 ? 'nham' : 'thuong' }), [[0, 1, 9], [0, .62, 0], 22]);
+day('cao', (i) => ({ huong: i * 22.5 + .1 }), [[0, 6.6, 6.5], [0, .5, 0], 22]);
+day('thap', (i) => ({ huong: i * 22.5 + .1 }), [[0, .06, 3.4], [0, 1.1, 0], 62]);

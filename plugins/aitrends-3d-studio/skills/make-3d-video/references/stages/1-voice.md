@@ -10,6 +10,7 @@ The script arrives finished and approved. **Never score, check or rewrite it**; 
 | 1.6 | the same without `--preview`, in the background | 190–240 syllables/min; listen again to chunks with a low match in `tts_report.json` |
 | 1.7 | `pipeline.py project --slug <slug> --script <file> --title "<title>"` | `timeline/transcript.txt` ends near the voice length |
 
+- **The user's own recording:** `soat_giong.py` must print `RESULT ok` before the voice is sent or planned (rule C1 of `luat-chuoi-canh.md`); send the list of suspect times with the MP3.
 - No studio yet: `install.md`. Vietnamese voice: VieNeu-TTS on the CPU (NARRATOR = `channel`; others `preset:<name>`, `--list-voices`);
   English: Chatterbox, keep the GPU free. Details, or a voiceover the user made: `voiceover.md`.
 - Create `story/STATE.md` after 1.7 ("next: phase 2"), then "Đã lưu tiến độ. Gõ `/clear` rồi gõ `/make-3d-video tiếp <slug>`." (4.4.0: same session).

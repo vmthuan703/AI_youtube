@@ -50,6 +50,9 @@ A `k..` batch holds the hook, the climax or an emotional peak: after 0 red, chec
 eye lines before you report.
 
 ## Loop (keep turns and context small)
+0. 7.1.0 live view: before the first edit `node tools/bao_app.mjs dang --project P --canh <ids> --viec "<what, in Vietnamese>" --lo <bid>`; again when you move to other shots; `xong --project P --lo <bid>` at the end.
+   If its RESULT line names waiting user comments on your shots, read them (`doc --project P`) and handle them first; pass the others on in your report.
+   Only when the replacement changes what the story says (rule C5): `bao_app.mjs hoi --project P --canh <id> --vi … --cach … --cach … --lo <bid>`, then go on with the next shot; name the questions in your report. Technical faults (cut head, light, hand through a prop): fix them, don't ask.
 1. `node render.mjs --project P --sheet --scale 0.4 --only <ids>`: fix every RESULT problem (MISSING, shot errors).
 2. `node render.mjs --project P --qc --only <ids>`: fix until **0 red**. A batch with any red is not done.
    `qcIgnore` in shots.json only for a case that is really intended (hand resting on a table, a hug): every one you add goes in

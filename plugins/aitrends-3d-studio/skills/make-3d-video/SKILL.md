@@ -15,7 +15,7 @@ are on, nothing else up front.** History: the plugin's `CHANGELOG.md`.
 **Folders.** `kit/` is the studio, installed as `aitrends-3d-studio/` (`references/install.md`); `channel/` (brand.json,
 LESSONS.md) is never overwritten. References (by need only): `references/stages/*.md` (the steps), `style-bible.md`,
 `story-breakdown.md`, `set-match.md`, `engine-api.md` (+ `engine-api/*.md` for grep), `quy-tac-nguoi-25d.md` (the people: the Tiệm Ảnh Thờ 2.5D line, engine/nguoi25d, default; read it before any shot with people; `tools/kiem25d` must show 0 red), `engine-3.0.md`,
-`sound-design.md`, `render-qc.md`, `voiceover.md`. In the studio, grep `examples/INDEX.md` for a call.
+`luat-chuoi-canh.md` (rules across shots: voice gate, lip-sync, time of day, who holds what, camera variety; read in phases 2 and 3), `sound-design.md`, `render-qc.md`, `voiceover.md`. In the studio, grep `examples/INDEX.md` for a call.
 
 ## Step 0 (every session)
 Check the plugin agents exist in this session: `aitrends-3d-studio:shot-planner`, `kit-builder`, `shot-builder`, `shot-auditor`, `runner`. If one is missing, say so at once and tell the user

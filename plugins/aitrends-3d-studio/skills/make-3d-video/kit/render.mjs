@@ -25,6 +25,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { luotDung } from './tools/bao_app.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const args = {}; { const a = process.argv.slice(2); for (let i = 0; i < a.length; i++) { if (a[i].startsWith('--')) { const k = a[i].slice(2); const v = a[i + 1] && !a[i + 1].startsWith('--') ? a[++i] : true; args[k] = v; } } }
@@ -57,6 +58,7 @@ function changedShots(stamp = STAMP) {
 }
 const PARTIAL = !!(args.only || args.changed) && !args.catalog;
 if (typeof args.only === 'string') args.only = new Set(args.only.split(',').map(x => x.trim()).filter(Boolean));
+let APP = null;   // 7.1.0: live report for the editing app (tools/bao_app.mjs); null on --catalog / --bench / --styles
 let RESULT = null;   // 2.2: the one closing line, set by each mode and printed in finally
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 
@@ -152,7 +154,7 @@ async function runQC(quiet = false) {
   const step = Math.max(1, Math.round((+args.every || 0.5) * fps)), f0 = Math.max(1, Math.round((+args.from || 0) * fps)), f1 = Math.min(total - 2, args.to ? Math.round(+args.to * fps) : total - 2);
   const groups = new Map(); let n = 0;
   const ranges = args.only ? (await page.evaluate('window.SHOT_LIST')).filter(s => args.only.has(s.id)).map(s => [Math.round(s.start * fps), Math.round(s.end * fps)]) : null;
-  for (let f = f0; f <= f1; f += step) { if (ranges && !ranges.some(([a, b]) => f >= a && f < b)) continue; const r = await page.evaluate(i => window.qcSample(i), f); n++;
+  for (let f = f0; f <= f1; f += step) { if (ranges && !ranges.some(([a, b]) => f >= a && f < b)) continue; const r = await page.evaluate(i => window.qcSample(i), f); n++; APP?.ve(r.shot);
     for (const is of r.issues) { const k = `${r.shot}|${is.kind}|${is.msg.replace(/[\d.]+/g, '#')}`; const g = groups.get(k) || { shot: r.shot, kind: is.kind, sev: is.sev, msg: is.msg, times: [] };
       if (is.sev === 'red') g.sev = 'red'; g.times.push(r.t); groups.set(k, g); } }
   // 4.1.0: a shot that throws (SHOT ERROR / IMPORT ERROR) is red: before, QC said 0 red while 7 shots crashed (bedFix is not defined)
@@ -263,6 +265,7 @@ async function renderVideo() {
         '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-r', String(fps), tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
       for (let f = g.a; f < g.b; f++) {
         const img = await shot(page, f); if (!ff.stdin.write(img)) await new Promise(r => ff.stdin.once('drain', r)); done++;
+        if (APP && (f === g.a || f % Math.round(fps * 2) === 0)) { const c = SL.find(x => f >= Math.round(x.start * fps) && f < Math.round(x.end * fps))?.id; APP.ve(c); APP.anh(c, f / fps, img); }
         if (done % Math.max(48, Math.round(nTodo / 10)) === 0) { const el = (Date.now() - t0) / 1000, eta = (el / done) * (nTodo - done); process.stdout.write(`  ${done}/${nTodo} frames  ${(done / el).toFixed(2)} fps  elapsed ${fmtT(el)}  eta ${fmtT(eta)}\n`); }
       }
       ff.stdin.end(); await new Promise(r => ff.on('close', r));
@@ -330,7 +333,8 @@ async function renderStills() {
     let targets;
     if (args.sheet) targets = (await page.evaluate('window.SHOT_LIST')).filter(s => !args.only || args.only.has(s.id)).map(s => ({ t: s.start + (s.end - s.start) * 0.45, label: `${s.id}  ${s.start.toFixed(1)}s${s.ok ? '' : '  (MISSING)'}` }));
     else targets = String(args.stills || args.at || '1').split(',').map(Number).map(t => ({ t, label: `${t}s` }));
-    for (const tg of targets) { const img = await shot(page, Math.round(tg.t * fps)); const name = `${st ? st + '_' : ''}${tg.label.split(' ')[0].replace(/[^\w.]/g, '')}_${tg.t.toFixed(2)}.${FORMAT}`; fs.writeFileSync(path.join(dir, name), img); all.push({ img, label: `${st ? `[${st}] ` : ''}${tg.label}`, st }); }
+    const dsC = (await page.evaluate('window.SHOT_LIST')) || [];
+    for (const tg of targets) { const img = await shot(page, Math.round(tg.t * fps)); { const c = dsC.find(s => tg.t >= s.start && tg.t < s.end)?.id; APP?.ve(c); APP?.anh(c, tg.t, img); } const name = `${st ? st + '_' : ''}${tg.label.split(' ')[0].replace(/[^\w.]/g, '')}_${tg.t.toFixed(2)}.${FORMAT}`; fs.writeFileSync(path.join(dir, name), img); all.push({ img, label: `${st ? `[${st}] ` : ''}${tg.label}`, st }); }
     (await page.evaluate('window.ERRORS')).forEach(e => { errs.push(e); console.log('  shot error:', e); }); await page.close();
   }
   if (args.styles) { const n = all.length / styles.length; await contactSheet(browser, all, path.join(dir, 'style_grid.png'), n, 420); }
@@ -349,9 +353,9 @@ async function renderGifs() {
   const browser = await launch(); const page = await openPlayer(browser); const fps = FPS, gfps = +(args.gifFps || 10);
   const list = (await page.evaluate('window.SHOT_LIST')).filter(s => (args.gif === true || String(args.gif).split(',').includes(s.id)) && (!args.only || args.only.has(s.id)));
   const dir = path.join(BUILD, 'gifs'); fs.mkdirSync(dir, { recursive: true });
-  for (const sh of list) {
+  for (const sh of list) { APP?.ve(sh.id);
     const tmp = path.join(dir, '_' + sh.id); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true }); let k = 0;
-    for (let t = sh.start; t < sh.end - 1e-6; t += 1 / gfps) { await page.evaluate(i => window.renderFrame(i), Math.round(t * fps)); fs.writeFileSync(path.join(tmp, `f${String(k++).padStart(4, '0')}.png`), await page.screenshot({ type: 'png' })); }
+    for (let t = sh.start; t < sh.end - 1e-6; t += 1 / gfps) { await page.evaluate(i => window.renderFrame(i), Math.round(t * fps)); fs.writeFileSync(path.join(tmp, `f${String(k++).padStart(4, '0')}.png`), await page.screenshot({ type: 'png' })); if (k === Math.ceil((sh.end - sh.start) * gfps / 2)) APP?.anh(sh.id, t, fs.readFileSync(path.join(tmp, `f${String(k - 1).padStart(4, '0')}.png`))); }
     const out = path.join(dir, `${sh.id}.gif`);
     const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(gfps), '-i', path.join(tmp, 'f%04d.png'), '-vf', 'split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=4', '-loop', '0', out]);
     if (r.status) console.log('  gif failed:', sh.id, String(r.stderr).slice(0, 200)); fs.rmSync(tmp, { recursive: true, force: true });
@@ -400,8 +404,10 @@ if (args.changed && !args.catalog) { const c = changedShots(); args.only = c;
   else if (!c.size) { console.log('RESULT ok nothing changed since the last sheet'); server.close(); process.exit(0); }
   else console.log(`--changed: ${[...c].join(', ')}`); }
 setGate();
+if (!args.catalog && !args.bench && !args.styles) { const kieu = args.qc ? 'qc' : args.gif ? 'gif' : args.sheet ? 'sheet' : args.stills ? 'stills' : 'video';
+  APP = luotDung(PROJECT, { kieu, lo: args['stills-dir'] || args.tag || null, canh: args.only ? [...args.only] : typeof args.gif === 'string' ? args.gif.split(',') : [] }); }
 try { if (args.bench) await bench(); else if (args.qc) { const q = await runQC(); if (q.red) process.exitCode = 2; } else if (args.gif) await renderGifs(); else if (args.sheet || args.stills || args.styles) { await renderStills();
     } else await renderVideo(); }
 catch (e) { console.error('RENDER FAILED:', e.message); process.exitCode = 1; RESULT = 'fail ' + e.message; }
 finally { for (const b of [...OPEN]) await b.close().catch(() => {}); server.close(); const line = 'RESULT ' + (RESULT || (process.exitCode ? 'fail' : 'ok'));
-  console.log(line); try { fs.writeFileSync(path.join(BUILD, args['stills-dir'] ? 'last_result_' + String(args['stills-dir']).replace(/[^\w-]/g, '') + '.txt' : 'last_result.txt'), line + '\n'); } catch {} }
+  console.log(line); await APP?.het(line.slice(7)); try { fs.writeFileSync(path.join(BUILD, args['stills-dir'] ? 'last_result_' + String(args['stills-dir']).replace(/[^\w-]/g, '') + '.txt' : 'last_result.txt'), line + '\n'); } catch {} }

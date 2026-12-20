@@ -43,5 +43,8 @@ frightening subject ≥ 40% of the frame on the cut. **Fallbacks**: every risky 
 and writes `story/shorts.md` (the 3 Shorts of the script, ready for their spec files). No stop for the user. STATE.md "next: phase 3" (head ≤ 40 lines), then
 "Đã lưu tiến độ. Gõ `/clear` rồi gõ `/make-3d-video tiếp <slug>`."
 
+## Rules across shots
+Read `luat-chuoi-canh.md` first. In the plan: time of day per shot (C7), props in story order (C8), Mở / Đổi / Đóng per passage (C9), one lead angle per passage (C10), flashbacks built as scenes (C11), motions already tested on this kind of person (C2, C3).
+
 ## 4.7.0 readability budget
 Before the plan is accepted: no `micro` detail without a big sign (`references/readability-4-7.md` §1), every risky shot has a story-keeping `fallback=`, long feeling passages carry a small repeated action, a sentence with no single frame is `none`. `plan_shots.py` enforces the first two. Defaults: `speechBubbles` off, no automatic `scream` (6.0.0: the subscribe gag is gone).

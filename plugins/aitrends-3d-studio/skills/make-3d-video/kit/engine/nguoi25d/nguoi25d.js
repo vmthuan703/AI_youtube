@@ -60,6 +60,8 @@ function lapGoc(M, v, doi = false) {
     d.idx = idx; }
   return { v, V, f, H, ds, P0: new Float32Array(P0), Z: new Float32Array(Z), UV: new Float32Array(UV), BI: new Uint8Array(BI), BW: new Float32Array(BW), LP: new Float32Array(LP), VI: new Uint8Array(VI), n: P0.length / 2 };
 }
+/** hệ số co ống chân để gối chỉ chìa ra k lần so với bình thường (phần còn lại gập về phía máy nên không thấy) */
+const legK = (a, b, m1, m2, k) => { const D = Math.hypot(b[0] - a[0], b[1] - a[1]); return m1 + m2 <= D ? 1 : (D + (m1 + m2 - D) * k * k) / (m1 + m2); };
 /** tính góc tuyệt đối và vị trí gốc của mọi xương từ tư thế p. Chép từ dat_dang() đã duyệt */
 function giaiXuong(M, g, p) {
   const { V, f, H, v } = g, W = {}, dx = p.dx || 0, dy = p.dy || 0, L = {}, kho = !!M.khan;
@@ -73,7 +75,7 @@ function giaiXuong(M, g, p) {
     let el, wr; if (gg) { const a = rot(gg[0], [0, l1]), b = rot(gg[1], [0, l2]); el = [sh[0] + a[0], sh[1] + a[1]]; wr = [el[0] + b[0], el[1] + b[1]]; } else { [el, wr] = ik(sh, t, l1, l2, p['e' + s] ?? (f ? (s === 'A' ? 1 : -1) * (t[1] < sh[1] - 20 ? -1 : 1) : 1)); const d = Math.hypot(wr[0] - t[0], wr[1] - t[1]); if (d > 3) R.voi.push(['tay' + s, d]); }
     [W['BapTay' + s], W['CangTay' + s]] = gg || [goc(sh, el), goc(el, wr)]; W['BanTay' + s] = W['CangTay' + s] + (p['ban' + s] || 0); W['TayAo' + s] = t2 + (W['BapTay' + s] - t2) * .92;
     const hi = [V.leg[s][0] + dx, V.leg[s][1] + dy], c = p['chan' + s] || (V.duoi ? V.duoi[i] : [V.leg[s][0], V.leg[s][1] + m1 + m2 - (s === 'B' && (v === '45' || v === '135') ? 8 : 0)]);
-    const [kn, an] = ik(hi, c, m1, m2, p['g' + s] ?? (f ? (s === 'A' ? 1 : -1) : -1)), d = Math.hypot(an[0] - c[0], an[1] - c[1]); if (d > 3) R.voi.push(['chan' + s, d]); W['Dui' + s] = goc(hi, kn); W['Ong' + s] = goc(kn, an); W['BanChan' + s] = p['foot' + s] || 0;
+    const q = p.gapGoi ? legK(hi, c, m1, m2, p.gapGoi) : 1, [kn, an] = ik(hi, c, m1 * q, m2 * q, p['g' + s] ?? (f ? (s === 'A' ? 1 : -1) : -1)), d = Math.hypot(an[0] - c[0], an[1] - c[1]); if (d > 3) R.voi.push(['chan' + s, d]); W['Dui' + s] = goc(hi, kn); W['Ong' + s] = goc(kn, an); W['BanChan' + s] = p['foot' + s] || 0;
   });
   const Q = {}; for (const n of XUONG) { const b = CHA[n]; if (!b) { Q[n] = [H[n][0] + dx, H[n][1] + dy]; continue; } const r = rot(W[b], [H[n][0] - H[b][0], H[n][1] - H[b][1]]), o = L[n] || [0, 0]; Q[n] = [Q[b][0] + r[0] + o[0], Q[b][1] + r[1] + o[1]]; }
   R.W = W; R.Q = Q; return R;
@@ -99,7 +101,7 @@ export async function nguoi(id, o = {}) {
     for (const [ten, g] of bo) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(g.n * 3), 3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from({ length: g.n * 3 }, (_, i) => i % 3 === 2 ? 1 : 0), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(g.UV, 2)); geo.setAttribute('lop', new THREE.BufferAttribute(g.LP, 1)); geo.setIndex(new THREE.BufferAttribute(new Uint32Array(g.ds.reduce((a, d) => a + d.idx.length, 0)), 1).setUsage(THREE.DynamicDrawUsage)); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .8, 0), 2.2);
     const mt = new THREE.MeshStandardMaterial({ map: m, normalMap: n, emissiveMap: m, emissive: new THREE.Color(1, 1, 1), emissiveIntensity: 0, roughness: .94, metalness: 0, transparent: true, alphaTest: .28, side: THREE.DoubleSide }); mt.name = 'nguoi25d';
     const me = new THREE.Mesh(geo, mt); me.name = `nguoi25d_${id}_${ten}`; me.visible = false; me.castShadow = true; me.receiveShadow = true; me.frustumCulled = false; me.userData.dynamic = true; me.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: m, alphaTest: .5, side: THREE.DoubleSide }); root.add(me); Object.assign(g, { geo, mt, me, hinh: '' }); G[ten] = g;
-      const gd = geo.clone(), md = new THREE.Mesh(gd, mt); md.name = me.name + '_dau'; md.visible = false; md.castShadow = md.receiveShadow = true; md.frustumCulled = false; md.userData.dynamic = true; md.customDepthMaterial = me.customDepthMaterial; root.add(md); G['D' + ten] = { ...g, geo: gd, me: md, hinh: '' }; } }));
+      const gd = geo.clone(), mtd = mt.clone(), md = new THREE.Mesh(gd, mtd); mtd.name = 'nguoi25d'; md.name = me.name + '_dau'; md.visible = false; md.castShadow = md.receiveShadow = true; md.frustumCulled = false; md.userData.dynamic = true; md.customDepthMaterial = me.customDepthMaterial; root.add(md); G['D' + ten] = { ...g, geo: gd, me: md, mt: mtd, hinh: '' }; } }));
   const bong = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: anhBong(), transparent: true, depthWrite: false, opacity: .42, toneMapped: false })); bong.rotation.x = -Math.PI / 2; bong.renderOrder = -1; bong.userData.noDepth = true; bong.name = 'bong'; root.add(bong);
   const dauO = new THREE.Object3D(); root.add(dauO); root.parts = { head: dauO };
   const S = { g: null, R: null, p: {}, h: {}, lat: false }, gan = []; let sang = { k: 1, nen: .10, mau: '#ffffff' };
@@ -127,7 +129,7 @@ export async function nguoi(id, o = {}) {
       if (p.yaw != null) yaw = p.yaw;
       const cd = p.goc != null || p.ngang || p.yaw != null, bu = cd ? 0 : (NHO[c.v] || 0) * (c.v % 180 ? Math.sin(Math.abs(c.rel) * D2R) - Math.sin(c.v * D2R) : Math.sin(c.rel * D2R)) * (c.lat ? -1 : 1) * U * KS;
       const g = (c.lat && G[c.v + 'L']) || G[c.v]; if (!g) throw new Error(`nguoi25d ${id}: không tải góc ${c.v} (nguoi('${id}', { goc: [...] }) thiếu)`);
-      for (const k in G) G[k].me.visible = G[k] === g; const R = giaiXuong(M, g, p), h = { mat: p.mat || 'thuong', mieng: p.mieng || M.mieng, A: p.A || 'relax', B: p.B || 'relax', non: p.non };
+      for (const k in G) G[k].me.visible = G[k] === g; ro(g, 1); const R = giaiXuong(M, g, p), h = { mat: p.mat || 'thuong', mieng: p.mieng || M.mieng, A: p.A || 'relax', B: p.B || 'relax', non: p.non };
       ghiHinh(g, h); ghiLuoi(g, R); const me = g.me; me.position.set(at[0] + bu * Math.cos(yaw * D2R), at[1], at[2] - bu * Math.sin(yaw * D2R)); me.renderOrder = p.nuoc ? -1 : 3; me.rotation.set(0, yaw * D2R, 0); me.scale.set(c.lat ? -KS : KS, KS, KS); me.updateMatrixWorld(true);
       Object.assign(S, { g, R, p, h, v: c.v, lat: c.lat, yaw, az, rel: c.rel, at: [...at] });
       const kb = p.bong ?? .42, san = p.san ?? at[1], hx = (R.Q.BanChanA[0] + R.Q.BanChanB[0]) / 2, rg = Math.abs(R.Q.BanChanA[0] - R.Q.BanChanB[0]); tmp.set(hx * U, 0, 0).applyMatrix4(me.matrixWorld); bong.visible = kb > 0; bong.material.opacity = kb; bong.position.set(tmp.x, san + .008, tmp.z); bong.rotation.z = yaw * D2R; bong.scale.set((.40 + rg * U * .9) * KS, .19, 1);
@@ -142,6 +144,9 @@ export async function nguoi(id, o = {}) {
   N.joints = root.joints; return N.sang(sang);
 }
 const MOC = [0, 45, 90, 135, 180], F_DAU = [0, 20, 52, 86, 118], F_THAN = [0, 36, 72, 108, 144], tron2 = (a, b, k) => Array.isArray(a) ? a.map((x, i) => tron2(x, b[i], k)) : a + (b - a) * k;
+/** độ đục của một thẻ (hòa hình khi đổi góc vẽ); ngưỡng cắt nền đi theo để nét không bị ăn mòn */
+const ro = (g, k) => { if (k < 1 && !g.lot) { const l = g.lot = new THREE.Mesh(g.geo, new THREE.MeshBasicMaterial({ map: g.mt.map, alphaTest: .5, colorWrite: false, side: THREE.DoubleSide, transparent: true })); l.name = 'nguoi25d_lot'; l.frustumCulled = false; l.userData.dynamic = l.userData.noDepth = true; g.me.add(l); } if (g.lot) { g.lot.visible = k < 1; g.lot.renderOrder = g.me.renderOrder - .05; }   // lớp lót chỉ ghi độ sâu: thẻ đang mờ không nhìn xuyên tóc thấy da
+  g.mt.opacity = k; g.mt.alphaTest = .28 * Math.max(.02, k); g.me.castShadow = k > .5; };
 const noi = (bang, a) => { const i = Math.min(3, Math.floor(a / 45)); return bang[i] + (bang[i + 1] - bang[i]) * (a - i * 45) / 45; };
 const lat2 = ([a, b]) => [[-b[0], b[1]], [-a[0], a[1]]];
 function taoMuot({ M, G, KS, S, root, bong, dauO, gan, diem, ghiHinh, ghiLuoi, tmp }) {
@@ -149,21 +154,24 @@ function taoMuot({ M, G, KS, S, root, bong, dauO, gan, diem, ghiHinh, ghiLuoi, t
   const HOP = {}; for (const v of MOC) { const V = M.views[v], h = [1e9, 1e9, -1e9, -1e9]; for (const n of ['mat_thuong', 'toc', 'tocsau']) { const c = V.the[n]; if (c) { h[0] = Math.min(h[0], c.o[0]); h[1] = Math.min(h[1], c.o[1]); h[2] = Math.max(h[2], c.o[0] + c.o[2]); h[3] = Math.max(h[3], c.o[1] + c.o[3]); } } HOP[v] = h; }
   const so = (v, lat) => { const V = M.views[v], o = (n) => { const c = V.the[n]?.o; return c && (lat ? [-(c[0] + c[2]), c[1], c[2], c[3]] : c); }, d = (n) => lat ? n.replace(/[AB]$/, (s) => s === 'A' ? 'B' : 'A') : n, q = (a) => lat ? lat2(a) : a, h = HOP[v];
     return { neck: lat ? [-V.neck[0], V.neck[1]] : V.neck, headP: lat ? [-V.headP[0], V.headP[1]] : V.headP, arm: q([V.arm.A, V.arm.B]), leg: q([V.leg.A, V.leg.B]), nghi: q(V.nghi), duoi: q(V.duoi), hop: lat ? [-h[2], h[1], -h[0], h[3]] : h, o: (n) => o(d(n)) }; };
-  const chon = (rel) => { const r = khungDeg(rel), a = Math.abs(r), i = Math.min(4, Math.round(a / 45)), v = MOC[i], sg = r < 0 ? -1 : 1, thang = v % 180 === 0, lat = !thang && sg < 0, d = a - v, w = MOC[Math.max(0, Math.min(4, i + Math.sign(d)))], k = Math.abs(d) / 45; return { rel: r, a, v, w, k, lat, d, dau: thang ? sg : 1, A: so(v, false), B: so(w, thang && sg < 0) }; };
+  const chon = (rel, ep) => { const r = khungDeg(rel), a = Math.abs(r), i = ep ?? Math.min(4, Math.round(a / 45)), v = MOC[i], sg = r < 0 ? -1 : 1, thang = v % 180 === 0, lat = !thang && sg < 0, d = a - v, w = MOC[Math.max(0, Math.min(4, i + Math.sign(d)))], k = Math.abs(d) / 45; return { i, rel: r, a, v, w, k, lat, d, dau: thang ? sg : 1, A: so(v, false), B: so(w, thang && sg < 0) }; };
+  // hòa hình: đang quay (hoa = nửa bề rộng vùng hòa, độ) mà đi ngang chỗ đổi góc vẽ thì hình mới hiện dần lên trước, rồi hình cũ mờ dần phía sau. Đứng yên (hoa = 0) luôn chỉ có một hình
+  const hoaHinh = (rel, W) => { const c = chon(rel); if (!W) return [[c, 1, 0]]; const j = c.i + Math.sign(c.d || 1), m = 22.5 - Math.abs(c.d); if (j < 0 || j > 4 || m >= W) return [[c, 1, 0]]; const sau = chon(rel, j), q = (1 + (j > c.i ? -1 : 1) * m / W) / 2, [x, y] = j > c.i ? [c, sau] : [sau, c]; return q < .5 ? [[x, 1, 0], [y, 2 * q, 1]] : [[x, 2 - 2 * q, 0], [y, 1, 1]]; };
   const DE = new Map(), goc0 = (g) => { if (!DE.has(g.P0)) DE.set(g.P0, g.P0); return DE.get(g.P0); };
   return (p, may) => {
     const at = p.at || [0, 0, 0], az = Math.atan2(may.position.x - at[0], may.position.z - at[2]) / D2R, xa = Math.hypot(may.position.x - at[0], may.position.z - at[2]), huong = p.huong ?? 0, sgn = (c) => c.lat ? -1 : 1;
-    const cao = (y) => Math.max(-56, Math.min(58, Math.atan2(may.position.y - at[1] - y, xa) / D2R)), fd = p.cui0 ? 0 : cao(1.25 * KS), ft = p.cui0 ? 0 : cao(.7 * KS), Td = Math.tan(ft * D2R);
-    const cb = chon(huong - az), ch = chon(huong + (p.ngoai || 0) - az), gb = (cb.lat && G[cb.v + 'L']) || G[cb.v], gh = (ch.lat && G['D' + ch.v + 'L']) || G['D' + ch.v];
-    for (const k in G) G[k].me.visible = G[k] === gb || G[k] === gh;
+    const cao = (y) => Math.max(-56, Math.min(58, Math.atan2(may.position.y - at[1] - y, xa) / D2R)), fd = Math.max(-56, Math.min(58, (p.cui0 ? 0 : cao(1.25 * KS)) + (p.gat || 0))), ft = p.cui0 ? 0 : cao(.7 * KS), Td = Math.tan(ft * D2R);
+    const [hoaT, hoaD] = [].concat(p.hoa || 0, p.hoa || 0), dsT = hoaHinh(huong - az, hoaT), dsD = hoaHinh(huong + (p.ngoai || 0) - az, Array.isArray(p.hoa) ? p.hoa[1] : hoaD), lay = (c, d = '') => (c.lat && G[d + c.v + 'L']) || G[d + c.v];
+    const bo = [...dsT.map(([c, k, t]) => ({ c, k, t, g: lay(c) })), ...dsD.map(([c, k, t]) => ({ c, k, t, g: lay(c, 'D'), dau: 1 }))]; for (const k in G) G[k].me.visible = false; for (const q of bo) { q.g.me.visible = q.k > .01; }
     const h = { mat: p.mat || 'thuong', mieng: p.mieng || M.mieng, A: p.A || 'relax', B: p.B || 'relax', non: p.non };
+    const than = (cb, gb) => {
     // --- khung xương trộn
     const T = (n) => tron2(cb.A[n], cb.B[n], cb.k), arm = T('arm'), leg = T('leg'), nghi = T('nghi'), duoi = T('duoi'), Vg = gb.V, sb = sgn(cb);
     if (p.vang) for (const i of [0, 1]) nghi[i][0] += p.vang * sb; if (p.nhacA) duoi[cb.lat ? 1 : 0][1] -= p.nhacA; if (p.nhacB) duoi[cb.lat ? 0 : 1][1] -= p.nhacB;
     const V2 = { ...Vg, neck: T('neck'), headP: T('headP'), arm: { A: arm[0], B: arm[1] }, leg: { A: leg[0], B: leg[1] }, nghi, duoi }, H2 = { ...gb.H, Co: V2.neck, Dau: V2.headP };
     const dt = { A: [arm[0][0] - Vg.arm.A[0], arm[0][1] - Vg.arm.A[1]], B: [arm[1][0] - Vg.arm.B[0], arm[1][1] - Vg.arm.B[1]] }, dc = { A: [leg[0][0] - Vg.leg.A[0], leg[0][1] - Vg.leg.A[1]], B: [leg[1][0] - Vg.leg.B[0], leg[1][1] - Vg.leg.B[1]] };
     for (const s of 'AB') { for (const n of ['BapTay', 'CangTay', 'BanTay', 'TayAo']) H2[n + s] = [gb.H[n + s][0] + dt[s][0], gb.H[n + s][1] + dt[s][1]]; for (const n of ['Dui', 'Ong', 'BanChan']) H2[n + s] = [gb.H[n + s][0] + dc[s][0], gb.H[n + s][1] + dc[s][1]]; }
-    const g2 = { ...gb, V: V2, H: H2 }, R = giaiXuong(M, g2, p);
+    const g2 = { ...gb, V: V2, H: H2 }, R = giaiXuong(M, g2, { ...p, gapGoi: p.gapGoi ?? (p.noi || p.nam ? 0 : .72 - .52 * Math.abs(Math.cos(cb.a * D2R))) });
     // --- uốn thẻ thân: co giãn theo bề ngang trộn, trượt theo mặt trụ, cong theo độ cao máy
     const nen = goc0(gb), P = new Float32Array(nen.length), EY = new Float32Array(nen.length / 2), truot = (noi(F_THAN, cb.a) - noi(F_THAN, cb.v)) * cb.dau, toi = Math.cos(cb.a * D2R);
     const Q = gb.ds.map((d) => { const n = d.n, a = d.hinh && cb.A.o(d.hinh), b = cb.B.o(n), s = n.slice(-1), c = /^ban/.test(n) ? n[3] : s;
@@ -175,18 +183,20 @@ function taoMuot({ M, G, KS, S, root, bong, dauO, gan, diem, ghiHinh, ghiLuoi, t
       else if (q.k === 2) { if (q.sau) { const u = (x - q.a[0]) / q.a[2], c = Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2)); EY[i] = q.sau * c * Td * ss((y - q.a[1]) / q.a[3]); } x += q.d[0]; y += q.d[1]; }
       P[i * 2] = x; P[i * 2 + 1] = y; }
     ghiHinh(gb, h, 'than'); ghiLuoi({ ...g2, P0: P }, R); { const A = gb.geo.attributes.position.array; for (let i = 0; i < EY.length; i++) A[i * 3 + 1] -= EY[i] * U; }
+    return { R, H2, sb }; };
     // --- đầu: hộp trộn giữa hai góc, rồi xoay trên mặt cầu (biến hình Möbius: viền đầu đứng yên, mặt và tóc trượt)
-    const sh = sgn(ch), ty = sh * sb, hd = gh.H, nd = goc0(gh), PD = new Float32Array(nd.length), hA = ch.A.hop, hB = tron2(hA, ch.B.hop, ch.k), bx = (noi(F_DAU, ch.a) - noi(F_DAU, ch.v)) * ch.dau / 66, by = Math.sin(fd * D2R * .5) * (fd > 0 ? .95 : .62), cx = (hB[0] + hB[2]) / 2, cy = (hB[1] + hB[3]) / 2, rx = (hB[2] - hB[0]) / 2, ry = (hB[3] - hB[1]) / 2, gian = 1 / Math.cos(fd * D2R * .92);
+    const dau = (ch, gh, R, sb) => { const sh = sgn(ch), ty = sh * sb, hd = gh.H, nd = goc0(gh), PD = new Float32Array(nd.length), hA = ch.A.hop, hB = tron2(hA, ch.B.hop, ch.k), bx = (noi(F_DAU, ch.a) - noi(F_DAU, ch.v)) * ch.dau / 66, by = Math.sin(fd * D2R * .5) * (fd > 0 ? .95 : .62), cx = (hB[0] + hB[2]) / 2, cy = (hB[1] + hB[3]) / 2, rx = (hB[2] - hB[0]) / 2, ry = (hB[3] - hB[1]) / 2, gian = 1 / Math.cos(fd * D2R * .92);
     const mo = (n) => { const a = M.views[ch.v].the['mieng_flat'], b = ch.B.o('mieng_flat'); return a && b ? (b[1] - a.o[1]) * ch.k : 0; }, dm = mo();
     for (let i = 0; i < nd.length / 2; i++) { const la = gh.ds[gh.VI[i]].n; if (!/^(mat_|mieng_|toc|non)/.test(la)) continue; let x = nd[i * 2], y = nd[i * 2 + 1] + (la.startsWith('mieng_') ? dm : 0);
       const u = (x - hA[0]) / (hA[2] - hA[0]) * 2 - 1, w = (y - hA[1]) / (hA[3] - hA[1]) * 2 - 1, nr = u + bx, ni = w + by, dr = 1 + bx * u + by * w, di = bx * w - by * u, m = 1 / (dr * dr + di * di), X = (nr * dr + ni * di) * m, Y = (ni * dr - nr * di) * m;
       PD[i * 2] = cx + X * rx; PD[i * 2 + 1] = cy + Y * ry * gian; }
     const RH = { W: { ...R.W }, Q: { ...R.Q } }, hp = tron2(ch.A.headP, ch.B.headP, ch.k), Hh = { ...hd, Dau: hp }, wD = R.W.Dau * ty; for (const n in RH.W) { RH.W[n] *= ty; RH.Q[n] = [R.Q[n][0] * ty, R.Q[n][1]]; }
     for (const n of ['Toc', 'DuoiToc']) { const r = rot(wD, [Hh[n][0] - hp[0], Hh[n][1] - hp[1]]); RH.Q[n] = [RH.Q.Dau[0] + r[0], RH.Q.Dau[1] + r[1]]; }
-    ghiHinh(gh, h, 'dau'); ghiLuoi({ ...gh, P0: PD, H: Hh }, RH);
+    ghiHinh(gh, h, 'dau'); ghiLuoi({ ...gh, P0: PD, H: Hh }, RH); };
+    const T0 = bo.filter((q) => !q.dau).map((q) => Object.assign(q, than(q.c, q.g))), ch_ = T0.reduce((a, b) => b.k >= a.k ? b : a), { R, H2, sb, c: cb, g: gb } = ch_, D0 = bo.filter((q) => q.dau); for (const q of D0) dau(q.c, q.g, R, sb); const gh = D0.reduce((a, b) => b.k >= a.k ? b : a).g;
     // --- đặt hai mặt thẻ đối diện máy. Máy cao: kéo người dọc tia nhìn về phía máy một chút để mũi chân không lọt dưới sàn (hình trên màn không đổi)
     const lui = Td > .15 ? Math.max(.82, 1 - .22 * Td * KS / Math.max(1, may.position.distanceTo(tmp.set(...at)))) : 1, yaw = az;
-    for (const [g, s] of [[gb, sb], [gh, sh]]) { const me = g.me; me.position.set(...at).sub(may.position).multiplyScalar(lui).add(may.position); me.rotation.set(0, yaw * D2R, 0); me.scale.set(s * KS * lui, KS * lui, KS * lui); me.renderOrder = g === gh ? 4 : p.nuoc ? -1 : 3; me.updateMatrixWorld(true); }
+    const xaM = may.position.distanceTo(tmp.set(...at)); for (const q of bo) { const me = q.g.me, lp = (q.dau ? (T0.length > 1 ? .055 : 0) : 0) + q.t * .05, lu = lui * (1 - lp / Math.max(.6, xaM)); me.position.set(...at).sub(may.position).multiplyScalar(lu).add(may.position); me.rotation.set(0, yaw * D2R, 0); me.scale.set(sgn(q.c) * KS * lu, KS * lu, KS * lu); me.renderOrder = (q.dau ? 4 : p.nuoc ? -1 : 3) + q.t * .1; ro(q.g, q.k); me.updateMatrixWorld(true); }
     Object.assign(S, { g: { ...gb, H: H2 }, gh, R, p, h, v: String(cb.v), lat: cb.lat, yaw, az, rel: cb.rel, at: [...at], cao: fd, muot: 1 });
     const kb = p.bong ?? .55; bong.visible = kb > 0; bong.material.opacity = kb; bong.position.set(at[0], (p.san ?? at[1]) + .04, at[2]); bong.rotation.z = yaw * D2R; bong.scale.set(.62 * KS, .40 * KS, 1);
     dauO.position.copy(diem('Dau', [0, -75])); for (const x of gan) x(); Object.assign(root.userData, { moving: false, lying: !!p.nam, noSupportCheck: !!(p.noi || p.nuoc) }); return { v: String(cb.v), lat: cb.lat, rel: cb.rel };
@@ -195,7 +205,7 @@ function taoMuot({ M, G, KS, S, root, bong, dauO, gan, diem, ghiHinh, ghiLuoi, t
 /** đưa người vào cảnh (gọi ở init; gọi lại trong draw khi nhiều shot dùng chung một người): mở lớp che để nét và màu của bối cảnh không đè lên người */
 export function vao(st, ds) {
   const mo = moMuc(st); st.nguoi25 ??= []; for (const n of ds) { if (n.root.parent !== st.scene) st.scene.add(n.root); if (st.nguoi25.includes(n)) continue; st.nguoi25.push(n); if (!mo) continue;
-    for (const v in n.G) { const a = n.G[v].me, d = new THREE.Mesh(a.geometry, new THREE.MeshBasicMaterial({ map: a.material.map, alphaTest: .5, colorWrite: false, side: THREE.DoubleSide })); d.frustumCulled = false; st.inkScene.add(d); const m = new Proxy(a, { get: (t, k) => k === 'visible' ? t.visible && n.root.visible && n.root.parent === st.scene : t[k] }); st.inkCards.push([m, d]); } }
+    for (const v in n.G) { const a = n.G[v].me, d = new THREE.Mesh(a.geometry, new THREE.MeshBasicMaterial({ map: a.material.map, alphaTest: .5, colorWrite: false, side: THREE.DoubleSide })); d.frustumCulled = false; st.inkScene.add(d); const m = new Proxy(a, { get: (t, k) => k === 'visible' ? t.visible && t.material.opacity > .5 && n.root.visible && n.root.parent === st.scene : t[k] }); st.inkCards.push([m, d]); } }
   return ds;
 }
 /** người nhìn THẲNG TỪ ĐỈNH ĐẦU (máy cao trên 60°): ba tầng thẻ nằm ngang ở đúng độ cao chân, vai, đầu nên máy dịch là có chiều sâu. t.dat({ at, huong, ngoai, buoc }) ; buoc = giai đoạn bước chân (rad) */

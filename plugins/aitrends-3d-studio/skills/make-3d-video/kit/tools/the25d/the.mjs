@@ -25,7 +25,7 @@ doi('<g transform="${mstr(MH)}">', '<g data-l="dau" transform="${mstr(MH)}">', 3
 // góc chéo: túi áo, thắt lưng không được thò ra ngoài thân (cổ áo vẫn được nhô lên)
 doi('s += `<g transform="translate(${isBackQ ? -8 : 14} 0) scale(.86 1)">${shirtDetailsFront(C, P.scarfSwing ?? 0, isBackQ)}</g></g>`;', 's += `<defs><clipPath id="${id}ct"><path d="${shirt}"/><rect x="-90" y="60" width="180" height="66"/></clipPath></defs><g clip-path="url(#${id}ct)"><g transform="translate(${isBackQ ? -8 : 14} 0) scale(.86 1)">${shirtDetailsFront(C, P.scarfSwing ?? 0, isBackQ)}</g></g><path d="${shirt}" fill="none" ${S()}/></g>`;', 1);
 // tóc dài của Mẹ che hết má khi nhìn chéo từ sau lưng (bản gốc lộ mảnh má như lưỡi dao)
-doi('  if (bq) {\n    const cw', "  if (bq && C.hairStyle !== 'mom_long_eerie') {\n    const cw", 1);
+doi('  if (bq) {\n    const cw', "  if (bq && !C.ears && C.hairStyle !== 'mom_long_eerie') {\n    const cw", 1);
 // tay áo dài / tay lỡ: đầu vai bo tròn liền từ khớp vai, giơ tay không hở
 doi('function drawArmLimb(u, el, wr, hwKnots, C) {', `function drawArmLimb(u, el, wr, hwKnots, C) {
   if (CO.thang && C.sleeveType !== 'short') { const r = C.sleeveType === 'long' ? hwKnots[0][1] * 1.15 : 13.5, v = [u[0], u[1] - 16], n = nextId('vai'), k = hwKnots.map(([s, w], i) => [i ? s + 14 : 0, w]);

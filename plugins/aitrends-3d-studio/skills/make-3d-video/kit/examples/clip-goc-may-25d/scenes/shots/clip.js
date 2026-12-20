@@ -1,0 +1,22 @@
+// examples/clip-goc-may-25d: Tèo quay người liền mạch (quayMuot, ngoai) và đổi góc máy theo ý của cảnh.
+import { registerShot } from '/engine/core.js'; import { nguoi, nguoiTren, vao } from '/engine/nguoi25d/nguoi25d.js'; import * as MAU from '/engine/nguoi25d/mau25d.js'; import { dem, denDau } from '/engine/nguoi25d/dem.js';
+const TEO = await nguoi('teo', { muot: true }), TI = await nguoi('ti', { muot: true }), TR = await nguoiTren('teo'), { L, e } = MAU;
+const may = (st, p, l, fov) => { const c = st.camera; c.position.set(...p); c.lookAt(...l); c.fov = fov; c.updateProjectionMatrix(); c.updateMatrixWorld(); return c; };
+const san = (id, ds, ve) => registerShot(id, { init(T) { const st = T.stage({ mood: 'day', fov: 30, ground: false }), set = T.W.sanQue(st); vao(st, ds); return { st, set }; }, draw(s, t) { vao(s.st, ds); ve(s, t); } });
+const ao = (id, ds, ve) => registerShot(id, { init(T) { const st = T.stage({ mood: 'night', fov: 30, ground: false }), set = T.W.aoLang(st), N = dem(st), lua = N.den({ at: [0, .2, 0] }), den = denDau(); st.add(den); vao(st, ds); return { st, set, den, datDen(x, y, z, t) { den.position.set(x, y, z); den.lua(t); lua.dat([x, y + .165, z]).manh(1.1 * (1 + .06 * Math.sin(t * 11) + .04 * Math.sin(t * 17))); } }; }, draw(s, t) { vao(s.st, ds); s.set.water?.update?.(t); s.set.water?.tick?.(t); ve(s, t); } });
+// 1. Từ trên chếch xuống, máy hạ dần: một mình giữa sân
+san('tren_chech', [TEO], (s, t) => { const k = e(t / 3.6), c = may(s.st, [L(1.35, .85, k), L(3.1, 2.05, k), L(2.8, 1.95, k)], [.05, L(.35, .55, k), 0], 32); TEO.dat({ at: [0, 0, .1], huong: 30, ...MAU.tho(t), ...MAU.nhinQuanh(t, [[0, 0], [.7, -40, .5], [1.9, 46, .7]]), ...MAU.net(t, 'thuong') }, c); });
+// 2. Ngang tầm mắt, trung cận: nghe tiếng động, ngoái đầu, thân đứng yên
+san('ngoai_dau', [TEO], (s, t) => { const c = may(s.st, [L(.35, .30, t / 2.8), 1.06, L(1.75, 1.55, t / 2.8)], [.02, .92, 0], 34); TEO.dat({ at: [0, 0, .1], huong: 30, ...MAU.tho(t), ...MAU.net(t, t > .75 ? 'so' : 'thuong'), ...MAU.ngoai(t - .7, -72, .5, { nen: t < .95 ? 'thuong' : 'so' }) }, c); });
+// 3. Toàn thân: quay hẳn ra sau, dừng, rồi quay lại
+san('quay_nguoi', [TEO], (s, t) => { const c = may(s.st, [L(.5, .3, t / 4.2), 1.15, 3.0], [.02, .68, 0], 30), q = t < 2.2 ? MAU.quayMuot(t - .35, 30, 205, 1.05, { nen: 'so' }) : MAU.quayMuot(t - 2.35, 205, 50, .95, { nen: 'so' }); TEO.dat({ at: [0, 0, .1], ...MAU.tho(t), ...MAU.net(t, 'so'), ...q }, c); });
+// 4. Sát đất hất lên: quay lại, cúi nhìn xuống máy
+san('sat_dat', [TEO], (s, t) => { const c = may(s.st, [L(.50, .36, t / 3), .16, L(1.35, 1.2, t / 3)], [.02, .95, 0], 50); TEO.dat({ at: [0, 0, 0], ...MAU.tho(t), ...MAU.net(t, 'so'), ...MAU.quayMuot(t - .45, 165, 0, 1.0, { nen: 'so' }) }, c); });
+// 5. Từ đỉnh đầu xuống, máy xoay chậm: nhỏ bé, mất phương hướng
+san('dinh_dau', [TR], (s, t) => { const a = L(-.16, .22, t / 3); may(s.st, [.05 + Math.sin(a) * 1.08, L(3.55, 4.0, t / 3), .1 + Math.cos(a) * 1.08], [.04, .3, .2], 25); TR.dat({ at: [0, 0, .1], huong: 20 + 1.2 * Math.sin(t * 2.2), ngoai: MAU.nhinQuanh(t, [[0, -30], [.5, 34, .6], [1.7, -26, .6]]).ngoai }); });
+// 6. Đêm, từ trên xuống sau lưng: ngọn đèn nhỏ giữa bờ ao
+ao('dem_tren', [TEO], (s, t) => { const k = e(t / 3.8), c = may(s.st, [L(-1.2, -.75, k), L(3.0, 2.0, k), L(-3.0, -2.5, k)], [.05, L(.42, .66, k), -.5], 34); s.datDen(-.32, 0, -.72, t); TEO.dat({ at: [.12, 0, -.5], huong: 190, ...MAU.tho(t), ...MAU.net(t, 'so'), ...MAU.nhinQuanh(t, [[0, -20], [1.1, 34, .55]]) }, c); });
+// 7. Máy đi vòng quanh người đứng yên
+ao('vong_quanh', [TEO], (s, t) => { const a = L(-70, 75, e(t / 4.9)) * Math.PI / 180, c = may(s.st, [.05 + Math.sin(a) * 2.2, L(1.5, 1.0, e(t / 4.6)), -.5 + Math.cos(a) * 2.2], [.05, .72, -.5], 32); s.datDen(.5, 0, -.2, t); TEO.dat({ at: [0, 0, -.5], huong: 0, ...MAU.tho(t), ...MAU.net(t, 'so'), ...MAU.vongMay(145 * (e((t + .02) / 4.9) - e((t - .02) / 4.9)) / .04) }, c); });
+// 8. Qua vai Tèo: Tí quay lại, hai đứa thấy nhau
+ao('qua_vai', [TEO, TI], (s, t) => { const c = may(s.st, [L(-.66, -.58, t / 4), 1.28, 1.45], [.2, .9, -1.1], 34); s.datDen(.14, 0, -.55, t); TEO.dat({ at: [-.42, 0, .3], huong: 158, ...MAU.tho(t), ...MAU.net(t, 'so') }, c); TI.dat({ at: [.46, 0, -.75], ...MAU.tho(t, { lech: 2 }), ...MAU.net(t, t > 1.5 ? 'so' : 'thuong', { lech: 1 }), ...MAU.quayMuot(t - .6, 165, -28, 1.05, { nen: t > 1.3 ? 'so' : 'thuong' }), mieng: t > 1.7 && t < 2.2 ? 'oNho' : undefined }, c); });

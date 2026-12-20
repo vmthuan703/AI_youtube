@@ -58,6 +58,15 @@ function eyeGoc(x, y, e, C, sx = 1, inner = 1) {`);
   doi(`    if (C.mole) s += \`<circle cx="\${mx + 17}"`, `    if (C.tanNhang) s += [-27, -22, -25, 24, 29, 26].map((q, i) => \`<circle cx="\${mx + q}" cy="\${ny + [2, 5, 9][i % 3]}" r="1.3" fill="\${C.skinD}" stroke="none"/>\`).join('');
     if (C.wet) s += \`<path d="M\${mx - 30},\${my - 22} q-2,12 0,20 M\${mx + 30},\${my - 30} q3,10 1,18" fill="none" stroke="#e6f0f0" stroke-width="2" stroke-linecap="round" opacity=".7"/>\`;
     if (C.mole) s += \`<circle cx="\${mx + 17}"`);
+  // chếch sau (135), vai lộ tai: má hẹp bo theo chân tóc, có tai và đường hàm (bản cũ cắt tóc ngang như miếng dán)
+  doi('  if (bq) {\n    const cw', `  if (bq && C.ears) {
+    const x = w - 17, ck = nextId('k'), cp = \`M\${w + 14},-13 C\${x + 12},-15 \${x + 7},-8 \${x + 6},2 L\${x + 4},20 Q\${x + 1},44 \${w * .42},66 L130,74 L130,-13Z\`;
+    s += \`<defs><clipPath id="\${ck}"><path d="\${cp}"/></clipPath></defs><g clip-path="url(#\${id})"><path d="\${cp}" fill="\${C.skin}"/><g clip-path="url(#\${ck})"><path d="M\${w - 2},-16 Q\${w - 4},24 \${w * .6},72 L130,74 L130,-16Z" fill="\${C.skinD}"/></g><path d="M\${w + 14},-13 C\${x + 12},-15 \${x + 7},-8 \${x + 6},2 L\${x + 5},10" fill="none" \${S()}/></g>\`;
+    s += \`<path d="M\${x + 3},22 Q\${x},42 \${w * .40},57" fill="none" stroke="\${INK}" stroke-width="2" stroke-linecap="round"/><path clip-path="url(#\${ck})" d="\${outline}" fill="none" \${S()}/>\`;
+    s += \`<g transform="translate(\${x + 1} 9)"><path d="M6,-12 C-3,-17 -9,-7 -7,2 C-6,11 0,16 6,10Z" fill="\${C.skin}" \${S(FW)}/><path d="M2,-5 Q-3,-3 -1,6" fill="none" stroke="\${INK}" stroke-width="1.5"/></g>\`;
+  }
+  if (bq) {
+    const cw`);
   // ---------- áo
   doi('function shirtDetailsFront(C, scarfSwing = 0, isBack = false) {', `function vet(C) { return (C.wet ? \`<path d="M-90,340 L-90,272 Q-66,286 -52,270 Q-34,256 -18,276 Q2,292 20,268 Q38,252 54,276 Q70,290 90,266 L90,340Z" fill="\${C.shirtD}" opacity=".55"/>\` : '') + (C.bun ? \`<path d="M-90,340 L-90,300 Q-60,310 -44,296 Q-24,290 -10,308 Q12,316 30,298 Q52,290 90,306 L90,340Z" fill="#4a3c2e" opacity=".85"/><circle cx="-30" cy="280" r="5" fill="#4a3c2e"/><circle cx="26" cy="262" r="4" fill="#4a3c2e"/><circle cx="8" cy="284" r="3" fill="#4a3c2e"/>\` : ''); }
 function coTron(C, isBack, m) { return isBack ? \`<path d="M-21,94 Q0,104 21,94 Q23,99 21,102 Q0,112 -21,102 Q-23,98 -21,94Z" fill="\${m}" \${S(2.4)}/>\` : \`<path d="M-19,90 Q0,117 19,90Z" fill="\${C.skin}"/><path d="M-20,93 Q0,117 20,93 Q24,98 21,103 Q0,127 -21,103 Q-24,98 -20,93Z" fill="\${m}" \${S(2.4)}/>\`; }

@@ -1,0 +1,176 @@
+{
+ "title": "clip-goc-may-25d",
+ "duration": 28.6,
+ "shots": [
+  {
+   "id": "tren_chech",
+   "start": 0,
+   "end": 3.4,
+   "line": "",
+   "camera": "manual",
+   "sfx": [
+    {
+     "at": 0,
+     "name": "audio/nen_ngay.wav",
+     "gain": -1
+    }
+   ]
+  },
+  {
+   "id": "ngoai_dau",
+   "start": 3.4,
+   "end": 6.2,
+   "line": "",
+   "camera": "manual",
+   "sfx": [
+    {
+     "at": 0.35,
+     "name": "mua_la",
+     "gain": -22,
+     "dur": 0.5,
+     "seed": 4
+    },
+    {
+     "at": 0.72,
+     "name": "vai_sot_soat",
+     "gain": -22,
+     "seed": 5,
+     "dur": 0.4
+    }
+   ]
+  },
+  {
+   "id": "quay_nguoi",
+   "start": 6.2,
+   "end": 10.4,
+   "line": "",
+   "camera": "manual",
+   "sfx": [
+    {
+     "at": 0.5,
+     "name": "vai_sot_soat",
+     "gain": -22,
+     "seed": 1,
+     "dur": 0.5
+    },
+    {
+     "at": 0.9380000000000001,
+     "name": "footstep",
+     "gain": -13,
+     "seed": 3
+    },
+    {
+     "at": 1.274,
+     "name": "footstep",
+     "gain": -13,
+     "seed": 4
+    },
+    {
+     "at": 2.5,
+     "name": "vai_sot_soat",
+     "gain": -22,
+     "seed": 2,
+     "dur": 0.5
+    },
+    {
+     "at": 2.882,
+     "name": "footstep",
+     "gain": -13,
+     "seed": 5
+    },
+    {
+     "at": 3.186,
+     "name": "footstep",
+     "gain": -13,
+     "seed": 6
+    }
+   ]
+  },
+  {
+   "id": "sat_dat",
+   "start": 10.4,
+   "end": 13.4,
+   "line": "",
+   "camera": "manual",
+   "sfx": [
+    {
+     "at": 0.6,
+     "name": "vai_sot_soat",
+     "gain": -22,
+     "seed": 7,
+     "dur": 0.5
+    },
+    {
+     "at": 1.01,
+     "name": "footstep",
+     "gain": -11,
+     "seed": 8
+    },
+    {
+     "at": 1.33,
+     "name": "footstep",
+     "gain": -11,
+     "seed": 9
+    }
+   ]
+  },
+  {
+   "id": "dinh_dau",
+   "start": 13.4,
+   "end": 16.4,
+   "line": "",
+   "camera": "manual",
+   "sfx": []
+  },
+  {
+   "id": "dem_tren",
+   "start": 16.4,
+   "end": 20.0,
+   "line": "",
+   "camera": "manual",
+   "sfx": [
+    {
+     "at": 0,
+     "name": "audio/nen_dem.wav",
+     "gain": -5
+    }
+   ]
+  },
+  {
+   "id": "vong_quanh",
+   "start": 20.0,
+   "end": 24.6,
+   "line": "",
+   "camera": "manual",
+   "sfx": []
+  },
+  {
+   "id": "qua_vai",
+   "start": 24.6,
+   "end": 28.6,
+   "line": "",
+   "camera": "manual",
+   "sfx": [
+    {
+     "at": 0.8,
+     "name": "vai_sot_soat",
+     "gain": -22,
+     "seed": 8,
+     "dur": 0.5
+    },
+    {
+     "at": 1.19,
+     "name": "footstep",
+     "gain": -15,
+     "seed": 3
+    },
+    {
+     "at": 1.52,
+     "name": "footstep",
+     "gain": -15,
+     "seed": 5
+    }
+   ]
+  }
+ ]
+}

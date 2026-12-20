@@ -1,9 +1,15 @@
 // GÀI LỖI chứng minh tools/kiem25d/kiemnet.js còn bắt được (người vẽ theo từng khung): bash tools/kiem25d/thu_het.sh examples/dien-vai-net
 // Dự án khác: chép tệp này vào story/, đổi tên cảnh và tên vai. f(s, t, n, khung) chạy mỗi khung sau khi vẽ, trước khi đo.
-import * as THREE from 'three';
+import * as THREE from 'three'; import { E as MOI } from '/engine/core.js'; import { mieng as khopLoi } from '/engine/nguoi25d/mau25d.js';
 const lai = (s, k, x) => { const n = s.nguoi[k]; n.dat({ ...n.S.p, ...x }, s.st.camera); };
 const may = (s, p, l, fov) => { const c = s.st.camera; if (fov) c.fov = fov; c.updateProjectionMatrix(); c.up.set(0, 1, 0); c.position.set(...p); c.lookAt(...l); c.updateMatrixWorld(); for (const n of Object.values(s.nguoi)) n.dat(n.S.p, c); };
+// C6: lời giả cho cảnh không có giọng. tu = words.json (giây của cả phim); loai '!x' = cảnh đúng, bộ kiểm KHÔNG được báo x
+const loi = (a, b, speaker) => Array.from({ length: Math.round((b - a) / .25) }, (_, i) => ({ word: 'ma', start: a + i * .25, end: a + i * .25 + .25, speaker }));
 export const THU = {
+  mieng_khep: { canh: 'den_hien', loai: 'mieng-khep', tu: loi(15.8, 17.3, 'ĐÈN') },
+  mieng_ha_mai: { canh: 'den_hien', loai: 'mieng-khep', tu: loi(15.8, 17.3, 'ĐÈN'), f: (s) => lai(s, 'den', { mieng: 'A' }) },
+  mieng_dung: { canh: 'den_hien', loai: '!mieng-khep', tu: loi(15.8, 17.3, 'ĐÈN'), mo() { MOI.words = THU.mieng_dung.tu; }, f: (s, t) => lai(s, 'den', { mieng: khopLoi(15.6 + t, 'ĐÈN') }) },
+  mieng_sau_lung: { canh: 'bo_di', loai: '!mieng-khep', tu: loi(3.6, 6.2, 'BỐ') },
   truot: { canh: 'ca_nha', loai: 'truot-chan', f: (s, t) => { lai(s, 'be_na', { at: [.12 + .5 * t, .05, .12], chanT: { p: [26, 0] }, chanP: { p: [-26, 0] } }); } },
   xoay_tuong: { canh: 'ca_nha', loai: 'truot-chan', f: (s, t) => lai(s, 'khoa', { huong: -26 + 120 * t, chanT: {}, chanP: {} }) },
   giat: { canh: 'me_quay', loai: 'giat-khop', f: (s, t, n) => { if (n % 25 === 24) lai(s, 'ba_tu', { nhanh: false, tayP: { den: [-120, 120, 40] } }); } },

@@ -68,7 +68,7 @@ Người dùng: "trong video mẫu toàn chỉ thấy những cảnh quay ngang"
 18. **Chạy `node tools/kiem25d/kiem.mjs P` trước khi dựng hình**, sau mỗi lần sửa động tác, máy hay đồ. Cổng: **0 đỏ**. Vàng thì mở ảnh `build/kiem25d/` xem từng dòng.
 19. **Mỗi dòng đỏ có 3 kết luận:** lỗi thật → sửa cảnh · báo nhầm (người xem không thể thấy) → sửa luật đo trong `kiem25d.js` · chủ ý → `boQua` kèm `vi`, hẹp nhất có thể (đúng loại, đúng người, có `tu`/`den`).
 20. **Không dò bằng mắt lỗi trượt, hụt, chìm:** công cụ đo trên xương, mắt chỉ soát bố cục và diễn xuất.
-21. **Mỗi loại lỗi có một lỗi gài trong `kiem_thu.js` và phải ra ĐỎ** (người vẽ theo khung: `bash tools/kiem25d/thu_het.sh examples/dien-vai-net`, 16/16; thẻ cũ: `examples/dan-vai-25d`, 21/21). Sửa ngưỡng xong chạy lại cả thu_het lẫn cảnh sạch.
+21. **Mỗi loại lỗi có một lỗi gài trong `kiem_thu.js` và phải ra ĐỎ** (người vẽ theo khung: `bash tools/kiem25d/thu_het.sh examples/dien-vai-net`, 20/20, trong đó 2 ca đúng không được báo nhầm; thẻ cũ: `examples/dan-vai-25d`, 21/21). Sửa ngưỡng xong chạy lại cả thu_het lẫn cảnh sạch.
 22. Cổng trước khi gửi: kiem25d 0 đỏ + `render.mjs --qc` 0 đỏ + tự xem video cỡ điện thoại. Shot có người ghi `"qcSubject": "TEO"` trong shots.json.
 
 | Loại đỏ | Nghĩa | Cách sửa |
@@ -84,6 +84,7 @@ Người dùng: "trong video mẫu toàn chỉ thấy những cảnh quay ngang"
 | sai-goc, the-cheo, may-qua-cao, nhay-goc | chỉ có ở thẻ cũ | mục M |
 | chong-nguoi | hai người lồng vào nhau | cách ≥ 24 cm, hoặc trước sau ≥ 12 cm theo hướng máy |
 | tron-kieu-nguoi | người kiểu khác chung khung | quy tắc 31 |
+| mieng-khep | đang nói, thấy mặt, mà miệng đứng yên hoặc há nguyên một kiểu (7.0.0) | `mieng: MAU.mieng(info.globalT, '<VAI>')` |
 
 ## H. Liên tục trong cả tập (5.8.0)
 Một video 10 phút có hàng trăm shot dựng rời. Một sự thật đúng ở shot này phải đúng ở mọi shot, nhưng kiểm từng shot không thấy được chuyện đó.
@@ -128,6 +129,8 @@ Chỉnh ngưỡng trên mẹ dọa tập 2 (240 shot, 12 phút). Video này đã
 
 ## G. Dùng trong kit (chạy trong thư mục kit)
 - `story/kiem25d.json`: `{ "<cảnh>": { "nhin": ["me.seo", {"gi": "me.dau", "tu": 0, "den": 1}], "boQua": ["loai:ai", {"gi": "cat-dau", "tu": 2.4, "den": 4.4}], "bay": ["den"], "vi": "lý do" } }`. Có file này thì `tools/gate.py --send` tự chạy kiem25d và chặn khi còn đỏ.
+- `mieng-khep` ghép tên người nói trong lời với tên vai (bỏ dấu, bỏ gạch). Không ghép được thì báo vàng: ghi `"_vai_noi": { "ĐỨA KIA": "kia" }` vào `story/kiem25d.json`.
+- `--canh` ghi đè đúng các cảnh đó vào `build/kiem25d.json`, giữ kết quả của cảnh khác.
 - Bộ phận dùng trong `nhin`: `dau nguc hong tayT tayP khuyuT khuyuP banT banP goiT goiP seo` (thẻ cũ: `…A …B`).
 - Sổ liên tục: chép `tools/kiem25d/lien_tuc.mau.json` thành `story/lien_tuc.json`. Lỗi gài: chép `examples/dien-vai-net/story/kiem_thu.js` thành `story/kiem_thu.js`, đổi tên cảnh và người (thẻ cũ: `tools/kiem25d/kiem_thu.mau.js`).
 - `node tools/kiem25d/kiem.mjs P [--canh s012,s013] [--fps 15] [--thu <lỗi gài>]` → RESULT, `build/kiem25d.json`, ảnh `build/kiem25d/`.

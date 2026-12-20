@@ -8,7 +8,7 @@ a file together with a list of what is still weak. Ask the user only when they h
 3. `python tools/gate.py --project P [--video V] --send` → `RESULT ok gate: may be sent`. Only then does `out/CHUA_QUA_CONG_<name>.mp4` get its real name. A file that
    still carries `CHUA_QUA_CONG_` is never sent. Shorts pass one by one with `--video`.
 
-4. Before the final: no C5 question still at `hoi` in `story/gop_y.json`, no user comment waiting (`tools/bao_app.mjs doc`), no shot left at `ok:false` in `story/audit/` without a later pass (`luat-chuoi-canh.md` C4), and every dialogue shot seen moving (C6).
+4. Before the final: no C5 question still at `hoi` in `story/gop_y.json`, no user comment waiting (`tools/bao_app.mjs doc`), no shot left at `ok:false` in `story/audit/` without a later pass (`luat-chuoi-canh.md` C4), and every dialogue shot seen moving (C6). 7.0.0: `pipeline.py final` runs `tools/canh_bao.py` first and stops while a blocking line is left; fix it, re-audit, or get the user's own "có chủ ý" (never yours). Read "chưa kiểm được" in its RESULT line: those shots still need eyes.
 
 Steps: 4.1 sound · 4.2 three preview windows (**the user approves**) · 4.3 final 1440p → mix → 4K · 4.4 file check (**the user gets the MP4**) · 4.5 lessons in their words · 4.6 keep + promote · 4.7 clean up + tokens.
 

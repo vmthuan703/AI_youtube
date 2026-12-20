@@ -58,7 +58,7 @@ function changedShots(stamp = STAMP) {
 }
 const PARTIAL = !!(args.only || args.changed) && !args.catalog;
 if (typeof args.only === 'string') args.only = new Set(args.only.split(',').map(x => x.trim()).filter(Boolean));
-let APP = null;   // 7.1.0: live report for the editing app (tools/bao_app.mjs); null on --catalog / --bench / --styles
+let APP = null;   // 7.0.0: live report for the editing app (tools/bao_app.mjs); null on --catalog / --bench / --styles
 let RESULT = null;   // 2.2: the one closing line, set by each mode and printed in finally
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 

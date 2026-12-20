@@ -1,4 +1,4 @@
-// tools/bao_app.mjs (7.1.0): tells the editing app "Bàn dựng" what the plugin is working on, so the user can watch (low quality) and comment at the same time.
+// tools/bao_app.mjs (7.0.0): tells the editing app "Bàn dựng" what the plugin is working on, so the user can watch (low quality) and comment at the same time.
 //   node tools/bao_app.mjs dang --project P --canh s004,s007 --viec "sửa góc máy" [--lo k01]     before editing a shot file (one record per --lo)
 //   node tools/bao_app.mjs xong --project P [--lo k01]                                           the batch is finished
 //   node tools/bao_app.mjs hoi  --project P --canh s052 --vi "vì sao hỏng" --cach "cách 1" --cach "cách 2" [--cau "câu lời"] [--anh build/stills_k01/s052_1.jpg]   rule C5: only when the replacement changes the story; add --lo, questions are answered per batch

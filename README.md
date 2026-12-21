@@ -14,34 +14,34 @@
 <!-- DAILY:START -->
 ## Báo cáo hôm nay
 
-_Cập nhật tự động 2026-12-20. Số liệu từ YouTube Data API, đối chiếu bằng tay trước khi quyết định._
+_Cập nhật tự động 2026-12-22. Số liệu từ YouTube Data API, đối chiếu bằng tay trước khi quyết định._
 
-### Tóm tắt thu thập 2026-12-20
+### Tóm tắt thu thập 2026-12-22
 
-- Quota đã dùng: 2212 / ngân sách 6000 đơn vị
-- Kênh theo dõi: 60 · video đã chụp: 2534
+- Quota đã dùng: 2208 / ngân sách 6000 đơn vị
+- Kênh theo dõi: 60 · video đã chụp: 2493
 
 #### What-If Fiction × Mỹ
 
 - Truy vấn đã chạy: 20 · bỏ qua: 0 · lỗi: 0
 - Kênh mới thêm vào theo dõi: không
 - Kênh bỏ khỏi theo dõi vì lệch ngách: không
-- Bảng chấm nhanh (chỉ dữ liệu hôm nay): **CỬA MỞ** · tuổi trung vị top 5: 2.1 tháng · video ≥ 100k: 574
+- Bảng chấm nhanh (chỉ dữ liệu hôm nay): **CỬA MỞ** · tuổi trung vị top 5: 2.1 tháng · video ≥ 100k: 528
 
 | Kênh mới thắng | Tuổi (ngày) | Sub | Video to nhất |
 |---|---|---|---|
-| Miko | 63 | 110.000 | 8.287.078 |
-| Born in Lore | 53 | 87.900 | 8.243.666 |
-| ConChaser | 57 | 41.800 | 3.928.679 |
-| IfYou Films | 56 | 15.400 | 2.845.297 |
-| Minute Zero | 70 | 24.500 | 2.577.429 |
-| DOOMPERK | 61 | 35.600 | 2.301.409 |
-| The Hidden Why | 72 | 6.020 | 2.129.633 |
-|  Jeremy Bearimy | 70 | 72.900 | 2.085.588 |
-| OminiAM | 75 | 9.070 | 1.946.168 |
-| Zack Mils | 47 | 83.000 | 1.852.616 |
+| Miko | 65 | 114.000 | 8.394.322 |
+| Born in Lore | 54 | 89.000 | 8.336.095 |
+| ConChaser | 58 | 42.000 | 3.950.689 |
+| IfYou Films | 57 | 15.700 | 2.850.653 |
+| Minute Zero | 72 | 24.500 | 2.579.588 |
+| DOOMPERK | 62 | 35.800 | 2.319.605 |
+| The Hidden Why | 73 | 6.090 | 2.134.281 |
+|  Jeremy Bearimy | 71 | 73.000 | 2.086.481 |
+| OminiAM | 76 | 9.080 | 1.953.342 |
+| Zack Mils | 49 | 85.000 | 1.873.235 |
 
-Xem thêm: [dữ liệu ngày 2026-12-20](https://github.com/vmthuan703/AI_youtube/blob/research/reports/data/2026-12-20/TOM_TAT.md)
+Xem thêm: [dữ liệu ngày 2026-12-22](https://github.com/vmthuan703/AI_youtube/blob/research/reports/data/2026-12-22/TOM_TAT.md)
 
 <!-- DAILY:END -->
 

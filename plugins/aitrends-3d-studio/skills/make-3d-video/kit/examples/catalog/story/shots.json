@@ -1,6 +1,6 @@
 {
  "title": "catalog",
- "duration": 194,
+ "duration": 228,
  "shots": [
   {
    "id": "city",
@@ -647,37 +647,156 @@
    "camera": "manual"
   },
   {
-   "id": "classroom90",
+   "id": "pho2006",
    "start": 184,
    "end": 186,
    "line": "",
    "camera": "manual"
   },
   {
-   "id": "schoolYard90",
+   "id": "ngo2006",
    "start": 186,
    "end": 188,
    "line": "",
    "camera": "manual"
   },
   {
-   "id": "alley90",
+   "id": "phongNgu2006",
    "start": 188,
    "end": 190,
    "line": "",
    "camera": "manual"
   },
   {
-   "id": "home90",
+   "id": "bep2006",
    "start": 190,
    "end": 192,
    "line": "",
    "camera": "manual"
   },
   {
-   "id": "clinic90",
+   "id": "phongTro2014",
    "start": 192,
    "end": 194,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "phongLamViec",
+   "start": 194,
+   "end": 196,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "quanNet2000",
+   "start": 196,
+   "end": 198,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "nhaBaTu",
+   "start": 198,
+   "end": 200,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "lopHoc90",
+   "start": 200,
+   "end": 202,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "classroom90",
+   "start": 202,
+   "end": 204,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "duongPho",
+   "start": 204,
+   "end": 206,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "phoHienDai",
+   "start": 206,
+   "end": 208,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "sanChungCu",
+   "start": 208,
+   "end": 210,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "sanhChungCu",
+   "start": 210,
+   "end": 212,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "hanhLang",
+   "start": 212,
+   "end": 214,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "quangTruong",
+   "start": 214,
+   "end": 216,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "schoolYard90",
+   "start": 216,
+   "end": 218,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "alley90",
+   "start": 218,
+   "end": 220,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "home90",
+   "start": 220,
+   "end": 222,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "clinic90",
+   "start": 222,
+   "end": 224,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "bedroom26vn",
+   "start": 224,
+   "end": 226,
+   "line": "",
+   "camera": "manual"
+  },
+  {
+   "id": "ruralRoad90",
+   "start": 226,
+   "end": 228,
    "line": "",
    "camera": "manual"
   }

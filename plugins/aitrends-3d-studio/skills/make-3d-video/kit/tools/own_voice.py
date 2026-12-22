@@ -429,6 +429,8 @@ def main():
     ap.add_argument("--model", default="medium", help="faster-whisper model (medium for Vietnamese; small is faster, weaker)")
     ap.add_argument("--short", type=float, default=0.35, help="pause for /")
     ap.add_argument("--long", type=float, default=0.8, help="pause for //")
+    ap.add_argument("--max-gap", type=float, default=0.0, help="inside a phrase, a recorded gap longer than this is cut (0 = keep as recorded)")
+    ap.add_argument("--comma", type=float, default=0.25, help="pause put in place of a cut gap after a comma")
     ap.add_argument("--line-gap", type=float, default=0.3, help="pause after a line with no / or //")
     ap.add_argument("--reuse-whisper", action="store_true", help="reuse <out-dir>/whisper.json (same recordings; quick re-run after changing pauses)")
     ap.add_argument("--denoise", type=float, default=1.0, help="0 = off, 1 = light (default), 2 = strong")
@@ -520,11 +522,22 @@ def main():
                 c0 = max(t0 - 0.10, (prev_end + t0) / 2) if prev_end < t0 else t0 - 0.03
                 c1 = min(t1 + 0.20, (t1 + next_start) / 2) if next_start > t1 else t1 + 0.05
                 silence(pending)
-                base = cursor - c0
                 seg_start = cursor if seg_start is None else seg_start
-                push(cut(c0, c1))
-                for w, (ws, we) in zip(p["words"], ptimes):
-                    words.append({"word": w, "start": round(base + ws, 3), "end": round(base + we, 3), "speaker": sg["speaker"]})
+                # 6.1.x: hesitations inside a phrase (after a comma or mid-sentence) shrink to a comma pause
+                pieces, k0 = [], 0
+                for k in range(len(ptimes) - 1):
+                    if a.max_gap and ptimes[k + 1][0] - ptimes[k][1] > a.max_gap:
+                        pieces.append((k0, k + 1)); k0 = k + 1
+                pieces.append((k0, len(ptimes)))
+                for pi, (i0, i1) in enumerate(pieces):
+                    a0 = c0 if pi == 0 else ptimes[i0][0] - 0.06
+                    a1 = c1 if pi == len(pieces) - 1 else ptimes[i1 - 1][1] + 0.08
+                    if pi:
+                        silence(a.comma if p["words"][i0 - 1].rstrip().endswith((",", ";", ":")) else 0.08)
+                    base = cursor - a0
+                    push(cut(a0, a1))
+                    for w, (ws, we) in zip(p["words"][i0:i1], ptimes[i0:i1]):
+                        words.append({"word": w, "start": round(base + ws, 3), "end": round(base + we, 3), "speaker": sg["speaker"]})
                 pending = {"/": a.short, "//": a.long}.get(p["after"], 0.12)
             if seg_start is not None:
                 lines.append({"speaker": sg["speaker"], "start": round(seg_start, 3), "end": round(words[-1]["end"], 3),
@@ -552,7 +565,7 @@ def main():
               "low_match": [{"line": line_of[id(p)], "score": p["match"][2], "text": " ".join(p["words"])} for p in units if p.get("match") and p["match"][2] < 0.75],
               "kept": [{"line": line_of[id(p)], "text": " ".join(p["words"]), "rec": [round(W[p["match"][0]]["start"], 2), round(W[p["match"][1] - 1]["end"], 2)],
                         "score": p["match"][2], "retakes_dropped_at": p.get("retakes", [])} for p in units if p.get("match")],
-              "speakers": sorted({L["speaker"] for L in lines}), "settings": {k: getattr(a, k) for k in ("model", "short", "long", "line_gap", "denoise", "match")}}
+              "speakers": sorted({L["speaker"] for L in lines}), "settings": {k: getattr(a, k) for k in ("model", "short", "long", "line_gap", "max_gap", "comma", "denoise", "match")}}
     save_json(os.path.join(a.out_dir, "own_voice_report.json"), report)
     print(f"\nvoiceover {report['voiceover_s']}s from {report['recorded_s']}s recorded · phrases found {report['phrases_found']}/{len(units)}"
           f" · retakes dropped {dropped} · {len(sils)} silent cards ({report['silence_s']}s)")

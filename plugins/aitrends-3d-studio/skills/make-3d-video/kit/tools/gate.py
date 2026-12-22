@@ -181,6 +181,9 @@ def main():
         if own and t0 is None and (final and dur >= 120 or os.path.exists(os.path.join(P, "story", "toan_tap.json"))):   # 5.9.0 kiểm cả tập: lặp khung, đoạn phẳng, cú giật, độ to, giọng chìm, cảnh đêm, tông, chữ (references/quy-tac-nguoi-25d.md I–L)
             q = subprocess.run([sys.executable, os.path.join(KIT, "tools", "toan_tap.py"), "--project", P, "--video", v], capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
             if q.returncode: red.append("kiểm cả tập (toan_tap): " + (([l for l in q.stdout.splitlines() if l.startswith("RESULT")] or (q.stdout + q.stderr).strip().splitlines() or ["không chạy được"])[-1]))
+        if own and t0 is None:   # 16/12: phụ đề đủ lâu để đọc (0,5 s + 0,3 s mỗi chữ), học từ HyperFrames check; giọng không đổi được thì --reason phude
+            q = subprocess.run([sys.executable, os.path.join(KIT, "tools", "phu_de_doc.py"), "--project", P, "--video", v], capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
+            if q.returncode and "phude" not in mine["reason"]: weak.append("phụ đề (phu_de_doc): " + (([l for l in q.stdout.splitlines() if l.startswith("RESULT")] or (q.stdout + q.stderr).strip().splitlines() or ["không chạy được"])[-1]) + "   (sửa phụ đề, hoặc --reason phude --note)")
         au = load(os.path.join(P, "story", "audit.json"), {}) if own else {}; no = [k for k, x in au.items() if isinstance(x, dict) and not x.get("ok", True) and k in inside]
         if no and "audit" not in mine["reason"]: weak.append(f"audit: {len(no)} shot(s) failed the audit and were never passed again: {' '.join(no[:15])}{' …' if len(no) > 15 else ''}   (fix and re-audit; --reason audit only with the user's own words)")
         for i in open_eye: weak.append(f"not looked at yet: {i['id']}: {i['vi']}")

@@ -1,0 +1,46 @@
+{
+ "title": "chen-net",
+ "duration": 13.6,
+ "shots": [
+  {
+   "id": "nhat_rau",
+   "start": 0,
+   "end": 3.0,
+   "line": "",
+   "camera": "manual",
+   "set": "hien"
+  },
+  {
+   "id": "om_con",
+   "start": 3.0,
+   "end": 6.0,
+   "line": "",
+   "camera": "manual",
+   "set": "hien"
+  },
+  {
+   "id": "vet_seo",
+   "start": 6.0,
+   "end": 8.6,
+   "line": "",
+   "camera": "manual",
+   "set": "hien"
+  },
+  {
+   "id": "nam_tay",
+   "start": 8.6,
+   "end": 11.0,
+   "line": "",
+   "camera": "manual",
+   "set": "hien"
+  },
+  {
+   "id": "nuoc_mat",
+   "start": 11.0,
+   "end": 13.6,
+   "line": "",
+   "camera": "manual",
+   "set": "hien"
+  }
+ ]
+}

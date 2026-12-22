@@ -28,7 +28,7 @@ other shot files, `_kit.js` bodies or example folders. Run several greps or read
   `scenes/_kit_<bid>.js` (4.4.0); never change what existing `_kit.js` exports do.
 - 4.1.0: **a helper used by more than one shot lives in `_kit_<bid>.js`, never at the top of a shot file** (an agent rewrote the top of
   a shot file and 7 shots crashed with `bedFix is not defined`). After any edit, QC **every** shot in each file you touched.
-- 4.2.0 village library: `/engine/vn42_props.js`, `/engine/vn42_fx.js` (pond reflection, bank silhouettes, bubbles, heat), `/engine/vn42_pond.js` (pond bottom, half-under-water); sets aoLang, sanQue, buongQue, bepQue. Kids run at ~1.5 m/s at most (faster = sliding feet).
+- 4.2.0 village library: `/engine/vn42_props.js`, `/engine/vn42_fx.js` (pond reflection, bank silhouettes, bubbles, heat), `/engine/vn42_pond.js` (pond bottom, half-under-water); sets aoLang, sanQue, buongQue, bepQue, nhaBaTu (7.1.0). Kids run at ~1.5 m/s at most (faster = sliding feet).
 - 4.1.0 library first (`/engine/vn41_kit.js` as `K`, props `K.PR.*`): a bed camera `K.camGiuong` (+ `K.quatDung` keeps a fan off the face);
   bike/motorbike camera `K.camXe` (eye-level follow, never from above); money `K.PR.tienPoly` / `K.PR.xapTien50` / `K.PR.muaTien` (real 50.000 notes);
   two people `K.giuKhoang(a, b)`. Walking, sitting, lying only from `dien25d.js` (`diBo`, `quayNguoi`, `ngoiGhe`, `TU_THE`: moving `at` or `huong` by hand makes the feet slide);

@@ -5,10 +5,10 @@ người Tiệm Ảnh Thờ 2.5D (vẽ tay, có khớp) đứng trong bối cả
 khung hình 2:1, sơ đồ giải thích hoạt hình.
 
 
-Bản hiện tại: **6.2.0**. Lịch sử: `CHANGELOG.md`.
+Bản hiện tại: **7.1.0**. Lịch sử: `CHANGELOG.md`.
 
 ## Hiện có
-- **Người (mặc định):** tuyến **Tiệm Ảnh Thờ 2.5D** (`engine/nguoi25d`): 15 vai vẽ 5 góc, có khớp, nhận đèn và đổ bóng trong bối cảnh 3D; thư viện động tác `MAU`, gắn vật `n.gan`. Tuyến `me-doa-2d` chỉ dùng trong cảnh chèn 2D toàn khung.
+- **Người (mặc định):** tuyến **Tiệm Ảnh Thờ 2.5D** (`engine/nguoi25d`): 15 vai vẽ lại ở từng khung, có khớp, nhận đèn và đổ bóng trong bối cảnh 3D; thư viện động tác `MAU`, gắn vật `n.gan`. Ảnh chèn toàn khung (bàn tay, vết sẹo, ôm con) cũng là dàn này, đặt máy bằng `chen()`.
 - **Bối cảnh:** bộ cảnh Việt Nam dựng và nướng sáng bằng Blender (`sets3d/`, `blender/`), bộ cảnh dựng bằng code, đạo cụ Việt Nam.
 - **Kiểm lỗi:** `render.mjs --qc` (xuyên vật, lơ lửng, khung hình, che mặt, áo lẫn nền, trượt chân, giật khớp), `tools/kiem25d` (chân trượt, tay hụt, sai góc, che mặt, liên tục), `tools/gate.py --send` trước mỗi lần gửi, `tools/toan_tap.py` cho cả tập.
 - **Giọng:** giọng bạn tự thu (`tools/own_voice.py`), VieNeu-TTS cho tiếng Việt, Chatterbox, Kokoro dự phòng; mốc thời gian từng từ.

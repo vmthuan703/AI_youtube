@@ -269,7 +269,7 @@ export async function net(id, o = {}) {
     if (C.beo) { const c0 = Ft(-14, -60), an2 = V(-.25, .9, .35).normalize().dot(mD); if (an2 > .05) { const el = (x, y, a, b, r) => Array.from({ length: 16 }, (_, i) => { const u = i / 8 * PI, X = cos(u) * a, Y = sin(u) * b; return { x: c0.x + (x + X * cos(r) - Y * sin(r)) * s, y: c0.y + (y + X * sin(r) + Y * cos(r)) * s }; }); for (const P of [[[-4, 4], [-8, 16], [-5, 28]], [[2, 5], [4, 14], [1, 22]]]) net1(P.map(([x, y]) => ({ x: c0.x + x * s, y: c0.y + y * s })), '#33462a', 1.8 * s); for (const [P, m] of [[el(0, 0, 11, 6, -.25), '#4f6a3c'], [el(13, 4, 7, 4, -.2), '#5d7a46']]) { to(P, m); net1([...P, P[0]], MUC, 1.7 * s); } } }
   };
 
-  const N = { root, id, G, S, cao: k / U, caoThem: cao, cao1: 734 * k, bong, net: 1, NET: C,
+  const N = { root, id, G, S, khop: (p) => khop(p), cao: k / U, caoThem: cao, cao1: 734 * k, bong, net: 1, NET: C,
     dat(p, may) {
       may.updateMatrixWorld(); vm.copy(may.matrixWorld).invert(); const at = V(...(p.at || [0, 0, 0])), J = khop(p); J.may = may.position.clone(); const giua = J.vai.clone().lerp(J.hong, .5); J.mayD = may.position.clone().sub(giua).normalize(); J.mayN = V(J.mayD.x, 0, J.mayD.z).normalize(); J.cao = asin(J.mayD.y) / R; const nl = J.mayN.clone().applyQuaternion(J.qv.clone().invert()); J.gocXa = Math.atan2(-nl.z, -nl.x);
       for (const s of 'TP') J['tay' + s].may = may.position.clone().sub(J['tay' + s].wr).normalize();

@@ -36,7 +36,7 @@ simple characters, real staging, real light.
 
 ## Characters
 - **Read `quy-tac-nguoi-25d.md` first.** Every role in a 3D frame is a person of `engine/nguoi25d`; proportions, skin, faces and line come from
-  those cards: do not restyle them per video. Flat 2D people only in full-frame 2D inserts (rule 32).
+  those cards: do not restyle them per video. Full-frame inserts use the same people (rule 32).
 - **Roles read at a glance**: the outfit and one detail of the role (a nón lá, an apron, a cane). Age shows in the body (a stoop, grey hair).
   Colours stay deep and muted: brick `#7a3a34`, navy `#2c3e6e`, plum `#8d4a6b`, teal `#2f6f6a`, forest `#3f6a58`, olive `#5f6a2e`, charcoal `#33313f`.
 - **Faces are the acting.** Change faces (`mat:` in `n.dat`) on the beat of the words, not randomly. Narrator: never lip-synced.

@@ -211,18 +211,6 @@ export function motion(a, b, c, dt) {
   return issues;
 }
 
-// ---- 5.6.0: drawn people (cards of the2d.js and kind:'2d' shots). dau: heads in screen units 0..1, y down
-export function dauVe(dau, nin = [], bar = 0) {
-  const out = [], ve = Math.max(0.055, bar); for (const d of dau) {
-    const [gx, gy] = d.giua, cao = Math.hypot(d.cam[0] - d.dinh[0], d.cam[1] - d.dinh[1]), ten = d.ten || 'drawn person', top = Math.min(d.dinh[1], d.trai[1], d.phai[1]), ra = [d.trai[0], d.phai[0]];
-    if (cao < 0.02 || gx < -0.02 || gx > 1.02 || gy > 1) continue;   // nobody there: the drawing shows another part of the body
-    if (gy < bar) { if (d.cam[1] > bar - cao) out.push({ kind: 'frame', sev: 'red', msg: `${ten} (drawn): face cut by the top edge` }); continue; }   // further up: a shot of feet or hands, the head is not meant to be seen
-    if (top < bar) out.push({ kind: 'frame', sev: 'red', msg: `${ten} (drawn): head or hat cut by the top edge` });
-    else if (top < ve) out.push({ kind: 'frame', sev: 'red', msg: `${ten} (drawn): head or hat within ${Math.round(top * 100)}% of the top edge (keep 6% or more)` });
-    if (Math.min(...ra) < -0.01 || Math.max(...ra) > 1.01) out.push({ kind: 'frame', sev: 'amber', msg: `${ten} (drawn): head cut by the side edge` }); }
-  for (const r of nin) if (String(r).length < 8) out.push({ kind: 'still', sev: 'red', msg: 'a drawn person has nin without a reason: write why this person does not breathe' });
-  return out;
-}
 // stillness: every sample of a shot is kept small and grey; the share of the picture that ever changes tells a living shot from a frozen drawing
 const YEN = new Map(), YW = 160, YH = 80; let yc = null;
 export function demYen(shot, main, lt) {

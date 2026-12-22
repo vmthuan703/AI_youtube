@@ -68,6 +68,7 @@ python tools/own_voice.py --script input/KICH_BAN.md --speakers input/NGUOI_NOI.
   report lists each phrase's recording time (`kept`) and where earlier readings were dropped.
 - Light noise reduction (`--denoise 0` off, `2` strong). The recorded pauses are replaced: `--short 0.35`, `--long 0.8`,
   `--line-gap 0.3` seconds. After changing only these, add `--reuse-whisper` (no new transcription).
+- Hesitations inside a phrase (7.1.0): `--max-gap 0.6` cuts any recorded gap longer than 0.6 s, `--comma 0.25` is the pause left after a comma. Word times stay exact. Off by default.
 - Silent cards become silence at their place; `silences.json` gives each card's start, end and description for the shot plan.
 - `lines.json` carries `note` (never shown) and a suggested ink face `face` from the note (`rợn` → eerie, `mếu` → meu …);
   the shot builder uses it unless the plan says otherwise. Words carry the speaker, so MẸ's mouth moves on her lines.

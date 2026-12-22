@@ -1168,3 +1168,57 @@ def cho_rom():
 
 
 PROPS += [kieng_ba_chan, noi_dat, am_nhom, dong_rom, bo_cui, chan_tre, nong, ghe_con, ong_thoi, cho_rom]
+
+
+# ---- 7.1.0 rau mồng tơi (mẫu: ảnh bó rau thật, dienmayxanh "Cách nhặt rau mồng tơi"): lá to bản hình tim, sẫm và bóng, mọc so le trên cọng mập xanh nhạt
+def la_mong_toi(p, yaw, pitch=.3, L=.085, W=.068, c='#2f6a34', ru=.35, gan=True):
+    """một lá: p gốc lá, yaw hướng lá chỉa ra, pitch ngóc lên (rad), ru độ rủ của đầu lá"""
+    cy, sy, cp, sp = math.cos(yaw), math.sin(yaw), math.cos(pitch), math.sin(pitch)
+    def diem(x, v, nh=0.):
+        z = L * v - (.10 * L * (1 - abs(x) * 2 / W) if v < .02 else 0); y = abs(x) * .32 + nh - ru * L * v * v + .05 * L * math.sin(v * 7 + x * 90) * (abs(x) * 2 / W)
+        y, z = y * cp + z * sp, z * cp - y * sp
+        return p[0] + x * cy + z * sy, p[1] + y, p[2] - x * sy + z * cy
+    be = lambda v: W / 2 * min(1., (.62 + 2.1 * v)) * max(0., 1 - v ** 2.4) ** .75   # rộng nhất gần gốc, thuôn về đầu lá
+    surf(lambda u, v: diem((1 - u * 2) * max(be(v), .0008), v), 6, 7, col(c))   # mặt trên ngửa lên trời
+    if gan: surf(lambda u, v: diem((1 - u * 2) * .0022 * (1 - .7 * v), v * .86 + .02, .0016), 1, 5, col('#7fae62'))
+
+
+def ngon_mong_toi(L=.24, n=7, seed=1, cong=.10, dau=.09):
+    """một ngọn mồng tơi nằm dọc +z (gốc ở 0): cọng mập xanh nhạt hơi cong, lá so le nhỏ dần về ngọn"""
+    rr = random.Random(seed); lech = rr.uniform(-1, 1) * .05
+    q = lambda t: (lech * t * t, .008 + cong * L * math.sin(t * PI * .8), L * t); T = [q(i / 6) for i in range(7)]
+    for i in range(6): rod(T[i], T[i + 1], .0062 - .0006 * i, col('#8fb56a' if seed % 3 else '#7fa65c'), 7)
+    for i in range(n):
+        t = .24 + .72 * i / (n - 1); a = q(t); ben = 1 if i % 2 else -1; k = 1.12 - .5 * t; g = ben * rr.uniform(.75, 1.25) * (1.15 - .75 * t)
+        b = (a[0] + math.sin(g) * .012, a[1] + .006, a[2] + math.cos(g) * .012); rod(a, b, .0026, col('#8fb56a'), 5)
+        la_mong_toi(b, g, rr.uniform(.10, .55), dau * k, dau * .80 * k, rr.choice(['#24562c', '#2f6a34', '#2a6030', '#3b7a3e']), rr.uniform(.25, .6))
+
+
+def mo_mong_toi(n=8, seed=4, lat=True):
+    """mớ rau mồng tơi buộc lạt, nằm dọc +z, dài ~0.27 m"""
+    rr = random.Random(seed)
+    for i in range(n):
+        with at((i % 4 - 1.5) * .017, rr.uniform(-.012, .012), (i % 4 - 1.5) * .15 + rr.uniform(-.06, .06), .004 + .017 * (i // 4)):
+            ngon_mong_toi(rr.uniform(.22, .27), 7, seed * 10 + i, rr.uniform(.06, .16))
+    if lat:
+        for z in (.045, .052): ring(.030, .0024, col('#c9b06a'), 0, .021, z)
+
+
+def ro_mong_toi(seed=19):
+    """rổ tre đan thưa r 0.21 đầy rau mồng tơi mới nhặt, một ngọn vắt qua miệng rổ về phía +z"""
+    rr = random.Random(seed); T, S = col('#b29654'), col('#8a723e')
+    cyl(.128, .196, .118, col('#6d5a30'), 0, .062, 0, 24, solid=True)   # lòng rổ tối, để nan nổi lên
+    for i in range(30):
+        a = i * PI / 15; rod((math.cos(a) * .134, .004, math.sin(a) * .134), (math.cos(a) * .207, .128, math.sin(a) * .207), .0052, T if i % 2 else S, 5)
+    for k in range(6): h = .012 + k * .021; ring(.137 + .0585 * h / .1, .0042, S if k % 2 else T, 0, h, 0, up=True)
+    for h, r in ((.128, .0095), (.140, .0075)): ring(.209, r, col('#9c8246'), 0, h, 0, up=True)
+    for i in range(12):   # rau xếp chồng, ngọn quay nhiều phía, đống phồng giữa
+        a = i * 2.399 + rr.uniform(-.2, .2); r = .10 if i < 7 else .055
+        with at(-math.sin(a) * r, -math.cos(a) * r, a, .112 + (.022 if i >= 7 else 0) + rr.uniform(0, .010)): ngon_mong_toi(rr.uniform(.17, .21), 6, seed + i, rr.uniform(.10, .20), .082)
+    for i in range(18):   # lớp lá rời lót quanh thành rổ, không để hở lòng rổ
+        a = i * 2.399; r = .085 + .085 * (i % 3) / 2
+        la_mong_toi((math.cos(a) * r, .108 + .006 * (i % 4), math.sin(a) * r), a * 1.7, rr.uniform(-.15, .2), rr.uniform(.075, .092), rr.uniform(.060, .074), rr.choice(['#24562c', '#2a6030']), .25, gan=i % 2 == 0)
+    for i in range(14):
+        a = i * 2.399 + 1; r = .15 * math.sqrt((i + .5) / 14)
+        la_mong_toi((math.cos(a) * r, .148 + .022 * (1 - r / .15), math.sin(a) * r), rr.uniform(0, 6.28), rr.uniform(-.1, .5), rr.uniform(.066, .088), rr.uniform(.054, .070), rr.choice(['#24562c', '#2f6a34', '#3b7a3e']), rr.uniform(.2, .6))
+    with at(.055, .10, .30, .142): ngon_mong_toi(.20, 6, seed + 40, -.10, .080)

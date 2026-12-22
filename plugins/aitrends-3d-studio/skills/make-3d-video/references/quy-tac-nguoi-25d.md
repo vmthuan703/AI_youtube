@@ -3,7 +3,7 @@ Người dùng duyệt 20/12/2026: dàn 15 vai, rồi clip 2 của Tèo vẽ the
 Đọc trước khi dựng cảnh có người. Mỗi quy tắc có lý do và cách kiểm.
 
 **Là gì:** người có khung xương 3D thật, được chiếu qua đúng máy quay của cảnh rồi **vẽ lại ở từng khung** bằng nét và mảng màu Tiệm Ảnh Thờ (`engine/nguoi25d/net25d.js`). Đứng trong bối cảnh 3D thật: nhận đèn, đổ bóng, bị đồ che đúng chiều sâu. Nhìn từ đâu cũng đúng: quay người, ngoái đầu, máy trên đỉnh đầu hay sát đất đều liền mạch.
-**Ba tuyến đã có tên:** `tiem-anh-tho-25d` (mặc định, mọi khung 3D) · `me-doa-2d` (`engine/nguoi2d*`, chỉ ảnh chèn 2D toàn khung) · `xom-lang-3d` (đã gỡ ở 7.0.0).
+**Chỉ còn một tuyến:** `tiem-anh-tho-25d`, dùng cho mọi khung 3D và cả ảnh chèn toàn khung. Đã gỡ: `xom-lang-3d` (7.0.0), `me-doa-2d` tức `engine/nguoi2d*` (7.1.0).
 **Hai cách vẽ của tuyến mặc định:** `net()` là cách dùng cho mọi video mới. `nguoi()` (thẻ 5 góc, `mau25d.js`) giữ lại để dựng lại clip cũ; luật riêng của nó ở mục M. Không trộn hai cách trong một cảnh (đỏ `tron-kieu-nguoi`).
 
 ## A. Gọi người
@@ -100,7 +100,10 @@ Một video 10 phút có hàng trăm shot dựng rời. Một sự thật đúng
 ## I. Một video, một kiểu người (5.9.0)
 31. **Mọi vai đứng trong khung 3D đều là người Tiệm Ảnh Thờ 2.5D** (`engine/nguoi25d`). Người kiểu khác đứng chung khung là đỏ `tron-kieu-nguoi`. Dự án dựng dở bằng người 3D cũ (trước 7.0.0) thì giữ bản kit cũ của nó, không trộn.
 31b. **Vai mới:** quy tắc 16–17.
-32. Người `me-doa-2d` (`engine/nguoi2d*`) chỉ ở **ảnh chèn 2D toàn khung**, đặt giữa các shot 3D.
+32. **Ảnh chèn toàn khung cũng là người 2,5D** (7.1.0): `chen(st, người, tư thế, 'tayP' | 'mat' | 'haiTay' | 'chanT' | [x, y, z], { cao, az, el, lech, u })` rồi mới `dat`. Mẫu: `examples/chen-net` (nhặt rau, ôm con, vết sẹo, nắm tay, nước mắt).
+    - Mỗi người là một mặt giấy đi qua trục thân. Đồ đứng gần máy hơn thân sẽ che tay: tay làm việc trên rổ, trên mâm thì đặt máy sau vai (`az` 120–135).
+    - Ôm: nhìn ngang, người ôm gần máy hơn 5–15 cm thì tay mới nằm trước lưng người kia.
+    - Quỳ, ngồi lên gót: `TU_THE.quy_got`. Tự hạ hông mà không lùi hông là gối lún sàn (`--qc` báo `clip`).
 
 ## J. Không gian giữa các shot (5.9.0)
 33. **Trục 180°.** Hai shot liền nhau cùng bộ cảnh: hai người không được đổi bên trên màn hình. kiem25d so chỗ của hai cái đầu ở khung cuối shot trước và khung đầu shot sau, đổi bên là đỏ `vuot-truc`. Bằng chứng: cảnh 10 k6 qua vai mẹ, Tèo bên trái, sang k7 qua vai Tèo thì mẹ cũng bên trái. Cố ý thì ghi `"vuotTruc": "lý do"` vào cảnh sau trong `story/kiem25d.json`, và phải có một shot cho người xem thấy máy đi qua trục.
@@ -125,6 +128,7 @@ Chỉnh ngưỡng trên mẹ dọa tập 2 (240 shot, 12 phút). Video này đã
 47. **Không ghi chung tệp.** Mỗi người dựng hoặc mỗi tác tử ghi vào tệp và thư mục riêng (`build/<tên>/`). Tập 2 mất ảnh vì `last_result.txt`, `sheet_only.png`, `shots.json` bị ghi đè.
 48. **Gần hết 5 giờ thì dừng sau một đoạn trọn vẹn**, commit, viết `TIEP_TUC.md`.
 49. **Cổng gửi chạy toan_tap.** `gate.py --send` trên video trọn từ 2 phút trở lên (hoặc khi có `story/toan_tap.json`) chạy `toan_tap.py`; còn đỏ là không gửi. `--bang` in bảng xem nhanh (mỗi shot một ảnh, kèm đường độ to).
+49b. **Phụ đề đủ lâu để đọc** (7.1.0): cổng gửi chạy `tools/phu_de_doc.py`, mỗi câu cần 0,5 s + 0,3 s mỗi chữ. Giọng không đổi được thì `--reason phude --note`. Cảnh giật mà `shots.json` tự sinh không ghi được thì ghi tay trong `story/toan_tap.json`: `"nhan": {"s198": {"scare": {"vi": "…"}}}`.
 50. **Chứng minh công cụ.** `python tools/toan_tap.py --project P --thu-het` gài 11 lỗi (lap, toi, tong, lang, giat, dinh, to, giong, phang, xe, chu), mỗi lỗi phải ra `BẮT ĐƯỢC`. kiem25d gài thêm `truc`, `huong`, `kieu`.
 
 ## G. Dùng trong kit (chạy trong thư mục kit)
@@ -141,8 +145,8 @@ Chỉnh ngưỡng trên mẹ dọa tập 2 (240 shot, 12 phút). Video này đã
 - M3. **Mỗi động tác vẽ cho một góc nhìn** (`MAU.GOC`). Xoay người hoặc chọn chỗ máy cho đúng góc; sai là đỏ `sai-goc`.
 - M4. **Không ai đứng chết:** luôn trộn `MAU.tho` và `MAU.net` (chớp mắt), nhiều người thì mỗi người một `lech`/`hat` khác nhau (`dung-chet`).
 - M5. **Quay người** chỉ bằng `MAU.quay`; không để hướng đứng sát ranh đổi góc 20/66/112/157° (`nhay-goc`), kẹt thì khoá bằng `goc`.
-- M6. **Hai người chạm nhau** cách nhau ≥ 12 cm chiều sâu (z), tay với ra bằng `MAU.voi`; trùng lớp là thẻ đan vào nhau (`chong-nguoi`). Ôm chặt: không dựng toàn thân, dùng cận tay hoặc ảnh chèn 2D.
-- M7. **Máy ngang tầm người, cao thấp trong 28°.** Nhìn từ trên cao xuống thì thẻ bẹp (`may-qua-cao`): cần góc cao thì dùng cảnh rộng người nhỏ, cận đồ vật, hoặc ảnh chèn 2D.
+- M6. **Hai người chạm nhau** cách nhau ≥ 12 cm chiều sâu (z), tay với ra bằng `MAU.voi`; trùng lớp là thẻ đan vào nhau (`chong-nguoi`). Ôm chặt: không dựng toàn thân, dùng cận tay hoặc ảnh chèn (quy tắc 32).
+- M7. **Máy ngang tầm người, cao thấp trong 28°.** Nhìn từ trên cao xuống thì thẻ bẹp (`may-qua-cao`): cần góc cao thì dùng cảnh rộng người nhỏ, cận đồ vật, hoặc ảnh chèn (quy tắc 32).
 - M8. **Người đi `ngang: true` thì máy vuông góc đường đi** (lệch ≤ 38°), máy được trượt theo, không vòng quanh (`the-cheo`).
 - M9. **Vòng máy quanh người: tối đa 40° một shot.** Muốn hơn thì cắt shot.
 - M10. **Không cắt ngang mặt** (`cat-dau`), không để mẩu người ở mép khung (`mau-nguoi-o-mep`), mặt không bị vật hay người che (`che-mat`). Cận mặt: chọn góc 0 hoặc 45.

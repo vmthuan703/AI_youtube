@@ -174,11 +174,10 @@ with a person `"qcSubject": "TEO"` (the default `YOU` matches nobody, so the sub
   the weather named in shots.json is visible in the frame, faces are not darker than the background.
 
 ## 5.6.0 additions
-- Drawn heads (cards, 2D shots) have the 6 % top rule of the people (`frame`, red).
 - `tools/gate.py` is the last step before the user sees anything: `stages/4-deliver.md`, first box.
 
-## 2D inserts (4.9.0)
-- 2D inserts (P5): `engine/khoi2d.js` (handKhoi, bustTeo, bustMe: angular planes, thick outline) and `engine/tay2d.js` (handCanvas / handCard:
-  a painted hand; 6.0.0+: only in a full-frame 2D insert, never a card inside a 3D shot, `quy-tac-nguoi-25d.md` rule 32). Use 2D for a hand or a face detail the 2.5D body cannot show at 1080p (a hand stroking hair, a tear,
-  a scar); keep people moving through a place in 3D. Rule of thumb per shot: action of the whole body or a place -> 3D; one hand, one face
-  detail, a memory flash -> 2D insert, 1–2 s, cut back to 3D.
+## Full-frame inserts (7.1.0)
+- A hand, a face, a scar, a tear, a tight hug: the SAME 2.5D person in the SAME set, camera pushed in with `chen()` (`may25d.js`, `examples/chen-net`), 1–3 s, then back to the wider shot.
+- One person = one sheet of paper through the body axis. A prop nearer to the camera than the body hides the hands: put the camera behind the shoulder (`az` 120–135) when hands work over a basket or a tray.
+- A hug: seen from the side, the hugger 5–15 cm nearer to the camera, so the arms lie on the other one's back.
+- Drawn objects (a letter, a map, an x-ray view): `the()` / `paint()` of `engine/the2d.js`. The painted hands of `khoi2d.js` / `tay2d.js` only full-frame, and only when `chen()` cannot show the grip.

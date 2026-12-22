@@ -89,6 +89,8 @@ def main():
     dur = duration(v); tong_dai = SH[-1]["end"]; t0 = max(0.0, dur - tong_dai) if abs(dur - tong_dai) > 1 else 0.0   # video dài hơn timeline: phần thừa ở đầu (tiêu đề)
     den = a.den if a.den is not None else dur
     SH = [dict(s, a=s["start"] + t0, b=s["end"] + t0) for s in SH]; SH = [s for s in SH if s["b"] > a.tu and s["a"] < den]
+    for s in SH:   # nhãn đặt tay cho cảnh mà shots.json tự sinh không ghi được: toan_tap.json "nhan": {"s198": {"scare": {"vi": "..."}}}
+        for k, x in (CF.get("nhan", {}).get(s["id"]) or {}).items(): s.setdefault(k, x)
     red, yel = [], []
     thu = THU.get(a.thu) if a.thu else None
     if a.thu and not thu: print(f"RESULT fail toan_tap: không có lỗi gài {a.thu} ({', '.join(THU)})"); sys.exit(1)
@@ -156,6 +158,7 @@ def main():
         for s in SH:
             i, j = int(s["a"] * 10), int(s["b"] * 10); w0, w1 = max(0, i - 20), min(len(L), j + 20)
             n_, x_ = noi[w0:w1], L[w0:w1]
+            g_ = np.array([any(q.get('scare') and q['a'] * 10 <= u < q['b'] * 10 for q in SH if q is not s) for u in range(w0, w1)]); n_, x_ = n_[~g_], x_[~g_]   # cú giật ở shot kế bên không phải tiếng nền của shot này
             if n_.sum() < 8 or (~n_).sum() < 8: continue
             gap = float(np.median(x_[n_]) - np.percentile(x_[~n_], 75)); s["gap"] = gap
             if s.get("scare") or s.get("lang"): continue

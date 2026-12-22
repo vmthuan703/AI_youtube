@@ -93,7 +93,7 @@ STYLES.cine = { ...STYLES.pearl, name: 'Cine 2.0', desc: 'Film picture: real sky
   cine: true, setSat: 0.92, skinGlow: 0.04,
   grade: { contrast: 1.0, sat: 1.0, vignette: 0.42, grain: 0.05, bloom: 0.5, bloomThreshold: 0.92 } };
 // 4.9 "Vẽ tay" (default for new videos, approved 2026-12-12 with the Miko round face: inkMiko): cel-shaded sets with ink edges on every set line, hard 3-band shading, pastel pink-violet grade.
-STYLES.veTay = { ...STYLES.cine, inkMiko: true, nguoi2d: true, name: 'Vẽ tay (cel + viền)', desc: 'Hand-drawn look: flat 3-band toon shading on every set, dark violet ink lines on outlines and creases (thinner far away), pastel pink-violet skies, saturated colour.',
+STYLES.veTay = { ...STYLES.cine, inkMiko: true, name: 'Vẽ tay (cel + viền)', desc: 'Hand-drawn look: flat 3-band toon shading on every set, dark violet ink lines on outlines and creases (thinner far away), pastel pink-violet skies, saturated colour.',
   toon: [95, 175, 255], toonHard: true, setSat: 1.0, edges: { color: '#3a2c4a', w: 1.2, sil: 0.05, crease: 0.006, far: 60, strength: 0.85, paint: 5, bands: 4, post: 0.5, lift: 0.5, liftC: '#9a86c0', tint: 0.35, tintC: '#f2d2e8' },
   lens: { contrast: 1.0, split: 0.3, sat: 1.3, shadow: '#4a3c7a', high: '#ffdce8' }, expK: 1.08,
   grade: { contrast: 1.0, sat: 1.12, vignette: 0.25, grain: 0.02, bloom: 0.3, bloomThreshold: 0.95 } };

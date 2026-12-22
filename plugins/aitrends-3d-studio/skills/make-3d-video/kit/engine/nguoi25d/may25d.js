@@ -25,3 +25,14 @@ export function goc(st, ten, o = {}) {
   const ph = new THREE.Vector3(Math.cos(az), 0, -Math.sin(az)), dich = -(o.lech ?? G.lech * ben) * xa * Math.tan(fov * R / 2) * (c.aspect || 16 / 9); n.addScaledVector(ph, dich); p.addScaledVector(ph, dich * .35);
   const ng = (G.ng ? L(G.ng[0], G.ng[1], k) : 0) + (o.nghieng || 0); c.up.set(0, 1, 0); if (el > 1.2) c.up.set(-Math.sin(az), .2, -Math.cos(az)).normalize(); c.position.copy(p); c.lookAt(n); if (ng) c.rotateZ(ng * R); c.fov = fov; c.updateProjectionMatrix(); c.updateMatrixWorld(); return c;
 }
+/** 7.1.0 ảnh chèn toàn khung: máy áp sát MỘT chỗ trên người (bàn tay, mặt, cổ chân), bám theo chỗ đó dù người cử động. Thay cho người 2D phẳng cũ.
+ *    const c = chen(st, ME, tuThe, 'tayP', { cao: [.42, .36], az: [30, 24], el: 18, u: t / 2.4 });  ME.dat(tuThe, c);
+ *  gi: tayT tayP haiTay mat chanT chanP (T = bên trái của người), hoặc điểm [x, y, z] trong cảnh · cao: chiều cao khung hình tính bằng mét [đầu, cuối] · az: lệch so với hướng mặt người, el: cao thấp, nghieng (độ, số hoặc [đầu, cuối])
+ *  lech [ngang, dọc]: chỗ đó lệch khỏi giữa khung (phần nửa khung) · bam: 0..1 máy bám theo cử động (0 = đứng yên ở tư thế p0) */
+export function chen(st, n, p, gi, o = {}) {
+  const lay = (q) => { if (Array.isArray(gi)) return new THREE.Vector3(...gi); const J = n.khop(q), k = n.cao1 / 734, tay = (s) => J['tay' + s].wr.clone().addScaledVector(J['tay' + s].dh, 18 * k); return { tayT: () => tay('T'), tayP: () => tay('P'), haiTay: () => tay('T').lerp(tay('P'), .5), mat: () => J.dau.clone(), chanT: () => J.chanT.an.clone(), chanP: () => J.chanP.an.clone() }[gi]?.() ?? (() => { throw new Error(`chen: không có chỗ "${gi}"`); })(); };
+  const u = (o.nhip || e5)(o.u ?? .5), so = (v, d) => { v = v ?? d; return Array.isArray(v) ? L(v[0], v[1], u) : v; }, n0 = lay(p); if (o.p0) n0.lerp(lay(o.p0), 1 - (o.bam ?? .35));
+  const c = st.camera, fov = o.fov ?? 24, cao = so(o.cao, .45), xa = cao / (2 * Math.tan(fov * R / 2)), az = ((p.huong || 0) + so(o.az, 25)) * R, el = so(o.el, 10) * R, [lx, ly] = o.lech || [0, 0];
+  const pos = n0.clone().add(new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(xa)), san = (o.sanMay ?? p.at?.[1] ?? 0) + .06; if (pos.y < san) pos.y = san;
+  c.up.set(0, 1, 0); c.position.copy(pos); c.lookAt(n0); c.fov = fov; c.updateProjectionMatrix(); c.translateX(-lx * cao / 2 * (c.aspect || 16 / 9)); c.translateY(-ly * cao / 2); if (o.nghieng) c.rotateZ(so(o.nghieng, 0) * R); c.updateMatrixWorld(); return c;
+}

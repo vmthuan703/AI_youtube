@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { splash } from './vn42_fx.js';
 import { E } from './core.js';
-import { bu } from './nguoi2d.js';
+import { bu } from './but2d.js';
 const SRGB = THREE.SRGBColorSpace;
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o });
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); q.castShadow = true; q.receiveShadow = true; return q; };

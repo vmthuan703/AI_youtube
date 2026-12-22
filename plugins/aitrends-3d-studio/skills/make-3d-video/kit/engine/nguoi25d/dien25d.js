@@ -45,6 +45,8 @@ export const TU_THE = {
   khoanh_tay: { tayT: T_(-32, -78, 58, 1, -.9, 0, 130, 'relax'), tayP: T_(34, -92, 52, -1, -.9, 0, 130, 'relax') },
   ngoi_xom: { hong: [0, -200, -34], hongQ: [16, 0, 0], lungQ: [30, 0, 0], dauQ: [-30, 0, 0], chanT: { p: [28, 14] }, chanP: { p: [-28, 14] }, tayT: T_(44, -110, 108, 1, .1, -.3, 60, 'relax'), tayP: T_(-44, -110, 108, -1, .1, -.3, 60, 'relax') },
   quy: { hong: [0, -152, -8], hongQ: [4, 0, 0], lungQ: [12, 0, 0], dauQ: [6, 0, 0], chanT: { p: [26, -146], y: 10, mui: 62, xoay: 0 }, chanP: { p: [-26, -146], y: 10, mui: 62, xoay: 0 } },
+  /** 7.1.0 quỳ ngồi lên gót (nhặt rau, vá áo, ngồi quanh mâm): hông lùi 128 đơn vị thì đầu gối vừa chạm sàn; chỉ hạ hông mà không lùi là gối lún xuống sàn */
+  quy_got: { hong: [0, -196, -128], hongQ: [10, 0, 0], lungQ: [30, 0, 0], dauQ: [14, 0, 0], chanT: { p: [26, -146], y: 10, mui: 62, xoay: 0 }, chanP: { p: [-26, -146], y: 10, mui: 62, xoay: 0 } },
   vai_lay: { hong: [0, -190, -60], hongQ: [44, 0, 0], lungQ: [40, 0, 0], dauQ: [10, 0, 0], chanT: { p: [26, -146], y: 10, mui: 62, xoay: 0 }, chanP: { p: [-26, -146], y: 10, mui: 62, xoay: 0 }, tayT: T_(16, -60, 150, 1, -.6, 0, 170, 'relax'), tayP: T_(-16, -60, 150, -1, -.6, 0, 170, 'relax') },
 };
 /** ngồi ghế, chõng, bậc thềm: caoGhe = mặt ngồi cách sàn (mét), hs của vai (n.NET.hs) */

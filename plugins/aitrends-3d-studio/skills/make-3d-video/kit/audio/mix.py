@@ -97,6 +97,10 @@ def main():
             if h.get("voice") is False: _gate(voice_gate, a0, a1)
     if (hush_gate < 1).any(): print(f"hush: {float((hush_gate < 0.5).sum()) / SR:.1f}s of deliberate silence")
     voice *= voice_gate
+    if cfg.get("masterGiat"):   # only the voice is compressed (its loudest words must stay under the scare); the beds keep their distance
+        v0 = rms_db(voice[np.abs(voice).mean(1) > db(-40)]); k = -15 - v0; t0, t1 = [os.path.join(P, "build", f"giong_{x}.wav") for x in "ab"]; write_wav(t0, voice)
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", t0, "-af", f"volume={k:.2f}dB,acompressor=threshold=-15dB:ratio=6:attack=3:release=120:makeup=1,volume={2.5 - k:.2f}dB", "-ar", str(SR), "-c:a", "pcm_f32le", t1], check=True)
+        w = load_any(t1)[:n]; voice = np.concatenate([w, np.zeros((n - len(w), 2), np.float32)])
     v_rms = rms_db(voice[np.abs(voice).mean(1) > db(-40)]) if np.any(np.abs(voice).mean(1) > db(-40)) else -20
     mcfg0 = cfg.get("music", {}) or {}
     env = envelope(voice, rel=float(mcfg0.get("releaseS", 0.16)))
@@ -186,7 +190,16 @@ def main():
     if peak > 0.95: mix = np.tanh(mix / peak * 1.2) / np.tanh(1.2) * 0.95
     raw = os.path.join(P, "build", "mix_raw.wav"); write_wav(raw, mix)
     out_wav = os.path.join(P, "build", "mix.wav"); lufs = cfg.get("loudness", -14)
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-af", f"loudnorm=I={lufs}:TP=-1.5:LRA=11", "-ar", str(SR), out_wav], check=True)
+    mg = cfg.get("masterGiat")   # {"tu": 729.8, "them": 8}: one-pass loudnorm rides the gain down on a jump scare; here: fixed gain + gentle compressor + limiter, the scare gets `them` dB more. Off unless config asks
+    if mg:
+        do = lambda f: float([l.split()[1] for l in subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", f, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr.splitlines() if l.strip().startswith("I:")][-1])
+        dich = float(mg.get("lufs", -14.5)); v0 = dich - do(raw); sau = 0.0
+        for _ in range(4):
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-af", f"volume={v0:.2f}dB,volume={sau:.2f}dB,volume={float(mg.get('them', 8))}dB:enable='gte(t,{float(mg['tu'])})',alimiter=limit=0.79:attack=3:release=80:level=0", "-ar", str(SR), out_wav], check=True)
+            e = dich - do(out_wav)
+            if abs(e) < 0.2: break
+            sau += e
+    else: subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-af", f"loudnorm=I={lufs}:TP=-1.5:LRA=11", "-ar", str(SR), out_wav], check=True)
     print(f"wrote {out_wav}  ({total:.1f}s, target {lufs} LUFS)")
     video = a.video or os.path.join(P, "build", "video_silent.mp4")
     # 1.0.6: a render that reported shot errors or missing scenes is not muxed unless --force

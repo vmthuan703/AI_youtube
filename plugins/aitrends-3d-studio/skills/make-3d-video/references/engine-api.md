@@ -53,7 +53,7 @@ const st = T.cine.stage(T, { look: 'rainNight', dof: { focus: 2.8, aperture: 0.0
 aitrends-3d-studio/
   render.mjs  player.html  package.json
   channel/  brand.json LESSONS.md     (the channel's choices; updates never overwrite this folder)
-  engine/   core.js styles.js kit3d.js motion3d.js nguoi2d.js nguoi2d_rig.js nguoi2d_dau.js nguoi2d_dan.js nguoi2d_canvas.js baked35.js world3d.js nature3d.js animals3d.js sports3d.js screens3d.js school3d.js fx3d.js player.js   (+ ui2d.js diagrams2d.js icons2d.js fx2d.js rig2d.js for 2D overlays/cards)
+  engine/   core.js styles.js kit3d.js motion3d.js the2d.js but2d.js but2d_canvas.js (the pen for drawn objects) baked35.js world3d.js nature3d.js animals3d.js sports3d.js screens3d.js school3d.js fx3d.js player.js   (+ ui2d.js diagrams2d.js icons2d.js fx2d.js rig2d.js for 2D overlays/cards)
   engine/nguoi25d/  net25d.js (the people, redrawn every frame) dien25d.js (acting) may25d.js (camera by meaning) dem.js · nguoi25d.js mau25d.js vai/<id>* (old 5-view cards)   (7.0.0: the default and only people in 3D shots, line `tiem-anh-tho-25d`)
   tools/    doctor.py verify_kit.py tts_chatterbox.py tts.py own_voice.py say_check.py plan_shots.py keep_library.py token_report.py new_project.py parse_script.py transcribe.py beats.py qc_metrics.py tidy_project.py common.py
   audio/    dsp.py sfx.py music.py mix.py
@@ -148,8 +148,9 @@ registerShot('s013', { kind: '2d', draw(g, t, info) { D.stage2d(g); D.scale(g, {
 ti me me_bun ba_tu bo bo_bun). `await net('<id>')`, pose with `n.dat(pose, camera)` after the camera is set (any angle works); poses come from
 `dien25d.js` (`khoa TU_THE NET_MAT quayNguoi diBo ngoiGhe song tre mieng`), cameras from `goc(st, '<name>', …)` in `may25d.js`; held props with
 `n.gan('P', prop)`; night in a baked set with `dem(st)` (`engine/nguoi25d/dem.js`). Copy from `examples/dien-vai-net` and `examples/clip-goc-may-25d`. Rules and the
-checker: `references/quy-tac-nguoi-25d.md` (read it before any shot with people; `node tools/kiem25d/kiem.mjs P` 0 red). Flat 2D people
-(`engine/nguoi2d*.js`) only in full-frame 2D inserts, never in a 3D frame.
+checker: `references/quy-tac-nguoi-25d.md` (read it before any shot with people; `node tools/kiem25d/kiem.mjs P` 0 red). Full-frame
+inserts (a hand, a face, a scar, a tight hug) are the same people with `chen(st, n, pose, 'tayP'|'tayT'|'haiTay'|'mat'|'chanT'|'chanP'|[x, y, z], { cao, az, el, lech, u })`
+of `may25d.js`; copy from `examples/chen-net`. The flat 2D cast (`nguoi2d*`) is gone since 7.1.0; `the2d.js` draws objects only.
 
 - `info = { dur, globalT, p, line, shot, ...shot.params }`. An exception inside a shot prints to the console and draws
   red text on the frame; check the render output.

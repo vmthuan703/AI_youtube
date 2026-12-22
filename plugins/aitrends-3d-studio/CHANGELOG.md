@@ -2,6 +2,16 @@
 
 Mô tả của từng bản là ảnh chụp lúc phát hành: nhiều thứ trong các bản cũ (khung xương `T.character`, người mực, roster `cast.js`, shot mẫu) đã gỡ ở 5.11.0 và 6.0.0.
 
+## 7.1.0 — chỉ còn một dàn nhân vật, thêm hiên nhà bà Tư
+- **Gỡ dàn 2D phẳng cũ** (`engine/nguoi2d*`, mặt vẽ `bustTeo`/`bustMe`, `blender/chuyen_dong.py`). Giữ bút vẽ cho **đồ vật**: `engine/but2d.js`, gọi qua `the2d.js`, mực cùng màu nét của người 2,5D. **Dự án cũ có người 2D phẳng không dựng lại được bằng bản này.**
+- **Ảnh chèn toàn khung bằng người 2,5D**: máy `chen()` trong `may25d.js` áp sát bàn tay, mặt, cổ chân và bám theo cử động. Mẫu `examples/chen-net`: nhặt rau, ôm con, vết sẹo, nắm tay, nước mắt. `insertLine` trong `brand.json` đổi thành `tiem-anh-tho-25d`.
+- Tư thế mới `TU_THE.quy_got` (quỳ ngồi lên gót, đầu gối chạm sàn, không lún).
+- **Bối cảnh mới `T.W.nhaBaTu`**: hiên nhà ngói cũ, chiếu cói, bàn thờ không ảnh, ban ngày và chạng vạng. Đạo cụ Blender mới: rổ và mớ rau mồng tơi (`ro_mong_toi`, `mo_mong_toi`) thay cho rau hình khối.
+- `audio/mix.py` `masterGiat`: giữ cú giật mình to trong bản cuối (trước đây bước cân âm lượng hạ nó xuống).
+- `tools/own_voice.py --max-gap --comma`: cắt chỗ ngập ngừng giữa câu, mốc từng chữ vẫn khớp.
+- `tools/toan_tap.py`: nhãn đặt tay `nhan`; cú giật ở cảnh bên cạnh không còn bị tính là nền át giọng.
+- `tools/phu_de_doc.py`: phụ đề hiện quá nhanh thì cổng gửi báo.
+
 ## 7.0.0 — Tiệm Ảnh Thờ 2.5D là tuyến nhân vật mặc định, gỡ người 3D xóm làng
 - **Tuyến mới `tiem-anh-tho-25d`** (`engine/nguoi25d`): 15 vai (Khoa, bé Na, bà nội, bố, mẹ · Tèo, hồn Tèo, đứa kia, Đèn, Tí, mẹ, bà Tư, bố và hai bản lấm bùn), mỗi vai vẽ 5 góc, có khớp, nhận đèn, đổ bóng và bị che đúng chiều sâu trong bối cảnh 3D. Ảnh của cả dàn 19 MB (tuyến cũ 70 MB).
 - **Người vẽ lại ở từng khung** (`net25d.js`, người dùng duyệt clip 2 ngày 20/12): khung xương 3D thật chiếu qua máy quay rồi vẽ nét, cả 15 vai, nhìn từ góc nào cũng liền. Diễn xuất `dien25d.js` (tư thế, nét mặt, đi, quay người, thở, tóc trễ), 11 góc máy theo nghĩa `may25d.js`, bộ kiểm `kiemnet.js` (20 ca gài, đúng cả 20). Thẻ 5 góc chỉ còn để dựng lại clip cũ. Cảnh mẫu: `examples/dien-vai-net`, `examples/clip-goc-may-25d`.

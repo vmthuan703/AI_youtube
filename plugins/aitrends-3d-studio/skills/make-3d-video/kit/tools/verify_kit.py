@@ -399,7 +399,7 @@ EXPECTED = {
     "tools/example_index.py": "4e95b15ddb9b9a6b",
     "tools/gate.py": "2c7747a988fd8926",
     "tools/keep_library.py": "5fec8de04a6df217",
-    "tools/kiem25d/kiem.mjs": "11136b635ffc0dab",
+    "tools/kiem25d/kiem.mjs": "5e7e274e813b79aa",
     "tools/kiem25d/kiem25d.js": "ccc1d9d63c597f45",
     "tools/kiem25d/kiem_thu.mau.js": "8bb70049a40032db",
     "tools/kiem25d/kiemnet.js": "d5115e0fabc9585e",

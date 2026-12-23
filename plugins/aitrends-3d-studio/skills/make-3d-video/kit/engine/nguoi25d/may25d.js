@@ -16,6 +16,7 @@ export const GOC = {
   nghieng_mat: { az: [84, 74], el: [3, 3], co: [2.3, 2.6], nham: [.84, .85], fov: 26, lech: -.30, khi: 'nghe ngóng; chừa khoảng trống sau gáy' },
   sau_lung: { az: [170, 162], el: [9, 6], co: [1.0, 1.15], nham: [.66, .68], fov: 36, lech: .16, khi: 'đi theo; người xem thấy trước mặt có gì' },
   rinh: { az: [48, 42], el: [10, 9], co: [.62, .66], nham: [.60, .60], fov: 15, lech: .34, khi: 'ai đó đang nhìn trộm: ống kính dài, trôi rất chậm, che bớt bằng cây hoặc cửa' },
+  khung_trong: { az: [30, 28], el: [6, 5], co: [.34, .35], nham: [.95, .95], fov: 30, lech: -.62, khi: '7.3.0 người bé ở mép, phần khung còn lại tối và trống, máy gần như đứng yên 4–6 giây: người xem tự tìm xem có gì trong đó' },
   vong: { az: [-62, 40], el: [4, 12], co: [1.1, 1.3], nham: [.70, .72], fov: 34, lech: 0, khi: 'nhận ra điều gì; phía sau lộ dần' },
 };
 export function goc(st, ten, o = {}) {

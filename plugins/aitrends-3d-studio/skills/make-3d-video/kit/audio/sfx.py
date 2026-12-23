@@ -1062,6 +1062,15 @@ def den_tat(dur=0.9, seed=167, pitch=1.0, **_):
     return normalize(fade(stereo(x, 0, 0.2), 0.01, 0.2), -3)
 
 
+@sfx("hoi tho: ONE person breathing in a silent room, through the nose, slow (7.3.0; cut it to make the listener notice)", 5.2)
+def hoi_tho(dur=5.2, seed=171, pitch=1.0, nhip=2.6, **_):
+    n = secs(dur); r = rng(seed); out = np.zeros(n, np.float32); at = 0.05
+    while at < dur - 1.0:
+        k = secs(0.95); u = np.linspace(0, 1, k); _put(out, bp(noise(k, int(r.integers(1e6))), 900 * pitch, 3400 * pitch) * np.sin(np.pi * u ** 0.8) ** 1.6, at, 0.30)
+        k = secs(1.15); u = np.linspace(0, 1, k); _put(out, bp(noise(k, int(r.integers(1e6))), 320 * pitch, 1700 * pitch) * np.sin(np.pi * u ** 0.55) ** 1.5, at + 1.12, 0.42); at += nhip * float(r.uniform(0.97, 1.04))
+    return normalize(fade(stereo(out, 0, 0.08), 0.02, 0.15), -3)
+
+
 @sfx("then cua: a wooden door bolt sliding home (cach)", 0.8)
 def then_cua(dur=0.8, seed=168, pitch=1.0, **_):
     n = secs(dur); r = rng(seed); out = np.zeros(n, np.float32); k = secs(0.22); _put(out, bp(noise(k, seed), 350, 1800) * np.linspace(0.3, 1, k), 0.02, 0.35)

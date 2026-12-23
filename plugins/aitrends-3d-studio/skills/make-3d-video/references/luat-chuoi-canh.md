@@ -15,6 +15,7 @@ Cột "Kiểm": **máy** = `tools/canh_bao.py` tự đo, ghi `story/canh_bao.jso
 | C9 | **Mỗi đoạn 10–30 giây ghi Mở, Đổi, Đóng trong kế hoạch.** Không quá 2 cảnh đồ vật liền nhau mà không có người hoặc thay đổi | 3:30–3:45 chỉ minh hoạ từng câu | mắt: đọc riêng cột hình |
 | C10 | **Mỗi đoạn có một góc chủ đạo kèm lý do cảm xúc**, và một cảnh phá góc đó ở lúc chuyện đổi. Đẩy chậm cộng đứng yên tối đa 60% số cảnh (mức đề xuất, chưa thử trên video nào) | 181/198 cảnh là đẩy chậm hoặc đứng yên | máy đếm theo `cam=` hoặc phần "Góc:", chỉ báo vàng; lý do cảm xúc của góc xem bằng mắt |
 | C11 | **Hồi tưởng phải dựng thành cảnh** khi kịch bản ghi `[HỒI TƯỞNG]`: tông màu riêng, đám đông bằng bóng người và đuốc. Không thay bằng ngõ trống | "cả làng đi tìm" thành ngõ trống và cái nón | mắt |
+| C12 | **Cú giật (7.3.0):** vật gây sợ (`so=`) không được thấy hay được đọc tên trước đó (12 giây hình, 8 giây lời); không ai nói trong 0,5 giây trước và sau tiếng đập; `hut` phải có cú thật trong 10 giây sau; `mat` phải có cảnh sau cho thấy nguyên nhân; `im` không có tiếng nào | tập 4 mắc cả ba lỗi đầu ở cả ba cú giật | máy, chặn (`thu_canh_bao.py` gài 8 ca). Hai cú cách nhau dưới 45 giây, ba cú liền cùng kiểu: vàng. **Động tác có rơi đúng tiếng đập không: mắt** |
 
 ## Khai trong `plan.txt` để máy kiểm được
 ```
@@ -24,7 +25,7 @@ s051 | … | who=me do=ôm rổ rau giu=rau:me      cảnh có người và có 
 s058 | … | who=me,batu trao=rau:batu           cảnh trao tay; từ đây bà Tư giữ
 ```
 ## Chạy kiểm
-- `pipeline.py plan` chạy C1, C7, C8, C10 ngay khi lập kế hoạch. `audit --merge` và `qc` cập nhật lại tệp cho app. `pipeline.py final` chạy đầu tiên và **dừng khi còn mục chặn**; `gate.py --send` của bản cuối kiểm thêm một lần.
+- `pipeline.py plan` chạy C1, C7, C8, C10, C12 ngay khi lập kế hoạch. `audit --merge` và `qc` cập nhật lại tệp cho app. `pipeline.py final` chạy đầu tiên và **dừng khi còn mục chặn**; `gate.py --send` của bản cuối kiểm thêm một lần.
 - Chạy riêng: `python tools/canh_bao.py --project P [--luat C7,C8]`. Dòng RESULT ghi cả phần **chưa kiểm được** (vd. chưa có ảnh để đo màu): phần đó phải xem bằng mắt, không coi là đạt.
 - **"Có chủ ý" là quyền của người dùng.** Họ bấm trong app, hoặc nói trong chat thì chép đúng lời: `--chu-y C4-s052 --loi "<lời họ>"`. Không tự dùng để qua cổng.
 - Sửa ngưỡng hay thêm luật: thêm ca gài vào `python tools/thu_canh_bao.py` (7 giây) và `tools/kiem25d/thu_het.sh`, phải ra đúng cả hai chiều (có lỗi thì bắt, không lỗi thì im).

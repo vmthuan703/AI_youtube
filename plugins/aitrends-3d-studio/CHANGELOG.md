@@ -2,6 +2,14 @@
 
 Mô tả của từng bản là ảnh chụp lúc phát hành: nhiều thứ trong các bản cũ (khung xương `T.character`, người mực, roster `cast.js`, shot mẫu) đã gỡ ở 5.11.0 và 6.0.0.
 
+## 7.3.0 (chưa phát hành) — cú giật và góc máy kinh dị
+- **Sửa lỗi lộ mép khung khi cú giật rung** (cả 3 cú của Mẹ dọa tập 4): `engine/giat.js`, có phép thử `tools/thu_giat.mjs`.
+- **Cú giật có giờ đánh** (`scare=hand@1.2`, cú kép `@.4+2.1`), thêm kiểu `im hut mat nen`, `den=` cắt đen; im trước tiếng đập và gần im 1,2 giây sau.
+- **Luật C12** trong `canh_bao.py`: lộ trước, lời đè lên tiếng đập, doạ hụt bỏ lửng. Chạy lại tập 4 thì bắt đủ ba cú.
+- **`engine/nguoi25d/kinhdi25d.js`**: lia đi rồi về, nền giãn, nghiêng dần, nhìn trộm, người đứng nền, đêm sâu, đèn lịm; góc mới `khung_trong`.
+- `plan.txt`: cảnh không lời `+giây`, `lap=`, `che=`, `music=off` cho cả phim. Tiếng mới `hoi_tho`.
+- Thước đo độ tối bỏ qua phần tối đã khai trong kế hoạch (`den=`, tối đa 5 giây mỗi cú; `che=`). `can_tieng` và `toan_tap` tách đúng giọng khi phim nhiều khoảng lặng.
+
 ## 7.2.0 — tiếng đo trước khi render, render không treo, bài học Mẹ dọa tập 4
 - **`audio/can_tieng.py`**: đặt mức từng tiếng theo giọng, rồi `--do` đo bản trộn: giọng chìm và cú giật không phải đỉnh là đỏ. `pipeline.py final` chạy trước khi render, còn đỏ thì dừng. `--thu-het` gài 2 lỗi, bắt đủ. `gain` trong plan giờ nói vai trò của tiếng.
 - `audio/mix.py`: `--wav-only`; `masterGiat.doan` nâng nhiều cú giật (`"scare"` = mọi cảnh `scare=`).

@@ -18,6 +18,7 @@ Dòng cuối: RESULT ok|fail toan_tap …   Thoát 0 qua, 2 có đỏ, 1 không 
 import argparse, glob, json, os, re, subprocess, sys
 if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 import numpy as np
+import giat as GI
 
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FPS, W, H, SR = 2, 64, 32, 8000
@@ -117,7 +118,8 @@ def main():
         (red if len(ds) >= LAP_DO else yel).append(row)
     # Q16 cảnh tối không đọc được, Q17 tông
     for s in SH:
-        i0, i1 = khung(s, 0.15), khung(s, 0.85) + 1; X = Y[i0:i1, H // 4: 3 * H // 4, W // 4: 3 * W // 4]
+        sc = s.get("scare") or {}; het = min(1.0, (max(GI.gio(s)) - s["start"] + sc["den"]) / (s["b"] - s["a"])) if sc.get("den") else 1.0   # 7.3.0: phần tối đen sau cú giật (den=) là cố ý
+        i0, i1 = khung(s, 0.15 * het), khung(s, 0.85 * het) + 1; X = Y[i0:i1, H // 4: 3 * H // 4, W // 4: 3 * W // 4]
         p90 = float(np.percentile(X, 90)) if X.size else 1; s["p90"] = p90
         if p90 < TOI_P90 and s.get("set") != "black" and not s.get("lang"): red.append(f"tối không đọc được: {s['id']} ({s['a']:.1f} s) vùng giữa khung sáng nhất chỉ {p90:.2f} (cần {TOI_P90}); thêm đèn gần mặt, tường sáng hơn")
         rb = float((F[i0:i1, ..., 0] - F[i0:i1, ..., 2]).mean()) if i1 > i0 else 0; s["rb"] = rb
@@ -140,7 +142,7 @@ def main():
     G = dem("giong", g, tieng) if g else None; k0 = lech_giong(L, G) if G is not None else 0
     noi = np.zeros(len(L), bool)
     if G is not None:
-        gv = G > np.percentile(G, 55); m = min(len(L) - k0, len(gv)); noi[k0:k0 + m] = gv[:m]
+        gv = G > max(np.percentile(G, 55), np.percentile(G, 98) - 30); m = min(len(L) - k0, len(gv)); noi[k0:k0 + m] = gv[:m]
     def doan(s): return L[int(s["a"] * 10): max(int(s["a"] * 10) + 1, int(s["b"] * 10))]
     mv = float(np.median(L[noi])) if noi.any() else float(np.median(L))
     for s in SH:
@@ -165,12 +167,12 @@ def main():
             if gap < GIONG_DO: red.append(f"giọng chìm: {s['id']} ({s['a']:.1f} s) giọng chỉ nổi {gap:.1f} dB trên nền (cần {GIONG_VANG:.0f}); hạ nhạc/tiếng nền")
             elif gap < GIONG_VANG: yel.append(f"giọng chìm: {s['id']} ({s['a']:.1f} s) giọng nổi {gap:.1f} dB trên nền")
     # Q11 cú giật
-    giat = [s for s in SH if s.get("scare")]; toi_da = CF.get("giat_toi_da")
+    giat = [s for s in SH if GI.kieu(s) in GI.THAT]; to_ = [s for s in giat if GI.kieu(s) in GI.DANH]; toi_da = CF.get("giat_toi_da")
     if toi_da is not None and len(giat) > toi_da: red.append(f"cú giật: {len(giat)} shot có scare ({', '.join(s['id'] for s in giat)}), tập này chốt {toi_da}")
     tu_het = [s["id"] for s in SH if not s.get("scare") and any(re.search(r"scream|het|thet|stinger|boom", f.get("name", "")) for f in s.get("sfx", []))]
     if toi_da is not None and tu_het: red.append(f"cú giật lén: tiếng hét/stinger ở shot không phải cú giật: {', '.join(tu_het[:10])}")
-    if giat and a.tu == 0 and a.den is None:
-        pk = int(np.argmax(L)) / 10; o = [s for s in giat if s["a"] - 0.3 <= pk <= s["b"] + 0.5]
+    if to_ and a.tu == 0 and a.den is None:
+        pk = int(np.argmax(L)) / 10; o = [s for s in to_ if s["a"] - 0.3 <= pk <= s["b"] + 0.5]
         if not o: red.append(f"chỗ to nhất cả tập ở {pk:.1f} s, không phải cú giật ({', '.join(s['id'] for s in giat)}); cú giật phải là đỉnh")
     # Q10 đoạn phẳng
     da = set()

@@ -102,6 +102,7 @@ def giong5(d, sau=None):
     doi_json(f"{d.P}/timeline/words.json", f)
 
 
+def toi13(d): doi_json(f"{d.P}/config.json", lambda o: o.update(kinhDi=True)); [d.anh(f"s{i}", "#3c4248") for i in range(1, 6)]
 def im4(d):
     """đọc cảnh s4 thật nhanh rồi im, để cú giật có chỗ lặng"""
     def f(o):
@@ -147,6 +148,10 @@ THU = [
     cb("c12_giong_truoc", None, "C12-s4-noi-10.0", truoc=lambda d: (im4(d), d.thay("do=lặng", "do=lặng scare=giong so=bàn tay"))),
     cb("c12_giong_on", None, "C12-s4-giong-on", truoc=lambda d: (giong5(d), d.thay("do=lặng", "do=lặng scare=giong so=bàn tay sfx=tom@.4:-20"))),
     cb("c12_giong_sau", None, "C12-s4-giong-sau", truoc=lambda d: (giong5(d, .4), d.thay("do=lặng", "do=lặng scare=giong so=bàn tay"))),
+    cb("c13_sach", None, None, False, truoc=toi13),
+    cb("c13_qua_sang", lambda d: d.anh("s3", "#9a9e90"), "C13-s3-sang", truoc=toi13),
+    cb("c13_den_dac", lambda d: d.anh("s3", "#0c0d10"), "C13-s3-den", truoc=toi13),
+    cb("c13_khong_kinh_di", lambda d: d.anh("s3", "#9a9e90"), None, False),
     tay("tay_giu_diem_cat", t_giu), tay("tay_hoan_tac", t_hoan_tac), tay("tay_lech_thi_dung", t_lech), tay("tay_am_luong", t_am), tay("tay_mat_canh", t_mat_canh),
     tay("plan_gio_sai", t_gio_sai), tay("plan_canh_im", t_canh_im), tay("plan_vat_la", t_vat_la), tay("gop_soat_theo_gio", t_gop),
 ]

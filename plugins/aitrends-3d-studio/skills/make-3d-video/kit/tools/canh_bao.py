@@ -1,4 +1,4 @@
-"""tools/canh_bao.py — 7.0.0: kiểm CHUỖI CẢNH theo references/luat-chuoi-canh.md (C1, C4, C5, C6, C7, C8, C10, C12) và ghi story/canh_bao.json cho app Bàn dựng.
+"""tools/canh_bao.py — 7.0.0: kiểm CHUỖI CẢNH theo references/luat-chuoi-canh.md (C1, C4, C5, C6, C7, C8, C10, C12, C13) và ghi story/canh_bao.json cho app Bàn dựng.
 
   python tools/canh_bao.py --project P                 kiểm hết, ghi tệp, in từng dòng; thoát 2 khi còn mục CHẶN bản cuối
   python tools/canh_bao.py --project P --luat C7,C8    vẫn kiểm và ghi hết, nhưng chỉ in và chỉ chặn theo các luật này
@@ -19,9 +19,15 @@ KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GIO = {"sang": "sáng", "trua": "trưa", "chieuxe": "chiều xế", "tatnang": "tắt nắng", "dem": "đêm"}
 TOI = {"chiều xế", "tắt nắng", "đêm"}       # những giờ không được trắng như trưa
 TRANG_VANG, TRANG_DO = 0.10, 0.28           # phần khung trắng lạnh (sáng > 0,72 và không ngả ấm). Tập 3: s149 chiều xế 0,345 bị chê; cận mặt nhân vật da tái cao nhất 0,25
+SANG_VANG, SANG_DO, DEN_DO = 0.28, 0.34, 0.14   # C13 phim kinh dị: độ sáng giữa (median) tối đa; phần sáng nhất 5% phải trên DEN_DO, không thì điện thoại chỉ thấy đen
 DAY_CHAM = 0.60                             # C10: đẩy chậm + đứng yên tối đa (tập 3: 91%)
 LOAI = {"physics": "cơ thể và vật lý", "prop": "đồ vật", "action": "động tác", "light": "ánh sáng", "camera": "máy quay", "framing": "khung hình", "face": "nét mặt", "set": "bối cảnh",
         "continuity": "nối cảnh", "style": "phong cách", "text": "chữ", "role": "nhân vật", "place": "địa điểm"}
+
+
+def np_pt(X):
+    import numpy as np
+    return np.percentile(X @ [.2126, .7152, .0722], [50, 95])
 
 
 def _cp1252(e): return (e.object[e.start:e.end].decode("cp1252", "replace"), e.end)
@@ -76,7 +82,7 @@ class Kiem:
         s.J, s.S = J, J.get("shots", []); s.B = doc_json(os.path.join(P, "story", "visual_beats.json"), {}) or {}
         s.L = doc_json(os.path.join(P, "timeline", "lines.json"), []) or []; w = doc_json(os.path.join(P, "timeline", "words.json"), []) or []; s.W = w.get("words", []) if isinstance(w, dict) else w
         s.V = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(P))), "build_voice", os.path.basename(os.path.abspath(P)))
-        s.ma = {}
+        s.kinh_di = bool((doc_json(os.path.join(P, "config.json"), {}) or {}).get("kinhDi")); s.ma = {}
         for f in glob.glob(os.path.join(P, "scenes", "**", "*.js"), recursive=True):
             t = open(f, encoding="utf-8", errors="replace").read(); m = [(x.start(), x.group(2)) for x in re.finditer(r"""(?:registerShot|\b\w+)\(\s*(['"])([\w-]+)\1""", t)]; ids = {x["id"] for x in s.S}; m = [x for x in m if x[1] in ids]
             for i, (a, k) in enumerate(m):
@@ -161,7 +167,19 @@ class Kiem:
             if p >= TRANG_VANG: s.them("C7", x["id"], "do" if p >= TRANG_DO else "vang", f"Giờ là {x['gio']} mà {p * 100:.0f}% khung trắng lạnh như giữa trưa (ô sáng, trời, nước hoặc mặt người chưa ngả màu)", x, p >= TRANG_DO)
         if mu: s.chua.append(f"C7 màu hình {len(mu)} cảnh (chưa có ảnh mới hơn tệp cảnh)")
 
-    def trang_lanh(s, ds):
+    # ---------- C13 phim kinh dị: mọi khung đều tối (người dùng 23/12/2026) ----------
+    def c13(s):
+        if not s.kinh_di or not s.do_hinh: return
+        do = s.trang_lanh(s.S, lambda X: tuple(float(v) for v in np_pt(X)))
+        for x in s.S:
+            if x["id"] not in do: continue
+            g, d = do[x["id"]]
+            if g >= SANG_VANG: s.them("C13", x["id"] + "-sang", "do" if g >= SANG_DO else "vang", f"Khung quá sáng cho phim kinh dị: độ sáng giữa {g:.2f} (tối đa {SANG_VANG:.2f}). Ban ngày cũng là trời chì, màu xỉn", x, g >= SANG_DO)
+            elif d < DEN_DO: s.them("C13", x["id"] + "-den", "do", f"Khung đen đặc: chỗ sáng nhất chỉ {d:.2f}, điện thoại không đọc được. Thêm một nguồn sáng có lý do (đèn dầu, khe cửa)", x, True)
+        mu = len(s.S) - len(do)
+        if mu: s.chua.append(f"C13 độ sáng {mu} cảnh (chưa có ảnh mới hơn tệp cảnh)")
+
+    def trang_lanh(s, ds, tinh=None):
         """phần khung sáng > 0,72 và không ngả ấm (R−B < 0,14), theo ảnh mới nhất của cảnh"""
         if not ds: return {}
         import numpy as np
@@ -177,7 +195,9 @@ class Kiem:
             else: return None
             b = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", *vao, "-frames:v", "1", "-vf", "crop=iw:ih*0.76:0:ih*0.12,scale=96:54:flags=area", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], capture_output=True).stdout
             if len(b) != 96 * 54 * 3: return None
-            X = np.frombuffer(b, np.uint8).reshape(-1, 3) / 255; return float(((X @ [.2126, .7152, .0722] > .72) & (X[:, 0] - X[:, 2] < .14)).mean())
+            X = np.frombuffer(b, np.uint8).reshape(-1, 3) / 255
+            if tinh: return tinh(X)
+            return float(((X @ [.2126, .7152, .0722] > .72) & (X[:, 0] - X[:, 2] < .14)).mean())
         with concurrent.futures.ThreadPoolExecutor(4) as ex: return {x["id"]: p for x, p in zip(ds, ex.map(mot, ds)) if p is not None}
 
     # ---------- C8 vật ở tay ai ----------
@@ -271,7 +291,7 @@ def main():
         f = os.path.join(P, "story", "canh_bao_chu_y.json"); co = {e["id"]: e for e in doc_json(os.path.join(P, "story", "canh_bao.json"), []) or []}; e = co.get(a.chu_y)
         if not e or len(a.loi.strip()) < 4: print(f"RESULT fail canh_bao: {'cần --loi với đúng lời người dùng' if e else 'không có mục ' + a.chu_y}"); sys.exit(1)
         ghi(f, [x for x in doc_json(f, []) or [] if x.get("id") != e["id"]] + [{**{k: e[k] for k in ("id", "luat", "tu", "vai") if e.get(k) is not None}, "ly_do": "người dùng nói trong chat: " + a.loi.strip(), "luc": time.strftime("%Y-%m-%dT%H:%M:%S")}])
-    for f in (K.c1, K.c4, K.c6, K.c7, K.c8, K.c10, K.c12): f()
+    for f in (K.c1, K.c4, K.c6, K.c7, K.c8, K.c10, K.c12, K.c13): f()
     K.chu_y(); K.ra.sort(key=lambda e: (e.get("tu", -1), e["id"])); ghi(os.path.join(P, "story", "canh_bao.json"), K.ra)
     chi = {x.strip().upper() for x in a.luat.split(",") if x.strip()}; ds = [e for e in K.ra if not chi or e["luat"] in chi]; hoi = [] if chi and "C5" not in chi else K.c5()
     for e in ds:

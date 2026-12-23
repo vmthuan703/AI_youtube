@@ -1,6 +1,6 @@
 # Hợp đồng hình: kịch bản và dựng cảnh trao đổi qua phiếu
 
-**Trạng thái: Tèo duyệt 2026-12-12 (plugin kịch bản 0.3.0 + plugin 3D 4.8.0).** Bổ sung cho `hinh-doc-duoc.md` (không thay thế): nhãn cũ vẫn giữ, thêm nhãn mới và ba phiếu.
+**Trạng thái: Tèo duyệt 2026-12-12 (plugin kịch bản 0.3.0 + plugin 3D 4.8.0).** Bổ sung cho `4-hinh.md` (không thay thế): nhãn cũ vẫn giữ, thêm nhãn mới và ba phiếu.
 
 ## 1. Nguyên tắc
 - "Hai bên" là hai bộ kiến thức và công cụ (plugin kịch bản, plugin 3D), **không phải hai phiên**. Mọi thứ chạy trong một phiên; phiếu là file để phiên `/clear` vẫn biết đang ở bước nào.

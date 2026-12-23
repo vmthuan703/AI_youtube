@@ -1,4 +1,4 @@
-# Giọng nhân vật: Tèo thu tất cả, mình chỉ xử lý âm thanh
+# 5. Giọng: Tèo thu tất cả, mình chỉ xử lý âm thanh
 
 Chốt ngày 2026-12-06. Gọi lại khi Tèo nói: "giọng nhân vật", "giọng ma", "giọng mẹ", "thu nhiều vai", "biến tấu giọng", "xử lý giọng".
 
@@ -38,16 +38,28 @@ Nhãn: `[NGƯỜI KỂ]`, `[MẸ]`, `[TÍ]`, `[MA]`; thêm vai khác theo truy�
 ## Khoá người nói và phân biệt vai (Tèo chốt 2026-12-11, rút từ tập 2)
 - Tên người nói chốt trước khi thu, một lần, trong `NGUOI_NOI.txt` (sinh bằng `tools/lam_sach.py`); tên bằng `speaker` trong `channel/cast.js` hoặc file vai của dự án. Tập 2 đổi "THẰNG BẠN" thành "TÍ" sau khi thu nên phải chạy lại `own_voice`.
 - Chỉ đưa `KICH_BAN_SACH.md` vào `own_voice`: ở đó `*(...)*` đã thành `(...)` (ghi chú giọng, không đọc thành chữ) và nhãn dựng hình đã bỏ. Ghi chú đừng mở đầu bằng chữ viết hoa không phải tên vai (ví dụ "(Máy lia…)"), vì own_voice hiểu chữ hoa đầu là người nói.
-- Hai vai trẻ con xưng hô khác nhau trong lời đọc và thoại (ví dụ "bạn" và "thằng kia"), không gọi chung "thằng bé"; mỗi vai một đặc điểm hình dáng lớn (xem `quy-tac/hinh-doc-duoc.md` mục 5).
+- Hai vai trẻ con xưng hô khác nhau trong lời đọc và thoại (ví dụ "bạn" và "thằng kia"), không gọi chung "thằng bé"; mỗi vai một đặc điểm hình dáng lớn (xem `4-hinh.md` phần A mục 5).
 - Câu ngắn dễ bị Whisper nghe nhầm ("Dạ" thành "Cha/trả" ba lần ở tập 2), tên riêng: ghi vào `TU_DE_NHAM.txt` trước khi chạy, rồi soát đúng những chỗ đó trong `whisper.json`.
 - Vấp khi thu: nói "đọc lại" rồi đọc lại cả câu.
+
+## Cổng giọng (20/12/2026, rút từ tập 3)
+**Vì sao:** Whisper giấu lần đọc lại vào trong một "chữ" dài bất thường. Tập 3 báo "144/144 câu" mà còn 16 chữ dài hơn 2 giây, đúng những chỗ Tèo nghe thấy vấp; tập 2 cũng sót.
+1. Chạy `python kich-ban/cong-cu/soat_giong.py <build_voice/...>`. Chữ dài hơn 1,5 giây là đỏ: nghe lại riêng đoạn đó. Đọc lặp thì cắt lần trước, giữ lần sau; lặng thừa thì rút. Làm việc này **trước** khi lập kế hoạch cảnh, vì mốc thời gian sẽ đổi.
+2. Gửi giọng cho Tèo kèm **danh sách mốc nghi ngờ**, không chỉ gửi một tệp dài.
+3. Chỗ lặng có chủ ý, chữ ngân có chủ ý: ghi vào `giong_chu_y.json` trong thư mục giọng (`{"cho_qua": [{"t": 196.0, "vi": "lặng sau bọt vỡ"}]}`). Khoảng `LẶNG` trong kịch bản tự được bỏ qua. Cặp vai Tèo đã nghe và chấp nhận thì ghi `"vai_qua": [["NARRATOR","BỐ"]]`.
+4. **Hồ sơ vai**, chốt trước khi thu: `Vai | Tuổi | Cao độ đích | Tốc độ | Cách diễn | Xử lý`. Không dùng chung một mức xử lý cho hai vai.
+   Tập 3: mẹ và bà Tư cùng +2 nửa cung; bà ra 133 Hz, người kể 132 Hz.
+5. Cao độ trung vị sau xử lý của hai vai cùng nói trong một cảnh, và của mỗi vai nữ với người kể, phải cách nhau ít nhất 3 nửa cung. Đạt số này mới chỉ là điều kiện cần: nghe ra đúng tuổi, đúng giới vẫn do tai Tèo quyết.
+6. Tèo duyệt **một câu mẫu mỗi vai** trước khi xử lý cả tập.
+- Mẹ khoảng 40 tuổi. Bà Tư là phụ nữ lớn tuổi. Tèo chọn **B, đổi giọng bằng phần mềm** (20/12/2026) để thử một câu mỗi vai. Đã gửi mẫu, **chờ Tèo nghe**. Máy chép lời (Whisper medium, số chữ sai, gốc / đổi giọng Chatterbox / chỉnh mạnh): mẹ 3 / 10 / 6 trên 27, bà Tư 6 / 7 / 9 trên 18. Chatterbox không học tiếng Việt nên méo chữ; kéo chậm 0,65 trước khi đổi thì đỡ hơn. Mã và mẫu: `D:/aitrends-3d-studio-vn/build_voice/me-doa-3/thu_doi_giong/`.
 
 ## Hướng dẫn thu cho Tèo
 
 1. Diễn đúng cảm xúc của vai, đừng cố bắt chước giọng nữ hay giọng trẻ con cho thật giống. Đổi chất giọng một chút (mẹ thấp và chậm, Tí nhanh và cao, ma nhẹ không hơi) là đủ, phần xử lý sẽ làm rõ thêm.
 2. Hét và thì thào thu thành đoạn riêng, để mình chồng lên lời kể.
 3. Thu 2 bản cho các câu quan trọng, nhất là lời mẹ dọa.
-4. Tốc độ thật của Tèo: ~145 tiếng/phút khi đọc thường, ~135 tiếng/phút khi diễn cảm đầy đủ. Viết kịch bản theo 135–145, đừng theo 210 (số 210 là của TTS).
+4. Tốc độ thật của Tèo: tập 1 đo 145, tập 4 đo 155 tiếng/phút kể cả chỗ lặng. Tính độ dài theo 150.
+5. Nhận bản thu là so với kịch bản ngay, báo câu thiếu trước khi dựng (tập 4 thiếu một câu, tới lúc cắt mới biết).
 
 ## Việc cần làm khi áp dụng
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Khung KE_HOACH_CANH.md từ kịch bản: một cảnh mỗi câu (gộp câu quá ngắn), thời lượng theo tốc độ giọng (mặc định 165 tiếng/phút, giọng Tèo)
+"""Khung KE_HOACH_CANH.md từ kịch bản: một cảnh mỗi câu (gộp câu quá ngắn), thời lượng theo tốc độ giọng (mặc định 150 tiếng/phút, giọng Tèo)
 hoặc theo mốc chữ thật (timeline/words.json của plugin 3D). Điền tay các cột Nền, Hình, Góc máy, Tình trạng, Dự phòng.
-  python -X utf8 ke_hoach_canh.py --script KICH_BAN.md [--words words.json] [--tpm 165] [--out KE_HOACH_CANH.md]"""
+  python -X utf8 ke_hoach_canh.py --script KICH_BAN.md [--words words.json] [--tpm 150] [--out KE_HOACH_CANH.md]"""
 import argparse, json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__)); from _loi import loi, cau, tu, nfc, NHAN_RX
 sys.stdout.reconfigure(encoding='utf-8')
-ap = argparse.ArgumentParser(); ap.add_argument('--script', required=True); ap.add_argument('--words'); ap.add_argument('--tpm', type=float, default=165); ap.add_argument('--out'); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument('--script', required=True); ap.add_argument('--words'); ap.add_argument('--tpm', type=float, default=150); ap.add_argument('--out'); a = ap.parse_args()
 raw = open(a.script, encoding='utf-8-sig').read()
 C = []
 for c in (c for p in loi(raw) for c in cau(p)):   # câu dài hơn 6 s: tách ở dấu phẩy gần giữa

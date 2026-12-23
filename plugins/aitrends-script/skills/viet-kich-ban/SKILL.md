@@ -22,7 +22,7 @@ Phần cố định (quy trình, công cụ) nằm trong skill này. Phần hay 
 | "ghi kỷ niệm: …" / kể một chuyện cũ | Ghi nguyên cách nói vào `kich-ban/kho/ky-niem.md`, hỏi tối đa một câu nếu thiếu chi tiết |
 | "ba cốt" / "phiếu cốt" | Bước 5 của quy trình: 3 cốt khác hẳn nhau, chọn một, điền `mau/PHIEU_COT.md`, chạy `kich-ban/cong-cu/soat_khung.py --cot` |
 | "soát khung <file>" | `python kich-ban/cong-cu/soat_khung.py <file>` |
-| "đọc lạnh <file>" | Giao agent `aitrends-script:nguoi-doc-lanh`, lời giao việc chỉ có đường dẫn file lời đọc |
+| "đọc lạnh <file>" | `python tools/chia_phan.py <file>`, rồi giao agent `aitrends-script:nguoi-doc-lanh`, lời giao việc chỉ có 4 đường dẫn phần |
 | "đổi series …" / "series mới" | Hỏi ngắn: hướng, khán giả, kho đề tài, điều cấm, hình. Viết `kich-ban/series/<ten>.md` theo mẫu series đang có, đổi dòng "Series đang dùng" trong `CAU_HINH.md`, ghi `LICH_SU.md` |
 | "đổi quy tắc …" | Tóm tắt thay đổi, chờ đồng ý, sửa file trong `kich-ban/quy-tac/`, ghi `LICH_SU.md` |
 | "soát AI <file>" | `python tools/soat_ai.py <file>` (vòng A, B), rồi tự soát vòng C và 4 cổng cụ thể hoá |

@@ -74,7 +74,7 @@ Theo `quy-tac/2-cot-truyen.md` phần A.
 
 **Cổng "một câu = một khoảnh khắc nhìn thấy được" (soát tay, 0.2.0):** đi từng câu, ghi khung hình duy nhất của nó (ai, làm gì, vật gì, ở đâu). Câu không ghi được thì viết lại hoặc gắn `[THOẠI THUẦN]`. Báo số câu đã viết lại và tỉ lệ `[THOẠI THUẦN]`. Điểm "hình diễn được lời" chấm theo cổng này.
 
-**Người đọc lạnh (0.4.0), thay cho tự chấm:** khi các cổng máy đã qua, giao agent `aitrends-script:nguoi-doc-lanh` file `<TAP>_LOI_DOC.md`. **Lời giao việc chỉ có đường dẫn file**, không kể cốt, không gợi ý chỗ yếu. Chia file lời đọc thành các đoạn cách dòng để nó đọc từng phần.
+**Người đọc lạnh (0.4.0), thay cho tự chấm:** khi các cổng máy đã qua, chạy `tools/chia_phan.py <TAP>_LOI_DOC.md`, rồi giao agent `aitrends-script:nguoi-doc-lanh`. **Lời giao việc chỉ có 4 đường dẫn phan_1..4**, không kể cốt, không gợi ý chỗ yếu.
 - Đoán trúng vế thiếu trước đoạn "Vế còn thiếu", kể lại sai ý truyện, hoặc không thấy một trong bốn cảm xúc ấm, rợn, giận, thương: sửa cốt hoặc chi tiết gài, không chỉ sửa câu.
 - Tối đa 2 lượt mỗi tập. Báo người dùng nó nói gì, đã sửa gì, chỗ nào không sửa và vì sao. Đây vẫn là máy đọc, không thay người xem thật.
 - Không có agent (plugin chưa cài bản mới) thì nói rõ là chỉ tự chấm.

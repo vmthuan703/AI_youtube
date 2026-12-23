@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from dsp import SR, secs, db, rms_db, place, write_wav, as_stereo, lp
 from common import load_audio
+import giat as GI
 import sfx as SFX
 import music as MUSIC
 
@@ -106,14 +107,18 @@ def main():
     env = envelope(voice, rel=float(mcfg0.get("releaseS", 0.16)))
     mix = voice.copy()
     scare_gate = np.ones((n, 1), np.float32)   # 4.3.0: 0 for `duck` s before each jump-scare cut (music + ambience), 40 ms ramps
-    scares = [s for s in story["shots"] if s.get("scare")]
-    for s in scares:
-        d = float((s["scare"] or {}).get("duck", 0.8)); a0, a1 = secs(max(0, s["start"] - d)), secs(s["start"]); r = secs(0.04)
+    scares = [s for s in story["shots"] if GI.kieu(s) in GI.THAT]   # 7.3.0: silence before the HIT (scare.at), not before the cut; helpers (hut, mat, nen) keep the night sound
+    after = np.ones((n, 1), np.float32)
+    for s, th in [(s, t) for s in scares for t in GI.gio(s)]:
+        d = float((s["scare"] or {}).get("duck", 0.8)); a0, a1 = secs(max(0, th - d)), secs(th); r = secs(0.04)
+        b1 = min(n, a1 + secs(1.2)); b2 = min(n, b1 + secs(0.8)); after[a1:b1] = 0.12; after[b1:b2, 0] = np.linspace(0.12, 1, b2 - b1)   # 1.2 s with almost no bed after the hit: the fright sinks in
         scare_gate[a0:a1] = 0; scare_gate[max(0, a0 - r):a0, 0] = np.minimum(scare_gate[max(0, a0 - r):a0, 0], np.linspace(1, 0, a0 - max(0, a0 - r)))
-    if scares: print(f"scares: {len(scares)} (music + ambience silent 0.8 s before each cut)")
+    scare_gate = np.minimum(scare_gate, after)
+    if scares: print(f"scares: {len(scares)} (music + ambience silent 0.8 s before each hit, nearly silent 1.2 s after)")
     # ---- music
     mcfg = cfg.get("music", {}) or {}
-    if mcfg.get("enabled", True) and not a.no_music:
+    if story.get("music") == []: print("music: the plan says off for the whole video")
+    elif mcfg.get("enabled", True) and not a.no_music:
         if mcfg.get("file"):
             mus = load_any(os.path.join(P, mcfg["file"]))
             reps = int(np.ceil(n / len(mus))); mus = np.concatenate([mus] * reps)[:n]
@@ -194,7 +199,7 @@ def main():
     if mg:
         do = lambda f: float([l.split()[1] for l in subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", f, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr.splitlines() if l.strip().startswith("I:")][-1])
         dich = float(mg.get("lufs", -14.5)); v0 = dich - do(raw); sau = 0.0
-        if mg.get('doan') == 'scare': mg['doan'] = [[round(s['start'], 2), round(s['start'] + 1.0, 2)] for s in story['shots'] if s.get('scare')]   # 7.2.0: every scare= shot
+        if mg.get('doan') == 'scare': mg['doan'] = [[round(t, 2), round(t + 1.0, 2)] for t in GI.danh(story['shots'])]   # 7.2.0: every scare= shot
         khi = '+'.join(f'between(t,{x},{y})' for x, y in mg['doan']) if mg.get('doan') else f"gte(t,{float(mg['tu'])})"   # doan: several jump scares, [[from, to], ...] (me-doa-4)
         for _ in range(4):
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-af", f"volume={v0:.2f}dB,volume={sau:.2f}dB,volume={float(mg.get('them', 8))}dB:enable='{khi}',alimiter=limit=0.79:attack=3:release=80:level=0", "-ar", str(SR), out_wav], check=True)

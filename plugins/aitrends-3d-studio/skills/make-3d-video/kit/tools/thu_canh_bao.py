@@ -83,9 +83,20 @@ def t_am(d):
     d.thay("amb=pond_under:-24", "amb=pond_under:-33"); m2, r2 = d.plan(); return m == 0 and x["amb"]["gain"] == -33 and "sfx" not in x and m2 == 0, r[-200:] + r2[-200:]   # chép phần chỉnh vào plan.txt rồi thì không báo lệch
 def t_mat_canh(d): TAY(d, cat(d, d.canh("s4")["start"] + .4)); f = f"{d.P}/story/plan.txt"; ghi(f, "\n".join(l for l in open(f, encoding="utf-8").read().split("\n") if not l.startswith("s4"))); m, r = d.plan(); return m == 1 and "không còn trong kế hoạch" in r, r[-300:]
 def t_gio_sai(d): d.thay("@ gio=đêm", "@ gio=khuya lắm"); m, r = d.plan(); return m == 1 and "gio=khuya" in r, r[-200:]
+def t_canh_im(d):
+    d.thay("@ gio=đêm", "s4b | +1.1 | aoLang | wide | A | mặt ao không tiếng. Góc: G2; đứng yên | props=mặt ao do=lặng\n@ gio=đêm"); m, r = d.plan(); a, b = d.canh("s4"), d.canh("s4b"); d.thay("+1.1", "+30"); m2, r2 = d.plan()
+    return m == 0 and abs(b["start"] - a["start"] - 1.1) < .01 and a["end"] == b["start"] and m2 == 1 and "too long" in r2, r[-300:] + r2[-200:]
 def t_vat_la(d): d.thay("giu=rau:batu", "giu=cá:batu"); m, r = d.plan(); return m == 1 and "giu=cá" in r, r[-200:]
 def t_gop(d):
     audit(d, "fix1", {"s2": {"ok": True}}, 10); audit(d, "sample", {"s2": SO}, 500); d.chay("audit_prep.py", "--merge"); o = json.load(open(f"{d.P}/story/audit.json", encoding="utf-8")); return o["s2"]["ok"] is True, str(o)
+
+
+def im4(d):
+    """đọc cảnh s4 thật nhanh rồi im, để cú giật có chỗ lặng"""
+    def f(o):
+        w = o["words"]; i = next(k for k, x in enumerate(w) if x["word"] == "Chiều"); a = w[i]["start"]
+        for n, x in enumerate(w[i:i + 5]): x["start"], x["end"] = round(a + .06 * n, 3), round(a + .06 * n + .05, 3)
+    doi_json(f"{d.P}/timeline/words.json", f)
 
 
 THU = [
@@ -113,8 +124,16 @@ THU = [
     cb("c8_trao_hai_lan", None, "C8-s3-rau", truoc=lambda d: d.thay("giu=rau:batu", "trao=rau:batu")),
     cb("c8_khong_so", None, "C8-chua-co-so", False, truoc=lambda d: (d.thay(" vat=rau/mồng tơi:me", ""), d.thay("trao=rau:batu ", ""), d.thay("giu=rau:batu ", ""))),
     cb("c10_toan_day_cham", None, "C10-tap", False, truoc=lambda d: (d.thay("trượt ngang", "đẩy chậm"), d.thay("máy lùi", "đứng yên"))),
+    cb("c12_sach", None, None, False, truoc=lambda d: (im4(d), d.thay("s4 | Chiều", "s4 | Chiều"), d.thay("do=lặng", "do=lặng scare=hand@1.2 so=bàn tay"))),
+    cb("c12_lo_hinh", None, "C12-s4-lo", truoc=lambda d: (im4(d), d.thay("cận bà.", "cận bà, một bàn tay thò ra."), d.thay("do=lặng", "do=lặng scare=hand@1.2 so=bàn tay"))),
+    cb("c12_co_y", None, None, False, truoc=lambda d: (im4(d), d.thay("cận bà.", "cận bà, một bàn tay thò ra."), d.thay("do=lặng", "do=lặng scare=hand@1.2 so=bàn tay gieo=1"))),
+    cb("c12_lo_loi", None, "C12-s4-loi", truoc=lambda d: (im4(d), d.thay("do=lặng", "do=lặng scare=hand@1.2 so=cảm ơn"))),
+    cb("c12_de_loi", None, "C12-s4-noi-10.3", truoc=lambda d: d.thay("do=lặng", "do=lặng scare=hand@.3 so=bàn tay")),
+    cb("c12_hut_treo", None, "C12-s4-hut", truoc=lambda d: d.thay("do=lặng", "do=lặng scare=hut@.3 sfx=tom@0.3:-20")),
+    cb("c12_mat_treo", None, "C12-s4-mat", truoc=lambda d: d.thay("do=lặng", "do=lặng scare=mat")),
+    cb("c12_im_co_tieng", None, "C12-s4-im", truoc=lambda d: (im4(d), d.thay("do=lặng", "do=lặng scare=im@1.2 so=bàn tay sfx=tom@1.5:-20"))),
     tay("tay_giu_diem_cat", t_giu), tay("tay_hoan_tac", t_hoan_tac), tay("tay_lech_thi_dung", t_lech), tay("tay_am_luong", t_am), tay("tay_mat_canh", t_mat_canh),
-    tay("plan_gio_sai", t_gio_sai), tay("plan_vat_la", t_vat_la), tay("gop_soat_theo_gio", t_gop),
+    tay("plan_gio_sai", t_gio_sai), tay("plan_canh_im", t_canh_im), tay("plan_vat_la", t_vat_la), tay("gop_soat_theo_gio", t_gop),
 ]
 
 

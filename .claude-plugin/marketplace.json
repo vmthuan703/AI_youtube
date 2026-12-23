@@ -11,13 +11,13 @@
       "name": "aitrends-3d-studio",
       "source": "./plugins/aitrends-3d-studio",
       "description": "Kịch bản → giọng đọc mã nguồn mở → video hoạt hình 3D hoàn chỉnh (Three.js), tới 4K/60 fps, kèm thumbnail điện ảnh.",
-      "version": "7.2.0"
+      "version": "7.3.0"
     },
     {
       "name": "aitrends-script",
       "source": "./plugins/aitrends-script",
       "description": "Trợ lý viết kịch bản What If tiếng Việt: series, kho kỷ niệm, phiếu cốt truyện, người đọc lạnh, soát dấu hiệu AI, soát hình đọc được, chống lặp, 3 Short, cổng trước thu giọng, kế hoạch cảnh.",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     {
       "name": "aitrends-backup",

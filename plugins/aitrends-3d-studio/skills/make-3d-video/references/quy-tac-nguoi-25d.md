@@ -49,6 +49,20 @@ Người dùng: "trong video mẫu toàn chỉ thấy những cảnh quay ngang"
 | `rinh` | có ai nhìn trộm: ống kính dài, trôi chậm |
 | `vong` | nhận ra điều gì, phía sau lộ dần |
 
+**Góc máy kinh dị** (7.3.0, `engine/nguoi25d/kinhdi25d.js`; gọi SAU khi đã đặt máy):
+
+| Hàm | Người xem thấy | Dùng khi |
+|---|---|---|
+| `goc(…, 'khung_trong')` | người bé ở mép, phần còn lại tối và trống, máy gần như đứng yên 4–6 giây | trước điều bất thường; họ tự tìm trong bóng tối |
+| `liaVe(st, t, { goc, ngua, fov })` | lia ra chỗ khác rồi về khung quen, lúc này đã thêm hoặc mất một người | đổi cảnh khi `daQua`; `goc` nhỏ hơn bề rộng khung thì hàm báo lỗi |
+| `xoan(st, at, { tu, den, cao, u })` | mặt giữ nguyên cỡ, nền sau lưng giãn ra | lúc nhân vật nhận ra; mỗi tập 1–2 lần |
+| `nghiengDan(st, u, [0, 8])` | khung lệch dần | thấy khó chịu trước khi biết vì sao; không quá 9 độ |
+| `cheKhe(st, 'cua' 'khe' 'liep' 'la')` | nhìn trộm qua khe | ghi thêm `che=khe cửa` trong plan |
+| `oNen(st, x, y)` | chỗ trên sàn ứng với điểm trên khung | đặt người đứng sẵn ở nền, plan ghi `scare=nen` |
+| khung lặp | dùng CÙNG một hằng số máy cho hai cảnh, chỉ đổi một thứ | plan ghi `lap=<id>` |
+
+`demSau(st, N, .36)` làm đêm sâu: chỉ quanh đèn là sáng. Quá .5 thì điện thoại không đọc được (đo trên clip thử 23/12). `denLay(t, { that, tat })` làm đèn chập chờn không đều rồi lịm. Người bị giấu bằng `an(true)` phải `an(false)` ở cảnh sau. Chỗ nằm trống thì đổi sang tấm chăn xẹp, đừng ép chăn đang phồng.
+
 8. **Không quá 4 shot liền máy ngang tầm người** (chếch < 12°): 5 là vàng, 7 là đỏ (`may-ngang-mai`).
 9. **Hai shot liền nhau đổi ít nhất hai thứ** trong: cỡ người, độ cao máy, phía máy. Đổi ít hơn trông như nhảy hình.
 10. **Không cắt ngang đầu** (`cat-dau`), không để mẩu người ở mép khung (`mau-nguoi-o-mep`), mặt không bị vật hay người che (`che-mat`). Góc `rinh` và `tren_cao` hay vướng lá cây, cột nhà của bối cảnh: chạy kiem25d rồi đổi `ben` hoặc `u`.

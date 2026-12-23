@@ -6,13 +6,17 @@
 story/plan.txt, one line per shot, in order (fields split by " | "; # starts a comment line):
     s001 | Đồng hồ reo | bedroom26vn | insert | A | bàn tay đập đồng hồ | who=HERO do=grab props=đồng hồ sfx=tick@.2
     s002 | nhưng hôm nay ~ bạn | bedroom26vn | closeup | K | HERO nhận ra có điều lạ | who=HERO in=flash
-  id | anchor (first words said; "before ~ anchor" when the words repeat) | place | camera | tier | what the viewer sees | options
+  id | anchor (first words said; "before ~ anchor" when the words repeat; 7.3.0 "+2.4" = no words: this shot starts 2.4 s after the previous one, for shots inside a silence) | place | camera | tier | what the viewer sees | options
   tier: A acting, B routine (6.0.0: both hand-built, no templates), K key shot (hook, climax, the one or two emotional peaks: built by the strongest model)
   options: who= do= props= face= hands= (comma lists: what MUST be seen; 4.1.0 face= mếu,khóc to,cười rạng rỡ,mắt rưng… hands= 3 ngón,like,đập tay,nhún vai…)
            sfx=name@sec[:gain],... in=type[:dur] hold=0 none (no physical beat) look= weather=
   4.1.0: 17-21 shots/min (over 22 fails unless --pace-ok)
   "@ key=value ..." sets what follows: look=, weather=, music=mood:intensity:reason (4.3.0: a section starts here and ends at the next music= line;
            music=off closes it: silence with a 1.5 s fade; config.music.mode "accent" (default) = music only at hook/climax/turns/ending, "bed" = old contiguous), amb=name[:gain] (amb=off)
+  7.3.0 scare=<kind>[@sec[+sec2]]   the HIT falls sec seconds into the shot (0 = on the cut); sec+sec2 = a double scare. The builder makes the grab / the face / the door land on info.giat[0].
+           real ones: face hand sound (bang + shake) · im (frightening picture, every sound cut for 1.5 s, no bang)
+           helpers:   hut (false scare: something harmless, needs its own sfx=, a real one follows within 1-10 s) · mat (hold the frightened FACE 1.2 s or more, the next shot shows the cause) · nen (someone stands in the background, nothing announces it)
+           so=<the frightening thing>  needed on every real one and on nen: canh_bao C12 checks nobody has seen or heard it named in the 12 s before (gieo=1: shown before on purpose).   den=<sec>  cut to black that long after the hit.
   4.3.0 shot options: scare=face|hand|sound  jump scare at this cut: in=smash:0.25 (flash for sound), sfx stinger+hit at the cut (4.7.0: scream=1 adds the scream; it is no longer added by default), camera 'boom' shake,
            music and ambience drop to silence 0.8 s before the cut (voice untouched). Ghost/horror: 2-3 scares, 60 s apart, no music 8-10 s before each.
            fallback=<text>  what to show if the real shot cannot be built (kept on the shot).
@@ -24,6 +28,8 @@ story/plan.txt, one line per shot, in order (fields split by " | "; # starts a c
            fallback ("close-up: <props>") when the line has none. `build=fallback` builds the shot AS its fallback from the start (use it when you already
            know the full shot cannot read, e.g. a hand action far from camera). me-doa-1 measured: first audit 85/129 pass, one fix round 16/44,
            so after ONE failed audit of kind action/light/role the fix agent builds the fallback at once (workflow-rules.md).
+  7.3.0 che=<khe cửa|liếp|lá>  the frame is masked on purpose (peeping, cheKhe).
+  7.3.0 lap=<shot id>  this shot repeats that shot's frame on purpose, with one thing changed.
   7.0.0 rules across shots (references/luat-chuoi-canh.md, checked by tools/canh_bao.py):
            @ gio=trưa  time of day of what follows: sáng | trưa | chiều xế | tắt nắng | đêm ("trưa>chiều xế" when it changes inside the shot). Every shot needs one.
            @ vat=rau/mồng tơi:me,đèn dầu:batu  the objects the story follows and who has each at the start (other names after "/").
@@ -78,6 +84,8 @@ ids = [r["id"] for r in rows]
 for i in sorted({i for i in ids if ids.count(i) > 1}): err.append(f"duplicate id {i}")
 pos = 0
 for r in rows:
+    m_ = re.fullmatch(r"\+\s*(\d+(?:[.,]\d+)?)", r["anchor"].strip())   # 7.3.0 a shot in the silence
+    if m_ and r is not rows[0]: r["sau"], r["w"] = float(m_[1].replace(",", ".")), pos; continue
     lead, anc = ([norm(x) for x in p.split() if norm(x)] for p in (r["anchor"].split("~") if "~" in r["anchor"] else ("", r["anchor"])))
     q = lead + anc; hit = next((i for i in range(pos, len(W) - len(q) + 1) if W[i:i + len(q)] == q), None) if q else None
     if hit is None: err.append(f"{r['id']}: anchor \"{r['anchor']}\" not found after: ...{' '.join(W[max(0, pos - 2):pos + 8])}"); r["w"] = None; continue
@@ -86,7 +94,12 @@ if err or not rows:
     for e in err[:15]: print("  " + e)
     print(f"RESULT fail plan: {len(err) or 'no shots in plan.txt'} problem(s)"); sys.exit(1)
 sp = os.path.join(P, "story", "shots.json"); J = load(sp) if os.path.exists(sp) else {}; old = {s["id"]: s for s in J.get("shots", [])}
-T = [max(0.0, round(t_(WJ[r["w"]]) - a.lead, 3)) for r in rows]; T[0] = 0.0; shots, beats, M = [], {}, []
+T = [0.0]
+for r in rows[1:]: T.append(round(T[-1] + r["sau"], 3) if "sau" in r else max(0.0, round(t_(WJ[r["w"]]) - a.lead, 3)))
+for i, r in enumerate(rows):
+    if "sau" in r: r["w"] = next((j for j, w in enumerate(WJ) if t_(w) >= T[i] - .05), len(WJ))
+    if i and T[i] <= T[i - 1] + .1: err.append(f"{r['id']}: starts at {T[i]:.2f} s, not after {rows[i - 1]['id']} ({T[i - 1]:.2f} s): a \"+seconds\" anchor before it is too long")
+shots, beats, M = [], {}, []
 spl = lambda v: [x.strip() for x in v.split(",") if x.strip()]
 # 4.4.0: what failed the audit twice on me-doa-1 (s070 dây đứt, s094/s100 roi, s131/s162 cần câu, s154 tay ma, s092/s093/s110/s119 chân lún, s176 ma xa)
 RISK = {"thin": r"dây|cần câu|cần tre|roi|kim|chỉ|sợi|đũa|que|tăm|lưỡi câu|rod|string|thread|needle|cane|stick",
@@ -102,6 +115,7 @@ risk_of = lambda t: [k for k, rx in RISK.items() if re.search(rx, t.lower())]
 # 4.9 P6: village sets and the town sounds they must not get: audio/rural.py (shared with mix.py)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "audio"))
 from rural import town_sounds
+import giat as GI
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from canh_bao import gio_chuan
 from sua_tay import ap_dung
@@ -124,6 +138,8 @@ for k, r in enumerate(rows):
         if g: s["gio"] = ">".join(g)
         else: err.append(f"{r['id']}: gio={o['gio']} (sáng | trưa | chiều xế | tắt nắng | đêm)")
     if o.get("cam"): s["cam"] = o["cam"]
+    if o.get("che"): s["cheKhung"] = o["che"]   # 7.3.0 a mask hides part of the frame on purpose (cheKhe): the dark-frame score leaves the shot out
+    if o.get("lap"): s["lapCoY"] = f"cố ý lặp khung của {o['lap']}"   # 7.3.0 same frame again with ONE change (toan_tap accepts it)
     for x in ("giu", "trao"):   # 7.0.0 C8
         for q in spl(o.get(x, "")):
             t, _, ai = q.rpartition(":"); v = next((v for v in VAT if t.strip().lower() in [y.lower() for y in v["ten"]]), None)
@@ -172,12 +188,25 @@ for k, r in enumerate(rows):
         if not s.get("fallback"): err.append(f"{r['id']}: build=fallback needs fallback=<close-up|insert|cutaway: what>")
         else: s["buildFallback"] = True
     if o.get("scare"):
-        kd = o["scare"].lower()
-        if kd not in ("face", "hand", "sound") or k == 0: err.append(f"{r['id']}: scare={o['scare']} (kinds face, hand, sound; not on the first shot)")
+        kd, _, luc = o["scare"].lower().partition("@")
+        try: gio = [float(x) for x in luc.split("+")] if luc else [0.0]
+        except ValueError: gio = [-1.0]
+        dai = s["end"] - s["start"]
+        if kd not in GI.KIEU or (k == 0 and gio[0] == 0 and kd in GI.THAT): err.append(f"{r['id']}: scare={o['scare']} (kinds {', '.join(GI.KIEU)}; not on the first cut of the video)")
+        elif any(x < 0 or x > dai - .15 for x in gio): err.append(f"{r['id']}: scare={o['scare']}: the hit must fall inside the shot (0 to {dai - .15:.2f} s)")
+        elif kd in GI.THAT + ("nen",) and not o.get("so"): err.append(f"{r['id']}: scare={kd} needs so=<the frightening thing> (canh_bao C12 checks it was not seen or said just before)")
+        elif kd == "hut" and not s.get("sfx"): err.append(f"{r['id']}: scare=hut needs its own sound (sfx=cua_go_ket@.4 ...)")
+        elif kd == "mat" and dai < 1.2: err.append(f"{r['id']}: scare=mat holds the frightened face at least 1.2 s (this shot is {dai:.2f} s)")
         else:
-            s["scare"] = dict(kind=kd, shake="boom", duck=0.8)
-            if not o.get("in"): s["in"] = dict(type="flash" if kd == "sound" else "smash", dur=0.25)
-            s.setdefault("sfx", []).extend([dict(at=0.0, name="stinger", gain=-5.0), dict(at=0.0, name="hit", gain=-3.0)] + ([dict(at=0.02, name="scream", gain=-4.0)] if kd == "face" and o.get("scream") not in (None, "", "0", "none") else []))
+            s["scare"] = dict(kind=kd, at=gio if len(gio) > 1 else gio[0])
+            if o.get("so"): s["scare"]["so"] = [x.strip().lower() for x in re.split(r"[,/]", o["so"]) if x.strip()]
+            if o.get("den"): s["scare"]["den"] = float(o["den"]); s["still"] = "tối đen có chủ ý sau cú giật (den=)"   # the frozen-shot check accepts the black
+            if o.get("gieo"): s["scare"]["gieo"] = True
+            if kd in GI.DANH:
+                s["scare"].update(shake="boom", duck=0.8)
+                if not o.get("in") and gio[0] == 0: s["in"] = dict(type="flash" if kd == "sound" else "smash", dur=0.25)
+                for n_, x in enumerate(gio): s.setdefault("sfx", []).extend([dict(at=x, name="stinger", gain=-5.0), dict(at=x, name="hit", gain=-3.0)] + ([dict(at=round(x + .02, 3), name="scream", gain=-4.0)] if kd == "face" and n_ == 0 and o.get("scream") not in (None, "", "0", "none") else []))
+            if kd == "im": s["scare"]["duck"] = 0.8; s.setdefault("hush", []).append(dict(at=gio[0], dur=round(min(1.5, dai - gio[0]), 3)))
     shots.append(s); beats[s["id"]] = dict(none=True) if r["none"] else dict(who=spl(o.get("who", "")), do=spl(o.get("do", "")), props=spl(o.get("props", "")), face=spl(o.get("face", "")), hands=spl(o.get("hands", "")), place=r["place"], must=r["scene"])
     if r["music"]:
         mo, _, v = r["music"].partition(":"); v, _, why = v.partition(":")
@@ -195,7 +224,7 @@ else:
     M = [m for m in M if m["mood"] != "off"]
     if nowhy: warn.append("music section without a one-word reason (music=mood:intensity:reason) at " + ", ".join(f"{m['start']:.0f}s" for m in nowhy))
 J.update(title=J.get("title") or cfg.get("title"), duration=DUR, shots=shots)
-if M: J["music"] = M
+if M or any(r["music"] for r in rows): J["music"] = M   # 7.3.0: only "music=off" in the plan = [] = no music at all (before: mix.py invented a default score)
 else: J.pop("music", None)
 if VAT: J["vat"] = VAT
 else: J.pop("vat", None)
@@ -205,7 +234,7 @@ if LECH:
     print(f"RESULT fail plan: {len(LECH)} hand edit(s) of the user no longer fit the new plan, nothing written; ask the user, then --bo-tay <keys>"); sys.exit(1)
 shots, M = J["shots"], J.get("music", [])
 cov = 100 * sum(m["end"] - m["start"] for m in M) / DUR
-scares = [s for s in shots if s.get("scare")]
+scares = [s for s in shots if GI.kieu(s) in GI.THAT]   # real ones; hut, mat and nen only prepare them
 D = [s["end"] - s["start"] for s in shots]; pm = len(shots) / DUR * 60; n = len(shots); b = [s for s in shots if s["tier"] == "B"]; share = 100 * len(b) / n
 if min(D) < .45: warn.append("too short: " + " ".join(s["id"] for s, d in zip(shots, D) if d < .45))
 if max(D) > 5: warn.append("over 5 s: " + " ".join(s["id"] for s, d in zip(shots, D) if d > 5))
@@ -214,7 +243,7 @@ if len({s.get("look") for s in shots if s.get("look")}) < 3: warn.append("fewer 
 if MODE != "bed" and cov > 45: warn.append(f"music covers {cov:.0f}% of the runtime (accent mode: hook, climaxes, big turns, ending; aim under 45%)")
 for sc, nx in zip(scares, scares[1:]):
     if nx["start"] - sc["start"] < 60: warn.append(f"scares {sc['id']} and {nx['id']} are {nx['start'] - sc['start']:.0f} s apart (min 60 s)")
-if len(scares) > 3: warn.append(f"{len(scares)} scares (2-3 is the rule)")
+if len(scares) > max(3, round(DUR / 240)): warn.append(f"{len(scares)} real scares (one per 4 minutes, 3 for a 12-minute video, is the rule)")
 for sc in scares:
     if any(m["start"] < sc["start"] and m["end"] > sc["start"] - 8 for m in M): warn.append(f"music plays within 8 s before scare {sc['id']} (close it with music=off before)")
 gtxt = " ".join(str(x) for x in [cfg.get("genre"), J.get("genre"), cfg.get("tags"), J.get("tags")] if x)

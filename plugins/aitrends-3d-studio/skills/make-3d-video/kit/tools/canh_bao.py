@@ -1,8 +1,8 @@
-"""tools/canh_bao.py — 7.0.0: kiểm CHUỖI CẢNH theo references/luat-chuoi-canh.md (C1, C4, C5, C6, C7, C8, C10) và ghi story/canh_bao.json cho app Bàn dựng.
+"""tools/canh_bao.py — 7.0.0: kiểm CHUỖI CẢNH theo references/luat-chuoi-canh.md (C1, C4, C5, C6, C7, C8, C10, C12) và ghi story/canh_bao.json cho app Bàn dựng.
 
   python tools/canh_bao.py --project P                 kiểm hết, ghi tệp, in từng dòng; thoát 2 khi còn mục CHẶN bản cuối
   python tools/canh_bao.py --project P --luat C7,C8    vẫn kiểm và ghi hết, nhưng chỉ in và chỉ chặn theo các luật này
-  python tools/canh_bao.py --project P --ke-hoach      lúc lập kế hoạch: chỉ C1, C7, C8, C10 và không đo màu hình (pipeline.py plan tự chạy)
+  python tools/canh_bao.py --project P --ke-hoach      lúc lập kế hoạch: chỉ C1, C7, C8, C10, C12 và không đo màu hình (pipeline.py plan tự chạy)
   python tools/canh_bao.py --project P --chu-y C4-s052 --loi "nguyên văn lời người dùng"    người dùng nói TRONG CHAT là giữ nguyên (không mở app)
 
 Đọc: shots.json (gio, giu, trao, vat do plan_shots.py ghi), visual_beats.json, story/audit/*.json, story/gop_y.json, build_voice/<tập>/soat_giong.json,
@@ -13,6 +13,7 @@ Người dùng bấm "Có chủ ý" trong app → story/canh_bao_chu_y.json: m�
 Claude không tự quyết "có chủ ý": chỉ dùng --chu-y khi người dùng đã nói, và chép đúng lời họ.
 """
 import argparse, codecs, concurrent.futures, glob, json, os, re, subprocess, sys, time, unicodedata
+import giat as GI
 if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GIO = {"sang": "sáng", "trua": "trưa", "chieuxe": "chiều xế", "tatnang": "tắt nắng", "dem": "đêm"}
@@ -210,6 +211,35 @@ class Kiem:
                 d = []
         if p > DAY_CHAM: s.them("C10", "tap", "vang", f"{sum(co)}/{len(co)} cảnh ({p * 100:.0f}%) là đẩy chậm hoặc đứng yên, mức nên có là {DAY_CHAM * 100:.0f}%", ct="\n".join(f"{d[0]} đến {d[-1]}: {len(d)} cảnh liền" for d in sorted(dai, key=len, reverse=True)[:8]) or None)
 
+    # ---------- C12 cú giật (7.3.0) ----------
+    def c12(s):
+        that = [(i, x) for i, x in enumerate(s.S) if GI.kieu(x) in GI.THAT]
+        tim = lambda v, chu: bool(re.search(r"(?<!\w)" + re.escape(v) + r"(?!\w)", unicodedata.normalize("NFC", str(chu)).lower()))
+        for i, x in enumerate(s.S):
+            k = GI.kieu(x)
+            if not k: continue
+            t0 = GI.gio(x)[0]; sau = s.S[i + 1] if i + 1 < len(s.S) else None
+            if k in GI.THAT or k == "nen":
+                so = [unicodedata.normalize("NFC", v) for v in x["scare"].get("so", [])]
+                if not so: s.them("C12", x["id"] + "-so", "vang", f"Cú giật {x['id']} chưa ghi so=<vật gây sợ> nên không kiểm được có lộ trước không", x)
+                elif not x["scare"].get("gieo"):
+                    lo = [y["id"] for y in s.S[:i] if y["end"] > t0 - 12 and any(tim(v, y.get("scene", "") + " " + " ".join(map(str, (s.B.get(y["id"]) or {}).get("props", []) + (s.B.get(y["id"]) or {}).get("who", [])))) for v in so)]
+                    if lo: s.them("C12", x["id"] + "-lo", "do", f"Lộ trước: {', '.join(so)} đã có trong {', '.join(lo)}, trong 12 giây trước cú giật", x, True, ct="Đổi cảnh trước thành cảnh không thấy vật đó, hoặc ghi gieo=1 nếu cố ý cho thấy trước")
+                    chu = " ".join(w["word"] for w in s.W if t0 - 8 <= w["start"] < t0); noi = [v for v in so if tim(v, re.sub(r"[^\w\s]", " ", chu))]
+                    if noi: s.them("C12", x["id"] + "-loi", "do", f"Lời nói lộ trước: {', '.join(noi)} được đọc lên trong 8 giây trước cú giật", x, True, ct="Dời câu đó ra sau cú giật, hoặc bỏ hẳn: hình đã nói rồi")
+            if k in GI.THAT:
+                for t in GI.gio(x):
+                    de = [w["word"] for w in s.W if w["start"] < t + .5 and w["end"] > t - .5]
+                    if de: s.them("C12", f"{x['id']}-noi-{t:.1f}", "do", f"Có người đang nói (“{' '.join(de)}”) ngay lúc cú giật {t:.1f} giây: cần im 0,5 giây trước và sau", x, True)
+            if k == "hut" and not any(0 < GI.gio(y)[0] - t0 <= 10 for _, y in that): s.them("C12", x["id"] + "-hut", "do", "Doạ hụt mà không có cú thật trong 10 giây sau: người xem thấy hụt hẫng", x, True)
+            if k == "mat" and not (sau and (GI.kieu(sau) in GI.THAT + ("nen",))): s.them("C12", x["id"] + "-mat", "do", "Đã giữ mặt người đang sợ thì cảnh ngay sau phải cho thấy cái làm họ sợ", x, True)
+            if k == "im" and any(t0 - .1 <= x["start"] + float(f.get("at", 0)) < t0 + 1.4 for f in x.get("sfx", [])): s.them("C12", x["id"] + "-im", "do", "Cú im (scare=im) mà vẫn có hiệu ứng tiếng trong 1,4 giây đầu", x, True)
+        for (_, a), (_, b) in zip(that, that[1:]):
+            d = GI.gio(b)[0] - GI.gio(a)[-1]
+            if d < 45: s.them("C12", b["id"] + "-day", "vang", f"Hai cú giật cách nhau {d:.0f} giây ({a['id']}, {b['id']}): cú sau sẽ yếu", b)
+        for (_, a), (_, b), (_, c) in zip(that, that[1:], that[2:]):
+            if GI.kieu(a) == GI.kieu(b) == GI.kieu(c): s.them("C12", c["id"] + "-giong", "vang", f"Ba cú giật liền cùng kiểu {GI.VI[GI.kieu(c)]} ({a['id']}, {b['id']}, {c['id']}): đổi một cú", c)
+
     def chu_y(s):
         cy = {x.get("id"): x for x in doc_json(os.path.join(s.P, "story", "canh_bao_chu_y.json"), []) or [] if isinstance(x, dict)}
         for e in s.ra:
@@ -225,14 +255,14 @@ class Kiem:
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--project", required=True); ap.add_argument("--luat", default=""); ap.add_argument("--ke-hoach", action="store_true"); ap.add_argument("--chu-y"); ap.add_argument("--loi", default=""); a = ap.parse_args()
-    if a.ke_hoach: a.luat = "C1,C7,C8,C10"
+    if a.ke_hoach: a.luat = "C1,C7,C8,C10,C12"
     P = a.project if os.path.isdir(a.project) else os.path.join(KIT, "projects", a.project); K = Kiem(P, not a.ke_hoach)
     if not K.S: print("RESULT fail canh_bao: không có story/shots.json"); sys.exit(1)
     if a.chu_y:
         f = os.path.join(P, "story", "canh_bao_chu_y.json"); co = {e["id"]: e for e in doc_json(os.path.join(P, "story", "canh_bao.json"), []) or []}; e = co.get(a.chu_y)
         if not e or len(a.loi.strip()) < 4: print(f"RESULT fail canh_bao: {'cần --loi với đúng lời người dùng' if e else 'không có mục ' + a.chu_y}"); sys.exit(1)
         ghi(f, [x for x in doc_json(f, []) or [] if x.get("id") != e["id"]] + [{**{k: e[k] for k in ("id", "luat", "tu", "vai") if e.get(k) is not None}, "ly_do": "người dùng nói trong chat: " + a.loi.strip(), "luc": time.strftime("%Y-%m-%dT%H:%M:%S")}])
-    for f in (K.c1, K.c4, K.c6, K.c7, K.c8, K.c10): f()
+    for f in (K.c1, K.c4, K.c6, K.c7, K.c8, K.c10, K.c12): f()
     K.chu_y(); K.ra.sort(key=lambda e: (e.get("tu", -1), e["id"])); ghi(os.path.join(P, "story", "canh_bao.json"), K.ra)
     chi = {x.strip().upper() for x in a.luat.split(",") if x.strip()}; ds = [e for e in K.ra if not chi or e["luat"] in chi]; hoi = [] if chi and "C5" not in chi else K.c5()
     for e in ds:

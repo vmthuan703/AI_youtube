@@ -16,8 +16,10 @@ import argparse, json, os, sys
 import numpy as np
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [os.path.join(KIT, "audio"), os.path.join(KIT, "tools")]
+import giat as GI
 NEN = {"wind", "bep_rom", "murmur", "cheer", "cho_sua_xa", "heartbeat", "rain", "crowd"}   # tiếng kéo dài: không bao giờ là tiếng chính
 VANG, DO = 8.0, 4.0   # như tools/toan_tap.py
+IM = 18                 # 7.3.0: tiếng đập phải hơn nửa giây ngay trước nó mấy dB
 
 
 def dinh(x, sr):
@@ -47,18 +49,18 @@ def can(P):
             g = round(float(np.clip(dich + them.get(ten, 0) - nho[k] - g0 - 18, min(goc, -8), 20)), 1); so += abs(g - goc) > .5; c["gain"] = g   # mix.py: mức = tiếng + gain + gainDb + giọng + 18
     if json.dumps(D, ensure_ascii=False) != cu:   # không đổi thì không ghi: giờ sửa của shots.json nằm trong khoá bộ nhớ đệm render
         json.dump(D, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    if any(s.get("scare") for s in D["shots"]) and not C.get("masterGiat"):
+    if GI.danh(D["shots"]) and not C.get("masterGiat"):
         C["masterGiat"] = {"doan": "scare", "them": 6, "lufs": -14}; json.dump(C, open(fc, "w", encoding="utf-8"), ensure_ascii=False, indent=1); print("config: masterGiat bật cho các cảnh scare= (bước chuẩn độ to không còn kéo cú giật xuống)")
     print(f"RESULT ok can_tieng: {sum(len(s.get('sfx') or []) for s in D['shots'])} tiếng, {so} tiếng đổi mức")
 
 
 def do(L, G, SH, k0=0):
     """L, G: dB mỗi 0,1 s của bản trộn và của giọng. Cùng phép đo với toan_tap.py (giọng chìm, đỉnh)"""
-    red, yel = [], []; noi = np.zeros(len(L), bool); gv = G > np.percentile(G, 55); m = min(len(L) - k0, len(gv)); noi[k0:k0 + m] = gv[:m]
-    giat = [s for s in SH if s.get("scare")]; g_ = np.zeros(len(L), bool)
+    red, yel = [], []; noi = np.zeros(len(L), bool); gv = G > max(np.percentile(G, 55), np.percentile(G, 98) - 30); m = min(len(L) - k0, len(gv)); noi[k0:k0 + m] = gv[:m]
+    giat = [s for s in SH if GI.kieu(s) in GI.DANH]; g_ = np.zeros(len(L), bool)
     for s in giat: g_[int(s["start"] * 10): int(s["end"] * 10)] = True
     for s in SH:
-        if s.get("scare") or s.get("hush"): continue
+        if GI.kieu(s) in GI.THAT or s.get("hush"): continue
         a, b = max(0, int(s["start"] * 10) - 20), int(s["end"] * 10) + 20; x, k = L[a:b][~g_[a:b]], noi[a:b][~g_[a:b]]
         if k.sum() < 8 or (~k).sum() < 8: continue
         d = float(np.median(x[k]) - np.percentile(x[~k], 75))
@@ -67,18 +69,22 @@ def do(L, G, SH, k0=0):
         (red if d < DO else yel).append(f"giọng chìm: {s['id']} ({s['start']:.1f} s) giọng chỉ nổi {d:.1f} dB (cần {DO:.0f}, tốt là {VANG:.0f}); đang có: {nguon or 'chỉ nhạc'}")
     if giat:
         i = int(np.argmax(L)) / 10
-        if not any(s["start"] - .3 <= i <= s["end"] + .5 for s in giat): red.append(f"chỗ to nhất ở {i:.1f} s, không phải cú giật ({', '.join(s['id'] for s in giat)}): tăng masterGiat.them")
+        if not any(t - .3 <= i <= t + 1.2 for t in GI.danh(SH)): red.append(f"chỗ to nhất ở {i:.1f} s, không phải cú giật ({', '.join(s['id'] for s in giat)}): tăng masterGiat.them")
+    for t in GI.danh(SH):   # 7.3.0: không im trước cú đánh thì tiếng to mấy cũng không giật
+        i = int(round(t * 10)); truoc, dinh = L[max(0, i - 6):max(1, i - 1)], L[i:i + 5]
+        if len(truoc) and len(dinh) and (d := float(np.max(dinh) - np.max(truoc))) < IM: red.append(f"trước cú giật {t:.1f} s chưa im: tiếng đập chỉ hơn nửa giây ngay trước nó {d:.0f} dB (cần {IM}); dời lời nói hoặc tiếng động đang nằm trong nửa giây đó")
     return red, yel
 
 
 def thu_het():
     r = np.random.default_rng(1); n = 600; SH = [{"id": f"s{i}", "start": i * 6.0, "end": i * 6.0 + 6} for i in range(10)]; SH[9]["scare"] = {"kind": "face"}
-    noi = (np.arange(n) // 12) % 2 == 0; G = np.where(noi, -20., -80.) + r.normal(0, 1, n); L = np.where(noi, -18., -40.) + r.normal(0, 1, n); L[541:546] = -6; ok = True
+    noi = (np.arange(n) // 12) % 2 == 0; noi[534:541] = False; G = np.where(noi, -20., -80.) + r.normal(0, 1, n); L = np.where(noi, -18., -40.) + r.normal(0, 1, n); L[541:546] = -6; ok = True
     def t(ten, L2, doi):
         nonlocal ok
         red, _ = do(L2, G, SH); q = (not red) if doi is None else any(doi in x for x in red); ok &= q; print(("BẮT ĐƯỢC " if doi else "SẠCH     ") if q else "TRƯỢT    ", ten, red[:1])
     t("bản trộn đúng: không báo gì", L, None)
     a = L.copy(); a[180:240] = np.maximum(a[180:240], -20); t("mõ to bằng giọng ở s3", a, "s3")
+    a = L.copy(); a[536:539] = -18; t("có người nói sát trước cú giật", a, "chưa im")
     a = L.copy(); a[100] = -3; t("một chỗ khác to hơn cú giật", a, "không phải cú giật")
     print(f"RESULT {'ok' if ok else 'fail'} can_tieng --thu-het"); return ok
 

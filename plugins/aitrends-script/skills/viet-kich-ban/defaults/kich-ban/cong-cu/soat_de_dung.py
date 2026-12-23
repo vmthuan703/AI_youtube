@@ -19,7 +19,7 @@ LOAI = {
 }
 CHE = r"\b(bóng|qua mặt (nước|chum)|mặt nước méo|qua cái bát|trong bát|trong chum|gợn|từ dưới đáy|kết quả|cận cái rổ|rổ (rau )?(đầy|trống)|không thấy tay|không có tay|tay ngoài khung)\b"
 YEN = r"\b(đứng yên|đứng im|ngồi|nằm co|ôm đầu gối|giữ yên)\b"
-BOQUA = r"^\s*(#|>|\[(DÀN VAI|KHÔNG GIAN|CHUYỂN|DẤU HIỆU|Ý|GIỮ|SHORT|/SHORT)|$)"
+BOQUA = r"^\s*(#|>|\[(DÀN VAI|KHÔNG GIAN|CHUYỂN|DẤU HIỆU|Ý|GIỮ|GIEO|HỤT|GIẬT|SHORT|/SHORT)|$)"
 
 def doc(p):
     out, muc = [], ""; L = io.open(p, encoding="utf-8").read().splitlines()

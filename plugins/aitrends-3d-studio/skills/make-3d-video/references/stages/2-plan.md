@@ -37,6 +37,7 @@ mắt rưng, bĩu môi…) and `hands=` (3 ngón, like, đập tay, nhún vai…
 **Ghost / mystery videos**: 2–3 beats `scare=face|hand|sound` at reveal moments, at least 60 s apart, each preceded by 8–10 s with no music; a `scare=` shot is a hand-made A or K shot with the
 frightening subject ≥ 40% of the frame on the cut. **Fallbacks**: every risky shot (K, effects, thin props, crowds) gets `fallback=<close-up|insert|cutaway>` written now; lean fix rounds end there.
 **Shorts** follow `references/shorts.md` (hook → body → freeze + open question), never a straight cut of the long video.
+7.3.0 **scares written by the script plugin** (0.5.0): rows of `KE_HOACH_CANH.md` marked `(không lời, neo +N)` are silent shots (`+N` anchors); their `scare=/so=/den=/lap=` go into plan.txt as they are. Build the first real scare as a test clip and show it before the rest.
 4.4.0 **risk**: `plan_shots.py` tags A/K shots whose beat has a thin prop, a grip, feet on a tray/step, a far subject, a crowd or water detail (`risk`), and gives them
 `fallback="close-up: <props>"` when none is written; `build=fallback` builds the fallback from the start. The RESULT line counts them.
 4.4.0 **who writes the plan**: the `shot-planner` agent (Opus), briefed by the main session (Sonnet); it reads `KE_HOACH_CANH.md` (or the detailed `KE_HOACH_DUNG_CANH*.md`, 4.5.0, camera codes in `references/camera-codes.md`) when the script plugin made one,

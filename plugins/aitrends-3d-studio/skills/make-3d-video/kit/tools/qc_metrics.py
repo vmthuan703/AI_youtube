@@ -51,12 +51,29 @@ def gloss_share(F, y):
     return hi.reshape(len(y), -1).mean(axis=1)
 
 
-def picture(path):
+def co_y(project, dur):
+    """7.3.0: dark on purpose, DECLARED in the plan: the black after a hit (den=, at most 5 s of it) and a masked frame (che=). [(start, end, black?)]
+    Only for a video of the whole project: a preview cut has other seconds."""
+    f = os.path.join(project or "", "story", "shots.json")
+    if not project or not os.path.exists(f): return []
+    J = json.load(open(f, encoding="utf-8")); out = []
+    if abs((J.get("duration") or 0) - dur) > 1: return []
+    for s in J.get("shots", []):
+        sc = s.get("scare") or {}
+        if sc.get("den") is not None:
+            at = sc.get("at", 0); t = s["start"] + max(at if isinstance(at, list) else [at]) + sc["den"]; out.append((t, min(s["end"], t + 5), True))
+        if s.get("cheKhung"): out.append((s["start"], s["end"], False))
+    return out
+
+
+def picture(path, bo=()):
     F = frames(path, "fps=1/2,scale=160:90", 160, 90)
     if not len(F):
         sys.exit(f"could not read frames from {path}")
     y = F @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
     rows = y.mean(axis=(0, 2))
+    giu = np.array([not any(a <= i * 2 + 1 <= b for a, b, _ in bo) for i in range(len(F))])   # frame i of fps=1/2 shows second 2i+1
+    if giu.sum() < 3: giu[:] = True
     top = 0
     while top < 30 and rows[top] < 0.012:
         top += 1
@@ -72,11 +89,11 @@ def picture(path):
     if top >= 3:
         G = G[:, top * 2:-top * 2]
     gl = gloss_share(G, G @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)) if len(G) else np.zeros(1)
-    return {"gloss": float(np.median(gl)), "bars": float(bars), "luma": float(np.median(y)), "dark": float((y < 0.08).mean()), "sat": float(sat.mean()), "murky": float((np.median(y.reshape(len(y), -1), axis=1) < 0.13).mean()), "bright": float((np.median(y.reshape(len(y), -1), axis=1) > 0.40).mean()),
-            "empty": float((edge < 0.045).mean()), "empty_at": [i * 2 for i in np.nonzero(edge < 0.045)[0].tolist()]}
+    return {"gloss": float(np.median(gl)), "bars": float(bars), "luma": float(np.median(y)), "dark": float((y < 0.08).mean()), "sat": float(sat.mean()), "murky": float((np.median(y[giu].reshape(int(giu.sum()), -1), axis=1) < 0.13).mean()), "bright": float((np.median(y.reshape(len(y), -1), axis=1) > 0.40).mean()),
+            "empty": float((edge[giu] < 0.045).mean()), "empty_at": [i * 2 for i in np.nonzero((edge < 0.045) & giu)[0].tolist()]}
 
 
-def stillness(path, top_share):
+def stillness(path, top_share, bo=()):
     """Share of half-second steps where the picture barely changes (cuts excluded): frozen holds read as a slideshow."""
     F = frames(path, "fps=2,scale=96:54", 96, 54)
     if len(F) < 3:
@@ -85,6 +102,7 @@ def stillness(path, top_share):
     if t:
         F = F[:, t:-t]
     d = np.abs(np.diff(F, axis=0)).mean(axis=(1, 2, 3))
+    d = d[np.array([not any(den and a <= i / 2 + .5 <= b for a, b, den in bo) for i in range(len(d))])]
     d = d[d < 0.12]   # bigger jumps are cuts
     return float((d < 0.0025).mean()) if len(d) else None
 
@@ -122,8 +140,9 @@ def main():
     if not v or not os.path.exists(v):
         sys.exit("no video found: pass --video or render a preview first")
     dur = duration(v)
-    M = picture(v)
-    M["still"] = stillness(v, M["bars"])
+    bo = co_y(a.project, dur); M = picture(v, bo)
+    M["still"] = stillness(v, M["bars"], bo)
+    if bo: print("dark on purpose (declared in the plan), not counted: " + ", ".join(f"{x:.1f}-{y:.1f} s" for x, y, _ in bo))
     ts = cuts(v)
     c = [0.0] + ts + [dur]
     d = np.array([b - a_ for a_, b in zip(c, c[1:])])

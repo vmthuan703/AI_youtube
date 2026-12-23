@@ -3,12 +3,12 @@
 // 3D shots render with Three.js (engine/kit3d.js) into a WebGL canvas, then 2D overlays, grade, captions and bars are composited.
 import { E, V, setStyle, getShot, clamp, ease, prog, alpha, text, FONTS } from './core.js';
 import { STYLES } from './styles.js';
+import { rung, gioDanh, DANH } from './giat.js';
 import { captions, speech, hud as drawHud, counter } from './ui2d.js';
 
 const q = new URLSearchParams(location.search);
 const PROJ = '/project';
 const RES = { '720p': 720, '1080p': 1080, '1440p': 1440, '2160p': 2160, '4k': 2160 };
-let camShake = null;   // 4.3.0: camera30.shake, loaded only when a shot has a scare
 let main, mg, bufA, bufB, glCanvas, accA, grainTiles = [], three = null;
 const errors = (window.ERRORS = []);
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -50,7 +50,6 @@ async function boot() {
   const list = await (await fetch(`/__manifest`)).json();
   for (const f of list) { try { await import(f); } catch (e) { errors.push(`import ${f}: ${e.message}`); console.log('IMPORT ERROR', f, e.message); } }
   if (E.shots.some(s => getShot(s.id)?.kind === '3d' || s.backdrop || getShot(s.id)?.backdrop)) { three = await import('./kit3d.js'); glCanvas = mk(outW, outH); three.getRenderer(glCanvas); accA = mk(outW, outH); }
-  if (E.shots.some(s => s.scare)) { try { camShake = (await import('./camera30.js')).shake; } catch (e) { errors.push(`scare shake: ${e.message}`); } }
   const dur = Math.max(story.duration || 0, E.shots[E.shots.length - 1].end);   // 4.3.0: a story.duration shorter than the timeline no longer cuts the picture (motion QC sampled 0 frames)
   window.DURATION = dur; window.TOTAL_FRAMES = Math.ceil(dur * E.fps); window.OUT = [outW, outH];
   globalThis.E3D_LINE_RULE = E.cfg.lineRule ?? false;   // 1.0.2: camera 180° rule (camera10.js)
@@ -195,7 +194,7 @@ function drawShot(buf, shot, lt, opts = {}) {
   const g = buf.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none';
   g.fillStyle = '#000'; g.fillRect(0, 0, buf.width, buf.height); g.setTransform(E.PX, 0, 0, E.PX, 0, 0);
   const def = getShot(shot.id); const dur = shot.end - shot.start;
-  const info = { ...(shot.params || {}), shot, dur, globalT: shot.start + lt, p: clamp(lt / dur), line: shot.line };
+  const info = { ...(shot.params || {}), shot, dur, globalT: shot.start + lt, p: clamp(lt / dur), line: shot.line, giat: gioDanh(shot.scare) };   // 7.3.0 info.giat: the hit times; the grab, the face, the door land ON info.giat[0]
   E.shotT = lt; E.shotDur = dur; globalThis.E3D_T = shot.start + lt;   // 1.0.3: cloth flutter reads the global time   // overlays read these for exits (end: 'shot') and the living purple stage
   if (!def) { g.fillStyle = '#20141c'; g.fillRect(0, 0, E.W, E.H); text(g, `MISSING SHOT ${shot.id}`, E.W / 2, E.H / 2 - 30, { size: 60, color: '#ff6f61' }); text(g, (shot.line || '').slice(0, 80), E.W / 2, E.H / 2 + 50, { size: 30, color: '#fff', font: FONTS.ui, weight: 800 }); return; }
   try {
@@ -236,10 +235,11 @@ function paintFrame(f) {
   const T0 = performance.now();
   const t = f / E.fps, i = shotIndexAt(t), shot = E.shots[i], lt = t - shot.start;
   drawShot(bufA, shot, lt);
-  // 4.3.0: jump scare (plan.txt scare=face|hand|sound): camera30 'boom' shake from the cut, applied to the whole picture
-  if (shot.scare && camShake && lt < 1.6) { const cam = { position: { x: 0, y: 0 }, rz: 0, rotateZ(v) { this.rz += v; }, rotateX() {} }; camShake(cam, lt, [0], shot.scare.shake || 'boom', shot.scare.amount ?? 1);
-    const W0 = bufA.width, H0 = bufA.height, x0 = bufA.getContext('2d'), snap = mk(W0, H0); snap.getContext('2d').drawImage(bufA, 0, 0); x0.setTransform(1, 0, 0, 1, 0, 0);
-    x0.save(); x0.translate(W0 / 2 + cam.position.x * W0 * 2.2, H0 / 2 - cam.position.y * H0 * 2.2); x0.rotate(cam.rz * 1.5); x0.scale(1.04, 1.04); x0.drawImage(snap, -W0 / 2, -H0 / 2); x0.restore(); }
+  // 7.3.0: jump scare. The shake starts at the HIT (shot.scare.at), not at the cut, and the picture is always scaled up enough to cover the frame (engine/giat.js, proved by tools/thu_giat.mjs)
+  if (shot.scare && !E.noGiat) { const luc = DANH.includes(shot.scare.kind || 'face') ? shot.scare.amount ?? 1 : shot.scare.kind === 'hut' ? .25 : 0, W0 = bufA.width, H0 = bufA.height, x0 = bufA.getContext('2d'), gio = gioDanh(shot.scare);
+    const u = Math.min(...gio.map((a) => lt - a + 1e-6).filter((x) => x >= 0)), r = luc && isFinite(u) ? rung(u, W0, H0, luc) : null;
+    if (r) { const snap = mk(W0, H0); snap.getContext('2d').drawImage(bufA, 0, 0); x0.save(); x0.setTransform(1, 0, 0, 1, 0, 0); x0.translate(W0 / 2 + r.dx, H0 / 2 + r.dy); x0.rotate(r.rz); x0.scale(r.sc, r.sc); x0.drawImage(snap, -W0 / 2, -H0 / 2); x0.restore(); }
+    if (shot.scare.den != null && lt >= Math.max(...gio) + shot.scare.den) { x0.save(); x0.setTransform(1, 0, 0, 1, 0, 0); x0.globalAlpha = 1; x0.filter = 'none'; x0.fillStyle = '#000'; x0.fillRect(0, 0, W0, H0); x0.restore(); } }
   const tr = shot.in || { type: 'cut' }, tdur = tr.dur ?? (tr.type === 'whip' ? 0.35 : tr.type === 'smash' ? 0.3 : 0.5);
   const W = main.width, H = main.height; mg.setTransform(1, 0, 0, 1, 0, 0); mg.globalAlpha = 1; mg.globalCompositeOperation = 'source-over';
   const GL = gradeFor(shot), grade = GL.grade; mg.filter = grade.filter && grade.filter !== 'none' ? grade.filter : 'none';

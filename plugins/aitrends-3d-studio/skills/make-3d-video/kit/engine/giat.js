@@ -2,7 +2,7 @@
 // (me-doa-4: rung cũ dời tới 20% bề ngang mà chỉ phóng 1,04 lần, cả 3 cú giật lộ một bản hình thứ hai ở mép.)
 //   shot.scare = { kind, at: 0 | [t1, t2], so, den }   at: giây ĐÁNH tính từ đầu cảnh (plan.txt scare=hand@1.2, cú kép scare=face@.4+2.1)
 export const DANH = ['face', 'hand', 'sound'];            // có tiếng đập, có rung
-export const KIEU = [...DANH, 'im', 'hut', 'mat', 'nen'];  // im: hình đáng sợ, tắt sạch tiếng · hut: doạ hụt · mat: giữ mặt người sợ, cảnh sau mới lộ · nen: đứng sẵn ở nền, không báo
+export const KIEU = [...DANH, 'im', 'giong', 'hut', 'mat', 'nen'];  // im: hình đáng sợ, tắt sạch tiếng · giong (7.3.1): cú giật là MỘT CÂU NÓI trong im lặng, không tiếng đập, không rung · hut: doạ hụt · mat: giữ mặt người sợ, cảnh sau mới lộ · nen: đứng sẵn ở nền, không báo
 /** các giây đánh trong cảnh; cảnh cũ không ghi `at` thì đánh ngay lúc cắt */
 export const gioDanh = (sc) => (sc ? [].concat(sc.at ?? 0) : []);
 const bam = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };

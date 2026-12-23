@@ -115,7 +115,7 @@ Tèo duyệt 23/12/2026. **Vì sao:** cả ba cú giật tập 4 đều có lờ
 
 ### 1. Sáu điều khi viết
 1. **Không gọi tên thứ sắp hiện ra** trong 8 giây trước cú giật (khoảng 20 tiếng, tính cả chỗ lặng). Lời chỉ kể điều nhân vật đang tưởng.
-2. **Để trống lời ở cú giật.** Lặng ít nhất 1 giây trước và 1 giây sau. Câu hay nhất đặt sau đó, trong bóng tối.
+2. **Để trống lời ở cú giật.** Lặng ít nhất 1 giây trước và 1 giây sau. Câu hay nhất đặt sau đó, trong bóng tối. Ngoại lệ duy nhất là kiểu `giọng`: chính câu nói là cú giật.
 3. **Khoảng lặng là một dòng riêng**, và tính vào độ dài: 4–6 giây mỗi phút phim (tập 15 phút: 60–90 giây, bớt khoảng 150–225 tiếng).
 4. **Viết việc làm, không viết cảm giác.** "Chăn chỉ phập phồng một bên" dựng được; "mẹ sợ lạnh người" thì không.
 5. **Gieo sự bình thường trước.** Tả một khung quen, về sau quay lại đúng khung đó và đổi một thứ.
@@ -129,9 +129,10 @@ Tèo duyệt 23/12/2026. **Vì sao:** cả ba cú giật tập 4 đều có lờ
 | `[GIEO: ai ở đâu, đèn ở đâu]` | khung quen cần nhớ | cảnh ngay trước nhãn |
 | `[GIEO lặp: thứ đã đổi]` | quay lại khung gieo gần nhất, chỉ đổi một thứ (`[GIEO lặp 1: …]` để gọi khung thứ nhất) | cảnh ngay trước nhãn |
 | `[HỤT: tiếng gì, nhìn ra thì thấy gì]` | doạ hụt | khoảng lặng ngay sau nhãn |
-| `[GIẬT: kiểu \| vật: … \| tưởng: …]` | cú giật thật, đánh đúng chỗ đặt nhãn | khoảng lặng ngay sau nhãn |
+| `[GIẬT: kiểu \| vật: … \| tưởng: …]` | cú giật thật, đánh đúng chỗ đặt nhãn | khoảng lặng ngay sau nhãn (kiểu `giọng`: câu nói ngay sau nhãn) |
 
-- **kiểu:** `mặt`, `tay`, `tiếng` (có tiếng đập) hoặc `im` (hình hiện ra, mọi tiếng tắt).
+- **kiểu:** `mặt`, `tay`, `tiếng` (có tiếng đập) `im` (hình hiện ra, mọi tiếng tắt) hoặc `giọng` (0.5.1).
+- **Kiểu `giọng`:** thứ gây sợ là một câu nói (tiếng gọi ngoài cổng, lời đáp của người không có ở đó). Lặng ít nhất 2 giây, nhãn, rồi **một câu ngắn ngay dòng dưới**, rồi lặng ít nhất 1 giây. Không có tiếng đập, không có tiếng nào khác, không dùng `tối`. `vật` ghi tên giọng đó (`vật: tiếng ông`); hình đứng yên ở chỗ người nghe đang nhìn, không cho thấy ai nói.
 - **vật:** tên thứ gây sợ, đúng chữ sẽ nói trong lời; nhiều tên thì cách bằng dấu phẩy (`vật: mặt nó, gương mặt`). Phải là vật lớn như mọi dấu hiệu (phần A mục 1).
 - **tưởng:** người xem đang tưởng điều gì. Bên dựng dùng nó để cho máy nhìn sai chỗ trước.
 - Thêm `| tối: 1s` nếu muốn cắt đen 1 giây sau cú đập.
@@ -149,6 +150,13 @@ Tèo duyệt 23/12/2026. **Vì sao:** cả ba cú giật tập 4 đều có lờ
 > LẶNG 1,5s.
 *(nó, thì thầm)* "Mẹ ngủ chưa?" //
 ```
+Kiểu `giọng`:
+```
+> LẶNG 3s. Cổng cài then, sân vắng.
+[GIẬT: giọng | vật: tiếng ông | tưởng: ngoài cổng không có ai]
+*(ông, rất nhỏ)* "Mở cổng cho ông." //
+> LẶNG 2s. Cổng vẫn cài then.
+```
 
 ### 4. Bên dựng nhận gì
 `ke_hoach_canh.py` tự chuyển, không chép tay:
@@ -159,6 +167,7 @@ Tèo duyệt 23/12/2026. **Vì sao:** cả ba cú giật tập 4 đều có lờ
 | `[GIEO]`, `[GIEO lặp]` | nhớ số cảnh; cảnh lặp ghi `lap=` |
 | `[HỤT]` | `scare=hut@0.8` và một tiếng thật |
 | `[GIẬT]` | `scare=face\|hand\|sound\|im@0`, `so=<vật>`, `den=<giây>` |
+| `[GIẬT: giọng …]` | `scare=giong@0` trên cảnh của chính câu nói đó (cần plugin 3D từ 7.3.1) |
 | `tưởng:` | cột Góc máy: nhìn sai chỗ trước |
 
 Plugin 3D (từ 7.3.0) kiểm lại bằng luật C12 trên giọng thật.

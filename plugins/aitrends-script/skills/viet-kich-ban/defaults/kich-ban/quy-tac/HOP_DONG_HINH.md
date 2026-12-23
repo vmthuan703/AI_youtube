@@ -71,6 +71,7 @@ Từ `lessons.json`: lỗi theo loại (hành động không có hình, vật nh
 - Phiếu không thay `KE_HOACH_DUNG_CANH` (kế hoạch chi tiết từng cảnh ~10s, sinh sau khi khoá kịch bản). Nhãn `[Ý]`, `[B]` sẽ được chép vào cột "Ý phải toát lên" và "Dự phòng" ở đó.
 
 ## 6. Công cụ
+- **Bảng năng lực luôn mới (0.5.1):** plugin 3D 7.3.1 tự sinh lại `NANG_LUC_3D.md` mỗi lần đồng bộ studio; `soat_dung_duoc.py` báo khi bảng đã cũ. Trước khi viết đọc cả mục "Chỗ sợ dựng được".
 - Plugin 3D 4.8.0: `tools/nang_luc.py` (sinh `NANG_LUC_3D.md`, `SO_GHI_LOI_HINH.md`; `--hoi "<vật>"`).
 - Plugin kịch bản 0.3.0: `soat_hinh.py` (kiểm `[Ý]`, `[GIỮ]`), `soat_dung_duoc.py` (phiếu trả lời), `ke_hoach_canh.py` (chép `[Ý]`, `[B]`, `[GIỮ]`).
 - Dòng "Bối cảnh dựng sẵn" trong hồ sơ series nối tên không gian với mã bối cảnh trong kho 3D.

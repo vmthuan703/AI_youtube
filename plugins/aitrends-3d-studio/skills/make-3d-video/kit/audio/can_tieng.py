@@ -85,6 +85,8 @@ def thu_het():
     t("bản trộn đúng: không báo gì", L, None)
     a = L.copy(); a[180:240] = np.maximum(a[180:240], -20); t("mõ to bằng giọng ở s3", a, "s3")
     a = L.copy(); a[536:539] = -18; t("có người nói sát trước cú giật", a, "chưa im")
+    from toan_tap import lech_giong   # 7.3.1: clip 35 giây, vài câu, tiếng to ở cuối: giọng vẫn phải khớp ở giây 0
+    g2 = np.full(350, -100.); g2[15:32] = g2[52:76] = g2[102:119] = g2[273:287] = g2[310:326] = -16; l2 = np.full(350, -42.); l2[g2 > -50] = -8; l2[330:350] = -20; k2 = lech_giong(l2, g2); k3 = lech_giong(np.concatenate([np.full(80, -40.), l2]), g2); q = (k2, k3) == (0, 80); ok &= q; print("ĐÚNG     " if q else "TRƯỢT    ", f"dò chỗ bắt đầu của giọng: clip ngắn {k2}, có đoạn mở đầu 8 giây {k3}")
     a = L.copy(); a[100] = -3; t("một chỗ khác to hơn cú giật", a, "không phải cú giật")
     print(f"RESULT {'ok' if ok else 'fail'} can_tieng --thu-het"); return ok
 

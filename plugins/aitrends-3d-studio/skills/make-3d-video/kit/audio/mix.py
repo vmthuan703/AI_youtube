@@ -200,7 +200,7 @@ def main():
         do = lambda f: float([l.split()[1] for l in subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", f, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr.splitlines() if l.strip().startswith("I:")][-1])
         dich = float(mg.get("lufs", -14.5)); v0 = dich - do(raw); sau = 0.0
         if mg.get('doan') == 'scare': mg['doan'] = [[round(t, 2), round(t + 1.0, 2)] for t in GI.danh(story['shots'])]   # 7.2.0: every scare= shot
-        khi = '+'.join(f'between(t,{x},{y})' for x, y in mg['doan']) if mg.get('doan') else f"gte(t,{float(mg['tu'])})"   # doan: several jump scares, [[from, to], ...] (me-doa-4)
+        khi = '+'.join(f'between(t,{x},{y})' for x, y in mg['doan']) if mg.get('doan') else '0' if mg.get('doan') == [] else f"gte(t,{float(mg['tu'])})"   # doan: several jump scares, [[from, to], ...] (me-doa-4); 7.3.1 [] = only quiet scares (im, giong): nothing is lifted
         for _ in range(4):
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-af", f"volume={v0:.2f}dB,volume={sau:.2f}dB,volume={float(mg.get('them', 8))}dB:enable='{khi}',alimiter=limit=0.79:attack=3:release=80:level=0", "-ar", str(SR), out_wav], check=True)
             e = dich - do(out_wav)

@@ -7,7 +7,7 @@ release (PR, merge, plugin update) happens once, after the video.
 Copies engine/, tools/, audio/, examples/ (not their build/), render.mjs, player.html, package.json. Never touches the studio's
 channel/ (cast, brand, lessons, wishlist), projects/, build_voice/ or node_modules/. Prints one line per changed file.
 """
-import argparse, hashlib, os, shutil, subprocess, sys
+import argparse, hashlib, json, os, shutil, subprocess, sys
 if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 4.3.0: accented names never crash a cp1252 console
 
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -71,6 +71,13 @@ def main():
         lines = r.stdout.strip().splitlines()
         real = [l for l in lines if l.startswith(("MISMATCH", "MISSING", "CATALOG")) and l.split()[-1] not in KEEP]
         print("\n".join(real) or ("verify_kit: OK" + (" (kept your engine/styles.js)" if r.returncode else "")))
+        bang = os.path.join(dst, "channel", "nang_luc_out.json")   # 7.3.1: the script writer's sheet follows every update by itself
+        if os.path.exists(bang):
+            out = json.load(open(bang, encoding="utf-8")).get("out", "")
+            if os.path.isdir(out):
+                b = subprocess.run([sys.executable, os.path.join(dst, "tools", "nang_luc.py"), "--root", dst, "--out", out], cwd=dst, capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
+                print("nang_luc: OK, sheet renewed in " + out if b.returncode == 0 else "nang_luc: FAILED\n" + b.stderr[-400:])
+            else: print("nang_luc: folder not found, sheet NOT renewed: " + out)
         sys.exit(1 if real else 0)
 
 

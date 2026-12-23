@@ -15,6 +15,7 @@ story/plan.txt, one line per shot, in order (fields split by " | "; # starts a c
            music=off closes it: silence with a 1.5 s fade; config.music.mode "accent" (default) = music only at hook/climax/turns/ending, "bed" = old contiguous), amb=name[:gain] (amb=off)
   7.3.0 scare=<kind>[@sec[+sec2]]   the HIT falls sec seconds into the shot (0 = on the cut); sec+sec2 = a double scare. The builder makes the grab / the face / the door land on info.giat[0].
            real ones: face hand sound (bang + shake) · im (frightening picture, every sound cut for 1.5 s, no bang)
+           giong (7.3.1): the scare IS a spoken line in total silence (a voice outside the gate): the shot starts on that line and holds nothing else; no bang, no shake, no other sound until 1 s after it
            helpers:   hut (false scare: something harmless, needs its own sfx=, a real one follows within 1-10 s) · mat (hold the frightened FACE 1.2 s or more, the next shot shows the cause) · nen (someone stands in the background, nothing announces it)
            so=<the frightening thing>  needed on every real one and on nen: canh_bao C12 checks nobody has seen or heard it named in the 12 s before (gieo=1: shown before on purpose).   den=<sec>  cut to black that long after the hit.
   4.3.0 shot options: scare=face|hand|sound  jump scare at this cut: in=smash:0.25 (flash for sound), sfx stinger+hit at the cut (4.7.0: scream=1 adds the scream; it is no longer added by default), camera 'boom' shake,
@@ -206,6 +207,10 @@ for k, r in enumerate(rows):
                 s["scare"].update(shake="boom", duck=0.8)
                 if not o.get("in") and gio[0] == 0: s["in"] = dict(type="flash" if kd == "sound" else "smash", dur=0.25)
                 for n_, x in enumerate(gio): s.setdefault("sfx", []).extend([dict(at=x, name="stinger", gain=-5.0), dict(at=x, name="hit", gain=-3.0)] + ([dict(at=round(x + .02, 3), name="scream", gain=-4.0)] if kd == "face" and n_ == 0 and o.get("scream") not in (None, "", "0", "none") else []))
+            if kd == "giong":
+                c_ = GI.cau_noi(s, WJ)
+                if not c_: err.append(f"{r['id']}: scare=giong: nobody starts speaking at the hit; anchor the shot on the first words of the frightening line")
+                else: s["scare"]["duck"] = 1.5; s.setdefault("hush", []).append(dict(at=gio[0], dur=round(c_[1] - s["start"] - gio[0] + 1.0, 3)))   # music, ambience, SFX off until 1 s after the line; the voice stays
             if kd == "im": s["scare"]["duck"] = 0.8; s.setdefault("hush", []).append(dict(at=gio[0], dur=round(min(1.5, dai - gio[0]), 3)))
     shots.append(s); beats[s["id"]] = dict(none=True) if r["none"] else dict(who=spl(o.get("who", "")), do=spl(o.get("do", "")), props=spl(o.get("props", "")), face=spl(o.get("face", "")), hands=spl(o.get("hands", "")), place=r["place"], must=r["scene"])
     if r["music"]:

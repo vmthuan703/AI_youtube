@@ -70,7 +70,9 @@ def lech_giong(mix, gi):
     a, b = (mix > np.percentile(mix, 40)).astype(float), (gi > np.percentile(gi, 60)).astype(float)
     best, k0 = -1, 0
     for k in range(0, min(600, len(a) - 10)):   # tới 60 s
-        m = min(len(a) - k, len(b)); c = (a[k:k + m] * b[:m]).mean() if m > 0 else 0
+        m = min(len(a) - k, len(b))
+        if m < .8 * min(len(a), len(b)): break   # 7.3.1: clip ngắn dời xa thì phần chồng chỉ còn vài giây, trùng tình cờ (đoạn thử 35 s bị lệch 26–32 s)
+        c = (a[k:k + m] * b[:m]).mean()
         if c > best: best, k0 = c, k
     return k0
 

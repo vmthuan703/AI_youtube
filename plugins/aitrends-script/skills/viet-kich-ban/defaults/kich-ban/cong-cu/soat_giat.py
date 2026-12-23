@@ -7,7 +7,8 @@ Cùng luật với C12 của plugin 3D (tools/canh_bao.py), nhưng chạy trư�
 """
 import argparse, re, sys, unicodedata
 if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-KIEU = ("mặt", "tay", "tiếng", "im")
+KIEU = ("mặt", "tay", "tiếng", "im", "giọng")   # giọng (0.5.1): cú giật là một câu nói giữa im lặng, đặt ngay sau nhãn
+IM_GIONG, GIONG_DAI = 2.0, 5   # giọng: lặng 2 giây trước; câu dài quá 5 giây thì hết là cú giật
 IM = 1.0                       # giây lặng tối thiểu ngay trước và ngay sau cú giật
 NOI_TRUOC, HINH_TRUOC = 8, 12  # vật không được đọc lên / được gieo trong bấy nhiêu giây trước cú giật (như C12)
 HUT = (1, 10)                  # cú thật tới sau cú hụt
@@ -90,10 +91,20 @@ def soat(text, tpm=150):
         if not g["vat"]: CH.append(f"{d}: [GIẬT] thiếu «vật: …», không soát được có lộ trước không")
         if not g["tuong"]: CH.append(f"{d}: [GIẬT] thiếu «tưởng: …»: người xem đang tưởng điều gì?")
         if g["la"]: CH.append(f"{d}: phần lạ trong [GIẬT]: {'; '.join(g['la'])}")
-        tr, sa = im(i, -1), im(i, 1)
-        if tr < IM: CH.append(f"{d}: trước cú giật chỉ lặng {tr:g} giây, cần ít nhất {IM:g}: thêm dòng > LẶNG")
-        if sa < IM: CH.append(f"{d}: sau cú giật chỉ lặng {sa:g} giây, cần ít nhất {IM:g}: lời sẽ đè lên tiếng đập")
-        if g["toi"] is not None and not 0 < g["toi"] <= max(sa, .1): CH.append(f"{d}: «tối» phải là số giây nằm trong khoảng lặng sau cú giật ({sa:g} giây)")
+        gi = g["kieu"] == "giọng"; can = IM_GIONG if gi else IM; j = i + 1
+        if gi:   # câu gây sợ = các câu trên dòng lời ngay sau nhãn
+            while j < len(E) and E[j]["k"] == "nhan": j += 1
+            j0 = j
+            while j < len(E) and E[j]["k"] == "loi" and E[j]["dong"] == E[j0]["dong"]: j += 1
+            cau = E[j0:j]
+            if not cau: CH.append(f"{d}: kiểu giọng cần câu nói ngay dòng sau nhãn (khoảng lặng đặt trước nhãn và sau câu)")
+            elif cau[-1]["het"] - cau[0]["t"] > GIONG_DAI: XE.append(f"dòng {cau[0]['dong']}: câu gây sợ dài {cau[-1]['het'] - cau[0]['t']:.0f} giây, nên một câu ngắn dưới {GIONG_DAI} giây")
+            if g["toi"] is not None: CH.append(f"{d}: kiểu giọng không dùng «tối»: hình phải giữ nguyên khi câu nói vang lên")
+        tr, sa = im(i, -1), im(j - 1, 1)
+        if tr < can: CH.append(f"{d}: trước cú giật chỉ lặng {tr:g} giây, cần ít nhất {can:g}: thêm dòng > LẶNG")
+        if gi and sa < IM: CH.append(f"{d}: sau câu gây sợ chỉ lặng {sa:g} giây, cần ít nhất {IM:g}: câu kể đến quá sớm")
+        elif sa < IM: CH.append(f"{d}: sau cú giật chỉ lặng {sa:g} giây, cần ít nhất {IM:g}: lời sẽ đè lên tiếng đập")
+        if g["toi"] is not None and not gi and not 0 < g["toi"] <= max(sa, .1): CH.append(f"{d}: «tối» phải là số giây nằm trong khoảng lặng sau cú giật ({sa:g} giây)")
         nhan = any(x["k"] == "nhan" and x["noi"] and abs(j - i) <= 2 for j, x in enumerate(E)); ghi = XE if nhan else CH; them = " (đã chấp nhận)" if nhan else ""
         for x in E[:i]:
             if x["k"] == "loi" and x["het"] > e["t"] - NOI_TRUOC:
@@ -151,6 +162,23 @@ CA = [  # (tên, sửa gì, thành gì, chữ phải có trong lỗi, 'CH'|'XE')
     ("tả cảm giác", "Đêm ấy mẹ nằm nghe mãi.", "Đêm ấy mẹ sợ lạnh người.", "tả cảm giác", "XE"),
 ]
 
+MAU_GIONG = """## 1. Cổng đêm
+*(chậm)* Ông ra đồng từ chiều. //
+> LẶNG 5s. Cổng cài then, sân vắng.
+[GIEO: cái cổng gỗ cài then, đèn dầu trong hiên]
+[GIẬT: giọng | vật: tiếng ông | tưởng: ngoài cổng không có ai]
+*(ông, rất nhỏ)* "Mở cổng cho ông." //
+> LẶNG 2s. Cổng vẫn cài then.
+*(chậm)* Tôi không nhúc nhích. //
+"""
+CA_GIONG = [
+    ("giọng: lặng trước quá ngắn", "> LẶNG 5s", "> LẶNG 1,5s", "cần ít nhất 2"),
+    ("giọng: không lặng sau", "> LẶNG 2s. Cổng vẫn cài then.\n", "", "sau câu gây sợ"),
+    ("giọng: không có câu nói", '*(ông, rất nhỏ)* "Mở cổng cho ông." //\n', "", "cần câu nói ngay"),
+    ("giọng: dùng tối", "| tưởng: ngoài cổng không có ai]", "| tưởng: ngoài cổng không có ai | tối: 1s]", "không dùng «tối»"),
+    ("giọng: gọi tên trước", "Ông ra đồng từ chiều.", "Tôi nghe tiếng ông.", "lời gọi tên"),
+]
+
 
 def thu():
     hong = []; ch, _, _ = soat(MAU)
@@ -164,8 +192,13 @@ def thu():
     c, x, _ = soat(MAU + MAU.replace("## 1", "## 2") + MAU.replace("## 1", "## 3"))
     for tim in ("cách nhau", "cùng kiểu"):
         if not any(tim in y for y in x): hong.append("không báo: " + tim)
+    ch, _, _ = soat(MAU_GIONG)
+    if ch: hong.append("mẫu giọng đúng mà bị chặn: " + "; ".join(ch))
+    for ten, a, b, tim in CA_GIONG:
+        assert MAU_GIONG.count(a) == 1, ten
+        if not any(tim in y for y in soat(MAU_GIONG.replace(a, b))[0]): hong.append(f"không bắt được: {ten}")
     for h in hong: print("HỎNG  " + h)
-    print(f"RESULT {'ok' if not hong else 'fail'} soat_giat --thu: {len(CA) + 4} ca, {len(hong)} hỏng"); return not hong
+    print(f"RESULT {'ok' if not hong else 'fail'} soat_giat --thu: {len(CA) + len(CA_GIONG) + 5} ca, {len(hong)} hỏng"); return not hong
 
 
 if __name__ == "__main__":

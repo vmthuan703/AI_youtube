@@ -59,7 +59,7 @@ Theo `quy-tac/2-cot-truyen.md` phần A.
 - Truyện không theo phong cách "Lời dặn thiếu một vế" (bộ dài tập, tập bẻ khung): vẫn dùng phiếu, ghi ô không áp dụng là "không áp dụng: lý do".
 
 ### 6. Viết
-- **Trước khi viết (0.3.0, hợp đồng hình):** đọc `kich-ban/NANG_LUC_3D.md` và `kich-ban/SO_GHI_LOI_HINH.md` (plugin 3D từ 4.8.0 sinh bằng `python <plugin 3D>/skills/make-3d-video/kit/tools/nang_luc.py --root D:/aitrends-3d-studio-vn --out kich-ban`; không có thì chạy lệnh đó hoặc ghi "chưa có bảng năng lực"). Dấu hiệu chính chọn vật 🟢 hoặc 🟡; muốn dùng 🔴 thì ghi sẵn `[B]`. Hỏi nhanh một vật: `nang_luc.py --hoi "<tên>"`.
+- **Trước khi viết (0.3.0, hợp đồng hình):** đọc `kich-ban/NANG_LUC_3D.md` và `kich-ban/SO_GHI_LOI_HINH.md` (plugin 3D từ 4.8.0 sinh bằng `python <plugin 3D>/skills/make-3d-video/kit/tools/nang_luc.py --root D:/aitrends-3d-studio-vn --out kich-ban`; không có thì chạy lệnh đó hoặc ghi "chưa có bảng năng lực"). Dấu hiệu chính chọn vật 🟢 hoặc 🟡; muốn dùng 🔴 thì ghi sẵn `[B]`. Hỏi nhanh một vật: `nang_luc.py --hoi "<tên>"`. 0.5.1: **chạy lại lệnh sinh bảng trước mỗi kịch bản** (vài giây), rồi đọc cả mục "Chỗ sợ dựng được" khi viết truyện ma.
 - Phiếu cốt được duyệt rồi mới viết. Đọc `kho/giong-teo.md` trước.
 - **Thứ tự viết (0.4.0):** cú lộ và cảnh kết trước; rồi thân truyện, gài chi tiết ngược lên; cuối cùng là **ba câu mở khác kiểu** để người dùng đọc thành tiếng và chọn.
 - Đặt nhãn `[KHUNG: …]` theo `mau/PHIEU_COT.md`.

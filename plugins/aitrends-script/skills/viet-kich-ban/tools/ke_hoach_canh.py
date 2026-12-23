@@ -21,20 +21,24 @@ for n, l in enumerate(DONG):
     if ds and ds[0][0] != 'B': B_GIAT = n if ds[-1][0] == 'GIẬT' else None
     if ds: SU.setdefault(len(loi('\n'.join(DONG[:n + 1]))), []).extend(ds)
 S, LANG, NHAN_SO, cho = [], {}, {}, []   # S: cảnh = danh sách câu ([] = không lời); LANG[i] = (giây, mô tả); NHAN_SO[i] = nhãn chỗ sợ
+cho_g = []; MO_COI = []; la_giong = lambda v: v.split('|')[0].strip().lower() == 'giọng'   # 0.5.1: [GIẬT: giọng] gắn vào câu nói ngay sau, không vào khoảng lặng
 gop = False                              # câu đang mở còn ngắn thì gộp câu sau, nhưng không gộp qua khoảng lặng
 def su_kien(k):
     global gop, cho
     for ten, x, v in SU.get(k, []):
         if ten == 'lang':
+            if cho_g: MO_COI.append(f'[{cho_g[0][0]}: {cho_g[0][2][:40]}]: ngay sau phải là câu nói'); cho_g.clear()
             if x < 1 and not cho: continue
             LANG[len(S)] = (x, v); S.append([]); gop = False
             for t in cho: NHAN_SO.setdefault(len(S) - 1, []).append(t)
             cho = []
         elif ten.startswith('GIEO') and S: NHAN_SO.setdefault(len(S) - 1, []).append((ten, x, v))
-        else: cho.append((ten, x, v))
+        else: (cho_g if (ten == 'GIẬT' and la_giong(v)) or (ten == 'B' and cho_g) else cho).append((ten, x, v))
 P = loi(raw)
 for k, p in enumerate(P):
     su_kien(k)
+    if cho_g:   # cả câu gây sợ là một cảnh riêng
+        S.append(cau(p)); NHAN_SO.setdefault(len(S) - 1, []).extend(cho_g); cho_g.clear(); gop = False; continue
     for c0 in cau(p):   # câu dài hơn 6 s: tách ở dấu phẩy gần giữa
         w = tu(c0); cm = [m.end() for m in re.finditer(r',\s', c0)]; hai = [c0]
         if len(w) * 60 / a.tpm > 6 and cm: j = min(cm, key=lambda x: abs(x - len(c0) / 2)); hai = [c0[:j].strip(), c0[j:].strip()]
@@ -42,7 +46,7 @@ for k, p in enumerate(P):
             if gop and len(tu(' '.join(S[-1]))) * 60 / a.tpm < 1.5: S[-1].append(c)
             else: S.append([c]); gop = True
 su_kien(len(P))
-MO_COI = [f'[{t}: {v[:40]}]' for t, _, v in cho]   # [HỤT]/[GIẬT] không có khoảng lặng ngay sau
+MO_COI += [f'[{t}: {v[:40]}]: ngay sau phải có dòng > LẶNG' for t, _, v in cho] + [f'[{t}: {v[:40]}]: ngay sau phải là câu nói' for t, _, v in cho_g]   # [HỤT]/[GIẬT] không có khoảng lặng ngay sau
 dur = [LANG[i][0] if i in LANG else len(tu(' '.join(s))) * 60 / a.tpm for i, s in enumerate(S)]; start = [sum(dur[:i]) for i in range(len(S))]
 if a.words:
     wj = json.load(open(a.words, encoding='utf-8-sig')); W = wj.get('words', wj) if isinstance(wj, dict) else wj
@@ -81,7 +85,7 @@ def nhan_canh(s):
     txt = ' '.join(s); return [] if not s else [t for k, t, _ in NH if k and k in txt]
 def nen_canh(s):
     txt = ' '.join(s); return next((v for k, v in KG if k and k in txt), '')
-du_giat = []; KIEU = {'mặt': 'face', 'tay': 'hand', 'tiếng': 'sound', 'im': 'im'}; KHUNG = []; GIAT = []; sach = lambda v: v.replace('|', ';')
+du_giat = []; KIEU = {'mặt': 'face', 'tay': 'hand', 'tiếng': 'sound', 'im': 'im', 'giọng': 'giong'}; KHUNG = []; GIAT = []; sach = lambda v: v.replace('|', ';')
 def cho_so(i):   # -> (chữ cho cột Hình, cột Góc máy)
     h, g = [], []; du_giat.clear()
     for ten, x, v in NHAN_SO.get(i, []):
@@ -95,6 +99,7 @@ def cho_so(i):   # -> (chữ cho cột Hình, cột Góc máy)
             o = [y.strip() for y in v.split('|')]; d = {y.split(':', 1)[0].strip().lower(): y.split(':', 1)[1].strip() for y in o[1:] if ':' in y}; toi = re.match(r'\d+(?:[.,]\d+)?', d.get('tối', ''))
             nhan = any('[CHẤP NHẬN:' in ' '.join(DONG[max(0, n - 2):n + 3]) for n, z in enumerate(DONG) if v in z)
             GIAT.append(i + 1); h.append(f'[GIẬT] scare={KIEU.get(o[0].lower(), "?" + o[0])}@0 so={d.get("vật", "?")}' + (f' den={so_f(toi.group(0)):g}' if toi else '') + (' gieo=1' if nhan else '') + (' (cú đầu tiên: dựng thử cho Tèo xem trước)' if len(GIAT) == 1 else ''))
+            if la_giong(v): g.append('đứng yên ở chỗ người nghe đang nhìn, không cho thấy ai nói')
             if d.get('tưởng'): g.append(f'cảnh trước nhìn sai chỗ, người xem đang tưởng: {d["tưởng"]}')
     return ' '.join(h), '; '.join(g)
 sh = {m.start(): m.group(0) for m in re.finditer(r'\[/?SHORT \d\]', raw)}
@@ -110,9 +115,9 @@ for i, s in enumerate(S):
         nen = next((n for n in (nen_canh(x) for x in S[i::-1] + S[i:] if x) if n), '')
         rows.append(f'| {i + 1} | {mm(start[i])} | {dur[i]:.1f} | {nen} | (không lời{f", neo +{start[i] - start[i - 1]:.1f}" if i else ""}) {sach(LANG[i][1])}{" " + so_h if so_h else ""} | {so_g} |  | {' '.join(du_giat)} |'); continue
     if so_h: nh = (nh + ' ' + so_h).strip()
-    rows.append(f'| {i + 1} | {mm(start[i])} | {dur[i]:.1f} | {nen_canh(s)} | (lời: {" ".join(s)[:70]}){tag}{" " + nh if nh else ""} | {so_g} |  | {du} |')
+    rows.append(f'| {i + 1} | {mm(start[i])} | {dur[i]:.1f} | {nen_canh(s)} | (lời: {" ".join(s)[:70]}){tag}{" " + nh if nh else ""} | {so_g} |  | {" ".join([du, *du_giat]).strip()} |')
 tot = start[-1] + dur[-1]
 txt = f'# Kế hoạch cảnh (khung tự sinh)\n\n{len(S)} cảnh, {tot / 60:.1f} phút, {len(S) / (tot / 60):.1f} cảnh/phút. Mốc theo {"giọng thật" if a.words else f"ước tính {a.tpm:.0f} tiếng/phút"}.\n\n' + '\n'.join(rows) + '\n'
 open(a.out, 'w', encoding='utf-8').write(txt) if a.out else print(txt)
-for x in MO_COI: print(f'LỖI  {x}: ngay sau phải có dòng > LẶNG, nhãn này chưa vào kế hoạch cảnh', file=sys.stderr)
+for x in MO_COI: print(f'LỖI  {x}, nhãn này chưa vào kế hoạch cảnh', file=sys.stderr)
 print(f'RESULT {"fail" if MO_COI else "ok"} ke_hoach_canh: {len(S)} cảnh ({len(LANG)} không lời, {len(GIAT)} cú giật), {tot / 60:.1f} phút, {len(S) / (tot / 60):.1f} cảnh/phút', file=sys.stderr)

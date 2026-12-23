@@ -15,6 +15,8 @@
 | Chọn hình A hay B | Bên dựng | không cần hỏi lại |
 | A và B đều không dựng được | Tèo | người viết đưa 2–3 cách viết lại cùng Ý, Tèo chọn |
 
+- **Đồng bộ ngay (Tèo chốt 23/12/2026):** cải tiến một bên mà thấy bên kia cũng nên đổi thì đề xuất ngay (đổi gì, vì sao, kịch bản nào đang viết bị ảnh hưởng), hỏi Tèo một lần, đồng ý thì làm cả hai bên rồi phát hành.
+
 ## 2. Nhãn mới trong kịch bản (cạnh nhãn cũ)
 Ngay sau câu chìa khoá (câu có `[DẤU HIỆU …]`) hoặc câu có cảnh khó, thêm tối đa ba nhãn. Không phải lời đọc; công cụ bỏ qua khi soát chữ và làm sạch bản thu.
 - `[Ý: một câu]`: điều người xem phải **cảm thấy**. Bắt buộc sau mỗi `[DẤU HIỆU]` và `[CẢNH KHÓ]`.

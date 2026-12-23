@@ -1,6 +1,6 @@
 ---
 name: viet-kich-ban
-description: "Trợ lý viết kịch bản cho kênh What If tiếng Việt (series hiện tại: truyện ma, truyền thuyết Việt, gia đình và tuổi thơ). Dùng khi người dùng nói \"Chốt chủ đề: …\", \"viết kịch bản\", \"đổi series\", \"soát dấu hiệu AI\", \"so trùng kịch bản cũ\", \"soát hình\", \"làm sạch kịch bản\", \"chuẩn bị thu giọng\", \"sinh kế hoạch cảnh\", \"cập nhật vân tay\", \"ghi kỷ niệm\", \"ba cốt\", \"phiếu cốt\", \"soát khung\", \"đọc lạnh\", hoặc muốn đổi quy tắc viết. Số liệu và kiểm gói, phỏng vấn, nghiên cứu, tiêu đề, hướng kể, viết, soát (quy tắc tránh dấu hiệu AI, hình đọc được, chống lặp), 3 Short, cổng trước thu giọng, kế hoạch cảnh cho plugin 3D."
+description: "Trợ lý viết kịch bản cho kênh What If tiếng Việt (series hiện tại: truyện ma, truyền thuyết Việt, gia đình và tuổi thơ). Dùng khi người dùng nói \"Chốt chủ đề: …\", \"viết kịch bản\", \"đổi series\", \"soát dấu hiệu AI\", \"so trùng kịch bản cũ\", \"soát hình\", \"làm sạch kịch bản\", \"chuẩn bị thu giọng\", \"sinh kế hoạch cảnh\", \"cập nhật vân tay\", \"ghi kỷ niệm\", \"ba cốt\", \"phiếu cốt\", \"soát khung\", \"soát giật\", \"đọc lạnh\", hoặc muốn đổi quy tắc viết. Số liệu và kiểm gói, phỏng vấn, nghiên cứu, tiêu đề, hướng kể, viết, soát (quy tắc tránh dấu hiệu AI, hình đọc được, chống lặp), 3 Short, cổng trước thu giọng, kế hoạch cảnh cho plugin 3D."
 metadata:
   version: "0.4.0"
   author: aiTrends
@@ -22,6 +22,7 @@ Phần cố định (quy trình, công cụ) nằm trong skill này. Phần hay 
 | "ghi kỷ niệm: …" / kể một chuyện cũ | Ghi nguyên cách nói vào `kich-ban/kho/ky-niem.md`, hỏi tối đa một câu nếu thiếu chi tiết |
 | "ba cốt" / "phiếu cốt" | Bước 5 của quy trình: 3 cốt khác hẳn nhau, chọn một, điền `mau/PHIEU_COT.md`, chạy `kich-ban/cong-cu/soat_khung.py --cot` |
 | "soát khung <file>" | `python kich-ban/cong-cu/soat_khung.py <file>` |
+| "soát giật <file>" / "soát chỗ sợ" | `python kich-ban/cong-cu/soat_giat.py <file>` (`quy-tac/4-hinh.md` phần D) |
 | "đọc lạnh <file>" | `python tools/chia_phan.py <file>`, rồi giao agent `aitrends-script:nguoi-doc-lanh`, lời giao việc chỉ có 4 đường dẫn phần |
 | "đổi series …" / "series mới" | Hỏi ngắn: hướng, khán giả, kho đề tài, điều cấm, hình. Viết `kich-ban/series/<ten>.md` theo mẫu series đang có, đổi dòng "Series đang dùng" trong `CAU_HINH.md`, ghi `LICH_SU.md` |
 | "đổi quy tắc …" | Tóm tắt thay đổi, chờ đồng ý, sửa file trong `kich-ban/quy-tac/`, ghi `LICH_SU.md` |

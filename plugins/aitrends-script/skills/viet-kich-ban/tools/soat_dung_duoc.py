@@ -3,7 +3,7 @@
   python -X utf8 soat_dung_duoc.py <kich_ban.md> [--cau-hinh kich-ban/CAU_HINH.md] [--root D:/aitrends-3d-studio-vn] [--nang-luc <tools/nang_luc.py>] [--out PHIEU.md]
 Cần plugin 3D từ 4.8.0 (tools/nang_luc.py). Tìm nang_luc.py theo thứ tự: --nang-luc, <root>/tools, plugin 3D đã cài (bản cao nhất).
 Chỉ so CHỮ với catalog, vai, bối cảnh dựng riêng và sổ lỗi: 🟢 không đảm bảo hình đẹp, chỉ ảnh tĩnh mới chứng minh được.
-Mỗi vật dấu hiệu (và mỗi [CẢNH KHÓ]) được xếp:
+Mỗi vật dấu hiệu (và mỗi [CẢNH KHÓ], vật của [GIẬT]) được xếp:
   🟢 dựng được hình A     🟡 A chưa chắc nhưng có [B]: xem ảnh tĩnh     🔴 A chưa khớp catalog và chưa có [B] (chặn)
 CHẶN (phải sửa): thiếu [Ý]; vật 🟡 hoặc 🔴 mà không có [B] ở lần nào. Dòng cuối: RESULT ok|fail."""
 import argparse, glob, importlib.util, os, re, sys, unicodedata
@@ -61,6 +61,11 @@ for i, l in enumerate(L, 1):
         k, v = (m.group(1) or '').strip(), m.group(2).strip()
         w = cua_so(i); d = V.setdefault(fold(v), dict(vat=v, loai='dấu hiệu', dong=[], y=[], b=[], giu=[], cau=[]))
         d['dong'].append(i); d['y'] += tag(w, 'Ý'); d['b'] += tag(w, 'B'); d['giu'] += tag(w, 'GIỮ'); d['cau'].append(f'{k}: ' + cau_truoc(i))
+    for m in re.finditer(r'\[GIẬT\s*:([^\]]*)\]', l):   # 0.5.0: «tưởng» đứng thay [Ý]; vật 🟡 🔴 vẫn cần [B]
+        o = {x.split(':', 1)[0].strip().lower(): x.split(':', 1)[1].strip() for x in m.group(1).split('|') if ':' in x}; v = o.get('vật', '').split(',')[0].strip()
+        if not v: continue   # soat_giat.py đã chặn
+        w = cua_so(i); d = V.setdefault(fold(v), dict(vat=v, loai='cú giật', dong=[], y=[], b=[], giu=[], cau=[]))
+        d['dong'].append(i); d['y'] += tag(w, 'Ý') or ([f'tưởng {o["tưởng"]}, hoá ra {v}'] if o.get('tưởng') else []); d['b'] += tag(w, 'B'); d['giu'] += tag(w, 'GIỮ'); d['cau'].append('giật: ' + cau_truoc(i))
     for m in re.finditer(r'\[CẢNH KHÓ\s*:\s*([^\]]*)\]', l):
         v = m.group(1).strip(); w = cua_so(i)
         d = V.setdefault(fold(v), dict(vat=v, loai='cảnh khó', dong=[], y=[], b=[], giu=[], cau=[]))

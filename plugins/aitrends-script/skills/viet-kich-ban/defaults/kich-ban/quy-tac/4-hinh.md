@@ -11,7 +11,7 @@ Thước đo chung: **một thứ chỉ "có" trên hình khi đọc ra được
 
 ### 1. Dấu hiệu xương sống
 - Câu chìa khoá là câu gieo chi tiết, câu giật, câu nhận ra. Mỗi câu chìa khoá có ngay sau nó một nhãn:
-  `[DẤU HIỆU gieo: băng trắng quấn cổ chân mẹ]`, `[DẤU HIỆU giật: thằng kia cười toe sau lưng mẹ]`, `[DẤU HIỆU nhận ra: băng trắng ở cổ chân bà Tư]`.
+  `[DẤU HIỆU gieo: băng trắng quấn cổ chân mẹ]`, `[DẤU HIỆU nhận ra: băng trắng ở cổ chân bà Tư]`. Câu giật dùng nhãn `[GIẬT: …]` (phần D).
 - Vật trong nhãn phải LỚN, đọc được từ xa: băng trắng thay sẹo, bóng bàn tay lớn trên tường thay đếm ngón, vệt nước loang thay "nước chạm mắt cá".
 - Cú nhận ra gọi lại đúng vật đã gieo (cùng tên vật ở hai nhãn), để kit dựng một lần, dùng nhiều lần.
 - Mỗi tập tối đa khoảng 6 vật dấu hiệu khác nhau; plugin 3D dựng và audit từng vật trước (điểm dừng duyệt a trong quy trình).
@@ -41,6 +41,7 @@ Thước đo chung: **một thứ chỉ "có" trên hình khi đọc ra được
 Nhãn thêm sau câu chìa khoá, theo `quy-tac/HOP_DONG_HINH.md`: `[Ý: …]` (bắt buộc sau mỗi `[DẤU HIỆU]` và `[CẢNH KHÓ]`), `[B: …]` (hình dự phòng cùng Ý; bắt buộc khi vật là 🟡 hoặc 🔴), `[GIỮ: …]` (chỗ Tèo không cho đổi), `[CẢNH KHÓ: …]`. Trạng thái 🟢🟡🔴 do `tools/soat_dung_duoc.py` quyết từ `NANG_LUC_3D.md`, không phải người viết.
 
 ### Nhãn và công cụ
+- Nhãn cú giật (0.5.0): `[GIEO: …]`, `[HỤT: …]`, `[GIẬT: …]`, xem phần D; `cong-cu/soat_giat.py` soát.
 - Nhãn khung (0.4.0): `[KHUNG: …]` do `cong-cu/soat_khung.py` đọc, xem `mau/PHIEU_COT.md`. Không phải lời đọc.
 - Các nhãn `[DẤU HIỆU …]`, `[NHỊP: …]`, `[THOẠI THUẦN]`, `[KHÔNG GIAN: …]`, `[CHUYỂN: …]`, `[DÀN VAI: …]`, `[Ý: …]`, `[B: …]`, `[GIỮ: …]`, `[CẢNH KHÓ: …]` không phải lời đọc: `soat_ai.py`, `so_trung.py` bỏ qua; `lam_sach.py` bỏ khi làm bản thu giọng; `ke_hoach_canh.py` chép chúng vào cột Nền và Hình.
 - `soat_hinh.py` báo: câu có chi tiết vi mô mà không có dấu hiệu, dấu hiệu là vật nhỏ, đoạn cảm giác dài thiếu NHỊP, quá số vai/không gian, mục thiếu KHÔNG GIAN, kiểu chuyển lạ, vai thiếu đặc điểm. Lỗi "chặn" phải sửa trước khi đưa bản nháp; lỗi "xem lại" thì tự soát bằng mắt.
@@ -100,10 +101,68 @@ Chạy: `python kich-ban/cong-cu/soat_de_dung.py <kịch bản> [--so <bản cũ
 - Trước khi có giọng: điền "Giây" theo ước tính tốc độ giọng của video (`--tpm`). Có giọng thật: điền lại "Mốc" và "Giây" theo mốc chữ đo được.
 - Ghi các đoạn `[SHORT]` vào cột Hình của cảnh đầu và cảnh cuối mỗi đoạn.
 - Nhạc (4.3.0): chỉ ở mở đầu, cao trào, bước ngoặt, kết; mỗi chỗ ghi một từ lý do (cột Hình: `nhạc=cao trào`). Các cảnh khác ghi `nhạc=tắt`.
-- Truyện ma / bí ẩn: 2–3 cảnh `scare=mặt|tay|tiếng` ở chỗ lộ bí mật, cách nhau ≥ 60 giây, mỗi cảnh có 8–10 giây không nhạc ngay trước. Cảnh `scare` là cảnh làm tay, vật gây sợ chiếm ≥ 40% khung hình khi cắt. Cảnh giật chỉ có tiếng hét khi kịch bản ghi rõ.
+- Truyện ma / bí ẩn: khoảng 3 cú `[GIẬT]` ở chỗ lộ bí mật theo phần D, mỗi cú có 8–10 giây không nhạc ngay trước. Cảnh `scare` là cảnh làm tay, vật gây sợ chiếm ≥ 40% khung hình khi cắt. Cảnh giật chỉ có tiếng hét khi kịch bản ghi rõ.
 - Cột Dự phòng: mọi cảnh rủi ro (cảnh khó, vật mảnh, đám đông, hiệu ứng) **bắt buộc** có sẵn phương án cận cảnh / chèn / cắt ngang, viết ngay lúc lập kế hoạch, và phải giữ nguyên ý truyện của câu (không đổi sang cảnh khác).
 - Nhãn hình đọc được (0.2.0, phần A): công cụ chép `[KHÔNG GIAN]` vào cột Nền, `[DẤU HIỆU …]`, `[NHỊP]`, `[THOẠI THUẦN]` vào cột Hình. Cảnh có `[DẤU HIỆU]` là cảnh chìa khoá: vật dấu hiệu chiếm phần lớn khung khi cắt. Cảnh `[THOẠI THUẦN]` dùng khung mặt hoặc nhịp lặng.
 - Nhãn hợp đồng hình (0.3.0): `[Ý: …]` và `[GIỮ: …]` chép vào cột Hình (đầu cảnh), `[B: …]` vào cột Dự phòng; trong `KE_HOACH_DUNG_CANH` thì `[Ý]` thành "Ý phải toát lên" và `[B]` thành "Dự phòng". Cảnh 🟡 và 🔴 trong phiếu `PHIEU_DUNG_DUOC_TAP<n>.md` ghi tình trạng "Ghép" hoặc "Thiếu".
 - Đoạn `[SHORT]` theo `references/shorts.md` của plugin 3D: mở đầu → thân → khung dừng + câu hỏi mở; không cắt thẳng từ video dài.
 - Plugin 3D đọc thẳng file này ở phase 2 để lập `plan.txt` (khi plugin đã có công cụ nhập). Sửa lời thì sửa cả kế hoạch cảnh.
 - Khung bảng sinh bằng công cụ: `python <skill>/tools/ke_hoach_canh.py --script <KICH_BAN.md> [--words <timeline/words.json>] [--tpm 150]`, rồi điền cột Hình, Góc máy, Tình trạng, Dự phòng.
+
+## D. Cú giật và khoảng lặng
+
+Tèo duyệt 23/12/2026. **Vì sao:** cả ba cú giật tập 4 đều có lời đè lên tiếng đập, hai cú còn bị nói và cho thấy trước; lời chiếm 69% thời lượng, chỉ 7 chỗ lặng từ 2 giây. Lỗi nằm ở lúc viết, khâu dựng không cứu được. Các con số dưới đây là mức đề xuất, chưa kiểm chứng qua video đã đăng; có số liệu thì sửa.
+
+### 1. Sáu điều khi viết
+1. **Không gọi tên thứ sắp hiện ra** trong 8 giây trước cú giật (khoảng 20 tiếng, tính cả chỗ lặng). Lời chỉ kể điều nhân vật đang tưởng.
+2. **Để trống lời ở cú giật.** Lặng ít nhất 1 giây trước và 1 giây sau. Câu hay nhất đặt sau đó, trong bóng tối.
+3. **Khoảng lặng là một dòng riêng**, và tính vào độ dài: 4–6 giây mỗi phút phim (tập 15 phút: 60–90 giây, bớt khoảng 150–225 tiếng).
+4. **Viết việc làm, không viết cảm giác.** "Chăn chỉ phập phồng một bên" dựng được; "mẹ sợ lạnh người" thì không.
+5. **Gieo sự bình thường trước.** Tả một khung quen, về sau quay lại đúng khung đó và đổi một thứ.
+6. **Mỗi tập khoảng 3 cú thật và 1–2 cú hụt**, các cú thật cách nhau ít nhất 60 giây. Sau cú hụt, cú thật tới trong 1–10 giây.
+
+Điều đáng sợ chỉ lấy từ niềm tin dân gian có thật (`kho/dieu-kieng.md`), không tự đặt luật ma mới.
+
+### 2. Ba nhãn
+| Nhãn | Nghĩa | Bám vào |
+|---|---|---|
+| `[GIEO: ai ở đâu, đèn ở đâu]` | khung quen cần nhớ | cảnh ngay trước nhãn |
+| `[GIEO lặp: thứ đã đổi]` | quay lại khung gieo gần nhất, chỉ đổi một thứ (`[GIEO lặp 1: …]` để gọi khung thứ nhất) | cảnh ngay trước nhãn |
+| `[HỤT: tiếng gì, nhìn ra thì thấy gì]` | doạ hụt | khoảng lặng ngay sau nhãn |
+| `[GIẬT: kiểu \| vật: … \| tưởng: …]` | cú giật thật, đánh đúng chỗ đặt nhãn | khoảng lặng ngay sau nhãn |
+
+- **kiểu:** `mặt`, `tay`, `tiếng` (có tiếng đập) hoặc `im` (hình hiện ra, mọi tiếng tắt).
+- **vật:** tên thứ gây sợ, đúng chữ sẽ nói trong lời; nhiều tên thì cách bằng dấu phẩy (`vật: mặt nó, gương mặt`). Phải là vật lớn như mọi dấu hiệu (phần A mục 1).
+- **tưởng:** người xem đang tưởng điều gì. Bên dựng dùng nó để cho máy nhìn sai chỗ trước.
+- Thêm `| tối: 1s` nếu muốn cắt đen 1 giây sau cú đập.
+- `[GIẬT]` thay cho `[DẤU HIỆU giật: …]` và cho cách ghi cũ `> GIẬT. …`, `(giật)`. Không cần `[Ý]`; vật 🟡 hoặc 🔴 vẫn cần `[B: …]`.
+- `[DẤU HIỆU gieo]` là gieo **vật**; `[GIEO]` là gieo **khung hình**.
+
+### 3. Mẫu
+```
+*(chậm)* Đêm ấy mẹ nằm nghe mãi. //
+> LẶNG 5s. Buồng tối, một người thở.
+[GIEO: hai mẹ con nằm chung chăn, đèn dầu bên phải]
+[HỤT: cửa kẹt, ngoài cửa không có ai]
+> LẶNG 4s. Chỗ nằm bên cạnh trống không.
+[GIẬT: mặt | vật: mặt nó, gương mặt | tưởng: nó ra ngoài rồi | tối: 1s]
+> LẶNG 1,5s.
+*(nó, thì thầm)* "Mẹ ngủ chưa?" //
+```
+
+### 4. Bên dựng nhận gì
+`ke_hoach_canh.py` tự chuyển, không chép tay:
+
+| Kịch bản | Kế hoạch cảnh và `plan.txt` |
+|---|---|
+| `> LẶNG Ns` | một cảnh không lời dài N giây, neo `+giây` |
+| `[GIEO]`, `[GIEO lặp]` | nhớ số cảnh; cảnh lặp ghi `lap=` |
+| `[HỤT]` | `scare=hut@0.8` và một tiếng thật |
+| `[GIẬT]` | `scare=face\|hand\|sound\|im@0`, `so=<vật>`, `den=<giây>` |
+| `tưởng:` | cột Góc máy: nhìn sai chỗ trước |
+
+Plugin 3D (từ 7.3.0) kiểm lại bằng luật C12 trên giọng thật.
+
+### 5. Cổng
+`python kich-ban/cong-cu/soat_giat.py <kịch bản>`, chạy trước khi gửi bản đọc và trước khi thu giọng. Phải `RESULT ok`. Dòng XEM thì tự soát bằng mắt. Máy chỉ so chữ và đếm giây ước tính: nó không biết cú giật có đáng sợ hay không, cũng không biết vật bị nhắc bằng tên khác.
+**Dựng thử cú giật đầu tiên** cho Tèo xem rồi mới dựng cả tập (điểm dừng duyệt b).

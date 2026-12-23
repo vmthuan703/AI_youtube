@@ -89,11 +89,15 @@ if len(kgs) > gh['kg']: CHAN.append(f'{len(kgs)} không gian chính, tối đa {
 
 # 1. dấu hiệu
 DH = [(i, (m.group(1) or '').strip(), m.group(2).strip()) for i, l in enumerate(L, 1) for m in re.finditer(r'\[DẤU HIỆU\s*([^:\]]*?)\s*:\s*([^\]]+)\]', l)]
-if not DH: CHAN.append('không có [DẤU HIỆU …] nào: mỗi câu gieo, giật, nhận ra cần một vật lớn đọc được')
+if not DH and '[GIẬT:' not in raw: CHAN.append('không có [DẤU HIỆU …] nào: mỗi câu gieo, giật, nhận ra cần một vật lớn đọc được')
 for i, k, v in DH:
     if fold(k) not in ('gieo', 'giat', 'nhan ra'): CHAN.append(f'dòng {i}: [DẤU HIỆU] thiếu loại gieo|giật|nhận ra ("{k}")')
     nho = co(VI_MO, v)
     if nho: CHAN.append(f'dòng {i}: vật dấu hiệu "{v}" là chi tiết nhỏ ({", ".join(nho)}): đổi sang vật lớn (băng trắng, bóng lớn, vệt nước…)')
+for i, l in enumerate(L, 1):   # 0.5.0: vật của [GIẬT] cũng phải là vật lớn (4-hinh.md phần D)
+    for m in re.finditer(r'\[GIẬT\s*:[^\]]*?vật\s*:\s*([^|\]]+)', l):
+        nho = co(VI_MO, m.group(1))
+        if nho: CHAN.append(f'dòng {i}: vật giật "{m.group(1).strip()}" là chi tiết nhỏ ({", ".join(nho)}): đổi sang vật lớn')
 vat = sorted(set(fold(v) for _, _, v in DH))
 if len(vat) > gh['dh']: XEM.append(f'{len(vat)} vật dấu hiệu khác nhau, nên tối đa {gh["dh"]} (kit phải dựng từng vật)')
 gieo = [tu(fold(v)) for _, k, v in DH if fold(k) == 'gieo']

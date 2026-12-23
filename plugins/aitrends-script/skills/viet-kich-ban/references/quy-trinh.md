@@ -66,8 +66,9 @@ Theo `quy-tac/2-cot-truyen.md` phần A.
 - Mời người dùng tự viết 3 đoạn: câu mở đầu, cảnh cảm xúc nhất, câu kết. Nếu họ muốn, viết nháp để họ sửa.
 - Gợi ý (không ép): khung đầu khớp ảnh bìa; câu hỏi của tiêu đề đến sớm; mức độ tăng dần; có điểm kéo lại quanh 25% và 45%; hình diễn được lời; kết gọn.
 - Viết theo các file trong `kich-ban/quy-tac/` (phong cách, cốt truyện, lời văn, hình, giọng) và hồ sơ series đang dùng.
+- **Chỗ sợ (0.5.0):** viết theo `quy-tac/4-hinh.md` phần D: khoảng 3 cú `[GIẬT]`, 1–2 cú `[HỤT]`, có `[GIEO]` trước, và dòng `> LẶNG` tính vào độ dài ngay từ dàn ý.
 - Dàn ý đã có `[DÀN VAI]`, mỗi mục một `[KHÔNG GIAN]`, và danh sách câu chìa khoá kèm vật dấu hiệu. Khi viết đủ: gắn `[DẤU HIỆU …]`, `[NHỊP: …]`, `[THOẠI THUẦN]` theo `quy-tac/4-hinh.md`, và (0.3.0) với mỗi cảnh chìa khoá (khoảng 10–15, không phải mọi câu) `[Ý: điều người xem phải cảm thấy]`, `[B: hình dự phòng cùng Ý]`, `[CẢNH KHÓ: …]` cho cảnh khó không có dấu hiệu; `[GIỮ: lý do]` ở chỗ Tèo không cho đổi (câu mở, cảnh xúc động nhất, câu kết; tối đa khoảng 6). Chi tiết: `quy-tac/HOP_DONG_HINH.md`.
-- Trước khi đưa bất kỳ bản nháp nào cho người dùng: chạy `tools/soat_ai.py` (vòng A chặn, vòng B xem lại bằng tai), `kich-ban/cong-cu/soat_khung.py`, `soat_de_dung.py`, `soat_cuon_hut.py`, `tools/soat_hinh.py` và (0.3.0) `tools/soat_dung_duoc.py <file> --cau-hinh <CAU_HINH.md> --out research/<chu-de>/PHIEU_DUNG_DUOC_TAP<n>.md`; không còn lỗi "chặn". Cảnh 🔴 thì đọc dòng "trùng chữ với" (công cụ chỉ so chữ, có thể đã có dưới tên khác), rồi điền 2–3 đề xuất viết lại cùng Ý để người dùng chọn; chỉ sửa lời khi người dùng đồng ý.
+- Trước khi đưa bất kỳ bản nháp nào cho người dùng: chạy `tools/soat_ai.py` (vòng A chặn, vòng B xem lại bằng tai), `kich-ban/cong-cu/soat_khung.py`, `soat_de_dung.py`, `soat_cuon_hut.py`, `soat_giat.py` (0.5.0, truyện ma), `tools/soat_hinh.py` và (0.3.0) `tools/soat_dung_duoc.py <file> --cau-hinh <CAU_HINH.md> --out research/<chu-de>/PHIEU_DUNG_DUOC_TAP<n>.md`; không còn lỗi "chặn". Cảnh 🔴 thì đọc dòng "trùng chữ với" (công cụ chỉ so chữ, có thể đã có dưới tên khác), rồi điền 2–3 đề xuất viết lại cùng Ý để người dùng chọn; chỉ sửa lời khi người dùng đồng ý.
 
 ### 7. Kiểm tra
 **Điều kiện chặn:** tiêu đề đọc là hiểu; 10 giây đầu đúng lời hứa; cuối video trả lời được; đúng khán giả của series (từ tuổi teen, trong luật YouTube); dựng được; qua vòng A–C của quy tắc tránh dấu hiệu AI (vòng D khi có sự kiện thật); có đủ 3 đoạn `[SHORT]`; vân tay khác các tập cũ; `soat_hinh.py` và `soat_dung_duoc.py` không còn lỗi "chặn", mọi cảnh 🔴 đã được người dùng quyết.
@@ -132,7 +133,7 @@ Sửa xong thì chạy lại `lam_sach.py` và sửa cả kế hoạch cảnh.
 
 ### Hai điểm dừng duyệt khi dựng (gửi cho plugin 3D)
 - **(a) Bộ ảnh thử của kit mới**: mọi vật `[DẤU HIỆU]` và vai mới, ở đúng cỡ khung dùng thật, trước khi dựng cả tập.
-- **(b) Đoạn mẫu 60–90 giây** (hook và một cảnh giật) được audit đạt rồi mới dựng toàn tập.
+- **(b) Đoạn mẫu 60–90 giây** (hook và cú `[GIẬT]` đầu tiên) được audit đạt rồi mới dựng toàn tập.
 - Nhắc người dùng duyệt hai điểm này ở máy bàn, không qua Remote Control (không mở được ảnh, video).
 - Không bỏ hai điểm dừng kể cả khi người dùng nói "làm tự động"; chỉ bỏ khi người dùng nói rõ bỏ điểm dừng.
 

@@ -57,6 +57,7 @@ Nhãn: `[NGƯỜI KỂ]`, `[MẸ]`, `[TÍ]`, `[MA]`; thêm vai khác theo truy�
 
 1. Diễn đúng cảm xúc của vai, đừng cố bắt chước giọng nữ hay giọng trẻ con cho thật giống. Đổi chất giọng một chút (mẹ thấp và chậm, Tí nhanh và cao, ma nhẹ không hơi) là đủ, phần xử lý sẽ làm rõ thêm.
 2. Hét và thì thào thu thành đoạn riêng, để mình chồng lên lời kể.
+2b. Chỗ `> LẶNG`: cứ đọc liền, máy tự chèn khoảng lặng. Câu ngay sau `[GIẬT]` thu riêng, nhỏ và sát mic (`4-hinh.md` phần D).
 3. Thu 2 bản cho các câu quan trọng, nhất là lời mẹ dọa.
 4. Tốc độ thật của Tèo: tập 1 đo 145, tập 4 đo 155 tiếng/phút kể cả chỗ lặng. Tính độ dài theo 150.
 5. Nhận bản thu là so với kịch bản ngay, báo câu thiếu trước khi dựng (tập 4 thiếu một câu, tới lúc cắt mới biết).

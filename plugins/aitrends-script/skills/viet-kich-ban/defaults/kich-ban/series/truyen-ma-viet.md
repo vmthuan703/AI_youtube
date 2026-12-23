@@ -8,7 +8,11 @@ Tèo chốt 2026-12-06.
 - Khán giả: từ tuổi teen trở lên, không nhắm trẻ nhỏ. Được rợn thật; theo luật YouTube, không máu me chi tiết, không hướng dẫn điều nguy hiểm.
 - Hình: ánh sáng tối hơn, màu lạnh hơn, ảnh bìa rợn hơn ở các tập truyện ma. Cảnh đêm vẫn phải đọc được (có một nguồn sáng ấm: đèn dầu, bếp lửa, trăng); bếp đêm tập 2 quá tối.
 
-## Giới hạn dựng (Tèo chốt 2026-12-11, `quy-tac/hinh-doc-duoc.md`)
+## Truyện ngắn 15 phút (Tèo chốt 2026-12-23)
+- Truyện ngắn mới viết theo phong cách "Lời dặn thiếu một vế" (`quy-tac/1-phong-cach.md`). Bộ "Mẹ dọa" giữ luật riêng của bộ.
+- Mỗi truyện trọn vẹn, xem riêng vẫn hiểu.
+
+## Giới hạn dựng (Tèo chốt 2026-12-11, `quy-tac/4-hinh.md`)
 - Tối đa 5 vai có mặt trên hình trong một tập (kể cả ma, không tính người kể).
 - Tối đa 3 không gian chính trong một tập; mỗi mục một không gian.
 - Kiểu chuyển: W1 (cửa sổ nước), bóng trên mặt nước, cắt thẳng.
@@ -18,7 +22,7 @@ Tèo chốt 2026-12-06.
 ## Thương hiệu (Tèo chốt 2026-12-10, nhắc lại 2026-12-11)
 - Công thức tiêu đề: "Sẽ Ra Sao Nếu …?", mỗi tập một câu hỏi "Nếu" riêng.
 - Xen tập không-ma để kênh không thành kênh truyện ma.
-- Tập 1 đã đăng nhưng gần như không ai xem: tập nào cũng qua bước 0 (số liệu và kiểm gói) trước khi viết.
+- Tập nào cũng qua bước 0 (kiểm gói) trước khi viết.
 
 
 Đây là khung hỗ trợ, không phải khuôn cứng. Được bỏ, gộp, đổi thứ tự bước khi người dùng muốn. Không ép kiểu mở đầu hay cấu trúc cố định.

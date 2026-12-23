@@ -30,7 +30,7 @@ for n, l in enumerate(nfc(open(a.script, encoding='utf-8-sig').read()).replace('
     co_nhan = bool(NHAN_RX.search(s) or re.search(r'\*\([^)]*\)\*|\[/?SHORT \d\]', s))
     s = NHAN_RX.sub('', s); s = re.sub(r'\[/?SHORT \d\]', '', s)
     s = re.sub(r'\*(\([^)]*\))\*', r'\1', s)   # *(bố)*, *(chậm, lạnh)* -> (…): own_voice đọc là ghi chú (người nói, mặt), không đọc thành chữ
-    m = re.match(r'^\s*\[([^\]\d:]+)\]\s*(?:\(([^)]*)\))?\s*', s)   # nhãn vai kiểu giong-nhan-vat.md: [MẸ] (ghi chú) lời
+    m = re.match(r'^\s*\[([^\]\d:]+)\]\s*(?:\(([^)]*)\))?\s*', s)   # nhãn vai kiểu 5-giong.md: [MẸ] (ghi chú) lời
     if m and m.group(1).isupper():
         ten, note, rest = m.group(1).strip(), (m.group(2) or '').strip(), s[m.end():]
         if fold(ten) in ('nguoi ke', 'narrator'): s = (f'({note}) ' if note else '') + rest

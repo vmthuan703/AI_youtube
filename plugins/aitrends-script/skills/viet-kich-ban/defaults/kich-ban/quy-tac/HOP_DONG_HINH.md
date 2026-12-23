@@ -15,6 +15,8 @@
 | Chọn hình A hay B | Bên dựng | không cần hỏi lại |
 | A và B đều không dựng được | Tèo | người viết đưa 2–3 cách viết lại cùng Ý, Tèo chọn |
 
+- **Đồng bộ ngay (Tèo chốt 23/12/2026):** cải tiến một bên mà thấy bên kia cũng nên đổi thì đề xuất ngay (đổi gì, vì sao, kịch bản nào đang viết bị ảnh hưởng), hỏi Tèo một lần, đồng ý thì làm cả hai bên rồi phát hành.
+
 ## 2. Nhãn mới trong kịch bản (cạnh nhãn cũ)
 Ngay sau câu chìa khoá (câu có `[DẤU HIỆU …]`) hoặc câu có cảnh khó, thêm tối đa ba nhãn. Không phải lời đọc; công cụ bỏ qua khi soát chữ và làm sạch bản thu.
 - `[Ý: một câu]`: điều người xem phải **cảm thấy**. Bắt buộc sau mỗi `[DẤU HIỆU]` và `[CẢNH KHÓ]`.
@@ -69,6 +71,7 @@ Từ `lessons.json`: lỗi theo loại (hành động không có hình, vật nh
 - Phiếu không thay `KE_HOACH_DUNG_CANH` (kế hoạch chi tiết từng cảnh ~10s, sinh sau khi khoá kịch bản). Nhãn `[Ý]`, `[B]` sẽ được chép vào cột "Ý phải toát lên" và "Dự phòng" ở đó.
 
 ## 6. Công cụ
+- **Bảng năng lực luôn mới (0.5.1):** plugin 3D 7.3.1 tự sinh lại `NANG_LUC_3D.md` mỗi lần đồng bộ studio; `soat_dung_duoc.py` báo khi bảng đã cũ. Trước khi viết đọc cả mục "Chỗ sợ dựng được".
 - Plugin 3D 4.8.0: `tools/nang_luc.py` (sinh `NANG_LUC_3D.md`, `SO_GHI_LOI_HINH.md`; `--hoi "<vật>"`).
 - Plugin kịch bản 0.3.0: `soat_hinh.py` (kiểm `[Ý]`, `[GIỮ]`), `soat_dung_duoc.py` (phiếu trả lời), `ke_hoach_canh.py` (chép `[Ý]`, `[B]`, `[GIỮ]`).
 - Dòng "Bối cảnh dựng sẵn" trong hồ sơ series nối tên không gian với mã bối cảnh trong kho 3D.

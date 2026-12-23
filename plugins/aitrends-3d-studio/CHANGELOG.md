@@ -2,6 +2,13 @@
 
 Mô tả của từng bản là ảnh chụp lúc phát hành: nhiều thứ trong các bản cũ (khung xương `T.character`, người mực, roster `cast.js`, shot mẫu) đã gỡ ở 5.11.0 và 6.0.0.
 
+## 7.3.1 — cú giật bằng giọng nói, bảng năng lực tự làm mới
+- **`scare=giong`**: cú giật là một câu nói giữa im lặng (tiếng gọi ngoài cổng). Nhạc, tiếng nền và hiệu ứng tắt từ 1,5 giây trước tới 1 giây sau câu, không tiếng đập, không rung. C12 kiểm im 2 giây trước, 1 giây sau, không tiếng nào khác, có người nói đúng lúc.
+- Nhận nhãn `[GIẬT: giọng | …]` của plugin kịch bản 0.5.1.
+- **`NANG_LUC_3D.md` tự sinh lại** mỗi lần `sync_kit.py` (trước đây bảng đứng yên từ 12/12, còn liệt kê vai đã gỡ); thêm mục "Chỗ sợ dựng được".
+- **Sửa `can_tieng`/`toan_tap`**: clip ngắn (đoạn thử, Shorts) bị dò sai chỗ bắt đầu của giọng tới 32 giây, nên kết quả "giọng chìm" không có giá trị; có ca thử.
+- **Sửa `mix.py`**: phim chỉ có cú giật êm (`im`, `giong`) làm bước chỉnh độ to bị sập.
+
 ## 7.3.0 — cú giật và góc máy kinh dị
 - **Sửa lỗi lộ mép khung khi cú giật rung** (cả 3 cú của Mẹ dọa tập 4): `engine/giat.js`, có phép thử `tools/thu_giat.mjs`.
 - **Cú giật có giờ đánh** (`scare=hand@1.2`, cú kép `@.4+2.1`), thêm kiểu `im hut mat nen`, `den=` cắt đen; im trước tiếng đập và gần im 1,2 giây sau.

@@ -31,6 +31,10 @@
   vì đã đăng nhập sẵn. Không dùng trình duyệt tích hợp, không chờ `gh`.
 - Ngoại lệ: tác vụ "Báo cáo đối thủ 3 ngày" tự push `research/reports`, và `main` chỉ đổi `ke-hoach/` và khối `KE_HOACH_MOI_NHAT` trong `README.md`.
 
+## Đồng bộ hai plugin (kịch bản và 3D)
+- Đang cải tiến một plugin mà thấy plugin kia cũng nên đổi theo thì đề xuất ngay trong lượt đó: đổi gì, vì sao, ảnh hưởng kịch bản nào đang viết.
+- Hỏi ý kiến một lần; người dùng đồng ý thì làm cả hai bên rồi phát hành luôn.
+
 ## Bảo trì file này
 - Mỗi khi thêm nội dung vào `CLAUDE.md`, nếu file dài quá 50 dòng thì đề nghị
   người dùng rút gọn trước. Chỉ rút gọn khi người dùng đồng ý.

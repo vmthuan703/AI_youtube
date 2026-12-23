@@ -91,6 +91,17 @@ def t_gop(d):
     audit(d, "fix1", {"s2": {"ok": True}}, 10); audit(d, "sample", {"s2": SO}, 500); d.chay("audit_prep.py", "--merge"); o = json.load(open(f"{d.P}/story/audit.json", encoding="utf-8")); return o["s2"]["ok"] is True, str(o)
 
 
+def giong5(d, sau=None):
+    """câu của s4 thành câu gây sợ: đọc nhanh, bỏ hết chữ trong 2,5 giây trước; sau=giây: chữ kế tiếp của s5 kéo sát lại"""
+    im4(d)
+    def f(o):
+        w = o["words"]; i = next(k for k, x in enumerate(w) if x["word"] == "Chiều"); t = w[i]["start"]; cuoi = max(x["end"] for x in w if x["start"] < t + .4 and x["start"] >= t)
+        for x in w[:i]:
+            if x["end"] > t - 2.5: x["start"], x["end"] = round(t - 2.7 + .001 * w.index(x), 3), round(t - 2.6, 3)
+        if sau: next(x for x in w[i:] if x["start"] >= cuoi)["start"] = round(cuoi + sau, 3)
+    doi_json(f"{d.P}/timeline/words.json", f)
+
+
 def im4(d):
     """đọc cảnh s4 thật nhanh rồi im, để cú giật có chỗ lặng"""
     def f(o):
@@ -132,6 +143,10 @@ THU = [
     cb("c12_hut_treo", None, "C12-s4-hut", truoc=lambda d: d.thay("do=lặng", "do=lặng scare=hut@.3 sfx=tom@0.3:-20")),
     cb("c12_mat_treo", None, "C12-s4-mat", truoc=lambda d: d.thay("do=lặng", "do=lặng scare=mat")),
     cb("c12_im_co_tieng", None, "C12-s4-im", truoc=lambda d: (im4(d), d.thay("do=lặng", "do=lặng scare=im@1.2 so=bàn tay sfx=tom@1.5:-20"))),
+    cb("c12_giong_sach", None, None, False, truoc=lambda d: (giong5(d), d.thay("do=lặng", "do=lặng scare=giong so=bàn tay"))),
+    cb("c12_giong_truoc", None, "C12-s4-noi-10.0", truoc=lambda d: (im4(d), d.thay("do=lặng", "do=lặng scare=giong so=bàn tay"))),
+    cb("c12_giong_on", None, "C12-s4-giong-on", truoc=lambda d: (giong5(d), d.thay("do=lặng", "do=lặng scare=giong so=bàn tay sfx=tom@.4:-20"))),
+    cb("c12_giong_sau", None, "C12-s4-giong-sau", truoc=lambda d: (giong5(d, .4), d.thay("do=lặng", "do=lặng scare=giong so=bàn tay"))),
     tay("tay_giu_diem_cat", t_giu), tay("tay_hoan_tac", t_hoan_tac), tay("tay_lech_thi_dung", t_lech), tay("tay_am_luong", t_am), tay("tay_mat_canh", t_mat_canh),
     tay("plan_gio_sai", t_gio_sai), tay("plan_canh_im", t_canh_im), tay("plan_vat_la", t_vat_la), tay("gop_soat_theo_gio", t_gop),
 ]

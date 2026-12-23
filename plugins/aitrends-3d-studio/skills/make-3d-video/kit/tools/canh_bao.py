@@ -227,7 +227,16 @@ class Kiem:
                     if lo: s.them("C12", x["id"] + "-lo", "do", f"Lộ trước: {', '.join(so)} đã có trong {', '.join(lo)}, trong 12 giây trước cú giật", x, True, ct="Đổi cảnh trước thành cảnh không thấy vật đó, hoặc ghi gieo=1 nếu cố ý cho thấy trước")
                     chu = " ".join(w["word"] for w in s.W if t0 - 8 <= w["start"] < t0); noi = [v for v in so if tim(v, re.sub(r"[^\w\s]", " ", chu))]
                     if noi: s.them("C12", x["id"] + "-loi", "do", f"Lời nói lộ trước: {', '.join(noi)} được đọc lên trong 8 giây trước cú giật", x, True, ct="Dời câu đó ra sau cú giật, hoặc bỏ hẳn: hình đã nói rồi")
-            if k in GI.THAT:
+            if k == "giong":   # 7.3.1: câu nói là cú giật: chỉ một câu, im 2 giây trước, 1 giây sau, không tiếng nào khác
+                c = GI.cau_noi(x, s.W)
+                if not c: s.them("C12", x["id"] + "-giong-cham", "do", f"Cú giật bằng giọng mà không ai bắt đầu nói ở {t0:.1f} giây", x, True, ct="Neo cảnh vào chữ đầu của câu gây sợ")
+                else:
+                    tr = [w["word"] for w in s.W if w["start"] < c[0] - .01 and w["end"] > c[0] - 2]; sa = [w["word"] for w in s.W if c[1] - .01 <= w["start"] < c[1] + 1]
+                    if tr: s.them("C12", f"{x['id']}-noi-{t0:.1f}", "do", f"Cần im 2 giây trước câu gây sợ, đang có người nói “{' '.join(tr[-6:])}”", x, True)
+                    if sa: s.them("C12", x["id"] + "-giong-sau", "do", f"Cần im 1 giây sau câu gây sợ, đang nói tiếp “{' '.join(sa[:6])}”", x, True)
+                    on = [f.get("name", "?") for y in s.S for f in y.get("sfx", []) if c[0] - .8 <= y["start"] + float(f.get("at", 0)) < c[1] + .8]
+                    if on: s.them("C12", x["id"] + "-giong-on", "do", f"Có tiếng khác ({', '.join(on)}) sát câu gây sợ: chỉ được nghe giọng nói", x, True)
+            elif k in GI.THAT:
                 for t in GI.gio(x):
                     de = [w["word"] for w in s.W if w["start"] < t + .5 and w["end"] > t - .5]
                     if de: s.them("C12", f"{x['id']}-noi-{t:.1f}", "do", f"Có người đang nói (“{' '.join(de)}”) ngay lúc cú giật {t:.1f} giây: cần im 0,5 giây trước và sau", x, True)

@@ -40,6 +40,21 @@ BIG_SIGN = [
     (r"mắt đỏ|cắn môi|ngoáy mũi|hạt đỗ|lông mày|khớp", "nét mặt hoặc cử chỉ lớn của cả khuôn mặt / cả bàn tay"),
 ]
 # lessons.json byKind -> the action words it hurts, the Vietnamese name, and the writing tip (LESSONS.md, readability-4-7.md)
+# 7.3.1 what the horror camera can do, for the writer. True = seen in a finished film or in the clip the user approved (thu-kinh-di, 2026-12-23); False = the function exists, never filmed yet
+CHO_SO = [
+    (True, "Máy lia ra chỗ khác rồi về, trong khung vừa mất hoặc thêm một người", "`[HỤT: tiếng gì, nhìn ra thì thấy gì]` rồi `> LẶNG`"),
+    (True, "Giữ mặt người đang sợ, cảnh sau mới lộ thứ họ thấy", "tả người ấy nhìn thấy gì đó, đừng nói là gì"),
+    (True, "Mặt to đập vào khung, có tiếng đập", "`[GIẬT: mặt | vật: … | tưởng: …]`, lặng 1 giây trước và sau"),
+    (True, "Bàn tay chộp vào khung, có tiếng đập", "`[GIẬT: tay | …]`"),
+    (True, "Khung cũ quay lại, chỉ đổi một thứ", "`[GIEO: …]` rồi `[GIEO lặp: thứ đã đổi]`"),
+    (True, "Nhìn trộm qua khe cửa, khe liếp, kẽ lá", "viết rõ người ấy đứng đâu mà nhìn qua khe"),
+    (True, "Nền sau lưng giãn ra lúc nhân vật nhận ra; khung lệch dần", "một câu nhận ra, mỗi tập 1–2 lần"),
+    (True, "Đêm sâu chỉ quanh đèn là sáng; đèn chập chờn rồi lịm", "trong cảnh phải có một nguồn sáng thật (đèn dầu, bếp, đuốc)"),
+    (False, "Một câu nói ngoài khung giữa im lặng hoàn toàn", "`[GIẬT: giọng | vật: tiếng ai | tưởng: …]` rồi câu nói ở dòng dưới"),
+    (False, "Hình đáng sợ hiện ra mà mọi tiếng tắt hết", "`[GIẬT: im | …]`"),
+    (False, "Người bé ở mép khung, phần còn lại tối và trống 4–6 giây", "`> LẶNG 4s` trở lên, tả chỗ trống"),
+    (False, "Có người đứng sẵn ở nền tối, không gì báo trước", "lời không nhắc; tả trong dòng `> LẶNG`"),
+]
 KINDS = {
     "hands": ("Tay và ngón tay", r"tay|hand|ngón|finger|grip|grab|nắm|giật|cầm|snatch|reach|count",
               "Cử chỉ tay phải lớn và gọi được tên: giơ tay, đập bàn, nắm tay áo, vẫy. Không để điểm tựa của câu là tay siết khớp hay đếm ngón."),
@@ -84,6 +99,7 @@ class Capability:
                 "me_bun": ("MẸ", ["mẹ lấm bùn"], "mẹ lội ao, quần xắn, lấm bùn", True),
                 "thay_cung": ("ÔNG THẦY", ["ông thầy", "thầy cúng", "ông thầy cúng"], "thầy cúng làng: ông già gầy, áo dài thâm bạc, khăn xếp đen, quần nâu ống rộng, chân đất", False),
                 "teo": ("TÈO", ["tèo", "thằng tèo", "con"], "Tèo 10 tuổi, áo phông vàng", False),
+                "teo_tren": ("TÈO", ["tèo nhìn từ trên"], "Tèo nhìn thẳng từ trên xuống (chỉ cho góc máy đỉnh đầu)", False),
                 "teo_hon": ("TÈO", ["hồn tèo"], "hồn Tèo dưới ao, da xanh, dính bèo", False),
                 "dua_kia": ("ĐỨA KIA", ["đứa kia"], "Đèn trong xác Tèo: như Tèo, ướt, mắt sâu", False),
                 "den": ("ĐÈN", ["đèn", "thằng đèn", "ma da"], "Đèn, con bà Tư: áo xám vá, quần lửng", False),
@@ -261,6 +277,10 @@ class Capability:
             c = self.kind_hits.get(k, 0)
             L.append(f"| {A if c >= 2 else G} {name} | {c}/{nv} | {tip} |")
         L.append("")
+        if os.path.exists(os.path.join(self.root, "engine", "nguoi25d", "kinhdi25d.js")):
+            L += ["## 2b. Chỗ sợ dựng được (truyện ma, 7.3.1)", "| Người xem thấy | Người viết cần đưa |", "|---|---|"]
+            L += [f"| {G if q else A} {a} | {b.replace('|', chr(92) + '|')} |" for q, a, b in CHO_SO]
+            L += ["", f"{G} đã có trong phim hoặc đoạn thử Tèo duyệt; {A} máy có hàm nhưng chưa dựng lần nào: phải dựng thử trước. Cách viết: `quy-tac/4-hinh.md` phần D.", ""]
         L += ["## 3. Người có sẵn (Tiệm Ảnh Thờ 2.5D, engine/nguoi25d)", "| Vai | Mô tả | Gọi bằng | Lưu ý |", "|---|---|---|---|"]
         for r in self.roles:
             if not r["desc"]:
@@ -349,6 +369,9 @@ def main():
                 print(f"{r['status']} {r['term']}: {r['why']}" + (f" | cách khác: {r['use']}" if r["use"] else ""))
     if a.out:
         os.makedirs(a.out, exist_ok=True)
+        ch = os.path.join(cap.root, "channel")
+        if os.path.isdir(ch):   # 7.3.1: remember the folder; sync_kit.py writes the sheet again there after every update
+            json.dump({"out": os.path.abspath(a.out).replace("\\", "/")}, open(os.path.join(ch, "nang_luc_out.json"), "w", encoding="utf-8"))
         for name, text in (("NANG_LUC_3D.md", cap.sheet()), ("SO_GHI_LOI_HINH.md", cap.errors_sheet())):
             p = os.path.join(a.out, name)
             with open(p, "w", encoding="utf-8", newline="\n") as f:

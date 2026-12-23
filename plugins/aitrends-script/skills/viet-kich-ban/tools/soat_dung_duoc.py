@@ -35,6 +35,9 @@ spec = importlib.util.spec_from_file_location('nang_luc', nl); NL = importlib.ut
 kit = os.path.dirname(os.path.dirname(nl))
 cap = NL.Capability(root if root and os.path.exists(os.path.join(root, 'engine', 'catalog.json')) else kit)
 
+if a.cau_hinh:   # 0.5.1: bảng người viết đọc có còn khớp kho dựng không (bỏ qua dòng ngày)
+    f_ = os.path.join(os.path.dirname(os.path.abspath(a.cau_hinh)), 'NANG_LUC_3D.md'); bo = lambda s: re.sub(r'Tự sinh \S+', '', s.replace('\r', '')).strip()
+    if not os.path.exists(f_) or bo(open(f_, encoding='utf-8-sig').read()) != bo(cap.sheet()): print(f'XEM   NANG_LUC_3D.md đã cũ hoặc chưa có: chạy lại  python "{nl}" --root "{cap.root}" --out "{os.path.dirname(f_)}"')
 raw = nfc(open(a.script, encoding='utf-8-sig').read()); L = raw.splitlines()
 def la_loi(l):
     s = l.strip()
@@ -63,7 +66,7 @@ for i, l in enumerate(L, 1):
         d['dong'].append(i); d['y'] += tag(w, 'Ý'); d['b'] += tag(w, 'B'); d['giu'] += tag(w, 'GIỮ'); d['cau'].append(f'{k}: ' + cau_truoc(i))
     for m in re.finditer(r'\[GIẬT\s*:([^\]]*)\]', l):   # 0.5.0: «tưởng» đứng thay [Ý]; vật 🟡 🔴 vẫn cần [B]
         o = {x.split(':', 1)[0].strip().lower(): x.split(':', 1)[1].strip() for x in m.group(1).split('|') if ':' in x}; v = o.get('vật', '').split(',')[0].strip()
-        if not v: continue   # soat_giat.py đã chặn
+        if not v or m.group(1).split('|')[0].strip().lower() == 'giọng': continue   # thiếu vật: soat_giat.py đã chặn; giọng (0.5.1) là tiếng, không có vật phải dựng
         w = cua_so(i); d = V.setdefault(fold(v), dict(vat=v, loai='cú giật', dong=[], y=[], b=[], giu=[], cau=[]))
         d['dong'].append(i); d['y'] += tag(w, 'Ý') or ([f'tưởng {o["tưởng"]}, hoá ra {v}'] if o.get('tưởng') else []); d['b'] += tag(w, 'B'); d['giu'] += tag(w, 'GIỮ'); d['cau'].append('giật: ' + cau_truoc(i))
     for m in re.finditer(r'\[CẢNH KHÓ\s*:\s*([^\]]*)\]', l):

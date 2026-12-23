@@ -2,7 +2,7 @@
 
 Mô tả của từng bản là ảnh chụp lúc phát hành: nhiều thứ trong các bản cũ (khung xương `T.character`, người mực, roster `cast.js`, shot mẫu) đã gỡ ở 5.11.0 và 6.0.0.
 
-## 7.3.0 (chưa phát hành) — cú giật và góc máy kinh dị
+## 7.3.0 — cú giật và góc máy kinh dị
 - **Sửa lỗi lộ mép khung khi cú giật rung** (cả 3 cú của Mẹ dọa tập 4): `engine/giat.js`, có phép thử `tools/thu_giat.mjs`.
 - **Cú giật có giờ đánh** (`scare=hand@1.2`, cú kép `@.4+2.1`), thêm kiểu `im hut mat nen`, `den=` cắt đen; im trước tiếng đập và gần im 1,2 giây sau.
 - **Luật C12** trong `canh_bao.py`: lộ trước, lời đè lên tiếng đập, doạ hụt bỏ lửng. Chạy lại tập 4 thì bắt đủ ba cú.

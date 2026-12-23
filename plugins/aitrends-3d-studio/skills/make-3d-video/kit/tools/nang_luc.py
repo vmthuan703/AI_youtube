@@ -82,6 +82,7 @@ class Capability:
     # ---- the Tiệm Ảnh Thờ 2.5D people (engine/nguoi25d/vai/*.json); 7.0.0: the default and only people in 3D shots
     NGUOI25D = {"me": ("MẸ", ["mẹ", "người mẹ"], "mẹ ở quê, áo cánh nâu, tóc búi; sẹo bỏng cổ chân trái", True),
                 "me_bun": ("MẸ", ["mẹ lấm bùn"], "mẹ lội ao, quần xắn, lấm bùn", True),
+                "thay_cung": ("ÔNG THẦY", ["ông thầy", "thầy cúng", "ông thầy cúng"], "thầy cúng làng: ông già gầy, áo dài thâm bạc, khăn xếp đen, quần nâu ống rộng, chân đất", False),
                 "teo": ("TÈO", ["tèo", "thằng tèo", "con"], "Tèo 10 tuổi, áo phông vàng", False),
                 "teo_hon": ("TÈO", ["hồn tèo"], "hồn Tèo dưới ao, da xanh, dính bèo", False),
                 "dua_kia": ("ĐỨA KIA", ["đứa kia"], "Đèn trong xác Tèo: như Tèo, ướt, mắt sâu", False),

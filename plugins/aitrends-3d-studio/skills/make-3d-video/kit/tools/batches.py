@@ -1,7 +1,7 @@
 """tools/batches.py — 6.0.0 cut the shots into build batches (the batch half of the old gen_shots.py; shot templates are gone).
 
   python tools/batches.py --project projects/<slug>                  story/batches.json and story/slices/<bid>.json
-  python tools/batches.py --project projects/<slug> --batch-size 18
+  python tools/batches.py --project projects/<slug> --batch-size 12
 
 Every shot is hand-built with the Tiệm Ảnh Thờ 2.5D people (engine/nguoi25d, references/quy-tac-nguoi-25d.md). Shots go in story order, about
 --batch-size per batch, each cut nudged (±2) onto a place change: m01, m02 … ; tier K shots get their own batches of ≤ 10, k01 …,
@@ -56,7 +56,7 @@ def batches(shots, story, size):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--project', required=True); ap.add_argument('--batch-size', type=int, default=18)
+    ap = argparse.ArgumentParser(); ap.add_argument('--project', required=True); ap.add_argument('--batch-size', type=int, default=12)
     a = ap.parse_args()
     story = os.path.join(os.path.abspath(a.project), 'story'); shots_p = os.path.join(story, 'shots.json')
     if not os.path.exists(shots_p): print('RESULT fail no story/shots.json (run pipeline.py plan first)'); sys.exit(1)

@@ -181,3 +181,9 @@ with a person `"qcSubject": "TEO"` (the default `YOU` matches nobody, so the sub
 - One person = one sheet of paper through the body axis. A prop nearer to the camera than the body hides the hands: put the camera behind the shoulder (`az` 120–135) when hands work over a basket or a tray.
 - A hug: seen from the side, the hugger 5–15 cm nearer to the camera, so the arms lie on the other one's back.
 - Drawn objects (a letter, a map, an x-ray view): `the()` / `paint()` of `engine/the2d.js`. The painted hands of `khoi2d.js` / `tay2d.js` only full-frame, and only when `chen()` cannot show the grip.
+
+## Long renders and memory (7.2.0)
+- Each segment gets a fresh browser: on a 12-minute film one browser per worker grew to 3.5 GB, Windows killed it and the render hung without a word for over an hour. Now a frame that gives no picture for 120 s ends the run with an error; run the same command again, finished segments are reused.
+- Out of memory: keep `--workers` as it was (it sets the segment cuts, so the cache still fits) and add `--song 3`. Check a long background render after about 10 minutes: `build/parts_cache/` must be growing.
+- `render.mjs --help` prints the options (it used to start a full render).
+- Fix 4 shots after the final: a helper shared by many shot files changes many segments. Render only the windows with `--from --to --quality high --out`, put them in place of the segments in `parts_cache/list.txt` (same number of frames), concat with `-c copy`, mix again.

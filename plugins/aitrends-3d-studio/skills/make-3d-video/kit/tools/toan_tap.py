@@ -218,7 +218,7 @@ def _sua(SH, sid, **kv): return [dict(s, **kv) if s["id"] == sid else s for s in
 
 # lỗi gài: mỗi lỗi phải ra ĐỎ đúng chữ trong "bat"
 THU = {
-    "lap": {"bat": "khung lặp", "truoc": lambda SH, CF: (SH, CF), "hinh": lambda F, SH, fps: [F.__setitem__(slice(int(SH[i]["a"] * fps), int(SH[i]["b"] * fps) + 2), F[int((SH[0]["a"] + SH[0]["b"]) / 2 * fps)]) for i in (1, 2, 3) if i < len(SH)]},
+    "lap": {"bat": "khung lặp", "truoc": lambda SH, CF: (SH, CF), "hinh": lambda F, SH, fps: [F.__setitem__(slice(int(SH[i]["a"] * fps), int(SH[i]["b"] * fps) + 2), F[int((SH[0]["a"] + SH[0]["b"]) / 2 * fps)]) for i in (0, 1, 2, 3) if i < len(SH)]},
     "toi": {"bat": "tối không đọc được", "truoc": lambda SH, CF: (SH, CF), "hinh": lambda F, SH, fps: F.__setitem__(slice(int(_giua(SH)["a"] * fps), int(_giua(SH)["b"] * fps) + 2), F[int(_giua(SH)["a"] * fps): int(_giua(SH)["b"] * fps) + 2] * 0.15)},
     "tong": {"bat": "tông sai", "truoc": lambda SH, CF: (_sua(SH, _giua(SH)["id"], tong="lanh"), CF), "hinh": lambda F, SH, fps: F[int(_giua(SH)["a"] * fps): int(_giua(SH)["b"] * fps) + 2, ..., 0].__iadd__(0.2)},
     "lang": {"bat": "LẶNG mà không lặng", "truoc": lambda SH, CF: ([dict(s, lang="gài lỗi") if len(SH) // 2 <= i < len(SH) // 2 + 6 else s for i, s in enumerate(SH)], CF)},

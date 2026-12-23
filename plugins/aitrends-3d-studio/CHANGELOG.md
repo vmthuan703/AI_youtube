@@ -2,6 +2,17 @@
 
 Mô tả của từng bản là ảnh chụp lúc phát hành: nhiều thứ trong các bản cũ (khung xương `T.character`, người mực, roster `cast.js`, shot mẫu) đã gỡ ở 5.11.0 và 6.0.0.
 
+## 7.2.0 — tiếng đo trước khi render, render không treo, bài học Mẹ dọa tập 4
+- **`audio/can_tieng.py`**: đặt mức từng tiếng theo giọng, rồi `--do` đo bản trộn: giọng chìm và cú giật không phải đỉnh là đỏ. `pipeline.py final` chạy trước khi render, còn đỏ thì dừng. `--thu-het` gài 2 lỗi, bắt đủ. `gain` trong plan giờ nói vai trò của tiếng.
+- `audio/mix.py`: `--wav-only`; `masterGiat.doan` nâng nhiều cú giật (`"scare"` = mọi cảnh `scare=`).
+- **13 tiếng mới** (`sfx.py`): nhai giòn, bát vỡ, quẹt diêm, dây trượt, chân đất, chân ướt, lội nước, hét dưới nước, nấc, ho sặc, đèn tắt, then cửa, bọt trôi.
+- **Render dài không treo nữa**: mỗi đoạn một trình duyệt mới, 120 giây không có hình thì báo lỗi, `--song N` giảm số luồng mà giữ phần đã xong, `--help` in hướng dẫn thay vì render cả phim.
+- **Vai mới `thay_cung`** (thầy cúng làng: áo dài, khăn xếp, râu). `chiVe` vẽ riêng chân hoặc thân cho cảnh cõng, bế. `aoRieng` đổi màu áo cho một cảnh.
+- Sửa: trộn tiếng bị hỏng khi phim chưa có giọng mà bật `masterGiat`; ca gài "khung lặp" của `toan_tap.py` trượt khi cảnh mở đầu có máy chạy.
+- `audit_prep.py`: cảnh từ 3 giây trở lên và mọi lượt soát lại xem 3 khung. `line_check.py` không nhầm tên vật với chữ trên hình. `kiem25d` tự tạo thư mục `build`.
+- `batches.py` chia lô 12 cảnh (trước là 18), soát xong mới dựng lô sau.
+- Quy tắc mới 15b–15d, 51–53 trong `quy-tac-nguoi-25d.md`; mục tiếng, render dài, phiếu sửa hai cột.
+
 ## 7.1.0 — chỉ còn một dàn nhân vật, thêm hiên nhà bà Tư
 - **Gỡ dàn 2D phẳng cũ** (`engine/nguoi2d*`, mặt vẽ `bustTeo`/`bustMe`, `blender/chuyen_dong.py`). Giữ bút vẽ cho **đồ vật**: `engine/but2d.js`, gọi qua `the2d.js`, mực cùng màu nét của người 2,5D. **Dự án cũ có người 2D phẳng không dựng lại được bằng bản này.**
 - **Ảnh chèn toàn khung bằng người 2,5D**: máy `chen()` trong `may25d.js` áp sát bàn tay, mặt, cổ chân và bám theo cử động. Mẫu `examples/chen-net`: nhặt rau, ôm con, vết sẹo, nắm tay, nước mắt. `insertLine` trong `brand.json` đổi thành `tiem-anh-tho-25d`.

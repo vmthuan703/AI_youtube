@@ -75,7 +75,7 @@ def tile(paths, out):
 def is_action(sh):
     """4.7.0: a shot whose beat is a movement (a hand action, a walk/run, a held prop) is judged on THREE frames, not the one in the middle (me-doa-2: 'is it moving?' cannot be read from one frame)."""
     tpl = sh.get('tpl') or {}
-    return any(c.get('do') or c.get('walk') or c.get('hold') for c in tpl.get('cast', [])) or bool(sh.get('risk'))
+    return any(c.get('do') or c.get('walk') or c.get('hold') for c in tpl.get('cast', [])) or bool(sh.get('risk')) or sh['end'] - sh['start'] >= 3   # 7.2.0: a long shot too; one middle frame failed good shots (me-doa-4: the egret, the bananas and the duckweed were there before or after it)
 
 
 def three_times(sh):
@@ -150,10 +150,10 @@ def main():
     st = 'audit' + tag
     if a.only:   # re-audit: a few fixed shots at full size, one chunk (action shots: three frames each)
         keep = set(a.only.split(',')); S = [s for s in S if s['id'] in keep]
-        times = sorted({t for s in S for t in ([round(key_time(s), 2)] if not is_action(s) else three_times(s))}); img = render_stills(P, times, '0.75', st)
-        lines = ['# Re-audit (full-size stills; action shots: 3 frames, early / middle / late)', '']
+        times = sorted({t for s in S for t in three_times(s)}); img = render_stills(P, times, '0.75', st)
+        lines = ['# Re-audit (full-size stills; every shot: 3 frames, early / middle / late)', '']
         for s in S:
-            ts = [round(key_time(s), 2)] if not is_action(s) else three_times(s)
+            ts = three_times(s)
             lines.append(f"- {describe(s, ts[len(ts) // 2], B)} | image: {' , '.join(img[t] for t in ts)}" + ''.join(f' | LIGHT: {lt}' for t in ts[:1] if (lt := light(img[t]))))
         open(os.path.join(out, 'chunk_01.md'), 'w', encoding='utf-8').write('\n'.join(lines)); open(os.path.join(out, 'index.md'), 'w', encoding='utf-8').write(f'chunks: build/audit{tag}/chunk_01.md\n')
         print(f'RESULT ok {len(S)} shot(s), 1 chunk -> build/audit{tag}/chunk_01.md'); return

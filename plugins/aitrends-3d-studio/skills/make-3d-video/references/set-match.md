@@ -11,7 +11,7 @@
  "characters": [{"name": "astronaut", "quote": "An astronaut lands in your yard.", "desc": "white suit, adult man", "sex": "m", "age": "adult"}]}
 ```
 - `characters` (2.2): every person the script names or shows, extras included; `sex` m|f, `age` kid|teen|adult|old. Each is played by a person
-  of `engine/nguoi25d` (15 roles, list in `quy-tac-nguoi-25d.md` A); a person with no fitting role is a new Tiệm Ảnh Thờ person (rule 16).
+  of `engine/nguoi25d` (16 roles, list in `quy-tac-nguoi-25d.md` A); a person with no fitting role is a new Tiệm Ảnh Thờ person (rule 16).
 - 3.6.0: `"era"` on the file or an item, `"uses"` (shots), `"where": "Mỹ"` when the script itself is abroad, and `costumes`, `faces` lists.
 - One entry per distinct place (a school kitchen and a home kitchen are two), named in plain English.
 - Props the narration names or the story turns on; actions beyond walk / talk / stand; `desc` = what makes it readable on screen.

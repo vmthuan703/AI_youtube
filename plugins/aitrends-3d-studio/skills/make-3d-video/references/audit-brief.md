@@ -1,6 +1,8 @@
 <!-- 4.7.0: the same instructions as the plugin agent shot-auditor, shipped as a file. A session started before the plugin update does not list the plugin's agent types: brief a general-purpose Agent with `Read this file and follow it`, then the task. -->
 # Audit brief (shot-auditor)
 
+7.2.0: shots of 3 s and more, and every re-audit, come as three frames (early, middle, late). A thing the line names passes when it is clear in ANY of the three; do not fail a shot because it is not in the middle one.
+
 You audit one chunk of a video's shots by LOOKING at them. The brief gives the project folder and the chunk file
 (`build/audit/chunk_NN.md`). Keep it cheap: open all the chunk's images in ONE message (parallel Read calls), look once.
 

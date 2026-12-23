@@ -12,7 +12,7 @@
 //   node render.mjs --project P --sheet --changed                    2.2 only the shots whose scene files changed since the last sheet -> build/sheets/sheet_changed.png
 //   node render.mjs --project P --sheet --only s004,s007             2.2 only these shots (also with --qc and --gif) -> build/sheets/sheet_only.png
 // Every run ends with ONE line that starts with 'RESULT ' (ok|fail, what was written, problems): wait for it, don't read the progress.
-// Options: --workers N  --scale K  --fps N  --style ID  --quality draft|standard|high|max  --debug  --format png|jpeg  --crf N  --preset X
+// Options: --workers N  --song N (run N workers but keep the segments of --workers, so a cached render can go on with less memory)  --scale K  --fps N  --style ID  --quality draft|standard|high|max  --debug  --format png|jpeg  --crf N  --preset X
 //          --no-gate "reason" (5.6.0: every rendered video passes tools/gate.py: a frozen shot fails the render)
 //          --gl auto|gpu|swiftshader  --angle d3d11|gl|vulkan|metal  --encoder auto|x264|nvenc  --out FILE  --chrome PATH
 // Quality (config.json "quality", default high): draft = no anti-aliasing, fast encode; standard = FXAA, CRF 18;
@@ -29,6 +29,7 @@ import { luotDung } from './tools/bao_app.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const args = {}; { const a = process.argv.slice(2); for (let i = 0; i < a.length; i++) { if (a[i].startsWith('--')) { const k = a[i].slice(2); const v = a[i + 1] && !a[i + 1].startsWith('--') ? a[++i] : true; args[k] = v; } } }
+if (args.help || args.h) { console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((l, i) => i < 60 && l.startsWith('//')).join('\n')); process.exit(0); }   // --help used to start a full render (me-doa-4)
 // 1.0.5: --catalog renders one still per ready-made set (engine/catalog.json) into examples/catalog/build/sheets
 if (args.catalog) { const C = JSON.parse(fs.readFileSync(path.join(ROOT, 'engine', 'catalog.json'), 'utf8')); const only = typeof args.catalog === 'string' ? new Set(args.catalog.split(',')) : null;
   const sets = C.sets; args.project = path.join(ROOT, 'examples', 'catalog'); args.sheet = true; args.only = only;   // shots.json always lists every set; --catalog id,id renders only those and keeps the other stills
@@ -259,22 +260,22 @@ async function renderVideo() {
     : ['-c:v', 'libx264', '-preset', args.preset || enc.preset, '-crf', String(args.crf || enc.crf), '-profile:v', 'high', '-tune', 'animation', '-bf', '2', '-x264-params', 'aq-mode=3'];
   let next = 0;
   const work = async () => {
-    if (next >= todo.length) return; const browser = await launch(); const page = await openPlayer(browser);
-    while (next < todo.length) { const g = todo[next++], tmp = g.out + '.tmp.mp4';
+    // one fresh browser per segment: memory grew to 3.5 GB each on a long film and Windows killed them (me-doa-4, 23/12)
+    while (next < todo.length) { const g = todo[next++], tmp = g.out + '.tmp.mp4', browser = await launch(), page = await openPlayer(browser);
       const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', ...vf, ...codec, '-pix_fmt', 'yuv420p', '-g', gop,
         '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-r', String(fps), tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
       for (let f = g.a; f < g.b; f++) {
-        const img = await shot(page, f); if (!ff.stdin.write(img)) await new Promise(r => ff.stdin.once('drain', r)); done++;
+        let hen; const img = await Promise.race([shot(page, f), new Promise((_, no) => { hen = setTimeout(() => no(new Error(`frame ${f}: no picture for 120 s, the browser died (out of memory?); run again, finished segments are reused`)), 120000); })]).finally(() => clearTimeout(hen)); if (!ff.stdin.write(img)) await new Promise(r => ff.stdin.once('drain', r)); done++;
         if (APP && (f === g.a || f % Math.round(fps * 2) === 0)) { const c = SL.find(x => f >= Math.round(x.start * fps) && f < Math.round(x.end * fps))?.id; APP.ve(c); APP.anh(c, f / fps, img); }
         if (done % Math.max(48, Math.round(nTodo / 10)) === 0) { const el = (Date.now() - t0) / 1000, eta = (el / done) * (nTodo - done); process.stdout.write(`  ${done}/${nTodo} frames  ${(done / el).toFixed(2)} fps  elapsed ${fmtT(el)}  eta ${fmtT(eta)}\n`); }
       }
       ff.stdin.end(); await new Promise(r => ff.on('close', r));
       const segErr = (await page.evaluate('window.ERRORS')).filter(e => e.startsWith('import') || g.ids.some(id => e.startsWith(id + '@'))); segErr.forEach(e => errs.add(e));
       if (segErr.length && cacheOn) { g.out = tmp; } else fs.renameSync(tmp, g.out);   // a segment with a crash is used once, never cached
+      await browser.close();
     }
-    await browser.close();
   };
-  await Promise.all([...Array(Math.max(1, Math.min(W, todo.length)))].map(() => work()));
+  await Promise.all([...Array(Math.max(1, Math.min(+(args.song || W), todo.length)))].map(() => work()));
   const parts = segs.map(g => g.out);
   if (cacheOn) { const keep = new Set(parts.map(p => path.basename(p))); for (const f of fs.readdirSync(partsDir)) if (!keep.has(f) && f !== 'list.txt') fs.rmSync(path.join(partsDir, f), { force: true }); }
   const list = path.join(partsDir, 'list.txt'); fs.writeFileSync(list, parts.map(p => `file '${p.replace(/\\/g, '/').replace(/'/g, "'\\''")}'`).join('\n'));

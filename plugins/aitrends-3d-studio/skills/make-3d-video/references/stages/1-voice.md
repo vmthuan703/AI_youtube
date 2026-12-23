@@ -1,6 +1,8 @@
 # Phase 1: prepare and voice (steps 1.1–1.7)
 The script arrives finished and approved. **Never score, check or rewrite it**; a line that cannot be drawn is reported to the user, not changed.
 
+7.2.0: own recording: compare it with the script the moment it arrives and name every sentence that is missing or read twice, BEFORE planning shots (me-doa-4: one sentence was missing and found after the cut).
+
 | Step | Do | Passes when |
 |---|---|---|
 | 1.1 | Save the script as `build_voice/<slug>/script.txt`; title and slug from the user | same words as received |

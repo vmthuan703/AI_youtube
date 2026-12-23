@@ -962,6 +962,122 @@ def make(name, **kw):
     return as_stereo(LIB[name]["fn"](**k)).astype(np.float32)
 
 
+@sfx("nhai gion: chewing a crunchy pickled eggplant in the dark (rau... rau...)", 1.6)
+def nhai_gion(dur=1.6, seed=151, pitch=1.0, rate=2.3, **_):
+    n = secs(dur); r = rng(seed); out = np.zeros(n, np.float32); at = 0.05
+    while at < dur - 0.2:
+        for _i in range(int(r.integers(5, 9))):   # many tiny cracks inside one bite
+            k = secs(0.02); _put(out, bp(noise(k, int(r.integers(1e6))), 1500 * pitch, 7000 * pitch) * expdec(k, 0.004), at + float(r.uniform(0, 0.09)), float(r.uniform(0.4, 1.0)))
+        k = secs(0.12); _put(out, lp(noise(k, int(r.integers(1e6))), 700) * expdec(k, 0.035), at + 0.02, 0.5); at += float(r.uniform(0.85, 1.15)) / rate
+    return normalize(reverb(stereo(out, 0, 0.2), 0.4, 0.12, seed), -3)
+
+
+@sfx("bat vo: a clay bowl breaking on a brick porch", 1.4)
+def bat_vo(dur=1.4, seed=152, pitch=1.0, **_):
+    n = secs(dur); r = rng(seed); out = _thump(n, 260, 120, 0.04, 0.8, seed) * 0.6 + hp(noise(n, seed), 1800) * expdec(n, 0.02)
+    for _i in range(22):   # shards ring at clay pitches and settle
+        k = secs(0.16); f = float(r.uniform(1300, 4200)) * pitch
+        _put(out, sine(f, k) * expdec(k, float(r.uniform(0.012, 0.05))), float(r.exponential(0.16)) + 0.004, float(r.uniform(0.15, 0.6)))
+    return normalize(reverb(stereo(out[:n], 0, 0.4), 0.7, 0.18, seed), -2)
+
+
+@sfx("quet diem: striking a match and the flame catching", 1.3)
+def quet_diem(dur=1.3, seed=153, pitch=1.0, **_):
+    n = secs(dur); t = t_axis(n); a = np.clip(t / 0.16, 0, 1) * (t < 0.2)
+    scratch = bp(noise(n, seed), 2500 * pitch, 8000 * pitch) * a * 0.7
+    fl = np.where(t > 0.18, np.exp(-(t - 0.18) / 0.22), 0) * bp(noise(n, seed + 1), 400, 5000) + np.where(t > 0.3, 0.07, 0) * lp(noise(n, seed + 2), 900)
+    return normalize(fade(stereo(scratch + fl, 0, 0.2), 0.002, 0.3), -3)
+
+
+@sfx("day truot: a wet rope sliding over a stone edge", 2.0)
+def day_truot(dur=2.0, seed=154, pitch=1.0, **_):
+    n = secs(dur); u = np.linspace(0, 1, n); t = t_axis(n)
+    x = sweep_filter(noise(n, seed), 500 * pitch, 1900 * pitch, q=1.3) * np.sin(np.pi * u ** 0.6) * (0.65 + 0.35 * np.sin(2 * np.pi * 21 * t * (1 + u)))
+    return normalize(reverb(stereo(x, 0, 0.3), 0.5, 0.12, seed), -3)
+
+
+def _giong(n, f0, forms, r, breath=0.12):
+    """a wordless voice: glottal pulses with jitter through three formants (gasps, sobs, a cry under water)"""
+    f = np.asarray(f0, np.float32) * (1 + 0.02 * lp(r.standard_normal(n).astype(np.float32), 30) * 8)
+    ph = np.cumsum(f) / SR; src = (1 - 2 * (ph % 1.0)).astype(np.float32) * (1 - breath) + breath * r.standard_normal(n).astype(np.float32)
+    return sum(bp(src, a * 0.86, a * 1.16) * g for a, g in forms)
+
+
+@sfx("chan dat: bare feet walking on a packed-earth yard", 1.8)
+def chan_dat(dur=1.8, seed=161, pitch=1.0, rate=2.0, **_):
+    n = secs(dur); r = rng(seed); out = np.zeros(n, np.float32); at = 0.04
+    while at < dur - 0.15:
+        k = secs(0.14); _put(out, lp(noise(k, int(r.integers(1e6))), 420 * pitch) * expdec(k, 0.03) + 0.35 * bp(noise(k, int(r.integers(1e6))), 900, 3200) * expdec(k, 0.018), at, float(r.uniform(0.7, 1))); at += float(r.uniform(0.92, 1.08)) / rate
+    return normalize(stereo(out, 0, 0.15), -3)
+
+
+@sfx("chan uot: small wet bare feet slapping on a tile/earth floor", 1.8)
+def chan_uot(dur=1.8, seed=162, pitch=1.0, rate=1.6, **_):
+    n = secs(dur); r = rng(seed); out = np.zeros(n, np.float32); at = 0.04
+    while at < dur - 0.2:
+        k = secs(0.18); _put(out, bp(noise(k, int(r.integers(1e6))), 700 * pitch, 2600 * pitch) * expdec(k, 0.02) + 0.5 * lp(noise(k, int(r.integers(1e6))), 300) * expdec(k, 0.03), at, 1.0)
+        for _i in range(4): _put(out, sine(float(r.uniform(700, 1800)), secs(0.03)) * expdec(secs(0.03), 0.007), at + float(r.uniform(0.04, 0.16)), 0.16)
+        at += float(r.uniform(0.9, 1.12)) / rate
+    return normalize(reverb(stereo(out, 0, 0.15), 0.4, 0.1, seed), -3)
+
+
+@sfx("loi nuoc: someone wading, legs pushing through pond water", 2.2)
+def loi_nuoc(dur=2.2, seed=163, pitch=1.0, **_):
+    n = secs(dur); t = t_axis(n); r = rng(seed); e = np.clip(np.sin(2 * np.pi * 0.95 * t - 0.6), 0, 1) ** 1.4
+    x = bp(noise(n, seed), 350, 2400) * (0.12 + e)
+    for _i in range(int(dur * 14)): k = secs(0.05); _put(x, sine(float(r.uniform(420, 1300)), k) * expdec(k, 0.012), float(r.uniform(0, dur - 0.06)), 0.18)
+    return normalize(fade(stereo(x, 0, 0.35), 0.05, 0.3), -3)
+
+
+@sfx("het duoi nuoc: a child screaming under water, muffled, with bubbles", 2.4)
+def het_duoi_nuoc(dur=2.4, seed=164, pitch=1.0, **_):
+    n = secs(dur); r = rng(seed); u = np.linspace(0, 1, n); f0 = (430 + 150 * np.sin(np.pi * u ** 0.7)) * pitch
+    v = _giong(n, f0, [(850, 1.0), (1350, 0.6), (2700, 0.25)], r) * np.clip(u / 0.06, 0, 1) * (1 - u) ** 0.5
+    x = lp(lp(v, 750), 900) * (0.75 + 0.25 * np.sin(2 * np.pi * 7 * t_axis(n)))
+    for _i in range(34): k = secs(0.07); f = float(r.uniform(180, 620)); _put(x, sine(f, k) * expdec(k, 0.02), float(r.uniform(0.05, dur - 0.1)), float(np.abs(x).max() + 1e-6) * float(r.uniform(0.15, 0.5)))
+    return normalize(reverb(stereo(x, 0, 0.3), 1.2, 0.3, seed), -3)
+
+
+@sfx("nac: a child sobbing, short hiccup breaths", 2.0)
+def nac(dur=2.0, seed=165, pitch=1.0, **_):
+    n = secs(dur); r = rng(seed); out = np.zeros(n, np.float32); at = 0.05
+    while at < dur - 0.4:
+        k = secs(0.16); _put(out, _giong(k, np.linspace(330, 420, k) * pitch, [(620, 1), (1250, 0.5), (2900, 0.2)], r, 0.55) * np.sin(np.pi * np.linspace(0, 1, k)), at, 1.0)
+        k2 = secs(0.34); _put(out, bp(noise(k2, int(r.integers(1e6))), 900, 3600) * np.sin(np.pi * np.linspace(0, 1, k2)) ** 2, at + 0.17, 0.3); at += float(r.uniform(0.5, 0.75))
+    return normalize(reverb(stereo(out, 0, 0.1), 0.4, 0.12, seed), -3)
+
+
+@sfx("ho sac: a man coughing up water", 2.2)
+def ho_sac(dur=2.2, seed=166, pitch=1.0, **_):
+    n = secs(dur); r = rng(seed); out = np.zeros(n, np.float32)
+    for at, g in ((0.02, 1), (0.34, 0.85), (0.6, 0.7), (1.2, 1), (1.5, 0.75)):
+        if at > dur - 0.3: break
+        k = secs(0.26); _put(out, _giong(k, np.linspace(190, 110, k) * pitch, [(560, 1), (1150, 0.8), (2500, 0.5)], r, 0.7) * expdec(k, 0.07) + 0.5 * bp(noise(k, int(r.integers(1e6))), 700, 4200) * expdec(k, 0.03), at, g)
+    return normalize(reverb(stereo(out, 0, 0.1), 0.5, 0.14, seed), -3)
+
+
+@sfx("den tat: an oil lamp flame snuffed by a puff of wind", 0.9)
+def den_tat(dur=0.9, seed=167, pitch=1.0, **_):
+    n = secs(dur); t = t_axis(n); x = bp(noise(n, seed), 180, 1500) * np.exp(-((t - 0.16) / 0.09) ** 2) + 0.3 * lp(noise(n, seed + 1), 260) * expdec(n, 0.2)
+    return normalize(fade(stereo(x, 0, 0.2), 0.01, 0.2), -3)
+
+
+@sfx("then cua: a wooden door bolt sliding home (cach)", 0.8)
+def then_cua(dur=0.8, seed=168, pitch=1.0, **_):
+    n = secs(dur); r = rng(seed); out = np.zeros(n, np.float32); k = secs(0.22); _put(out, bp(noise(k, seed), 350, 1800) * np.linspace(0.3, 1, k), 0.02, 0.35)
+    for at, f in ((0.25, 310), (0.27, 520), (0.33, 260)): k = secs(0.16); _put(out, sine(f * pitch, k) * expdec(k, 0.03) + 0.4 * lp(noise(k, int(r.integers(1e6))), 1500) * expdec(k, 0.008), at, 0.8)
+    return normalize(reverb(stereo(out, 0, 0.1), 0.35, 0.14, seed), -3)
+
+
+@sfx("bot troi: a string of bubbles rising through water", 1.8)
+def bot_troi(dur=1.8, seed=169, pitch=1.0, **_):
+    n = secs(dur); r = rng(seed); out = np.zeros(n, np.float32)
+    for _i in range(int(dur * 16)):
+        k = secs(float(r.uniform(0.04, 0.09))); f = float(r.uniform(260, 900)) * pitch; ph = np.cumsum(f * (1 + 0.6 * np.linspace(0, 1, k))) / SR
+        _put(out, np.sin(2 * np.pi * ph).astype(np.float32) * np.sin(np.pi * np.linspace(0, 1, k)), float(r.uniform(0, dur - 0.1)), float(r.uniform(0.2, 1)))
+    return normalize(reverb(stereo(lp(out, 1800), 0, 0.4), 0.8, 0.22, seed), -3)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--list", action="store_true"); ap.add_argument("--demo"); ap.add_argument("--make"); ap.add_argument("--out", default="sfx.wav"); ap.add_argument("--dur", type=float); ap.add_argument("--seed", type=int)
     a = ap.parse_args()

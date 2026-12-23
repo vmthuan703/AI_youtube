@@ -65,7 +65,7 @@ def verify_final(out, total, cfg, upscaled=False):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--project", required=True); ap.add_argument("--video"); ap.add_argument("--no-music", action="store_true"); ap.add_argument("--no-sfx", action="store_true"); ap.add_argument("--no-music-cache", action="store_true", help="4.4.0: rebuild build/music.wav even when unchanged"); ap.add_argument("--out"); ap.add_argument("--upscale", choices=["1440p", "2160p", "none"]); ap.add_argument("--encoder", choices=["auto", "x264", "nvenc"], default=None); ap.add_argument("--force", action="store_true", help="mux even if the render reported shot errors")
+    ap = argparse.ArgumentParser(); ap.add_argument("--project", required=True); ap.add_argument("--wav-only", action="store_true", help="build/mix.wav only, no mux"); ap.add_argument("--video"); ap.add_argument("--no-music", action="store_true"); ap.add_argument("--no-sfx", action="store_true"); ap.add_argument("--no-music-cache", action="store_true", help="4.4.0: rebuild build/music.wav even when unchanged"); ap.add_argument("--out"); ap.add_argument("--upscale", choices=["1440p", "2160p", "none"]); ap.add_argument("--encoder", choices=["auto", "x264", "nvenc"], default=None); ap.add_argument("--force", action="store_true", help="mux even if the render reported shot errors")
     a = ap.parse_args(); P = a.project
     cfg = json.load(open(os.path.join(P, "config.json"), encoding="utf-8")); story = json.load(open(os.path.join(P, "story", "shots.json"), encoding="utf-8"))
     total = max(story.get("duration") or 0, story["shots"][-1]["end"]); n = secs(total)   # 4.3.0: same rule as engine/player.js
@@ -97,7 +97,7 @@ def main():
             if h.get("voice") is False: _gate(voice_gate, a0, a1)
     if (hush_gate < 1).any(): print(f"hush: {float((hush_gate < 0.5).sum()) / SR:.1f}s of deliberate silence")
     voice *= voice_gate
-    if cfg.get("masterGiat"):   # only the voice is compressed (its loudest words must stay under the scare); the beds keep their distance
+    if cfg.get("masterGiat") and np.any(np.abs(voice).mean(1) > db(-40)):   # 7.2.0: a trial without a voice skips this; only the voice is compressed (its loudest words must stay under the scare); the beds keep their distance
         v0 = rms_db(voice[np.abs(voice).mean(1) > db(-40)]); k = -15 - v0; t0, t1 = [os.path.join(P, "build", f"giong_{x}.wav") for x in "ab"]; write_wav(t0, voice)
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", t0, "-af", f"volume={k:.2f}dB,acompressor=threshold=-15dB:ratio=6:attack=3:release=120:makeup=1,volume={2.5 - k:.2f}dB", "-ar", str(SR), "-c:a", "pcm_f32le", t1], check=True)
         w = load_any(t1)[:n]; voice = np.concatenate([w, np.zeros((n - len(w), 2), np.float32)])
@@ -194,13 +194,16 @@ def main():
     if mg:
         do = lambda f: float([l.split()[1] for l in subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", f, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr.splitlines() if l.strip().startswith("I:")][-1])
         dich = float(mg.get("lufs", -14.5)); v0 = dich - do(raw); sau = 0.0
+        if mg.get('doan') == 'scare': mg['doan'] = [[round(s['start'], 2), round(s['start'] + 1.0, 2)] for s in story['shots'] if s.get('scare')]   # 7.2.0: every scare= shot
+        khi = '+'.join(f'between(t,{x},{y})' for x, y in mg['doan']) if mg.get('doan') else f"gte(t,{float(mg['tu'])})"   # doan: several jump scares, [[from, to], ...] (me-doa-4)
         for _ in range(4):
-            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-af", f"volume={v0:.2f}dB,volume={sau:.2f}dB,volume={float(mg.get('them', 8))}dB:enable='gte(t,{float(mg['tu'])})',alimiter=limit=0.79:attack=3:release=80:level=0", "-ar", str(SR), out_wav], check=True)
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-af", f"volume={v0:.2f}dB,volume={sau:.2f}dB,volume={float(mg.get('them', 8))}dB:enable='{khi}',alimiter=limit=0.79:attack=3:release=80:level=0", "-ar", str(SR), out_wav], check=True)
             e = dich - do(out_wav)
             if abs(e) < 0.2: break
             sau += e
     else: subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-af", f"loudnorm=I={lufs}:TP=-1.5:LRA=11", "-ar", str(SR), out_wav], check=True)
     print(f"wrote {out_wav}  ({total:.1f}s, target {lufs} LUFS)")
+    if a.wav_only: return print('RESULT ok mix.wav only (7.2.0: measure it with audio/can_tieng.py --do before the render)')
     video = a.video or os.path.join(P, "build", "video_silent.mp4")
     # 1.0.6: a render that reported shot errors or missing scenes is not muxed unless --force
     rs = os.path.join(P, "build", "render_status.json")

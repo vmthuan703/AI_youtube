@@ -13,6 +13,7 @@ Ghost stories keep 8-10 s of no music before each scare. Sections that touch cro
 `plan_shots.py` expands it to: `in=smash:0.25` (`flash` for `sound`), sfx `stinger` + `hit` at the cut (`scream`, a short synthesised shriek, added for `face`), and `scare: {kind, shake: "boom", duck: 0.8}` on the shot:
 the player applies camera30's `boom` shake from the cut, and `mix.py` drops music AND ambience to silence for 0.8 s before the cut (voice untouched; limiter and loudnorm keep true peak under -1 dBTP).
 **Keep the scare loud in the master** (7.1.0): loudnorm turns a jump scare down. `config.json` `"masterGiat": {"tu": 729.8, "them": 10, "lufs": -14.5}` (`tu` = second of the scare, `them` = extra dB from there on) uses a fixed gain, a compressor on the voice and a limiter instead. Off unless written; for a scare near the end of the video, since `them` stays on until the end.
+**Several scares** (7.2.0): `"masterGiat": {"doan": "scare", "them": 6, "lufs": -14}` lifts the first second of every `scare=` shot; `doan` also takes `[[from, to], …]`. `audio/can_tieng.py` writes it by itself when the plan has scares.
 Rules: never two scares within 60 s of each other (the plan warns), never during narration words that matter (put the cut in a pause or on a non-key word),
 no music 8-10 s before a scare (the plan warns), at most 3 per video. `scare=sound` = a sound with no new picture (a knock, a whisper), for the quieter beats.
 If a ghost/horror/mystery video has 0 scares, `plan_shots` warns.
@@ -31,6 +32,13 @@ time-stop → `slowmo` going in, `freeze` on the flash, `riser` back out; school
 **Export audio:** the final MP4 carries AAC-LC 48 kHz stereo at 384 kb/s for quality `high`/`max` (YouTube's
 recommended upload setting), 192 kb/s otherwise.
 
+
+## 7.2.0 levels are measured, and measured BEFORE the render
+Order: `plan_shots.py` → `audio/can_tieng.py --project P` (sets every `gain` against the voice) → `audio/mix.py --project P --wav-only` → `audio/can_tieng.py --project P --do`, 0 red, and only then the render. `pipeline.py final` runs it in this order and stops on red.
+- Why (me-doa-4): guessed gains left 100 of 177 sounds under the voice; raised one by one, the wooden fish, the rooster and the drops then covered the voice, and it was seen only after the whole film was rendered.
+- The `gain` in plan.txt now says the ROLE: ≥ −10 a main sound (7 dB under the voice), ≥ −16 normal (10 under), lower = background (13 under). `"giuGain": true` keeps a level as written. One sound for the whole video: config `"canTieng": {"them": {"mo_chua": -4}}`.
+- Red "giọng chìm": lower the `amb` of the shot (night frogs and pond at −29 under a ritual), then the repeated sound, then `music.gainDb` (−18).
+- New sounds: `nhai_gion, bat_vo, quet_diem, day_truot, chan_dat, chan_uot, loi_nuoc, het_duoi_nuoc, nac, ho_sac, den_tat, then_cua, bot_troi` (bite, broken bowl, match, wet rope, bare feet, wet feet, wading, a scream under water, sobs, coughing water, lamp blown out, door bolt, bubbles). Synthesised, no credit needed.
 
 ## 4.1.0 Vietnamese sounds (synthesised, no licence needed; approved by ear on con_tu_tuong_lai)
 Use these first in a Vietnamese video (`sfx=name@sec[:gain]`, `amb=name[:gain]` in `story/plan.txt`):

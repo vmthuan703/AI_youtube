@@ -62,6 +62,7 @@ def screen_text(P):
             for q in re.findall(r"'([^'\\]{3,80})'|\"([^\"\\]{3,80})\"|`([^`$]{3,80})`", line):
                 t = next(x for x in q if x)
                 if re.search(r'[();={}]|\.\w+\(', t): continue   # code between two quotes, not a string
+                if '_' in t and ' ' not in t: continue   # an object name (nguoi25d_net_me), never drawn
                 words = re.findall(r'[A-Za-zÀ-ỹđĐ]+', t)
                 if len(words) >= 2 and all(w.isascii() for w in words) and sum(w.lower() in NO_MARK for w in words) >= 2:
                     out.append((f, t, 'Vietnamese without accents'))

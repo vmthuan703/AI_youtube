@@ -22,6 +22,8 @@ card and the vertical stills (one sheet). Then one background run makes the long
 Read `sound-design.md`. Music, `sfx` and `amb` come from `story/plan.txt` (phase 2); finish them there and run `pipeline.py plan` again. Mixing
 runs after the final render (or `python audio/mix.py --project projects/<slug>` now to audition `build/mix.wav`).
 
+**7.2.0: sound is settled before the picture is rendered**: `python audio/can_tieng.py --project P`, `python audio/mix.py --project P --wav-only`, `python audio/can_tieng.py --project P --do` (0 red). `pipeline.py final` does the three by itself.
+
 ## 4.2–4.7 Render and deliver
 Read `render-qc.md`.
 1. Preview (3.3.0: three windows, not only the opening): the hook `--from 0 --to 30`, the busiest action stretch and the climax, each `--scale 0.5`, then `python tools/qc_metrics.py --project

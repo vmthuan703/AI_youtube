@@ -18,7 +18,7 @@ registerShot('s012', {
     const c = goc(s.st, 'ngang_mat', { at: [-.4, .05, .1], huong: 20, cao: TEO.cao1, u: t / info.dur });   // đặt MÁY trước
     TEO.dat(D.mieng(D.tre(f, t), MAU.mieng(info.globalT, 'TÈO')), c); } });                                  // rồi mới đặt người
 ```
-- Vai: `khoa be_na ba_noi bo_tiem me_tiem` (Tiệm Ảnh Thờ) · `teo teo_hon dua_kia den ti me me_bun ba_tu bo bo_bun` (Mẹ dọa). Màu, tóc, áo, nếp nhăn nằm trong bảng `VAI` của `net25d.js`.
+- Vai: `khoa be_na ba_noi bo_tiem me_tiem` (Tiệm Ảnh Thờ) · `teo teo_hon dua_kia den ti me me_bun ba_tu bo bo_bun thay_cung` (Mẹ dọa; `thay_cung` 7.2.0: thầy cúng làng, áo dài thâm, khăn xếp, râu bạc). Màu, tóc, áo, nếp nhăn nằm trong bảng `VAI` của `net25d.js`.
 - Tư thế (đủ khoá ở đầu `net25d.js`): `at huong hong hongQ lungQ dauQ nhunVai tayT tayP chanT chanP mat mieng`. **T = tay chân TRÁI của người đó, P = phải**, không phải trái phải trên hình. Sân quê cao 0,05 m: `at[1] = .05`.
 - Đồ cầm tay: `n.gan('P', vat)` trong `init`, hoặc đặt theo `n.tay('P')` mỗi khung; vật phải đứng thẳng (đèn dầu, xô nước) thì chỉ lấy vị trí, không lấy độ xoay. Với tay tới một vật: `tayP: { den: […], toi: { w: [X, Y, Z], k: 0..1 } }`.
 - Cảnh mẫu chép được ngay: `examples/dien-vai-net` (15 vai, 8 góc máy) và `examples/clip-goc-may-25d` (clip người dùng đã duyệt: đi, nghe, giật quay, cúi nhặt quạt, xách đèn, qua vai).
@@ -59,6 +59,10 @@ Người dùng: "trong video mẫu toàn chỉ thấy những cảnh quay ngang"
 13. **Lội nước:** `at.y` = mặt nước trừ mực ngập, `nuoc: true`.
 14. **Vật có bên giữ đúng bên:** vết bỏng của Mẹ ở chân trái (`seo`), khung xương tự giữ bên.
 15. **Áo không chìm vào nền** (`--qc` báo `contrast`): Khoa, bố, Tí áo trắng thì tránh tường vôi sáng phía sau.
+
+15b. **Áo đổi màu vì đèn** (7.2.0): nước hoặc đèn ấm làm áo xanh rêu ra vàng, người xem lẫn hai vai. Chốt bảng màu áo theo từng loại ánh sáng ngay ở kit, sửa bằng `aoRieng(NGUOI, [sáng, tối]).dat(p, c)` (`net25d.js`). Không nhuộm cả người: mặt xanh lè. Luật màu của một vai lấy từ ảnh đã duyệt, không viết theo trí nhớ.
+15c. **Cõng, bế, ngồi trên cổ** (7.2.0): một người là một tấm phẳng, che kín mặt người kia. Gọi hai bản `net()` của cùng một vai, cùng tư thế: bản sau `chiVe: 'than'`, bản trước `chiVe: 'chan'`.
+15d. **Vật đặt vào mặt hoặc miệng** (7.2.0): vật bám theo ngón tay `n.tay('P', 13)`, tay mới là thứ đưa tới miệng; đặt vật thẳng vào miệng là vật rời tay. Đừng dán hình tròn lên má để làm má phồng: cho miệng nhai.
 
 ## E. Vai mới
 16. Thêm một dòng vào `VAI` trong `net25d.js` (chép vai gần giống, đổi số đo, màu, `kieu` tóc, `dang` mặt, `tay`, `ong`, `coAo`), thêm tên vào `NGUOI25D` (tools/nang_luc.py). Kiểu tóc hoặc cổ áo chưa có thì vẽ thêm nhánh trong `veDau`, `veThan`. Cần bản thẻ để dựng lại clip cũ mới chạy `tools/the25d/lam_vai.sh`.
@@ -130,6 +134,10 @@ Chỉnh ngưỡng trên mẹ dọa tập 2 (240 shot, 12 phút). Video này đã
 49. **Cổng gửi chạy toan_tap.** `gate.py --send` trên video trọn từ 2 phút trở lên (hoặc khi có `story/toan_tap.json`) chạy `toan_tap.py`; còn đỏ là không gửi. `--bang` in bảng xem nhanh (mỗi shot một ảnh, kèm đường độ to).
 49b. **Phụ đề đủ lâu để đọc** (7.1.0): cổng gửi chạy `tools/phu_de_doc.py`, mỗi câu cần 0,5 s + 0,3 s mỗi chữ. Giọng không đổi được thì `--reason phude --note`. Cảnh giật mà `shots.json` tự sinh không ghi được thì ghi tay trong `story/toan_tap.json`: `"nhan": {"s198": {"scare": {"vi": "…"}}}`.
 50. **Chứng minh công cụ.** `python tools/toan_tap.py --project P --thu-het` gài 11 lỗi (lap, toi, tong, lang, giat, dinh, to, giong, phang, xe, chu), mỗi lỗi phải ra `BẮT ĐƯỢC`. kiem25d gài thêm `truc`, `huong`, `kieu`.
+
+51. **Tiếng và hình đều xem trước khi render cuối** (7.2.0): `can_tieng.py --do` 0 đỏ; xem đủ các tờ `gate.py --sheets` của bản xem thử `--scale 0.5`. Tập 4 thấy 4 cảnh hỏng và lỗi tiếng sau khi đã render đủ, phải render lại.
+52. **Nhịp:** 20 cảnh mỗi phút, thêm cảnh chen khoảng 1 giây ở đoạn sợ (tập 4: 16 cảnh mỗi phút, giữa 3,55 s, chậm hơn mốc 2,0–2,7 s). Lô tối đa 12 cảnh, soát xong lô này mới dựng lô sau.
+53. **Đồ vẽ tay** (liềm, nải chuối, mảnh bát…): vẽ thử trên một bảng, so ảnh thật, đọc ra ngay ở cỡ nhỏ rồi mới đưa vào cảnh.
 
 ## G. Dùng trong kit (chạy trong thư mục kit)
 - `story/kiem25d.json`: `{ "<cảnh>": { "nhin": ["me.seo", {"gi": "me.dau", "tu": 0, "den": 1}], "boQua": ["loai:ai", {"gi": "cat-dau", "tu": 2.4, "den": 4.4}], "bay": ["den"], "vi": "lý do" } }`. Có file này thì `tools/gate.py --send` tự chạy kiem25d và chặn khi còn đỏ.

@@ -60,6 +60,7 @@ def steps(a):
                 ("qc", ["node", "render.mjs", "--project", P, "--qc"] + ([] if getattr(a, "all", False) else ["--changed-qc"]), True), ("line check", [PY, "tools/line_check.py", "--project", P], True), ("canh bao", [PY, "tools/canh_bao.py", "--project", P], False)]   # 3.3.0; 7.0.0: cập nhật story/canh_bao.json cho app
     if a.stage == "final":
         return [("canh bao", [PY, "tools/canh_bao.py", "--project", P], True),   # 7.0.0: còn mục chặn (C4 chưa soát lại, C5 chưa trả lời, C6 miệng khép…) thì không dựng bản cuối
+                ("balance", [PY, "audio/can_tieng.py", "--project", P], True), ("mix trial", [PY, "audio/mix.py", "--project", P, "--wav-only"], True), ("sound check", [PY, "audio/can_tieng.py", "--project", P, "--do"], True),   # 7.2.0: a buried voice is found before the long render, not after it
                 ("render", ["node", "render.mjs", "--project", P] + (["--no-qc"] if a.no_qc else []), True),
                 ("mix", [PY, "audio/mix.py", "--project", P], True)] + shorts_steps(s, P) + [
                 ("scorecard", [PY, "tools/qc_metrics.py", "--project", P], False),

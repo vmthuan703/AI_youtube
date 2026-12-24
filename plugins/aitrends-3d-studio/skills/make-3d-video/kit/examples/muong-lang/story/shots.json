@@ -1,0 +1,47 @@
+{
+ "duration": 12,
+ "shots": [
+  {
+   "id": "m1",
+   "start": 0,
+   "end": 2,
+   "line": "",
+   "scene": "bờ mương lúc xế chiều"
+  },
+  {
+   "id": "m2",
+   "start": 2,
+   "end": 4,
+   "line": "",
+   "scene": "đêm mưa"
+  },
+  {
+   "id": "m3",
+   "start": 4,
+   "end": 6,
+   "line": "",
+   "scene": "ngã ngửa xuống mương, nước té"
+  },
+  {
+   "id": "m4",
+   "start": 6,
+   "end": 8,
+   "line": "",
+   "scene": "chìm dần"
+  },
+  {
+   "id": "m5",
+   "start": 8,
+   "end": 10,
+   "line": "",
+   "scene": "tay người già giữ thanh gỗ"
+  },
+  {
+   "id": "m6",
+   "start": 10,
+   "end": 12,
+   "line": "",
+   "scene": "ngón tay bấm móng"
+  }
+ ]
+}

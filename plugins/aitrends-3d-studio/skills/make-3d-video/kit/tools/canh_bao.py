@@ -1,8 +1,8 @@
-"""tools/canh_bao.py — 7.0.0: kiểm CHUỖI CẢNH theo references/luat-chuoi-canh.md (C1, C4, C5, C6, C7, C8, C10, C12, C13) và ghi story/canh_bao.json cho app Bàn dựng.
+"""tools/canh_bao.py — 7.0.0: kiểm CHUỖI CẢNH theo references/luat-chuoi-canh.md (C1, C4, C5, C6, C7, C8, C10, C12–C17) và ghi story/canh_bao.json cho app Bàn dựng.
 
   python tools/canh_bao.py --project P                 kiểm hết, ghi tệp, in từng dòng; thoát 2 khi còn mục CHẶN bản cuối
   python tools/canh_bao.py --project P --luat C7,C8    vẫn kiểm và ghi hết, nhưng chỉ in và chỉ chặn theo các luật này
-  python tools/canh_bao.py --project P --ke-hoach      lúc lập kế hoạch: chỉ C1, C7, C8, C10, C12 và không đo màu hình (pipeline.py plan tự chạy)
+  python tools/canh_bao.py --project P --ke-hoach      lúc lập kế hoạch: chỉ C1, C7, C8, C10, C12, C14–C17 và không đo màu hình (pipeline.py plan tự chạy)
   python tools/canh_bao.py --project P --chu-y C4-s052 --loi "nguyên văn lời người dùng"    người dùng nói TRONG CHAT là giữ nguyên (không mở app)
 
 Đọc: shots.json (gio, giu, trao, vat do plan_shots.py ghi), visual_beats.json, story/audit/*.json, story/gop_y.json, build_voice/<tập>/soat_giong.json,
@@ -14,12 +14,15 @@ Claude không tự quyết "có chủ ý": chỉ dùng --chu-y khi người dùn
 """
 import argparse, codecs, concurrent.futures, glob, json, os, re, subprocess, sys, time, unicodedata
 import giat as GI
+import tieng_that as TT
 if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GIO = {"sang": "sáng", "trua": "trưa", "chieuxe": "chiều xế", "tatnang": "tắt nắng", "dem": "đêm"}
 TOI = {"chiều xế", "tắt nắng", "đêm"}       # những giờ không được trắng như trưa
 TRANG_VANG, TRANG_DO = 0.10, 0.28           # phần khung trắng lạnh (sáng > 0,72 và không ngả ấm). Tập 3: s149 chiều xế 0,345 bị chê; cận mặt nhân vật da tái cao nhất 0,25
 SANG_VANG, SANG_DO, DEN_DO = 0.28, 0.34, 0.14   # C13 phim kinh dị: độ sáng giữa (median) tối đa; phần sáng nhất 5% phải trên DEN_DO, không thì điện thoại chỉ thấy đen
+DOC_VANG = (3.45, 4.3)                      # C15: tiếng/giây trong câu của người kể. Phim bị chê chậm 3,33 (tiếng/phút 137); mức người dùng chọn 24/12/2026: 3,75
+PHU_VANG = 20                               # C17: tiếng phụ mỗi phút. Phim bị chê không đáng sợ: 2,5; đoạn thử được duyệt: 67
 DAY_CHAM = 0.60                             # C10: đẩy chậm + đứng yên tối đa (tập 3: 91%)
 LOAI = {"physics": "cơ thể và vật lý", "prop": "đồ vật", "action": "động tác", "light": "ánh sáng", "camera": "máy quay", "framing": "khung hình", "face": "nét mặt", "set": "bối cảnh",
         "continuity": "nối cảnh", "style": "phong cách", "text": "chữ", "role": "nhân vật", "place": "địa điểm"}
@@ -179,6 +182,43 @@ class Kiem:
         mu = len(s.S) - len(do)
         if mu: s.chua.append(f"C13 độ sáng {mu} cảnh (chưa có ảnh mới hơn tệp cảnh)")
 
+    # ---------- C14–C17 bài học đoạn thử được duyệt 24/12/2026 (phim kinh dị) ----------
+    def c14(s):
+        """tiếng máy tạo: có bản thu thật thay được thì chặn, chưa có thì nhắc"""
+        if not s.kinh_di: return
+        kho, d = TT.that(), {}
+        for x in s.S:
+            for t in [f.get("name") for f in x.get("sfx") or []] + [(x.get("amb") or {}).get("name")]:
+                if t and not TT.la_that(t, kho): d.setdefault(t, []).append(x)
+        for t, xs in d.items():
+            m = TT.THAY.get(t); s.them("C14", t, "do" if m in kho else "vang", f"Tiếng máy tạo {t} ở {len(xs)} cảnh ({', '.join(x['id'] for x in xs[:6])}{'…' if len(xs) > 6 else ''}): " + (f"đổi sang bản thu thật {m}" if m in kho else "chưa có bản thu thật thay; tìm bản CC0, hỏi người dùng trước khi tải, hoặc bỏ tiếng này"), xs[0], m in kho)
+
+    def c15(s):
+        """tốc độ đọc của người kể, tính trong câu (chữ cách nhau dưới 0,45 giây)"""
+        if not s.kinh_di: return
+        W = [w for w in s.W if (w.get("speaker") or "NARRATOR").upper() == "NARRATOR"]; t = sum(w["end"] - w["start"] for w in W) + sum(g for a, b in zip(W, W[1:]) if 0 < (g := b["start"] - a["end"]) < .45)
+        if len(W) < 40 or t <= 0: return s.chua.append("C15 (dưới 40 chữ của người kể)") if s.W else None
+        v = len(W) / t
+        if v < DOC_VANG[0]: s.them("C15", "cham", "vang", f"Người kể đọc chậm: {v:.2f} tiếng/giây trong câu (nên {DOC_VANG[0]:.2f} trở lên). Chạy tools/nhanh_giong.py, gửi bảng mức cho người dùng chọn, làm TRƯỚC khi lập kế hoạch cảnh")
+        elif v > DOC_VANG[1]: s.them("C15", "nhanh", "vang", f"Người kể đọc nhanh: {v:.2f} tiếng/giây trong câu (tối đa {DOC_VANG[1]:.1f}), nghe dồn")
+
+    def c16(s):
+        """lời của nhân vật mà người kể đọc hộ"""
+        if not s.kinh_di: return
+        f = os.path.join(s.P, "input", "script.txt"); kb = open(f, encoding="utf-8", errors="replace").read() if os.path.exists(f) else ""
+        thoai = [gon(q) for q in re.findall(r"[“\"]([^“”\"\n]+)[”\"]", kb) if len(q.split()) >= 2]   # lines.json đã bỏ dấu ngoặc kép, nên so với kịch bản gốc
+        for i, l in enumerate(s.L):
+            g = gon(l.get("text", ""))
+            if (l.get("speaker") or "NARRATOR").upper() != "NARRATOR" or len(g) < 5 or not any(q in g or (g in q and len(l["text"].split()) >= 2) for q in thoai): continue
+            x = next((x for x in s.S if x["start"] <= l["start"] + .05 < x["end"]), None); s.them("C16", str(l.get("line", i + 1)), "vang", f"Câu thoại của nhân vật do người kể đọc: “{l['text'][:70]}”. Để chính nhân vật nói, hoặc hỏi người dùng nếu cố ý", x)
+
+    def c17(s):
+        """tiếng phụ và nền"""
+        if not s.kinh_di or not s.S: return
+        phut = (s.S[-1]["end"] - s.S[0]["start"]) / 60; n = sum(len(x.get("sfx") or []) for x in s.S); khong = [x["id"] for x in s.S if not x.get("amb") and not x.get("hush")]
+        if phut > .5 and n / phut < PHU_VANG: s.them("C17", "phu", "vang", f"Chỉ {n / phut:.0f} tiếng phụ mỗi phút (nên {PHU_VANG} trở lên; đoạn thử được duyệt có 67): bước chân, vải, gỗ, hơi thở theo đúng động tác")
+        if khong: s.them("C17", "nen", "vang", f"{len(khong)} cảnh không có tiếng nền ({', '.join(khong[:8])}{'…' if len(khong) > 8 else ''}): nền phải liền từ đầu tới cuối")
+
     def trang_lanh(s, ds, tinh=None):
         """phần khung sáng > 0,72 và không ngả ấm (R−B < 0,14), theo ảnh mới nhất của cảnh"""
         if not ds: return {}
@@ -284,14 +324,14 @@ class Kiem:
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--project", required=True); ap.add_argument("--luat", default=""); ap.add_argument("--ke-hoach", action="store_true"); ap.add_argument("--chu-y"); ap.add_argument("--loi", default=""); a = ap.parse_args()
-    if a.ke_hoach: a.luat = "C1,C7,C8,C10,C12"
+    if a.ke_hoach: a.luat = "C1,C7,C8,C10,C12,C14,C15,C16,C17"
     P = a.project if os.path.isdir(a.project) else os.path.join(KIT, "projects", a.project); K = Kiem(P, not a.ke_hoach)
     if not K.S: print("RESULT fail canh_bao: không có story/shots.json"); sys.exit(1)
     if a.chu_y:
         f = os.path.join(P, "story", "canh_bao_chu_y.json"); co = {e["id"]: e for e in doc_json(os.path.join(P, "story", "canh_bao.json"), []) or []}; e = co.get(a.chu_y)
         if not e or len(a.loi.strip()) < 4: print(f"RESULT fail canh_bao: {'cần --loi với đúng lời người dùng' if e else 'không có mục ' + a.chu_y}"); sys.exit(1)
         ghi(f, [x for x in doc_json(f, []) or [] if x.get("id") != e["id"]] + [{**{k: e[k] for k in ("id", "luat", "tu", "vai") if e.get(k) is not None}, "ly_do": "người dùng nói trong chat: " + a.loi.strip(), "luc": time.strftime("%Y-%m-%dT%H:%M:%S")}])
-    for f in (K.c1, K.c4, K.c6, K.c7, K.c8, K.c10, K.c12, K.c13): f()
+    for f in (K.c1, K.c4, K.c6, K.c7, K.c8, K.c10, K.c12, K.c13, K.c14, K.c15, K.c16, K.c17): f()
     K.chu_y(); K.ra.sort(key=lambda e: (e.get("tu", -1), e["id"])); ghi(os.path.join(P, "story", "canh_bao.json"), K.ra)
     chi = {x.strip().upper() for x in a.luat.split(",") if x.strip()}; ds = [e for e in K.ra if not chi or e["luat"] in chi]; hoi = [] if chi and "C5" not in chi else K.c5()
     for e in ds:

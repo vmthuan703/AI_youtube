@@ -45,7 +45,7 @@ def can(P):
             dich = -7 if goc >= -10 else -10 if goc >= -16 else -13
             if sum(q["name"] == ten for q in L) >= 3: dich -= 3
             if ten in NEN: dich = min(dich, -12)
-            if s.get("scare") and ten in ("stinger", "hit", "scream"): dich = 3
+            if s.get("scare") and ten in ("stinger", "hit", "scream", "thu_giat", "thu_giat_nuoc"): dich = 3
             g = round(float(np.clip(dich + them.get(ten, 0) - nho[k] - g0 - 18, min(goc, -8), 20)), 1); so += abs(g - goc) > .5; c["gain"] = g   # mix.py: mức = tiếng + gain + gainDb + giọng + 18
     if json.dumps(D, ensure_ascii=False) != cu:   # không đổi thì không ghi: giờ sửa của shots.json nằm trong khoá bộ nhớ đệm render
         json.dump(D, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

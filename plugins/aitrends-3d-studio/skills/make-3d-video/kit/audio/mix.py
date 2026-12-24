@@ -41,6 +41,64 @@ def load_any(path, sr=SR):
     return load_audio(path, sr, mono=False)
 
 
+def nen_lien(shots, n, tao, mep=2.0, noi=0.8):
+    """7.4.0 ambience as ONE continuous bed. Until 7.3.2 every shot restarted its loop from the first second (a cut every 2.4 s = the crickets hiccup
+    every 2.4 s). Now shots in a row with the same amb share one loop (2 s crossfaded seam), only the level moves (0.4 s); a change of bed is a
+    `noi` s crossfade over the cut. The loop position follows the video clock, so a bed that comes back does not start at its beginning again.
+    tao(amb) -> the bed's samples. Returns (bed, number of runs)."""
+    bed = np.zeros((n, 2), np.float32); runs = []
+    for s in shots:
+        am = s.get("amb")
+        if not am: continue
+        k = (am["name"], am.get("seed", 1)); g = db(am.get("gain", -20)); r = runs[-1] if runs else None
+        if r and r["k"] == k and abs(r["b"] - s["start"]) < .05: r["b"] = s["end"]; r["g"].append((s["start"], g))
+        else: runs.append(dict(k=k, a=s["start"], b=s["end"], g=[(s["start"], g)], am=am))
+    kho = {}
+    for i, r in enumerate(runs):
+        if r["k"] not in kho:
+            x = as_stereo(tao(r["am"])).astype(np.float32); c = min(secs(.3), len(x) // 8); x = x[c:len(x) - c]; m = min(secs(mep), len(x) // 3)   # drop the fades baked into the recording
+            w = np.sin(np.linspace(0, np.pi / 2, m))[:, None].astype(np.float32); y = x[: len(x) - m].copy(); y[:m] = y[:m] * w + x[len(x) - m:] * w[::-1]; kho[r["k"]] = y
+        y = kho[r["k"]]; ke = i and abs(runs[i - 1]["b"] - r["a"]) < .05; sau = i + 1 < len(runs) and abs(runs[i + 1]["a"] - r["b"]) < .05
+        a, b = max(0, secs(r["a"] - (noi / 2 if ke else 0))), min(n, secs(r["b"] + (noi / 2 if sau else 0)))
+        if b - a < 8: continue
+        seg = y[np.arange(a, b) % len(y)].copy(); t = np.arange(a, b) / SR; tx, gx = [], []
+        for j, (t0, g) in enumerate(r["g"]): tx += [t0 - .2, t0 + .2] if j else [t0]; gx += [r["g"][j - 1][1], g] if j else [g]
+        seg *= np.interp(t, np.maximum.accumulate(tx), gx)[:, None].astype(np.float32)
+        for dau, chong in ((True, ke), (False, sau)):
+            f = min(secs(noi if chong else .4), len(seg) // 2); w = np.linspace(0, 1, f); w = np.sin(w * np.pi / 2) if chong else w
+            if dau: seg[:f] *= w[:, None]
+            else: seg[len(seg) - f:] *= w[::-1][:, None]
+        bed[a:b] += seg
+    return bed, len(runs)
+
+
+def vang(x, dai, sang, hat, tre=.032):
+    """7.4.0 reverb: a decaying noise tail plus a few early reflections. dai = seconds to -60 dB, sang = low-pass Hz, tre = delay before it starts"""
+    from scipy import signal
+    r = np.random.default_rng(hat); m = secs(dai * 1.15); t = np.arange(m) / SR; h = r.standard_normal((m, 2)) * np.exp(-6.9 * t / dai)[:, None]
+    for o in (signal.butter(2, 240, "hp", fs=SR, output="sos"), signal.butter(2, sang, "lp", fs=SR, output="sos")): h = signal.sosfilt(o, h, axis=0)
+    som = np.zeros((m, 2))
+    for i in range(9): som[secs(.004 + .009 * i + r.random() * .006), i % 2] += .8 * .78 ** i * (1 if i % 3 else -1)
+    h = h / np.sqrt((h ** 2).sum(0)) + .30 * som / np.sqrt((som ** 2).sum(0)); h = np.concatenate([np.zeros((secs(tre), 2)), h])
+    return np.stack([signal.oaconvolve(x[:, c], h[:, c]) for c in (0, 1)], 1)[: len(x)].astype(np.float32)
+
+
+def giong_vang(voice, shots, cfg):
+    """7.4.0 the voice in a space, not dry in the ear. On by itself in a horror film ("kinhDi": true), config "vang": {"muc": 0.2, "dai": 2.1} or false.
+    Measured on the approved trial: the tail is 20 / 26 / 35 dB under the voice after 0.1 / 0.3 / 0.6 s.
+    A shot with "giong": "xa" (plan.txt giong=xa) is a voice in someone's head (memory, a dead person): narrow, half dry, long tail."""
+    v = cfg.get("vang", bool(cfg.get("kinhDi"))); xa = [s for s in shots if s.get("giong") == "xa"]
+    if not v and not xa: return voice
+    n = len(voice); w = np.zeros((n, 1), np.float32); t = np.arange(n) / SR
+    for s in xa: a, b = secs(s["start"]), min(n, secs(s["end"])); w[a:b, 0] = np.maximum(w[a:b, 0], np.clip(np.minimum((t[a:b] - s["start"]) / .05, (s["end"] - t[a:b]) / .05), 0, 1))
+    gan = voice * (1 - w); ra = gan.copy()
+    if v: o = v if isinstance(v, dict) else {}; ra += vang(gan, float(o.get("dai", 2.1)), 4600, 5) * float(o.get("muc", .20)); print(f"voice reverb: {o.get('muc', .20)} wet, {o.get('dai', 2.1)} s" + (f", {len(xa)} shot(s) as a far voice" if xa else ""))
+    if xa:
+        from scipy import signal
+        f = signal.sosfilt(signal.butter(2, [300, 3000], "bp", fs=SR, output="sos"), voice * w, axis=0).astype(np.float32); ra += .5 * f + .95 * vang(f, 2.6, 3200, 4, .045)
+    return ra
+
+
 def _probe(path, entries):
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", entries, "-of", "json", path], capture_output=True, text=True)
     return json.loads(r.stdout or "{}")
@@ -105,16 +163,17 @@ def main():
     v_rms = rms_db(voice[np.abs(voice).mean(1) > db(-40)]) if np.any(np.abs(voice).mean(1) > db(-40)) else -20
     mcfg0 = cfg.get("music", {}) or {}
     env = envelope(voice, rel=float(mcfg0.get("releaseS", 0.16)))
-    mix = voice.copy()
-    scare_gate = np.ones((n, 1), np.float32)   # 4.3.0: 0 for `duck` s before each jump-scare cut (music + ambience), 40 ms ramps
+    env_nen = envelope(voice, att=0.25, rel=0.9)   # 7.4.0: the ambience moves slowly under the voice, it does not pump between two words
+    mix = giong_vang(voice, story["shots"], cfg)
+    scare_gate = np.ones((n, 1), np.float32)   # 7.4.0: before a hit the beds WITHDRAW, they are not cut off: 1.8 s down to 10%, then almost nothing (1.5%, not digital zero) for the last `duck` s, back over 2.6 s
+    hits_gate = np.ones((n, 1), np.float32); danh = GI.danh(story["shots"])   # the same near-silence for the side sounds; the hit itself plays untouched
     scares = [s for s in story["shots"] if GI.kieu(s) in GI.THAT]   # 7.3.0: silence before the HIT (scare.at), not before the cut; helpers (hut, mat, nen) keep the night sound
     after = np.ones((n, 1), np.float32)
     for s, th in [(s, t) for s in scares for t in GI.gio(s)]:
-        d = float((s["scare"] or {}).get("duck", 0.8)); a0, a1 = secs(max(0, th - d)), secs(th); r = secs(0.04)
-        b1 = min(n, a1 + secs(1.2)); b2 = min(n, b1 + secs(0.8)); after[a1:b1] = 0.12; after[b1:b2, 0] = np.linspace(0.12, 1, b2 - b1)   # 1.2 s with almost no bed after the hit: the fright sinks in
-        scare_gate[a0:a1] = 0; scare_gate[max(0, a0 - r):a0, 0] = np.minimum(scare_gate[max(0, a0 - r):a0, 0], np.linspace(1, 0, a0 - max(0, a0 - r)))
-    scare_gate = np.minimum(scare_gate, after)
-    if scares: print(f"scares: {len(scares)} (music + ambience silent 0.8 s before each hit, nearly silent 1.2 s after)")
+        d = float((s["scare"] or {}).get("duck", 0.8)); i0, i1 = secs(max(0, th - d - 2.1)), min(n, secs(th + 4.2)); t = np.arange(i0, i1) / SR
+        scare_gate[i0:i1, 0] = np.minimum(scare_gate[i0:i1, 0], np.interp(t, [th - d - 1.8, th - d - .15, th - d + .2, th, th + .02, th + 1.6, th + 4.2], [1, .10, .015, .015, .10, .10, 1]))
+        hits_gate[i0:i1, 0] = np.minimum(hits_gate[i0:i1, 0], np.interp(t, [th - d - .15, th - d + .2, th - .03, th - .01], [1, .015, .015, 1]))
+    if scares: print(f"scares: {len(scares)} (beds and side sounds withdraw before each hit, near silence for the last moment, slow return)")
     # ---- music
     mcfg = cfg.get("music", {}) or {}
     if story.get("music") == []: print("music: the plan says off for the whole video")
@@ -145,7 +204,7 @@ def main():
     # ---- sfx + ambience
     scfg = cfg.get("sfx", {}) or {}
     if scfg.get("enabled", True) and not a.no_sfx:
-        bed = np.zeros((n, 2), np.float32); hits = np.zeros((n, 2), np.float32); keep = np.zeros((n, 2), np.float32); cache = {}
+        hits = np.zeros((n, 2), np.float32); keep = np.zeros((n, 2), np.float32); cu_danh = np.zeros((n, 2), np.float32); nen_ds = []
         cues = []
         # 4.9 P6: village shots never get traffic (horns, motorbikes, the Ha Noi street / rain beds): dropped here with a line, even if a plan asked
         from rural import URBAN, town_sounds
@@ -156,22 +215,18 @@ def main():
                 print(f"  village shot {s['id']}: town sound(s) {', '.join(drop)} dropped"); s = {**s, "sfx": [c for c in s.get("sfx", []) or [] if c.get("name") not in URBAN]}
                 if s.get("amb") and s["amb"].get("name") in URBAN: s.pop("amb")
             for c in s.get("sfx", []) or []: cues.append({**c, "t": s["start"] + float(c.get("at", 0))})
-            if s.get("amb"):
-                am = s["amb"]; ln = s["end"] - s["start"]
-                key = (am["name"], am.get("seed", 1)); base = cache.get(key)
-                if base is None: base = cache[key] = SFX.make(am["name"], dur=max(6.0, SFX.LIB.get(am["name"], {}).get("dur", 6.0)), seed=am.get("seed", 1))   # 2026-12-06: longer beds (ga_gay 20 s) keep their registered length
-                loop = np.concatenate([base] * int(np.ceil(ln / (len(base) / SR) + 1)))[: secs(ln)]
-                f = min(secs(0.4), len(loop) // 2); loop[:f] *= np.linspace(0, 1, f)[:, None]; loop[-f:] *= np.linspace(1, 0, f)[:, None]
-                place(bed, loop, secs(s["start"]), db(am.get("gain", -20)))
+            nen_ds.append(s)
+        bed, nr = nen_lien(nen_ds, n, lambda am: SFX.make(am["name"], dur=600.0 if am["name"] in SFX.REAL else max(6.0, SFX.LIB.get(am["name"], {}).get("dur", 6.0)), seed=am.get("seed", 1)))   # a real recording plays whole (2 minutes), not a 20 s slice
+        lan = {}
         for c in story.get("sfx", []) or []: cues.append({**c, "t": float(c["t"])})
         for c in cues:
             nm = c["name"]
             if re.search(r"\.(wav|mp3|ogg|flac|m4a)$", nm, re.I): snd = load_any(os.path.join(P, nm))
-            else: snd = SFX.make(nm, dur=c.get("dur"), seed=c.get("seed"), pitch=c.get("pitch"))
+            else: lan[nm] = lan.get(nm, 0) + 1; snd = SFX.make(nm, dur=c.get("dur"), seed=c.get("seed") or (lan[nm] if SFX.REAL.get(nm, {}).get("doan") else None), pitch=c.get("pitch"))   # 7.4.0: a repeated real sound takes its next recording
             ct = secs(c["t"]); kept = any(a0 - secs(0.05) <= ct < a1 and k == nm for a0, a1, k in hush_keep)
-            place(keep if kept else hits, snd, ct, db(c.get("gain", -8)))
-        bed *= db(float(scfg.get("ambDuckDb", -4)) * env)[:, None] * scare_gate * hush_gate
-        hits *= hush_gate; hits += keep
+            place(keep if kept else cu_danh if any(-.06 <= c["t"] - th <= .06 for th in danh) else hits, snd, ct, db(c.get("gain", -8)))
+        bed *= db(float(scfg.get("ambDuckDb", -3)) * env_nen)[:, None] * scare_gate * hush_gate
+        hits = (hits * hits_gate + cu_danh) * hush_gate + keep
         used = [c["name"] for c in cues] + [s["amb"]["name"] for s in story["shots"] if s.get("amb")]
         cr = SFX.credits(used)   # 4.6.0: real field recordings (CC-BY) must be credited in the video description
         if cr:
@@ -188,7 +243,7 @@ def main():
                 arr[b0:a1] = arr[b0:a1] * (1 - k) + seg * k * 1.4
         g = db(scfg.get("gainDb", -6) + (v_rms + 18))   # SFX levels are relative to the voice level
         mix += (hits + bed) * g
-        print(f"sfx: {len(cues)} cue(s), ambience on {sum(1 for s in story['shots'] if s.get('amb'))} shot(s)")
+        print(f"sfx: {len(cues)} cue(s) ({len(cues) / total * 60:.0f} a minute), ambience on {sum(1 for s in story['shots'] if s.get('amb'))} shot(s) as {nr} continuous bed(s)")
     # ---- master: gentle high-pass, soft clip, loudness normalise with ffmpeg
     mix = mix - lp(mix, 25)
     peak = np.abs(mix).max()

@@ -17,6 +17,7 @@ Trợ lý viết kịch bản cho kênh What If tiếng Việt. Skill: `viet-kic
 | `ke_hoach_canh.py --script <file> [--words words.json] [--tpm 150]` | khung `KE_HOACH_CANH.md`: một cảnh mỗi câu, mỗi khoảng lặng một cảnh không lời, mốc theo tốc độ giọng hoặc giọng thật; chép nhãn hình vào cột Nền, Hình |
 
 ## Lịch sử
+- 0.5.4 (2026-12-25): bỏ giới hạn 5 vai một tập; `soat_hinh.py` chỉ chặn số vai khi hồ sơ series ghi "Tối đa N vai".
 - 0.5.3 (2026-12-24): nhãn `[VỌNG: ai]` cho lời vọng trong đầu (plugin 3D 7.4.0 tự làm giọng xa); nhắc khi người kể đọc hộ lời nhân vật; độ dài tính 159 tiếng/phút.
 - 0.5.2 (2026-12-24): `lam_sach.py` so tên người nói với bảng `VAI` của `net25d.js`. Trước đó `--cast` trỏ tới `channel/cast.js` đã gỡ, cổng vẫn báo ok mà không kiểm gì; nay thiếu file là lỗi, tên không trùng mã vai phải khai `# VAI …` trong `NGUOI_NOI.txt`. Phép thử `tools/thu_lam_sach.py`. Bỏ dòng nhắc `MUC_SAU_VIET_SCRIPT.md` (file không còn).
 - 0.5.1 (2026-12-23): `[GIẬT: giọng]`, cú giật là một câu nói giữa im lặng (`scare=giong` của plugin 3D 7.3.1); `soat_dung_duoc.py` báo khi `NANG_LUC_3D.md` đã cũ; quy tắc đồng bộ hai plugin trong `HOP_DONG_HINH.md`.

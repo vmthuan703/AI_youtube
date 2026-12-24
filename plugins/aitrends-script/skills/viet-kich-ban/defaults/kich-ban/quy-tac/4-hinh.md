@@ -27,8 +27,8 @@ Thước đo chung: **một thứ chỉ "có" trên hình khi đọc ra được
 - Một câu không bắt một khung chứa ba biểu cảm của ba người (lỗi s157 tập 2). Tách thành các câu, mỗi câu một người.
 - `[THOẠI THUẦN]` không quá khoảng 15% số câu; nhiều hơn là kịch bản đang kể thay vì cho thấy.
 
-### 4. Giới hạn vai, không gian và kiểu chuyển
-- Đầu kịch bản khai một dòng `[DÀN VAI: Tèo (ướt, nhỏ giọt, áo trắng), thằng kia (khô, khoanh tay, cười toe), mẹ (nón lá, áo nâu)]`. Số vai tối đa theo hồ sơ series.
+### 4. Dàn vai, giới hạn không gian và kiểu chuyển
+- Đầu kịch bản khai một dòng `[DÀN VAI: Tèo (ướt, nhỏ giọt, áo trắng), thằng kia (khô, khoanh tay, cười toe), mẹ (nón lá, áo nâu)]`. Số vai không giới hạn; chỉ chặn khi hồ sơ series tự ghi "Tối đa N vai".
 - Mỗi mục (`## …`) mở bằng `[KHÔNG GIAN: bờ ao]`: một không gian chính. Tổng số không gian chính tối đa theo hồ sơ series.
 - Đổi không gian giữa mục thì ghi `[CHUYỂN: <kiểu>]`, chỉ dùng kiểu có trong hồ sơ series (đã dựng sẵn).
 

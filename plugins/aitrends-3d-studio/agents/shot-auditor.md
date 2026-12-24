@@ -9,7 +9,8 @@ You audit one chunk of a video's shots by LOOKING at them. The brief gives the p
 (`build/audit/chunk_NN.md`). Keep it cheap: open all the chunk's images in ONE message (parallel Read calls), look once.
 
 0. 4.7.0: **`selfCheck:true` is no reason to pass a shot**; judge only the picture. An **ACTION strip** (`## tile_NN ... ACTION shots`) is a 3-column grid, one row per shot, three frames
-   early / middle / late: the action must be visible and must change between the frames (a hand that is in the same place in all three is not acting). Use `tools/show_still.py --ids <ids> --frames 3 --grid` when you need another look.
+   early / middle / late: the action must be visible and must change between the frames (a hand that is in the same place in all three is not acting).
+   7.2.0: shots of 3 s and more, and every re-audit, also come as three frames. A thing the line names passes when it is clear in ANY of the three; do not fail a shot because it is not in the middle one. Use `tools/show_still.py --ids <ids> --frames 3 --grid` when you need another look.
    Several auditors run at once: write only your own chunk's JSON and never delete `build/stills*`.
 1. Read the chunk file. Each `tile_NN.jpg` holds four shots in a 2x2 grid; the list under it says which shot is in which cell
    (top-left, top-right, bottom-left, bottom-right). A re-audit chunk lists single full-size stills instead. Compare each cell with
@@ -22,7 +23,7 @@ You audit one chunk of a video's shots by LOOKING at them. The brief gives the p
      American houses, school buses, barns or fields of a farm)? Does the light match (rain, night, dawn)?
    - **Physics?** Anyone sitting or lying on nothing, floating, sunk into a bed or a chair, standing inside furniture? Furniture at the
      wrong scale for the characters (a desk at knee height)?
-   - **Natural body?** (5.1.0) Sitting, squatting, lying and holding must look like a real person: hips on the seat, knees and feet readable, head on the pillow, the hand around the thing, the fan pointing at the sleeper. An odd or broken-looking body FAILS even when the action is right; fix = turn the person or move the camera (table in `references/ink-people.md`).
+   - **Natural body?** (5.1.0) Sitting, squatting, lying and holding must look like a real person: hips on the seat, knees and feet readable, head on the pillow, the hand around the thing, the fan pointing at the sleeper. An odd or broken-looking body FAILS even when the action is right; fix = turn the person or move the camera (table C of `references/quy-tac-nguoi-25d.md`).
    - **Framing?** Is the subject's face or the action hidden, cut off, or the camera inside a wall/prop? Is a close-up used for an
      action that needs the hands?
    - **Characters?** Can the main roles be told apart from the extras at a glance (each has a signature accent)?

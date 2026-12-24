@@ -8,21 +8,21 @@ never copy a reference's devices, gags or wording.
 ## 2.0: the film picture (read this first)
 - **Beautiful in the first frame.** Open on the place, not on a face: a low sun in or near the frame, long shadows across the ground, a
   row of things running to a vanishing point, something close to the lens sliding past as the camera comes down (`establish`).
-- **Three planes in every outdoor frame:** a foreground (branch, fence, mailbox, parked car, lamp), the subject, and far layers that fade
-  into the air (tree line, hills, water tower). Flat walls straight behind a character are for interiors only.
-- **America, specifically:** clapboard houses with porches, flags and pumpkins, mailboxes at the curb, yellow school buses, a brick high
-  school with white columns, a Main Street with a diner, a cinema marquee and a barber, power lines, a water tower with the town's name.
-- **Weather is part of the story.** Every scene has a time of day and a weather the viewer can name at once: golden autumn afternoon
-  with falling leaves, rainy night with reflections, snowy dusk with lit windows, foggy morning. Change it when the story turns.
+- **Three planes in every outdoor frame:** a foreground (branch, hedge, bamboo, parked motorbike, lamp), the subject, and far layers that fade
+  into the air (bamboo line, roofs, hills). Flat walls straight behind a character are for interiors only.
+- **Vietnam, specifically:** every place, prop and outfit is Vietnamese and of its year, built from a checked sample (`stages/2-plan.md` 2.2b), never an American one.
+  Start from the Vietnamese sets of the kit (`T.W.*`): village `sanQue`, `bepQue`, `buongQue`, `aoLang`; town `pho2006`, `ngo2006`, `quanNet2000`, `lopHoc90`, `phongTro2014`; today `phoHienDai`, `sanChungCu`.
+- **Weather is part of the story.** Every scene has a time of day and a weather the viewer can name at once: white noon heat,
+  golden late afternoon, rainy night with reflections, foggy morning. Change it when the story turns.
 - **Light motivates feeling:** hope and beginnings in golden hour, doubt in overcast or rain, the lowest point at night in the rain, the
-  payoff in clear light or first snow. The hero stays the easiest person to find in every look.
+  payoff in clear light. The hero stays the easiest person to find in every look.
 - **Characters keep their design.** They get better light, not new shapes: turn faces toward the sun's side, let the rim light sit on
   the hair, keep close-ups on a blurred background.
 
 ## The channel's identity (does not change between videos)
 - **People:** the **Tiệm Ảnh Thờ 2.5D** people of `engine/nguoi25d` (7.0.0, the channel default): a real 3D skeleton redrawn in ink every frame (`net25d.js`), right from any camera angle, taking the light and casting shadows in the 3D set. Each wears its own Vietnamese clothes; a new role follows `quy-tac-nguoi-25d.md` rule 16.
 - **Voice:** the user's own recording for every role (`tools/own_voice.py`); TTS (VieNeu, Chatterbox) only as a stand-in.
-- **Picture:** a 2:1 frame with black bars (`bars: "cine"`), soft contrast, lifted shadows (`pearl`).
+- **Picture:** a 2:1 frame with black bars (`bars: "cine"`), the `veTay` style (flat cel shading, dark violet ink lines), lifted shadows.
 - **Purple stage:** muted aubergine with a faint grid and warm gold labels, the same in every palette.
 - **One signature device per video:** a visual invented for that story's power (a search bar above every head, a counter, a meter).
   The script's power decides it; it recurs all video and is what people remember.
@@ -50,19 +50,19 @@ simple characters, real staging, real light.
   texture (tiles, planks, asphalt, window grids). No photos, no realism, no clutter for its own sake: 4–8 signature props.
 - **Value structure:** mostly mid-dark surfaces, 1–3 bright accents (a window, lamps, a screen, neon). Stage the hero
   against a lighter area or give them a rim so the head separates from the background.
-- **Signature elements:** lit windows (warm, some cool), lamps with glow + cone + floor pool, neon signs, lockers,
+- **Signature elements:** lit windows (warm, some cool), lamps with glow + cone + floor pool, shop signs,
   big night windows with a city skyline, a moon. Sets extend beyond the frame so camera moves never reveal edges.
 - **Sets look built, not blank:** walls fall off toward the floor and have baseboards and mouldings; furniture sits on soft contact
   shadows; a location says what it is through 4–8 props (`kind: 'hospital'` comes with bed rails, a heart monitor, a drip stand and a curtain).
-  The `pearl` style keeps sets 16% less saturated than the cast (`setSat`), so the cast stays in front; pass
+  A style with `setSat` below 1 (`pearl`, `cine`) keeps sets less saturated than the cast; pass
   `keepSat: true` to `T.mat` for a prop that must stay vivid (a red alarm, a brand colour).
 - **Night is dark, faces are not:** night and storm stages light faces from the camera; still put a practical lamp near the faces in
   night close-ups. The scorecard flags videos with too many frames too dark to read.
-- **Text a phone can read:** speech bubbles at least 38 px, labels 30–36 px, pills and tags 36 px (logical, 1080 high); the UI
+- **Text a phone can read:** labels 30–36 px, pills and tags 36 px (logical, 1080 high); the UI
   enforces these floors. `config.textScale` (e.g. 1.1) scales every label for a mostly-mobile audience.
 - **Go outside.** The references spend whole sequences on beaches, islands, snowy slopes, farms, under the sea and in space, and those bright
   scenes are a big part of why they feel varied (13–61% of their frames are high-key; the channel's own videos were 6–12%). When the script
-  allows, give every video at least one daylight or outdoor sequence from the nature sets (`T.W.beach`, `island`, `snow`, `farm`, `underwater`,
+  allows, give every video at least one daylight or outdoor sequence from the village sets (`sanQue`, `aoLang`) or, when the script goes there, the nature sets (`T.W.beach`, `island`, `snow`, `underwater`,
   `space` + `planet`) and pick its mood (`beach`, `sunrise`, `snow`, `arctic`, `underwater`). The same rules hold: 4–8 signature props, the hero
   still the loudest colour, faces lit.
 - **Fill the world the script names.** Animals are toy shapes with the cast's eyes (`T.W.cow`, `dog`, `cat`, `bird`, `crab`, `bee`…), never realistic; a "whole stadium"
@@ -114,7 +114,7 @@ heads almost touching** for comedy. Recipes in engine-api.md.
 10. **Data card / UI** (as needed): any number the narrator says appears on screen (2D overlay, `wordTime()`).
 11. **Title card**: big glowing title over a cinematic wide, **silent: the narrator does not read it**, between about 0:30 and 1:15, after the cold open.
 12b. **Macro insert** (5–10%): under a second, an object or body part filling the frame, cut on the word.
-12. **End screen**: the question, a comment bubble, a subscribe pill, the cast lined up in 3D.
+12. **End screen**: the closing question over a last image of the story, or two end cards; no subscribe pill, no comment bubble.
 
 Continuity: same outfits, same screen direction within a scene (hero on the left facing right in conversations), same
 set geometry and time of day in every shot of a scene.
@@ -142,7 +142,7 @@ for the one moment in a sequence that should hang in the air: the dive, the slip
   39/50, YOU 15 – 4 THEM). One layer at a time; the hero's panel is the biggest; never invent a second HUD style mid-video.
 - **Pictures, not words, on the stage:** a number gets an icon (`D.icon`, `D.iconRow`), a comparison gets two panels (`D.versus`), "everyone on
   Earth" cuts to the planet. A label alone on the stage is a missed picture.
-- **Speech bubbles:** every line of a named character shows in a white bubble over their head while spoken (automatic, `speaker` on the character).
+- **No speech bubbles** (`speechBubbles` off; rule 44 of `quy-tac-nguoi-25d.md` turns red when it is on): the speaker's voice, mouth and face carry the line.
 - Captions (`captions: true`, default for 9:16): word-by-word, current word highlighted.
 
 ## Story conventions ("What if…?" narratives; use only what the script contains)
@@ -170,7 +170,7 @@ their sets (casino, diner, US school), faces and subscribe gag are not this chan
 - **Mix of shots:** ~15% extreme face close-ups, ~25% medium two/three-shots, ~10% over-the-shoulder with a huge soft head in front,
   ~10% inserts (hands with an object), ~20% explainer segments (purple stage, ~10–31% of the runtime), ~10% big wides.
 - **Explainer UI:** `T.W.explainer` + `UI.pill` (bold numbers), `UI.statCard`, `UI.tag`, `UI.heading`, `UI.nameLabel`; variant: the real set
-  blurred and darkened behind (`dof` + `T.W.veil`). Dialogue bubbles `UI.speech`, counters `UI.heartPill`, `UI.numberBall`.
+  blurred and darkened behind (`dof` + `T.W.veil`). Counters `UI.heartPill`, `UI.numberBall`.
 - **Light:** warm top/side key, rim on the heads, bloom on lamps and screens, vignette, grain; shallow depth of field on close-ups.
 
 ## 3.3.0 cast and places (from the "về năm bố mẹ 18 tuổi" review)

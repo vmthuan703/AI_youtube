@@ -1,6 +1,6 @@
 ---
 name: shot-builder
-description: Builds ONE batch of hand-made shots (Tiệm Ảnh Thờ 2.5D people from engine/nguoi25d) for an aiTrends 3D Studio video and brings it to motion QC 0 red. Use it for every Stage 6 manual batch of /make-3d-video, one batch at a time (they share the GPU). The brief gives the studio path, the project, the batch id and the plugin references folder.
+description: Builds ONE batch of hand-made shots (Tiệm Ảnh Thờ 2.5D people from engine/nguoi25d) for an aiTrends 3D Studio video and brings it to motion QC 0 red. Use it for every Stage 6 manual batch of /make-3d-video, at most two batches at a time (they share the GPU). The brief gives the studio path, the project, the batch id and the plugin references folder.
 tools: Bash, Read, Edit, Write, Grep, Glob
 model: sonnet
 ---
@@ -23,7 +23,9 @@ other shot files, `_kit.js` bodies or example folders. Run several greps or read
 ## Build
 - 4.4.0 **`buildFallback: true`** on a shot (plan `build=fallback`): build its `fallback` framing (the close-up / insert that shows the risky thing big) as the shot itself; no wide attempt.
   **Fix round** (brief says fix), 4.7.0: only `framing`, `physics`, `light` get one real fix (move the camera, re-seat, relight). Kinds `action`, `prop`, `role`, `scare`, `face` build the shot's `fallback` at once
-  (me-doa-1 passed 5 of 22, me-doa-2 25% overall); a missing or thin fallback is reported, not invented. Never mark a shot `selfCheck`/`shows`/`qcChecked` without a still you looked at: `tools/show_still.py --ids <ids> --grid`, then
+  (me-doa-1 passed 5 of 22, me-doa-2 25% overall); a missing or thin fallback, or one that loses the story meaning, is reported as `needs-human`, not invented.
+  The brief gives two columns per shot, what is seen now and what must be seen; a shot is fixed only when its 3 frames were rendered after the edit and looked at (7.2.0). Fix helpers go in `scenes/_kit_<bid>_fix.js`; the ledger row is `<bid>-fix`; under 0.5 fixed shots per 100k tokens, stop and say so.
+  Never mark a shot `selfCheck`/`shows`/`qcChecked` without a still you looked at: `tools/show_still.py --ids <ids> --grid`, then
   `tools/shots_patch.py --set sNNN.shows=... --looked <image>`; never edit `story/shots.json` by hand. Your stills go to your own folder (`render.mjs --stills-dir <bid>` or `show_still.py --tag <bid>`); never `--stills` without it. Shots with `risk` (thin, grip, feet, far, crowd, water): frame the risky thing large from the start.
 - 4.4.0 batches run 2 at a time: new helpers go in `scenes/_kit_<bid>.js` (import it in your shot file), never into `_kit.js` (two batches overwrote each other's `_kit.js` on me-doa-1).
 - One file: `P/scenes/shots/<bid>_<place>.js` (the `file` in `story/batches.json`), one `registerShot('<id>', …)` per shot id.
@@ -31,7 +33,7 @@ other shot files, `_kit.js` bodies or example folders. Run several greps or read
   `scenes/_kit_<bid>.js` (4.4.0); never change what existing `_kit.js` exports do.
 - 4.1.0: **a helper used by more than one shot lives in `_kit_<bid>.js`, never at the top of a shot file** (an agent rewrote the top of
   a shot file and 7 shots crashed with `bedFix is not defined`). After any edit, QC **every** shot in each file you touched.
-- 4.2.0 village library: `/engine/vn42_props.js`, `/engine/vn42_fx.js` (pond reflection, bank silhouettes, bubbles, heat), `/engine/vn42_pond.js` (pond bottom, half-under-water); sets aoLang, sanQue, buongQue, bepQue. Kids run at ~1.5 m/s at most (faster = sliding feet).
+- 4.2.0 village library: `/engine/vn42_props.js`, `/engine/vn42_fx.js` (pond reflection, bank silhouettes, bubbles, heat), `/engine/vn42_pond.js` (pond bottom, half-under-water); sets aoLang, sanQue, buongQue, bepQue, nhaBaTu (7.1.0). Kids run at ~1.5 m/s at most (faster = sliding feet).
 - 4.1.0 library first (`/engine/vn41_kit.js` as `K`, props `K.PR.*`): a bed camera `K.camGiuong` (+ `K.quatDung` keeps a fan off the face);
   bike/motorbike camera `K.camXe` (eye-level follow, never from above); money `K.PR.tienPoly` / `K.PR.xapTien50` / `K.PR.muaTien` (real 50.000 notes);
   two people `K.giuKhoang(a, b)`. Walking, sitting, lying only from `dien25d.js` (`diBo`, `quayNguoi`, `ngoiGhe`, `TU_THE`: moving `at` or `huong` by hand makes the feet slide);
@@ -59,7 +61,7 @@ eye lines before you report.
    your report with the reason.
 3. Open `P/build/sheets/sheet_only.png` ONCE and **self-check every shot against its beat** (who, action, props, face, hands, place:
    all visible and readable?). Fix what fails; check only edited shots with `--sheet --changed`. When a shot passes, set
-   `"selfCheck": true` on it in `P/story/shots.json` (the audit then samples it instead of opening it every time).
+   `"selfCheck": true` on it in `P/story/shots.json` (never a pass: the auditor still judges every shot of the batch).
    Never re-open an image you already looked at. `--gif <ids>` only for shots with real action.
 4. Run these commands in the foreground (they finish in minutes) and read only the last `RESULT` line
    (`P/build/last_result.txt`); for QC details read `P/build/qc_motion.json`. Open more of a log only on `fail`. No sleep loops.

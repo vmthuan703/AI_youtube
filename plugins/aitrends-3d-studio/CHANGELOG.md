@@ -2,6 +2,13 @@
 
 Mô tả của từng bản là ảnh chụp lúc phát hành: nhiều thứ trong các bản cũ (khung xương `T.character`, người mực, roster `cast.js`, shot mẫu) đã gỡ ở 5.11.0 và 6.0.0.
 
+## Chưa phát hành — dọn luật cũ và luật đánh nhau (24/12/2026)
+- **Một luật sửa lỗi:** chỉ `framing`, `physics`, `light` được sửa thật, còn lại dùng hình dự phòng (bỏ bản 4.4.0 ngược lại trong `workflow-rules.md`, `3-shots.md`). Tối đa 2 lô cùng lúc. Soát đủ mọi shot của lô (`audit --ids`), `selfCheck` không được miễn.
+- **Thiếu agent thì khởi động lại app**; bỏ `audit-brief.md`, `builder-brief.md`, `fix-brief.md` (chép lại agent). Ý chỉ có trong đó đã chuyển vào `shot-builder` và `shot-auditor`.
+- **`style-bible.md`:** bối cảnh Việt Nam thay cho đoạn "America, specifically"; không bong bóng thoại, không nút đăng ký; phong cách kênh là `veTay`.
+- **Bản cuối 1080p60, phóng lên 1440p** (người dùng chọn 24/12 để tiết kiệm thời gian), thay cho 1440p lên 4K: `brand.json`, `4-deliver.md`, `render-3d-video`.
+- `shot-auditor` trỏ tới `quy-tac-nguoi-25d.md` (trước là `ink-people.md` đã gỡ).
+
 ## 7.3.1 — cú giật bằng giọng nói, bảng năng lực tự làm mới
 - **`scare=giong`**: cú giật là một câu nói giữa im lặng (tiếng gọi ngoài cổng). Nhạc, tiếng nền và hiệu ứng tắt từ 1,5 giây trước tới 1 giây sau câu, không tiếng đập, không rung. C12 kiểm im 2 giây trước, 1 giây sau, không tiếng nào khác, có người nói đúng lúc.
 - Nhận nhãn `[GIẬT: giọng | …]` của plugin kịch bản 0.5.1.

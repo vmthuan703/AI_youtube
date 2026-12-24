@@ -110,7 +110,6 @@ từ **nghiên cứu ngách** → **viết kịch bản** → **giọng đọc**
 | `market_watch.py`, `config/markets.json` | Tự động thu thập thị trường hằng ngày và tính số liệu đối thủ hằng tuần |
 | `.github/workflows/market-daily.yml` | Lịch chạy `market_watch.py` mỗi ngày lúc 15:17 giờ VN, sau khi quota YouTube hồi |
 | `tests/` | Kiểm thử cho `niche_finder`, `audience_research`, `market_watch`, TTS |
-| `.claude/skills/` | Skill `script-to-2d-video`: từ kịch bản sang giọng đọc rồi sang video |
 | `plugins/aitrends-3d-studio/` | **Plugin video 3D**: kịch bản → giọng đọc Kokoro → video hoạt hình 3D (Three.js), tới 4K/60 fps. Xem [README plugin](plugins/aitrends-3d-studio/README.md) |
 | `.claude-plugin/marketplace.json` | Marketplace để cài plugin bằng `/plugin` |
 

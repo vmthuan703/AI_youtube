@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Soát "hình đọc được" theo kich-ban/quy-tac/4-hinh.md (0.2.0).
   python -X utf8 soat_hinh.py <kich_ban.md> [--cau-hinh kich-ban/CAU_HINH.md] [--tpm 159]
-Giới hạn (vai, không gian, vật dấu hiệu, kiểu chuyển) đọc từ hồ sơ series mà CAU_HINH.md trỏ tới; thiếu thì dùng 5/3/6.
+Giới hạn (không gian, vật dấu hiệu, kiểu chuyển) đọc từ hồ sơ series mà CAU_HINH.md trỏ tới; thiếu thì dùng 3/6.
+0.5.4: số vai không giới hạn, trừ khi hồ sơ series ghi "Tối đa N vai" hoặc có cờ --max-vai.
 In từng lỗi: CHẶN (phải sửa trước khi đưa bản nháp) hoặc XEM (tự soát bằng mắt). Dòng cuối: RESULT ok|fail."""
 import argparse, os, re, sys, unicodedata
 sys.path.insert(0, os.path.dirname(__file__)); from _loi import loi, cau, tu, nfc, NHAN_RX
@@ -30,7 +31,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('script'); ap.add_argument('--ca
 ap.add_argument('--max-vai', type=int); ap.add_argument('--max-khong-gian', type=int); ap.add_argument('--max-dau-hieu', type=int); ap.add_argument('--khong-hop-dong', action='store_true', help='bỏ kiểm nhãn [Ý] [B] (kịch bản cũ trước 0.3.0)'); a = ap.parse_args()
 
 # giới hạn từ hồ sơ series
-gh = {'vai': 5, 'kg': 3, 'dh': 6}; chuyen_ok = []
+gh = {'vai': None, 'kg': 3, 'dh': 6}; chuyen_ok = []
 if a.cau_hinh and os.path.exists(a.cau_hinh):
     ch = nfc(open(a.cau_hinh, encoding='utf-8-sig').read())
     m = re.search(r'Series đang dùng:\s*`([^`]+)`', ch)
@@ -53,7 +54,7 @@ if not dv: CHAN.append('thiếu dòng [DÀN VAI: tên (đặc điểm lớn), �
 else:
     vai = tach_vai(dv[0]); ten = [re.sub(r'\(.*', '', v).strip() for v in vai]
     dd = [(re.search(r'\(([^)]*)\)', v) or [None, ''])[1].strip() for v in vai]
-    if len(vai) > gh['vai']: CHAN.append(f'{len(vai)} vai, tối đa {gh["vai"]}: {", ".join(ten)}')
+    if gh['vai'] and len(vai) > gh['vai']: CHAN.append(f'{len(vai)} vai, tối đa {gh["vai"]}: {", ".join(ten)}')
     for t, d in zip(ten, dd):
         if not d: CHAN.append(f'vai "{t}" thiếu đặc điểm hình dáng lớn trong ngoặc')
     seen = {}
@@ -162,5 +163,5 @@ N_Y, N_B, N_GIU = (len(re.findall(r'\[' + t + r'\s*:', raw)) for t in ('Ý', 'B'
 for x in CHAN: print('CHẶN  ' + x)
 for x in XEM: print('XEM   ' + x)
 print(f'RESULT {"ok" if not CHAN else "fail"} soat_hinh: {len(muc) - 1} mục, {len(kgs)} không gian, {len(DH)} dấu hiệu ({len(vat)} vật), '
-      f'{n_tt} thoại thuần / {n_cau} câu; {N_Y} [Ý], {N_B} [B], {N_GIU} [GIỮ]; {len(CHAN)} chặn, {len(XEM)} xem lại. Giới hạn: vai {gh["vai"]}, không gian {gh["kg"]}, vật {gh["dh"]}. '
+      f'{n_tt} thoại thuần / {n_cau} câu; {N_Y} [Ý], {N_B} [B], {N_GIU} [GIỮ]; {len(CHAN)} chặn, {len(XEM)} xem lại. Giới hạn: vai {gh["vai"] or "không"}, không gian {gh["kg"]}, vật {gh["dh"]}. '
       f'Cổng "một câu = một khoảnh khắc": soát tay.')

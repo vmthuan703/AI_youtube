@@ -42,7 +42,7 @@ Mỗi cảnh, mỗi nhân vật có mục đích một dòng: `Cảnh | Ai | Đa
 
 ## G. Hồi tưởng
 - Nhân vật kể chuyện cũ **từ 15 giây** thì phải có cảnh hồi tưởng: `[HỒI TƯỞNG: năm, nơi, ai làm gì]` … `[HẾT HỒI TƯỞNG]`. Có mở, diễn biến, và quay về đúng người đang kể với một thay đổi.
-- Tông màu và tiếng nền riêng, giống nhau cả tập. Đám đông dựng bằng bóng người, đuốc, tiếng gọi; không tính vào giới hạn 5 vai. Nơi hồi tưởng không tính vào 3 không gian, tối đa 1 nơi mới mỗi tập và phải qua phiếu dựng được.
+- Tông màu và tiếng nền riêng, giống nhau cả tập. Đám đông dựng bằng bóng người, đuốc, tiếng gọi. Nơi hồi tưởng không tính vào 3 không gian, tối đa 1 nơi mới mỗi tập và phải qua phiếu dựng được.
 - Không dùng luật "kể bằng dấu vết" để bỏ hẳn cảnh mà người kể đang nói tới.
 
 ## H. Đoạn hình có đầu có cuối

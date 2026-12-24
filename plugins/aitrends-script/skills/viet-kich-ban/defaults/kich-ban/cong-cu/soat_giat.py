@@ -1,5 +1,5 @@
 """soat_giat.py: cổng "cú giật và khoảng lặng" (kich-ban/quy-tac/4-hinh.md, phần D).
-  python soat_giat.py <kịch bản.md> [--tpm 150]     soát kịch bản có nhãn [GIEO: …] [HỤT: …] [GIẬT: kiểu | vật: … | tưởng: …]
+  python soat_giat.py <kịch bản.md> [--tpm 159]     soát kịch bản có nhãn [GIEO: …] [HỤT: …] [GIẬT: kiểu | vật: … | tưởng: …]
   python soat_giat.py --thu                          tự thử: gài từng lỗi vào mẫu đúng, phải bắt đủ
 CHẶN = sửa trước khi thu giọng. XEM = tự soát bằng mắt. Dòng cuối: RESULT ok|fail (mã thoát 0|1).
 Giây là ước tính theo tốc độ đọc. Công cụ chỉ so chữ và đếm giây: không biết cú giật có đáng sợ hay không, không biết vật bị nhắc bằng tên khác.
@@ -69,7 +69,7 @@ def doc(text, tpm):
     return E, t
 
 
-def soat(text, tpm=150):
+def soat(text, tpm=159):
     CH, XE = [], []; E, dai = doc(text, tpm); phut = dai / 60
     G = [(i, e) for i, e in enumerate(E) if e["k"] == "giat"]; H = [e for e in E if e["k"] == "hut"]; GI = [e for e in E if e["k"] == "gieo"]
     lang = sum(e["het"] - e["t"] for e in E if e["k"] == "lang")
@@ -202,7 +202,7 @@ def thu():
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("kich_ban", nargs="?"); ap.add_argument("--tpm", type=float, default=150); ap.add_argument("--thu", action="store_true"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("kich_ban", nargs="?"); ap.add_argument("--tpm", type=float, default=159); ap.add_argument("--thu", action="store_true"); a = ap.parse_args()
     if a.thu: sys.exit(0 if thu() else 1)
     if not a.kich_ban: ap.error("cần <kịch bản.md> hoặc --thu")
     c, x, ghi = soat(open(a.kich_ban, encoding="utf-8-sig").read(), a.tpm)

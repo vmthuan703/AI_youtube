@@ -32,6 +32,7 @@ const soi = (b) => ({ ...b, den: [-b.den[0], b.den[1], b.den[2]], khuyu: [-b.khu
 const T_ = (x, y, z, kx, ky, kz, ngua, ban) => ({ den: [x, y, z], khuyu: [kx, ky, kz], ngua, ban });
 export const TU_THE = {
   nghi: { hong: [0, 0, 0], hongQ: [0, 0, 0], lungQ: [3, 0, 0], dauQ: [0, 0, 0], nhunVai: 0, tayT: NGHI.tayT, tayP: NGHI.tayP },
+  nam_ngua: { nam: true, hong: [0, -300, 0], hongQ: [-90, 0, 0], lungQ: [3, 0, 0], dauQ: [12, 0, 0], chanT: { p: [20, 296], y: -14, mui: -62, xoay: 14 }, chanP: { p: [-20, 296], y: -14, mui: -62, xoay: -14 }, tayT: T_(22, -168, 58, 1, 0, -.2, 170), tayP: T_(-64, -206, 14, -1, 0, -.2, 90) },   // 7.4.0 nằm ngửa trên giường, trên đất, hoặc nổi dưới nước (nuoc: true)
   so_co: { hong: [0, -8, 0], lungQ: [11, 0, 0], dauQ: [3, 0, 0], nhunVai: 11, tayT: T_(6, -44, 50, 1, -1, 0, 150, 'fist'), tayP: T_(-12, -60, 54, -1, -1, 0, 150, 'fist') },
   giat_minh: { hong: [0, -18, -6], hongQ: [-3, 0, 0], lungQ: [-8, 0, 3], dauQ: [-5, 4, 3], nhunVai: 15, tayT: T_(38, -6, 60, 1, -1, .1, 165, 'spread'), tayP: T_(-32, -20, 64, -1, -1, .1, 165, 'spread') },
   bit_mieng: { hong: [0, -4, 0], lungQ: [6, 0, 0], dauQ: [5, 0, 0], nhunVai: 8, tayT: T_(8, 46, 66, 1, -1, .2, 170, 'spread'), tayP: T_(-30, -92, 50, -1, -.8, 0, 130, 'fist') },

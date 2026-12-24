@@ -22,7 +22,7 @@ story/plan.txt, one line per shot, in order (fields split by " | "; # starts a c
            music and ambience drop to silence 0.8 s before the cut (voice untouched). Ghost/horror: 2-3 scares, 60 s apart, no music 8-10 s before each.
            fallback=<text>  what to show if the real shot cannot be built (kept on the shot).
   4.5.0 sound options: hush=at:dur[:keep1+keep2][:novoice]  deliberate silence inside the shot (music, ambience, SFX to 0; keep = SFX names that
-           still play; novoice mutes the voice too).  muffle=700  ambience + SFX of the shot heard through water (low-pass Hz).
+           still play; novoice mutes the voice too).  giong=xa (7.4.0) the voice of this shot heard as a memory.  danh=<sound> the sound of a scare hit (horror default thu_giat, a real recording).  muffle=700  ambience + SFX of the shot heard through water (low-pass Hz).
            redub=at:from:dur[,at:from:dur]  re-use one take of a word (global seconds `from`), so a repeated "Dạ" is the same sound.
   4.4.0 risk: a hand-made shot whose beat holds a thin prop (dây, cần câu, roi…), a hand gripping a body, feet on a tray/step, a far subject, a crowd
            or fine water detail is tagged `risk` (auto from do=/props=/hands=/scene; risk=thin,grip,… sets it, risk=none clears it) and gets a default
@@ -56,7 +56,7 @@ if a.show is not None:
     print(" ".join(f"[{t_(w):.1f}]{txt(w)}" if i % 8 == 0 else txt(w) for i, w in enumerate(w for w in WJ if a.show <= t_(w) < a.show + 12))); sys.exit()
 W = [norm(txt(w)) for w in WJ]; cfg = load(os.path.join(P, "config.json")); DUR = max(cfg.get("duration") or 0, WJ[-1].get("end", 0))
 err, warn, rows, state, music, amb, VAT = [], [], [], {}, [], None, []
-GEN = {"id", "start", "end", "line", "scene", "set", "place", "camera", "tier", "look", "weather", "amb", "sfx", "in", "handheld", "music", "scare", "fallback", "fallbackAuto", "risk", "buildFallback", "sfxHint", "hush", "muffle", "redub", "gio", "giu", "trao", "cam"}
+GEN = {"id", "start", "end", "line", "scene", "set", "place", "camera", "tier", "look", "weather", "amb", "sfx", "in", "handheld", "music", "scare", "fallback", "fallbackAuto", "risk", "buildFallback", "sfxHint", "hush", "muffle", "redub", "giong", "gio", "giu", "trao", "cam"}
 MODE = (cfg.get("music") or {}).get("mode", "accent")
 
 
@@ -120,6 +120,8 @@ import giat as GI
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from canh_bao import gio_chuan
 from sua_tay import ap_dung
+from tieng_that import THAY, that
+KD = bool(cfg.get("kinhDi")); KHO_THAT = that()   # 7.4.0 a horror film takes its scare hits and hints from the real recordings
 # 4.9 P6: action words -> the sound that sells them (first match per sound)
 ACT_SFX = [(r"vuốt tóc", "vuot_toc"), (r"xoa đầu|xoa tóc", "xoa_dau"), (r"mở cửa|đẩy cửa|cửa gỗ|cánh cửa", "cua_go_ket"), (r"võng", "vong_ket"),
            (r"vung nồi|mở nồi|nồi cơm|nấu cơm", "vung_noi"), (r"bếp rơm|nhóm bếp|bếp củi|thổi lửa", "bep_rom"), (r"lật vở|lật trang|giở vở|giở sách", "lat_vo"),
@@ -157,6 +159,7 @@ for k, r in enumerate(rows):
     have = {q["name"] for q in s.get("sfx", [])} | {s.get("amb", {}).get("name")}
     said = " ".join([o.get("do", ""), o.get("props", ""), o.get("hands", ""), re.split(r"Góc:", r["scene"])[0]]).lower()   # the camera note after "Góc:" is not an action
     hint = [nm for rx, nm in ACT_SFX if nm not in have and re.search(rf"(?<!\w)(?:{rx})(?!\w)", said)]   # whole words: "cuocTroi" is not a roi
+    if KD: hint = [THAY.get(q, q) for q in hint if THAY.get(q, q) not in have]
     if hint: s["sfxHint"] = list(dict.fromkeys(hint))
     if o.get("in"): nm, _, d = o["in"].partition(":"); s["in"] = dict(type=nm, dur=float(d or .3))
     if o.get("hold") == "0": s["handheld"] = 0
@@ -170,6 +173,9 @@ for k, r in enumerate(rows):
                 elif e: h["keep"] = [k for k in e.split("+") if k]
             hs.append(h)
         s["hush"] = hs
+    if o.get("giong"):   # 7.4.0 giong=xa: the voice of this shot is in someone's head (memory, a dead person): far, with a long echo
+        if o["giong"] != "xa": err.append(f"{r['id']}: giong={o['giong']} (only xa)")
+        else: s["giong"] = "xa"
     if o.get("muffle"): s["muffle"] = float(o["muffle"]) if o["muffle"] not in ("on", "1") else 700.0
     if o.get("redub"):
         s["redub"] = []
@@ -206,7 +212,8 @@ for k, r in enumerate(rows):
             if kd in GI.DANH:
                 s["scare"].update(shake="boom", duck=0.8)
                 if not o.get("in") and gio[0] == 0: s["in"] = dict(type="flash" if kd == "sound" else "smash", dur=0.25)
-                for n_, x in enumerate(gio): s.setdefault("sfx", []).extend([dict(at=x, name="stinger", gain=-5.0), dict(at=x, name="hit", gain=-3.0)] + ([dict(at=round(x + .02, 3), name="scream", gain=-4.0)] if kd == "face" and n_ == 0 and o.get("scream") not in (None, "", "0", "none") else []))
+                danh = o.get("danh") or ("thu_giat" if KD and "thu_giat" in KHO_THAT else "")   # 7.4.0 danh=<sound>: the hit itself (thu_giat, thu_giat_nuoc, or a project file)
+                for n_, x in enumerate(gio): s.setdefault("sfx", []).extend([dict(at=x, name=danh, gain=-3.0)] if danh else [dict(at=x, name="stinger", gain=-5.0), dict(at=x, name="hit", gain=-3.0)] + ([dict(at=round(x + .02, 3), name="scream", gain=-4.0)] if kd == "face" and n_ == 0 and o.get("scream") not in (None, "", "0", "none") else []))
             if kd == "giong":
                 c_ = GI.cau_noi(s, WJ)
                 if not c_: err.append(f"{r['id']}: scare=giong: nobody starts speaking at the hit; anchor the shot on the first words of the frightening line")

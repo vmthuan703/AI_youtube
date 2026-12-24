@@ -52,6 +52,7 @@ def cb(ten, sua, can, chan=True, *, truoc=None):
         if sua: sua(d)
         e = d.ma(); chot = d.ma_thoat == (2 if chan else 0)
         if can is None: return not any(x["chan"] for x in e.values()) and chot, d.ra[-400:]
+        if can[0] == "~": return not any(k.startswith(can[1:]) for k in e) and chot, d.ra[-400:]   # mã này phải KHÔNG có
         return can in e and e[can]["chan"] == chan and chot, d.ra[-400:]
     return ten, f
 
@@ -102,6 +103,12 @@ def giong5(d, sau=None):
     doi_json(f"{d.P}/timeline/words.json", f)
 
 
+def toi13(d): doi_json(f"{d.P}/config.json", lambda o: o.update(kinhDi=True)); [d.anh(f"s{i}", "#3c4248") for i in range(1, 6)]
+def doc15(d, b):
+    """thêm 60 chữ người kể đọc đều, mỗi chữ b giây, sau lời có sẵn"""
+    toi13(d)
+    def f(o): t = o["words"][-1]["end"] + 1; o["words"] += [dict(word=f"chữ{i}", start=round(t + i * b, 3), end=round(t + (i + .9) * b, 3), speaker="NARRATOR") for i in range(400)]
+    doi_json(f"{d.P}/timeline/words.json", f)
 def im4(d):
     """đọc cảnh s4 thật nhanh rồi im, để cú giật có chỗ lặng"""
     def f(o):
@@ -147,6 +154,21 @@ THU = [
     cb("c12_giong_truoc", None, "C12-s4-noi-10.0", truoc=lambda d: (im4(d), d.thay("do=lặng", "do=lặng scare=giong so=bàn tay"))),
     cb("c12_giong_on", None, "C12-s4-giong-on", truoc=lambda d: (giong5(d), d.thay("do=lặng", "do=lặng scare=giong so=bàn tay sfx=tom@.4:-20"))),
     cb("c12_giong_sau", None, "C12-s4-giong-sau", truoc=lambda d: (giong5(d, .4), d.thay("do=lặng", "do=lặng scare=giong so=bàn tay"))),
+    cb("c13_sach", None, None, False, truoc=toi13),
+    cb("c13_qua_sang", lambda d: d.anh("s3", "#9a9e90"), "C13-s3-sang", truoc=toi13),
+    cb("c13_den_dac", lambda d: d.anh("s3", "#0c0d10"), "C13-s3-den", truoc=toi13),
+    cb("c13_khong_kinh_di", lambda d: d.anh("s3", "#9a9e90"), None, False),
+    cb("c14_may_tao", None, "C14-cua_go_ket", truoc=lambda d: (toi13(d), d.thay("do=lặng", "do=lặng sfx=cua_go_ket@.4:-20"))),
+    cb("c14_that", None, None, False, truoc=lambda d: (toi13(d), d.thay("do=lặng", "do=lặng sfx=thu_cua_ket@.4:-20"))),
+    cb("c14_khong_kinh_di", None, None, False, truoc=lambda d: d.thay("do=lặng", "do=lặng sfx=cua_go_ket@.4:-20")),
+    cb("c14_giat_that", None, None, False, truoc=lambda d: (toi13(d), im4(d), d.thay("do=lặng", "do=lặng scare=hand@1.2 so=bàn tay"))),
+    cb("c15_cham", None, "C15-cham", False, truoc=lambda d: doc15(d, .40)),
+    cb("c15_vua", None, "~C15", False, truoc=lambda d: doc15(d, .266)),
+    cb("c15_nhanh", None, "C15-nhanh", False, truoc=lambda d: doc15(d, .20)),
+    cb("c16_doc_ho", None, "C16-10", False, truoc=lambda d: (toi13(d), ghi(f"{d.P}/input/script.txt", 'Kể:\n"Trưa nay mẹ ra ao"'))),
+    cb("c16_dung_vai", None, "~C16", False, truoc=lambda d: (toi13(d), ghi(f"{d.P}/input/script.txt", '"Rau nhà con đây bác"'))),
+    cb("c17_khong_nen", None, "C17-nen", False, truoc=toi13),
+    cb("c17_co_nen", None, "~C17-nen", False, truoc=lambda d: (toi13(d), d.thay("@ gio=trưa ", "@ gio=trưa amb=that_ech_dem:-24 "))),
     tay("tay_giu_diem_cat", t_giu), tay("tay_hoan_tac", t_hoan_tac), tay("tay_lech_thi_dung", t_lech), tay("tay_am_luong", t_am), tay("tay_mat_canh", t_mat_canh),
     tay("plan_gio_sai", t_gio_sai), tay("plan_canh_im", t_canh_im), tay("plan_vat_la", t_vat_la), tay("gop_soat_theo_gio", t_gop),
 ]

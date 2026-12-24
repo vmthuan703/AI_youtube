@@ -5,6 +5,7 @@
   NGUOI_NOI.txt      danh sách người nói + mỗi câu thoại chưa rõ người nói một dòng `<số dòng>=?` (mẫu --speakers của own_voice). Có sẵn thì không ghi đè, chỉ kiểm.
   TU_DE_NHAM.txt     câu ngắn, tên riêng dễ bị Whisper nhận sai. Có sẵn thì chỉ báo từ mới.
   python -X utf8 lam_sach.py <KICH_BAN.md> [--out-dir thu-giong] [--cast D:/aitrends-3d-studio-vn/engine/nguoi25d/net25d.js]
+0.5.3: câu trong ngoặc kép giao cho NARRATOR (người kể đọc hộ) in một dòng XEM, không chặn.
 RESULT ok khi: bản sạch không còn ngoặc vuông hay dấu *, NGUOI_NOI.txt không còn `=?`, mỗi người nói khớp một vai (khi có --cast).
 Khớp vai: tên bỏ dấu = mã vai (BÀ TƯ = ba_tu). Tên khác (ÔNG, BÉ) phải khai một dòng trong NGUOI_NOI.txt; công cụ chỉ gợi ý, không tự đoán:
   # VAI BÉ = ban9            hoặc            # VAI RADIO = không hình
@@ -108,6 +109,10 @@ da_gan = {k for k in gan if k.isdigit()}
 for n, q, _ in chua_ro:
     if str(n) not in da_gan and not any(not k.isdigit() and fold(q).startswith(fold(k.strip('"“”'))) for k in gan):
         LOI.append(f'dòng sạch {n}: thoại "{q[:40]}" chưa có người nói (thêm `{n}=TÊN` vào NGUOI_NOI.txt)')
+KE = ('narrator', 'nguoi ke', 'nguoi dan'); doc_ho = []   # 0.5.3: lời của nhân vật do chính nhân vật nói (luật C16 của plugin 3D)
+for n, q, _ in chua_ro:
+    v = gan.get(str(n)) or next((v for k, v in gan.items() if not k.isdigit() and k and fold(q).startswith(fold(k.strip('"“”')))), '')
+    if fold(v) in KE and len(re.findall(r'[\wÀ-ỹ]+', q)) >= 2: doc_ho.append((n, q))
 tat_ca = (spk | {v for v in gan.values() if v not in ('?', '')}) - {'NARRATOR'}
 if cast or vai:
     for x in sorted(tat_ca):
@@ -128,5 +133,6 @@ else:
     them = len(them)
 
 for x in LOI: print('LỖI  ' + x)
+for n, q in doc_ho: print(f'XEM  dòng sạch {n}: người kể đọc hộ lời nhân vật “{q[:60]}”: ghi tên nhân vật vào NGUOI_NOI.txt, hoặc để nguyên nếu Tèo cố ý')
 print(f'RESULT {"ok" if not LOI else "fail"} lam_sach: {len(sach)} dòng sạch, người nói {", ".join(sorted(tat_ca)) or "(chỉ NARRATOR)"}; '
-      f'{len(chua_ro)} thoại chưa rõ người nói trong ghi chú; NGUOI_NOI.txt {"mới tạo" if moi_nn else "đã có"}; TU_DE_NHAM {them} mục mới; {len(LOI)} lỗi; {f"đã so tên với {len(vai) or len(cast)} vai" if vai or cast else "CHƯA so tên với bảng vai (thiếu --cast)"}. Thư mục: {out}')
+      f'{len(chua_ro)} thoại chưa rõ người nói trong ghi chú; NGUOI_NOI.txt {"mới tạo" if moi_nn else "đã có"}; TU_DE_NHAM {them} mục mới; {len(doc_ho)} câu người kể đọc hộ; {len(LOI)} lỗi; {f"đã so tên với {len(vai) or len(cast)} vai" if vai or cast else "CHƯA so tên với bảng vai (thiếu --cast)"}. Thư mục: {out}')

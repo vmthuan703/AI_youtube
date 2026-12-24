@@ -17,6 +17,7 @@ Trợ lý viết kịch bản cho kênh What If tiếng Việt. Skill: `viet-kic
 | `ke_hoach_canh.py --script <file> [--words words.json] [--tpm 150]` | khung `KE_HOACH_CANH.md`: một cảnh mỗi câu, mỗi khoảng lặng một cảnh không lời, mốc theo tốc độ giọng hoặc giọng thật; chép nhãn hình vào cột Nền, Hình |
 
 ## Lịch sử
+- 0.5.3 (2026-12-24): nhãn `[VỌNG: ai]` cho lời vọng trong đầu (plugin 3D 7.4.0 tự làm giọng xa); nhắc khi người kể đọc hộ lời nhân vật; độ dài tính 159 tiếng/phút.
 - 0.5.2 (2026-12-24): `lam_sach.py` so tên người nói với bảng `VAI` của `net25d.js`. Trước đó `--cast` trỏ tới `channel/cast.js` đã gỡ, cổng vẫn báo ok mà không kiểm gì; nay thiếu file là lỗi, tên không trùng mã vai phải khai `# VAI …` trong `NGUOI_NOI.txt`. Phép thử `tools/thu_lam_sach.py`. Bỏ dòng nhắc `MUC_SAU_VIET_SCRIPT.md` (file không còn).
 - 0.5.1 (2026-12-23): `[GIẬT: giọng]`, cú giật là một câu nói giữa im lặng (`scare=giong` của plugin 3D 7.3.1); `soat_dung_duoc.py` báo khi `NANG_LUC_3D.md` đã cũ; quy tắc đồng bộ hai plugin trong `HOP_DONG_HINH.md`.
 - 0.5.0 (2026-12-23): cú giật và khoảng lặng (`4-hinh.md` phần D): nhãn `[GIEO]`, `[HỤT]`, `[GIẬT]`; cổng `cong-cu/soat_giat.py`; `ke_hoach_canh.py` cho mỗi `> LẶNG` một cảnh không lời và chuyển nhãn sang `scare= so= den= lap=` của plugin 3D 7.3.0; `soat_hinh`, `soat_dung_duoc`, `lam_sach`, `soat_de_dung` hiểu nhãn mới; phép thử `tools/thu_cho_so.py`.

@@ -1,6 +1,6 @@
 # Sound design
 
-`audio/mix.py` builds the soundtrack from `story/shots.json` (inside `aitrends-3d-studio/`). It ducks the music −6 dB and ambience −4 dB under the voice, lets the music come back quickly in the pauses, and normalises the master to −14 LUFS (YouTube), or `config.loudness`.
+`audio/mix.py` builds the soundtrack from `story/shots.json` (inside `aitrends-3d-studio/`). It ducks the music −6 dB and ambience −3 dB (slowly) under the voice, lets the music come back quickly in the pauses, and normalises the master to −14 LUFS (YouTube), or `config.loudness`.
 
 **Music plan** (4.3.0 accent policy, `config.music.mode` = `"accent"` by default; `"bed"` = the old one-mood-over-everything, only on request):
 music plays ONLY at the hook (first ~20 s), the climaxes, the big turns and the ending. Elsewhere: ambience + SFX + voice. Sections may leave gaps (silence);
@@ -11,7 +11,7 @@ Ghost stories keep 8-10 s of no music before each scare. Sections that touch cro
 
 **Jump scares** (4.3.0; ghost / mystery / horror videos get 2-3, at reveal moments): plan.txt shot option `scare=face|hand|sound`.
 `plan_shots.py` expands it to: `in=smash:0.25` (`flash` for `sound`), sfx `stinger` + `hit` at the cut (`scream`, a short synthesised shriek, added for `face`), and `scare: {kind, shake: "boom", duck: 0.8}` on the shot:
-the player applies camera30's `boom` shake from the cut, and `mix.py` drops music AND ambience to silence for 0.8 s before the cut (voice untouched; limiter and loudnorm keep true peak under -1 dBTP).
+the player applies camera30's `boom` shake from the cut, and `mix.py` takes music, ambience and side sounds down to near silence for the last 0.8 s before the hit (7.4.0: withdrawn over 1.8 s, not cut) (voice untouched; limiter and loudnorm keep true peak under -1 dBTP).
 **7.3.0 scares**: `scare=<kind>[@sec[+sec2]] so=<thing> [den=sec]`. The hit falls `sec` into the shot; build the action on `info.giat[0]`. Real: `face hand sound` (bang), `im` (picture only, all sound off). `giong` (7.3.1): the scare is one spoken line in total silence (a voice outside the gate): the shot is exactly that line, 2 s of silence before it, 1 s after; no bang, no shake, no other sound; keep the picture still on what the listener looks at and show no speaker. Helpers: `hut` (false scare with its own sound), `mat` (hold the frightened face), `nen` (someone already stands in the background). Silence is now before the HIT, and the bed stays almost silent for 1.2 s after it.
 A silent shot has no words to anchor to: write `+2.4` as its anchor (2.4 s after the previous shot starts). `music=off` as the only music line = no music at all. `hoi_tho` is one person breathing: stop it to make the listener notice.
 The shake never shows the picture's edge any more (`node tools/thu_giat.mjs`). `can_tieng.py --do` is red when the half second before a hit is not at least 18 dB below it.
@@ -25,7 +25,7 @@ If a ghost/horror/mystery video has 0 scares, `plan_shots` warns.
 `whoosh, swish, impact, hit, riser, slowmo, freeze, tick, clock, heartbeat, pop, blip, counter, ding, shimmer, stinger, footstep, kick, whistle, carpass, phonebuzz, phonering, cheer, applause, murmur, rain, thunder, wind, roomtone, city, hum, powerup, glitch, flash, buzz`.
 Conventions: `whoosh`/`swish` on camera whips and fast moves. `pop`/`blip` when graphics appear, `counter` under ticking numbers. `riser` 1–2 s before a big reveal, then `impact`/`stinger` on it. `slowmo` going into slow motion, `freeze` on time-stop. `ding`/`shimmer` for realisations and powers. `hit`/`kick`/`footstep` on contact. Gains: subtle UI −12 to −16, normal −6 to −10, big moments −3 to −6. Don't stack more than ~2 cues at the same instant, and leave dialogue clear.
 
-**Ambience beds** (per shot `"amb": {"name": "rain", "gain": -20}`; looped with 0.4 s fades): `rain, wind, city, roomtone, murmur, hum`. Use them on most shots for a continuous world, at −18 to −28.
+**Ambience beds** (per shot `"amb": {"name": "rain", "gain": -20}`; one continuous loop per place since 7.4.0): `rain, wind, city, roomtone, murmur, hum`. Use them on most shots for a continuous world, at −18 to −28.
 
 
 **3D-specific cues:** speed runs → `whoosh` on each burst plus `wind` ambience at −22; car near-misses → `carpass`;
@@ -35,6 +35,15 @@ time-stop → `slowmo` going in, `freeze` on the flash, `riser` back out; school
 **Export audio:** the final MP4 carries AAC-LC 48 kHz stereo at 384 kb/s for quality `high`/`max` (YouTube's
 recommended upload setting), 192 kb/s otherwise.
 
+
+## 7.4.0 horror sound (from the 87 s trial the user approved, 2026-12-24)
+Everything below is on by itself when `config.json` has `"kinhDi": true`; the continuous bed and the soft withdrawal work in every video.
+- **One continuous bed.** Shots in a row with the same `amb` share one loop: the level may move, the sound never restarts. (Until 7.3.2 each shot restarted it: a cut every 2.4 s made the crickets hiccup every 2.4 s.) Give every shot of a place the same `amb`; two different beds cross-fade over 0.8 s. The bed sinks 3 dB under the voice, slowly.
+- **The voice is in a room.** `"vang": {"muc": 0.2, "dai": 2.1}` (default in horror, `false` = off). `giong=xa` in plan.txt = this shot's voice is a memory or a dead person: narrow, far, long echo.
+- **The scare formula:** the bed withdraws over 1.8 s → near silence for the last 0.8 s, side sounds too (not digital zero) → the hit exactly on `info.giat[0]` → the bed comes back over 2.6 s. The hit is `thu_giat` (six real recordings together); `danh=thu_giat_nuoc` for a fall into water; `danh=<file>` for another. `sfx=thu_vi_cam_len` ends about 1 s before the hit.
+- **Many small sounds.** The approved trial has 67 side sounds a minute (the rejected film 2.5): every step, cloth, wood, breath and water contact that is in the picture, on the frame it happens. `thu_*` names hold several takes; a repeated sound takes the next take by itself (`seed` picks one).
+- **Real recordings only** (C14): `thu_*` = 44 action sounds in `audio/real/dong_tac.json`, CC0, author and link inside, NOT recorded in Vietnam: use them for doors, breath, water, wood, never for a sound that is typically Vietnamese. A cut marked "cắt theo mức to đo được" was chosen by level, not by ear: listen before leaning on it.
+- Claude cannot hear. `python tools/thu_mix.py` and `can_tieng.py --do` measure; the user's ear decides.
 
 ## 7.2.0 levels are measured, and measured BEFORE the render
 Order: `plan_shots.py` → `audio/can_tieng.py --project P` (sets every `gain` against the voice) → `audio/mix.py --project P --wav-only` → `audio/can_tieng.py --project P --do`, 0 red, and only then the render. `pipeline.py final` runs it in this order and stops on red.

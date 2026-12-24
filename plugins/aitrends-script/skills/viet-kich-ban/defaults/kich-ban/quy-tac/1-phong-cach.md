@@ -15,17 +15,17 @@ Tèo chốt 2026-12-23. Gộp từ: khung Lạnh ruột Tèo, chất Việt (L�
 
 Bắt đầu từ tầng ba: chọn kỷ niệm trong `kho/ky-niem.md` trước, rồi mới tìm điều kiêng hợp với nó. Cứ 3–4 tập có một tập **bẻ khung** (người dặn nói đủ mà bạn không nghe; hoặc chính bạn giấu vế).
 
-## B. Nhịp 15 phút (khoảng 2.250 tiếng ở 150 tiếng/phút)
+## B. Nhịp 15 phút (khoảng 2.385 tiếng ở 159 tiếng/phút)
 | Phút | Đoạn | Việc phải xong | Tiếng |
 |---|---|---|---|
-| 0:00–0:30 | Lời dặn | Con số, hé hậu quả, lời dặn. Người dặn ngập ngừng một nhịp | 75 |
-| 0:30–2:30 | Trong nhà | Bạn thiếu gì, ai thương bạn | 300 |
-| 2:30–4:45 | Lần 1: nhích | Phạm chút xíu vì cần, được lợi | 340 |
-| 4:45–7:30 | Lần 2: lấn | Phạm thêm, có điềm; kẻ đáng giận khuyên cứ làm | 410 |
-| 7:30–10:15 | Lần 3: vỡ | Không cần nữa mà vẫn phạm, hết đường lui | 410 |
-| 10:15–12:45 | Người khác gánh | Kể bằng đồ vật đã đổi khác | 375 |
-| 12:45–14:15 | Vế còn thiếu | Lộ ra ai đã biết mà im lặng | 225 |
-| 14:15–15:00 | Kết | Câu lặp lần cuối, nghĩa đã đổi | 115 |
+| 0:00–0:30 | Lời dặn | Con số, hé hậu quả, lời dặn. Người dặn ngập ngừng một nhịp | 80 |
+| 0:30–2:30 | Trong nhà | Bạn thiếu gì, ai thương bạn | 320 |
+| 2:30–4:45 | Lần 1: nhích | Phạm chút xíu vì cần, được lợi | 360 |
+| 4:45–7:30 | Lần 2: lấn | Phạm thêm, có điềm; kẻ đáng giận khuyên cứ làm | 435 |
+| 7:30–10:15 | Lần 3: vỡ | Không cần nữa mà vẫn phạm, hết đường lui | 435 |
+| 10:15–12:45 | Người khác gánh | Kể bằng đồ vật đã đổi khác | 400 |
+| 12:45–14:15 | Vế còn thiếu | Lộ ra ai đã biết mà im lặng | 240 |
+| 14:15–15:00 | Kết | Câu lặp lần cuối, nghĩa đã đổi | 120 |
 
 - Phần thưởng của lần trước phải là thứ đẩy bạn tới lần sau. Mỗi lần phạm một câu tự bào chữa ngắn, một điềm mới: điềm một giải thích được, điềm hai khó giải thích.
 - Bẫy tốt nhất là một phản xạ lễ phép hoặc tử tế ("Dạ", mời ăn, thưa khi có người gọi).
@@ -33,7 +33,7 @@ Bắt đầu từ tầng ba: chọn kỷ niệm trong `kho/ky-niem.md` trước,
 - Không có thầy cúng cứu. Nếu có thầy thì tới muộn hoặc chỉ nói một câu.
 
 ## C. Giọng kể (học cách kể, không chép câu chữ)
-- **Người dẫn kể là chính.** Thoại khoảng 5–10% số tiếng, 10–20 câu cho 15 phút; còn lại kể gián tiếp. Tèo đã bỏ bản tập 4 nhiều thoại, thu bản người dẫn kể.
+- **Người dẫn kể là chính.** Thoại khoảng 5–10% số tiếng, 10–20 câu cho 15 phút; còn lại kể gián tiếp. Câu đã để trong ngoặc kép thì chính nhân vật nói, người dẫn không đọc hộ (`5-giong.md`). Tèo đã bỏ bản tập 4 nhiều thoại, thu bản người dẫn kể.
 - Kể thành đoạn liền, câu kể trung bình 12–14 tiếng. Không chẻ mỗi câu một dòng.
 - Ngôi "bạn" (hoặc "tôi" khi phiếu cốt được duyệt như vậy), khoảng 1 chữ "bạn" mỗi 20 chữ. Mở bằng con số cụ thể của đời nhân vật (tuổi, tiền, nợ, giờ), hé ngay một hậu quả ở tương lai.
 - Chi tiết đời thường Việt dày: giá tiền, tên món, tên quán, giờ trên đồng hồ. Thoại ngắn, cộc, không giải thích. Xưng hô đúng vùng.
@@ -53,10 +53,10 @@ Bắt đầu từ tầng ba: chọn kỷ niệm trong `kho/ky-niem.md` trước,
 ## E. Khi các luật vênh nhau, theo bảng này
 | Chỗ vênh | Theo |
 |---|---|
-| Lời dặn nói lúc nào | Trong **30 giây** đầu (khoảng 75 tiếng) |
+| Lời dặn nói lúc nào | Trong **30 giây** đầu (khoảng 80 tiếng) |
 | Một luật hay danh sách điều cấm | **Một** lời dặn. Vế thiếu là sự thật con người |
 | Câu dài của nhịp văn và trần 30 tiếng | Mỗi mục có ít nhất một câu **20–30 tiếng** và một câu ≤ 6 tiếng. Không câu kể nào quá 30 |
-| Tốc độ đọc | Giọng Tèo **150 tiếng/phút** (tập 1 đo 145, tập 4 đo 155 kể cả chỗ lặng). Số 165 và 210 không dùng để tính độ dài |
+| Tốc độ đọc | **159 tiếng/phút**: tốc độ sau khi chỉnh ở mức 2 (xem `CAU_HINH.md`). Số 150, 165 và 210 không dùng để tính độ dài |
 | Ngôi "bạn" hay "tôi" | Mặc định "bạn". Trong các luật và công cụ, chữ "bạn" hiểu là nhân vật chính |
 | Cực đoan và hợp lý | Hợp lý thắng. Chỉ một chuyện lạ mỗi tập |
 | Hay và khó dựng | Giữ ý, đổi cách kể (`4-hinh.md`). Không bỏ ý vì khó dựng khi chưa thử kể lại |

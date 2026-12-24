@@ -25,5 +25,14 @@ with tempfile.TemporaryDirectory() as t:
     if len(H) != 5 or 'scare=giong@0 so=tiếng ông' not in H[2] or 'Mở cổng cho ông' not in H[2] or 'bóng cái cổng' not in H[2] or 'scare' in H[1] + H[3]: hong.append('nhãn giọng gắn sai cảnh: ' + ' // '.join(H))
     open(p, 'w', encoding='utf-8').write(G.MAU_GIONG.replace('*(ông, rất nhỏ)* "Mở cổng cho ông." //\n', ''))
     if 'RESULT fail' not in chay(os.path.join(D, 'ke_hoach_canh.py'), '--script', p).stderr: hong.append('không báo [GIẬT: giọng] thiếu câu nói')
+    # 0.5.3 [VỌNG]: câu vọng là một cảnh riêng có giong=xa, câu kể trước và sau không dính, nhãn không đổi số chữ
+    kc = lambda s: (open(p, 'w', encoding='utf-8').write(s), chay(os.path.join(D, 'ke_hoach_canh.py'), '--script', p))[1]
+    for ten, nhan in (('dòng riêng', '[VỌNG: ông]\n'), ('cùng dòng', '[VỌNG: ông] '), ('không tên', '[VỌNG]\n')):
+        r = kc('*(chậm)* Tôi cầm cái thước lên xem. //\n' + nhan + '*(ông, chậm)* "Đo xong thì cất thước đi." //\nTôi đặt thước xuống bàn ngay. //\n'); H = [l for l in r.stdout.splitlines() if re.match(r'\| \d', l)]
+        if len(H) != 3 or 'giong=xa' not in H[1] or 'cất thước' not in H[1] or 'giong=xa' in H[0] + H[2]: hong.append(f'[VỌNG] {ten} gắn sai cảnh: ' + ' // '.join(H))
+    H = [l for l in kc(G.MAU_GIONG.replace('*(ông, rất nhỏ)*', '[VỌNG: ông]\n*(ông, rất nhỏ)*')).stdout.splitlines() if re.match(r'\| \d', l)]
+    if len(H) != 5 or 'scare=giong@0' not in H[2] or 'giong=xa' not in H[2]: hong.append('[VỌNG] cùng [GIẬT: giọng] sai: ' + ' // '.join(H))
+    if 'RESULT fail' not in kc('Tôi ngồi xuống. //\n[VỌNG: ông]\n> LẶNG 2s.\n').stderr: hong.append('không báo [VỌNG] thiếu câu nói')
+    if G.soat(G.MAU_GIONG.replace('*(ông, rất nhỏ)*', '[VỌNG: ông]\n*(ông, rất nhỏ)*'))[0]: hong.append('soat_giat chặn nhầm [VỌNG]')
 for h in hong: print('HỎNG  ' + h)
 print(f'RESULT {"ok" if not hong else "fail"} thu_cho_so: {len(hong)} hỏng'); sys.exit(1 if hong else 0)

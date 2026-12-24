@@ -13,7 +13,7 @@ Skill `aitrends-script:viet-kich-ban` đọc file này đầu tiên. Sửa ở �
 - Kịch bản cũ để so trùng: `research/*/KICH_BAN*.md`, `D:/aitrends-3d-studio-vn/build_voice/*/script.txt`
 - Bảng năng lực 3D và sổ lỗi hình (plugin 3D sinh, đừng sửa tay): `NANG_LUC_3D.md`, `SO_GHI_LOI_HINH.md`
 - Kho dựng 3D để đối chiếu: `D:/aitrends-3d-studio-vn` (`engine/catalog.json`, `engine/vn_book.json`, bảng vai `engine/nguoi25d/net25d.js`)
-- Ngân sách tiếng: giọng Tèo **150 tiếng/phút** (tập 1 đo 145, tập 4 đo 155 kể cả chỗ lặng); 15 phút khoảng 2.250 tiếng. Đo lại sau mỗi lần thu.
+- Ngân sách tiếng: **159 tiếng/phút** sau khi chỉnh tốc độ đọc ở mức 2 (máy tính trên giọng "Cái thước của ông", 24/12/2026; giọng thu chưa chỉnh: tập 1 đo 145, tập 4 đo 155, "Cái thước" 137, kể cả chỗ lặng); 15 phút khoảng 2.385 tiếng. Tèo chọn mức khác hoặc không chỉnh thì đo lại và sửa số này.
 - Xưng hô với người dùng: xưng "mình", gọi "Tèo"; tiếng Việt có dấu.
 - **Cổng viết để dựng được (bắt buộc, 14/12/2026):** trước khi gửi bản đọc cho Tèo và trước "chuẩn bị thu giọng", chạy `python kich-ban/cong-cu/soat_de_dung.py <kịch bản> --chi-tiet` (từ gốc repo AI_youtube). Chỉ đi tiếp khi `RESULT ok` (0 câu đỏ). Câu đỏ thì sửa lời theo `quy-tac/4-hinh.md` phần B mục 2, không đẩy sang khâu dựng. Chạy thêm `python kich-ban/cong-cu/soat_cuon_hut.py <kịch bản>` (nội tâm ≤ 8%, câu kể ≤ 30 tiếng, mục nào "bạn" cũng làm gì đó và mở bằng mốc thời gian/nơi chốn), cũng phải `RESULT ok`.
 - **Bản gửi Tèo chỉ có lời đọc (14/12/2026):** khi gửi kịch bản cho Tèo, gửi file `<TAP>_LOI_DOC.md` chỉ gồm chữ cần đọc (bỏ sắc thái, nhãn, [B:], dòng >, dấu / //, tiêu đề, ghi chú). Bản đầy đủ có nhãn giữ trong `KICH_BAN_*.md` cho khâu dựng, không gửi trừ khi Tèo hỏi.

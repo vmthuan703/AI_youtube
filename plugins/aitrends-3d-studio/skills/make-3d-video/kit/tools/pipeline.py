@@ -62,6 +62,7 @@ def steps(a):
         return [("canh bao", [PY, "tools/canh_bao.py", "--project", P], True),   # 7.0.0: còn mục chặn (C4 chưa soát lại, C5 chưa trả lời, C6 miệng khép…) thì không dựng bản cuối
                 ("balance", [PY, "audio/can_tieng.py", "--project", P], True), ("mix trial", [PY, "audio/mix.py", "--project", P, "--wav-only"], True), ("sound check", [PY, "audio/can_tieng.py", "--project", P, "--do"], True),   # 7.2.0: a buried voice is found before the long render, not after it
                 ("render", ["node", "render.mjs", "--project", P] + (["--no-qc"] if a.no_qc else []), True),
+                ("brightness", [PY, "tools/nang_sang.py", "--project", P], True),   # 7.4.0: horror only, lifts the shots a phone cannot read
                 ("mix", [PY, "audio/mix.py", "--project", P], True)] + shorts_steps(s, P) + [
                 ("scorecard", [PY, "tools/qc_metrics.py", "--project", P], False),
                 ("gate sheets", [PY, "tools/gate.py", "--project", P, "--sheets"], False),   # 5.6.0: then look (--todo, --looked) and gate.py --send

@@ -1,6 +1,6 @@
 """soat_khung.py: cổng "Lời dặn thiếu một vế" (kich-ban/quy-tac/1-phong-cach.md, 2-cot-truyen.md).
   python soat_khung.py --cot <PHIEU_COT.md> [--van-tay <van-tay-cac-tap.md>]   phiếu cốt, trước khi viết lời
-  python soat_khung.py <kịch bản.md> [--tpm 150] [--phut 15]                    kịch bản có nhãn [KHUNG: …], sau khi viết
+  python soat_khung.py <kịch bản.md> [--tpm 159] [--phut 15]                    kịch bản có nhãn [KHUNG: …], sau khi viết
 ĐỎ = chặn. VÀNG = tự xem. Dòng cuối: RESULT ok|fail (mã thoát 0|1).
 Công cụ chỉ đếm và so chữ: không biết truyện hay hay dở, không biết hai cách nói khác chữ mà cùng nghĩa.
 """
@@ -127,7 +127,7 @@ def soat_kb(p, tpm, phut):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("kich_ban", nargs="?"); ap.add_argument("--cot"); ap.add_argument("--van-tay", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "van-tay-cac-tap.md"))
-    ap.add_argument("--tpm", type=float, default=150); ap.add_argument("--phut", type=float, default=15); a = ap.parse_args()
+    ap.add_argument("--tpm", type=float, default=159); ap.add_argument("--phut", type=float, default=15); a = ap.parse_args()
     if not (a.cot or a.kich_ban): ap.error("cần --cot <phiếu> hoặc <kịch bản>")
     d, v, ghi = soat_cot(a.cot, a.van_tay) if a.cot else soat_kb(a.kich_ban, a.tpm, a.phut)
     for x in d: print("ĐỎ   " + x)

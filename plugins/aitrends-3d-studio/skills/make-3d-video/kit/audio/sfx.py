@@ -935,6 +935,10 @@ def _real_loader(meta):
             sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools")); from common import load_audio
             cache["x"] = load_audio(os.path.join(REAL_DIR, meta["file"]), SR, mono=False).astype(np.float32)
         x = cache["x"]; n = len(x)
+        if meta.get("doan"):   # 7.4.0 action sounds: several takes in one file, seed 1, 2, 3… picks the take, so a repeated action never plays the same take twice in a row
+            a, b = meta["doan"][(int(seed or 1) - 1) % len(meta["doan"])]; x = x[secs(a): min(n, secs(b))].copy()
+            if dur and secs(dur) < len(x): x = x[: secs(dur)]; f = min(secs(0.06), len(x) // 3); x[-f:] *= np.linspace(1, 0, f)[:, None]
+            return x * (10 ** (meta.get("peak_db", -1) / 20) / (float(np.abs(x).max()) or 1.0))
         if dur and secs(dur) < n:
             m = secs(dur); st = int(rng(seed or 1).uniform(0, n - m)); x = x[st: st + m].copy()
         else: x = x.copy()
@@ -947,6 +951,14 @@ if os.path.exists(os.path.join(REAL_DIR, "real.json")):
     for _k, _m in _json.load(open(os.path.join(REAL_DIR, "real.json"), encoding="utf-8")).items():
         if not os.path.exists(os.path.join(REAL_DIR, _m["file"])): continue
         REAL[_k] = _m; LIB[_k] = {"fn": _real_loader(_m), "desc": "[THẬT] " + _m["desc"] + f" — {_m['place']} ({_m['licence']})", "dur": _m["dur"]}
+# 7.4.0 action sounds `thu_*` (audio/real/dong_tac.json): real recordings, CC0, NOT recorded in Vietnam (a door, a breath, water). Anything typical of Vietnam
+# (street cries, instruments, village air) must still come from real.json above. "nen": a bed; "doan": the takes inside the file.
+if os.path.exists(os.path.join(REAL_DIR, "dong_tac.json")):
+    import json as _json
+    for _k, _m in _json.load(open(os.path.join(REAL_DIR, "dong_tac.json"), encoding="utf-8")).items():
+        if not os.path.exists(os.path.join(REAL_DIR, _m["file"])): continue
+        REAL[_k] = _m; LIB[_k] = {"fn": _real_loader(_m), "desc": "[THẬT, động tác] " + _m["desc"] + (f" ({len(_m['doan'])} bản, seed chọn)" if len(_m.get("doan", [])) > 1 else "") + (" (nền)" if _m.get("nen") else "") + " — CC0", "dur": _m["dur"]}
+MAY_TAO = lambda ten: ten in LIB and ten not in REAL   # made by the computer (canh_bao C14)
 
 def credits(names):
     """Credit lines for the real recordings among names (CC-BY needs them in the video description)."""

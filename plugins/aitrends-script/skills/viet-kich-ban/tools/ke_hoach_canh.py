@@ -1,19 +1,30 @@
 #!/usr/bin/env python3
-"""Khung KE_HOACH_CANH.md từ kịch bản: một cảnh mỗi câu (gộp câu quá ngắn), thời lượng theo tốc độ giọng (mặc định 150 tiếng/phút, giọng Tèo)
+"""Khung KE_HOACH_CANH.md từ kịch bản: một cảnh mỗi câu (gộp câu quá ngắn), thời lượng theo tốc độ giọng (mặc định 159 tiếng/phút, giọng Tèo sau khi chỉnh ở mức 2)
 hoặc theo mốc chữ thật (timeline/words.json của plugin 3D).
-0.5.0: mỗi `> LẶNG Ns` (từ 1 giây) là một cảnh không lời; [GIEO] [HỤT] [GIẬT] chuyển thành tuỳ chọn plan.txt của plugin 3D (4-hinh.md phần D). Điền tay các cột Nền, Hình, Góc máy, Tình trạng, Dự phòng.
-  python -X utf8 ke_hoach_canh.py --script KICH_BAN.md [--words words.json] [--tpm 150] [--out KE_HOACH_CANH.md]"""
+0.5.0: mỗi `> LẶNG Ns` (từ 1 giây) là một cảnh không lời; [GIEO] [HỤT] [GIẬT] chuyển thành tuỳ chọn plan.txt của plugin 3D (4-hinh.md phần D). 0.5.3: câu sau [VỌNG: ai] là một cảnh riêng có `giong=xa`. Điền tay các cột Nền, Hình, Góc máy, Tình trạng, Dự phòng.
+  python -X utf8 ke_hoach_canh.py --script KICH_BAN.md [--words words.json] [--tpm 159] [--out KE_HOACH_CANH.md]"""
 import argparse, json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__)); from _loi import loi, cau, tu, nfc, NHAN_RX
 sys.stdout.reconfigure(encoding='utf-8')
-ap = argparse.ArgumentParser(); ap.add_argument('--script', required=True); ap.add_argument('--words'); ap.add_argument('--tpm', type=float, default=150); ap.add_argument('--out'); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument('--script', required=True); ap.add_argument('--words'); ap.add_argument('--tpm', type=float, default=159); ap.add_argument('--out'); a = ap.parse_args()
 raw = open(a.script, encoding='utf-8-sig').read()
+def tach_vong(text):   # 0.5.3: [VỌNG: ai] (cùng dòng hoặc dòng trên) -> nhãn đứng riêng, câu nói thành một đoạn riêng = một cảnh riêng
+    rx = re.compile(r'\[VỌNG(?:\s*:\s*([^\]]*))?\]'); out, dang = [], False
+    for l in nfc(text).splitlines():
+        m = None if l.lstrip().startswith('#') else rx.search(l)
+        if m:
+            out += ['', f'[VỌNG: {(m.group(1) or "").strip() or "nhân vật"}]']; dang = True; l = rx.sub('', l)
+            if not l.strip(): continue
+        if dang and loi(l): out += [l, '']; dang = False
+        else: out.append(l)
+    return '\n'.join(out) + '\n'
+raw = tach_vong(raw)
 # 0.5.0: khoảng lặng và nhãn chỗ sợ, xếp theo số đoạn lời đứng trước (dòng `>` luôn tách đoạn nên lặng luôn nằm giữa hai đoạn)
 DONG = nfc(raw).splitlines(); SU = {}; B_GIAT = None; B_CUA_GIAT = set(); so_f = lambda x: float(x.replace(',', '.'))
 for n, l in enumerate(DONG):
     if l.lstrip().startswith('#'): continue
     m = re.match(r'\s*>.*?LẶNG\s*(\d+(?:[.,]\d+)?)\s*s\.?\s*(.*)', l, re.I)
-    ds = [('lang', so_f(m.group(1)), m.group(2).strip())] if m else [(k, so, v.strip()) for k, so, v in re.findall(r'\[(GIEO lặp|GIEO|HỤT|GIẬT)(?: (\d+))?\s*:\s*([^\]]*)\]', l)]
+    ds = [('lang', so_f(m.group(1)), m.group(2).strip())] if m else [(k, so, v.strip()) for k, so, v in re.findall(r'\[(GIEO lặp|GIEO|HỤT|GIẬT|VỌNG)(?: (\d+))?\s*:\s*([^\]]*)\]', l)]
     if not m and not ds and B_GIAT is not None:   # [B: …] đứng sau [GIẬT] thuộc về cảnh giật, không thuộc câu trước đó
         b = re.findall(r'\[B\s*:\s*([^\]]*)\]', l)
         if b: ds = [('B', '', b[0].strip())]; B_CUA_GIAT.add(l.strip())
@@ -33,7 +44,7 @@ def su_kien(k):
             for t in cho: NHAN_SO.setdefault(len(S) - 1, []).append(t)
             cho = []
         elif ten.startswith('GIEO') and S: NHAN_SO.setdefault(len(S) - 1, []).append((ten, x, v))
-        else: (cho_g if (ten == 'GIẬT' and la_giong(v)) or (ten == 'B' and cho_g) else cho).append((ten, x, v))
+        else: (cho_g if (ten == 'GIẬT' and la_giong(v)) or ten == 'VỌNG' or (ten == 'B' and cho_g) else cho).append((ten, x, v))
 P = loi(raw)
 for k, p in enumerate(P):
     su_kien(k)
@@ -94,6 +105,7 @@ def cho_so(i):   # -> (chữ cho cột Hình, cột Góc máy)
             k = KHUNG[int(x) - 1 if x else -1] if KHUNG and (not x or int(x) <= len(KHUNG)) else '?'
             h.append(f'[GIEO lặp: {sach(v)}] lap=<id cảnh {k}>'); g.append(f'đúng khung cảnh {k}, chỉ đổi một thứ')
         elif ten == 'B': du_giat.append(sach(v))
+        elif ten == 'VỌNG': h.append('giong=xa'); g.append(f'giữ ở người đang nghe, không cho thấy {sach(v)} mở miệng')
         elif ten == 'HỤT': h.append(f'[HỤT: {sach(v)}] scare=hut@0.8 sfx=<tiếng thật>@0.8'); g.append('lia tới chỗ có tiếng: không có gì; rồi lia về')
         else:
             o = [y.strip() for y in v.split('|')]; d = {y.split(':', 1)[0].strip().lower(): y.split(':', 1)[1].strip() for y in o[1:] if ':' in y}; toi = re.match(r'\d+(?:[.,]\d+)?', d.get('tối', ''))

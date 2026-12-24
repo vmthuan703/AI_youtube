@@ -1,0 +1,1067 @@
+{
+ "thu_gio_khe_cua": {
+  "file": "dong_tac/thu_gio_khe_cua.ogg",
+  "desc": "gió mùa đông rít qua khe cửa",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/585641/",
+  "author": "greysound",
+  "credit": "\"Gió mùa đông rít qua khe cửa\" — greysound, freesound.org/s/585641 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "cut": "1.0–37.0 s (đoạn đều nhất, đo bằng máy)",
+  "dur": 36.0,
+  "nen": true
+ },
+ "thu_gio_lau": {
+  "file": "dong_tac/thu_gio_lau.ogg",
+  "desc": "gió thổi lau sậy ngoài đồng",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/613960/",
+  "author": "Garuda1982",
+  "credit": "\"Gió thổi lau sậy\" — Garuda1982, freesound.org/s/613960 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "cut": "94.0–130.0 s (đoạn đều nhất, đo bằng máy)",
+  "dur": 36.0,
+  "nen": true
+ },
+ "thu_lach_nuoc": {
+  "file": "dong_tac/thu_lach_nuoc.ogg",
+  "desc": "lạch nước, mương nhỏ chảy",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/692538/",
+  "author": "DangerLaef",
+  "credit": "\"Lạch nước nhỏ\" — DangerLaef, freesound.org/s/692538 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "cut": "3.5–39.5 s (đoạn đều nhất, đo bằng máy)",
+  "dur": 36.0,
+  "nen": true
+ },
+ "thu_tre_ket": {
+  "file": "dong_tac/thu_tre_ket.ogg",
+  "desc": "tre cọt kẹt trong gió",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/335891/",
+  "author": "Yoyodaman234",
+  "credit": "\"Tre cọt kẹt trong gió\" — Yoyodaman234, freesound.org/s/335891 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "cut": "32.5–68.5 s (đoạn đều nhất, đo bằng máy)",
+  "dur": 36.0,
+  "nen": true
+ },
+ "thu_duoi_nuoc": {
+  "file": "dong_tac/thu_duoi_nuoc.ogg",
+  "desc": "ù dưới mặt nước",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/504641/",
+  "author": "Fission9",
+  "credit": "\"Dưới nước, ù\" — Fission9, freesound.org/s/504641 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "cut": "8.5–44.5 s (đoạn đều nhất, đo bằng máy)",
+  "dur": 36.0,
+  "nen": true
+ },
+ "thu_lua_nho": {
+  "file": "dong_tac/thu_lua_nho.ogg",
+  "desc": "lửa nhỏ lách tách",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/637523/",
+  "author": "kyles",
+  "credit": "\"Lửa nhỏ lách tách\" — kyles, freesound.org/s/637523 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "cut": "nguyên bản",
+  "dur": 34.88,
+  "nen": true
+ },
+ "thu_giot": {
+  "file": "dong_tac/thu_giot.ogg",
+  "desc": "nước nhỏ giọt xuống nền",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/454335/",
+  "author": "kyles",
+  "credit": "\"Nước nhỏ giọt xuống nền\" — kyles, freesound.org/s/454335 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "cut": "25.0–61.0 s (đoạn đều nhất, đo bằng máy)",
+  "dur": 36.0,
+  "nen": true
+ },
+ "thu_kho_khe": {
+  "file": "dong_tac/thu_kho_khe.ogg",
+  "desc": "người già ốm thở khò khè",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/204469/",
+  "author": "harleto",
+  "credit": "\"Người ốm thở khò khè\" — harleto, freesound.org/s/204469 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 2.7,
+  "doan": [
+   [
+    0.0,
+    2.7
+   ],
+   [
+    2.75,
+    5.25
+   ],
+   [
+    5.3,
+    6.35
+   ]
+  ],
+  "cut": "5.5–8.2, 13.8–16.3, 18.3–19.35 s"
+ },
+ "thu_tho_hoang_gia": {
+  "file": "dong_tac/thu_tho_hoang_gia.ogg",
+  "desc": "bà cụ thở hoảng",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/82429/",
+  "author": "Vampirella17",
+  "credit": "\"Bà cụ thở hoảng\" — Vampirella17, freesound.org/s/82429 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 2.6,
+  "doan": [
+   [
+    0.0,
+    2.6
+   ],
+   [
+    2.65,
+    5.25
+   ],
+   [
+    5.3,
+    7.9
+   ]
+  ],
+  "cut": "21.79–24.39, 28.84–31.44, 31.44–34.04 s (cắt theo mức to đo được)"
+ },
+ "thu_cua_ket": {
+  "file": "dong_tac/thu_cua_ket.ogg",
+  "desc": "cửa gỗ cũ kẽo kẹt mở, khép",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/840331/",
+  "author": "Robo9418",
+  "credit": "\"Cửa gỗ cũ kẽo kẹt\" — Robo9418, freesound.org/s/840331 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 2.6,
+  "doan": [
+   [
+    0.0,
+    2.6
+   ],
+   [
+    2.65,
+    4.25
+   ]
+  ],
+  "cut": "0.3–2.9, 4.4–6.0 s"
+ },
+ "thu_be_ho_hap": {
+  "file": "dong_tac/thu_be_ho_hap.ogg",
+  "desc": "bé trai giật mình, thở dốc",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/476898/",
+  "author": "Hidiku",
+  "credit": "\"Bé trai kêu, ho, thở, khóc\" — Hidiku, freesound.org/s/476898 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 0.55,
+  "doan": [
+   [
+    0.0,
+    0.35
+   ],
+   [
+    0.4,
+    0.95
+   ],
+   [
+    1.0,
+    1.55
+   ],
+   [
+    1.6,
+    2.15
+   ],
+   [
+    2.2,
+    2.7
+   ],
+   [
+    2.75,
+    3.3
+   ]
+  ],
+  "cut": "28.15–28.5, 73.05–73.6, 74.05–74.6, 75.05–75.6, 77.15–77.65, 78.15–78.7 s"
+ },
+ "thu_be_keu": {
+  "file": "dong_tac/thu_be_keu.ogg",
+  "desc": "bé trai kêu bật ra",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/476898/",
+  "author": "Hidiku",
+  "credit": "\"Bé trai kêu, ho, thở, khóc\" — Hidiku, freesound.org/s/476898 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 0.32,
+  "doan": [
+   [
+    0.0,
+    0.32
+   ]
+  ],
+  "cut": "29.28–29.6 s"
+ },
+ "thu_be_hop_khi": {
+  "file": "dong_tac/thu_be_hop_khi.ogg",
+  "desc": "bé trai ngoi lên hớp khí, sặc",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/476898/",
+  "author": "Hidiku",
+  "credit": "\"Bé trai kêu, ho, thở, khóc\" — Hidiku, freesound.org/s/476898 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 1.6,
+  "doan": [
+   [
+    0.0,
+    1.6
+   ],
+   [
+    1.65,
+    2.3
+   ]
+  ],
+  "cut": "79.25–80.85, 82.45–83.1 s"
+ },
+ "thu_tre_het": {
+  "file": "dong_tac/thu_tre_het.ogg",
+  "desc": "trẻ hét hoảng sợ",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/219649/",
+  "author": "Ellenskellington",
+  "credit": "\"Trẻ hét hoảng sợ\" — Ellenskellington, freesound.org/s/219649 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 1.35,
+  "doan": [
+   [
+    0.0,
+    1.35
+   ]
+  ],
+  "cut": "0.05–1.4 s"
+ },
+ "thu_nga_nuoc": {
+  "file": "dong_tac/thu_nga_nuoc.ogg",
+  "desc": "người ngã xuống nước, ngoi lên",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/585744/",
+  "author": "Nox_Sound",
+  "credit": "\"Người nhảy xuống nước (3 lần)\" — Nox_Sound, freesound.org/s/585744 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 2.52,
+  "doan": [
+   [
+    0.0,
+    2.52
+   ],
+   [
+    2.57,
+    5.07
+   ],
+   [
+    5.12,
+    6.97
+   ]
+  ],
+  "cut": "0.08–2.6, 5.2–7.7, 9.75–11.6 s"
+ },
+ "thu_nuoc_vang": {
+  "file": "dong_tac/thu_nuoc_vang.ogg",
+  "desc": "nước văng lớn",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/442773/",
+  "author": "qubodup",
+  "credit": "\"Nước văng lớn\" — qubodup, freesound.org/s/442773 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 1.9,
+  "doan": [
+   [
+    0.0,
+    1.9
+   ]
+  ],
+  "cut": "0–1.9 s"
+ },
+ "thu_giam_bun": {
+  "file": "dong_tac/thu_giam_bun.ogg",
+  "desc": "giẫm bùn",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/207142/",
+  "author": "ahill86",
+  "credit": "\"Giẫm bùn\" — ahill86, freesound.org/s/207142 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 0.25,
+  "doan": [
+   [
+    0.0,
+    0.25
+   ],
+   [
+    0.3,
+    0.55
+   ],
+   [
+    0.6,
+    0.8
+   ]
+  ],
+  "cut": "2.7–2.95, 5.5–5.75, 7.7–7.9 s"
+ },
+ "thu_truot_co": {
+  "file": "dong_tac/thu_truot_co.ogg",
+  "desc": "trượt trên cỏ",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/530467/",
+  "author": "yeemeng",
+  "credit": "\"Trượt trên cỏ\" — yeemeng, freesound.org/s/530467 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 2.2,
+  "doan": [
+   [
+    0.0,
+    0.4
+   ],
+   [
+    0.45,
+    1.35
+   ],
+   [
+    1.4,
+    3.6
+   ]
+  ],
+  "cut": "28.9–29.3, 75.4–76.3, 41.0–43.2 s"
+ },
+ "thu_bot_nuoc": {
+  "file": "dong_tac/thu_bot_nuoc.ogg",
+  "desc": "bọt nước dưới mặt nước",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/539823/",
+  "author": "ristooooo1",
+  "credit": "\"Bọt nước\" — ristooooo1, freesound.org/s/539823 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 3.4,
+  "doan": [
+   [
+    0.0,
+    3.4
+   ],
+   [
+    3.45,
+    6.45
+   ]
+  ],
+  "cut": "0.2–3.6, 1.2–4.2 s"
+ },
+ "thu_tre_khoc": {
+  "file": "dong_tac/thu_tre_khoc.ogg",
+  "desc": "trẻ khóc",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/479836/",
+  "author": "craigsmith",
+  "credit": "\"Trẻ khóc\" — craigsmith, freesound.org/s/479836 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 2.85,
+  "doan": [
+   [
+    0.0,
+    1.8
+   ],
+   [
+    1.85,
+    2.85
+   ],
+   [
+    2.9,
+    5.75
+   ]
+  ],
+  "cut": "4.0–5.8, 6.8–7.8, 10.9–13.75 s"
+ },
+ "thu_chan_sot_soat": {
+  "file": "dong_tac/thu_chan_sot_soat.ogg",
+  "desc": "chăn chiếu sột soạt",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/856380/",
+  "author": "adina.trx",
+  "credit": "\"Chăn sột soạt\" — adina.trx, freesound.org/s/856380 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 1.6,
+  "doan": [
+   [
+    0.0,
+    1.4
+   ],
+   [
+    1.45,
+    3.05
+   ],
+   [
+    3.1,
+    4.1
+   ]
+  ],
+  "cut": "27.9–29.3, 30.0–31.6, 28.2–29.2 s"
+ },
+ "thu_thuoc_rung": {
+  "file": "dong_tac/thu_thuoc_rung.ogg",
+  "desc": "thanh gỗ mỏng bật rung",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/380449/",
+  "author": "FullMetalJedi",
+  "credit": "\"Thước gỗ rung ở mép bàn\" — FullMetalJedi, freesound.org/s/380449 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 0.4,
+  "doan": [
+   [
+    0.0,
+    0.3
+   ],
+   [
+    0.35,
+    0.75
+   ]
+  ],
+  "cut": "14.85–15.15, 14.8–15.2 s"
+ },
+ "thu_go_mot": {
+  "file": "dong_tac/thu_go_mot.ogg",
+  "desc": "gõ gỗ một tiếng, đặt vật gỗ",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/275679/",
+  "author": "adharca",
+  "credit": "\"Gõ gỗ một tiếng\" — adharca, freesound.org/s/275679 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 0.31,
+  "doan": [
+   [
+    0.0,
+    0.312
+   ]
+  ],
+  "cut": "0–hết s"
+ },
+ "thu_loi_nuoc": {
+  "file": "dong_tac/thu_loi_nuoc.ogg",
+  "desc": "lội nước",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/321594/",
+  "author": "macdaddyno1",
+  "credit": "\"Lội nước\" — macdaddyno1, freesound.org/s/321594 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 4.0,
+  "doan": [
+   [
+    0.0,
+    3.6
+   ],
+   [
+    3.65,
+    6.65
+   ],
+   [
+    6.7,
+    10.7
+   ]
+  ],
+  "cut": "2–5.6, 8–11, 12–16 s"
+ },
+ "thu_chay_dat": {
+  "file": "dong_tac/thu_chay_dat.ogg",
+  "desc": "chạy trên đất",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/264469/",
+  "author": "aglinder",
+  "credit": "\"Chạy trên đất\" — aglinder, freesound.org/s/264469 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 2.3,
+  "doan": [
+   [
+    0.0,
+    2.3
+   ]
+  ],
+  "cut": "12.0–14.3 s"
+ },
+ "thu_buoc_dat": {
+  "file": "dong_tac/thu_buoc_dat.ogg",
+  "desc": "một bước chân trên đất",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/264469/",
+  "author": "aglinder",
+  "credit": "\"Chạy trên đất\" — aglinder, freesound.org/s/264469 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 0.25,
+  "doan": [
+   [
+    0.0,
+    0.25
+   ],
+   [
+    0.3,
+    0.5
+   ],
+   [
+    0.55,
+    0.75
+   ],
+   [
+    0.8,
+    1.0
+   ]
+  ],
+  "cut": "8.55–8.8, 9.1–9.3, 10.75–10.95, 9.65–9.85 s"
+ },
+ "thu_giuong_ket": {
+  "file": "dong_tac/thu_giuong_ket.ogg",
+  "desc": "giường gỗ cọt kẹt",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/570599/",
+  "author": "Nox_Sound",
+  "credit": "\"Giường gỗ cọt kẹt\" — Nox_Sound, freesound.org/s/570599 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 1.7,
+  "doan": [
+   [
+    0.0,
+    1.2
+   ],
+   [
+    1.25,
+    2.95
+   ],
+   [
+    3.0,
+    3.8
+   ],
+   [
+    3.85,
+    4.75
+   ],
+   [
+    4.8,
+    5.9
+   ],
+   [
+    5.95,
+    6.95
+   ]
+  ],
+  "cut": "1.7–2.9, 24.6–26.3, 3.5–4.3, 1.0–1.9, 5.2–6.3, 9.5–10.5 s"
+ },
+ "thu_vo_ban": {
+  "file": "dong_tac/thu_vo_ban.ogg",
+  "desc": "bàn tay đập xuống gỗ",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/151897/",
+  "author": "carroll27",
+  "credit": "\"Lòng bàn tay vỗ bàn gỗ\" — carroll27, freesound.org/s/151897 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 0.37,
+  "doan": [
+   [
+    0.0,
+    0.37
+   ]
+  ],
+  "cut": "3.38–3.75 s"
+ },
+ "thu_cao_go": {
+  "file": "dong_tac/thu_cao_go.ogg",
+  "desc": "móng tay cào gỗ",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/521697/",
+  "author": "naturenotesuk",
+  "credit": "\"Móng tay cào gỗ\" — naturenotesuk, freesound.org/s/521697 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 2.4,
+  "doan": [
+   [
+    0.0,
+    0.55
+   ],
+   [
+    0.6,
+    3.0
+   ],
+   [
+    3.05,
+    3.55
+   ]
+  ],
+  "cut": "1.0–1.55, 6.3–8.7, 2.2–2.7 s"
+ },
+ "thu_rut_bun": {
+  "file": "dong_tac/thu_rut_bun.ogg",
+  "desc": "rút người, rút chân khỏi bùn",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/516643/",
+  "author": "LucasDuff",
+  "credit": "\"Rút người khỏi bùn\" — LucasDuff, freesound.org/s/516643 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 1.45,
+  "doan": [
+   [
+    0.0,
+    1.45
+   ]
+  ],
+  "cut": "0.55–2.0 s"
+ },
+ "thu_be_tho_so": {
+  "file": "dong_tac/thu_be_tho_so.ogg",
+  "desc": "bé trai thở sợ hãi",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/260186/",
+  "author": "SpliceSound",
+  "credit": "\"Bé trai thở sợ hãi\" — SpliceSound, freesound.org/s/260186 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 0.8,
+  "doan": [
+   [
+    0.0,
+    0.5
+   ],
+   [
+    0.55,
+    0.95
+   ],
+   [
+    1.0,
+    1.8
+   ],
+   [
+    1.85,
+    2.5
+   ],
+   [
+    2.55,
+    3.05
+   ],
+   [
+    3.1,
+    3.6
+   ]
+  ],
+  "cut": "2.4–2.9, 6.4–6.8, 10.45–11.25, 11.75–12.4, 3.75–4.25, 7.65–8.15 s"
+ },
+ "thu_chan_gach": {
+  "file": "dong_tac/thu_chan_gach.ogg",
+  "desc": "một bước chân trần trên gạch",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/614628/",
+  "author": "johnnydekk",
+  "credit": "\"Chân trần trên gạch\" — johnnydekk, freesound.org/s/614628 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 0.32,
+  "doan": [
+   [
+    0.0,
+    0.32
+   ],
+   [
+    0.37,
+    0.69
+   ],
+   [
+    0.74,
+    1.06
+   ],
+   [
+    1.11,
+    1.43
+   ]
+  ],
+  "cut": "9.38–9.7, 10.68–11.0, 17.98–18.3, 7.18–7.5 s"
+ },
+ "thu_cho_xa": {
+  "file": "dong_tac/thu_cho_xa.ogg",
+  "desc": "chó sủa xa trong làng đêm",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/705299/",
+  "author": "felix.blume",
+  "credit": "\"Chó sủa xa trong làng đêm\" — felix.blume, freesound.org/s/705299 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 4.8,
+  "doan": [
+   [
+    0.0,
+    4.8
+   ],
+   [
+    4.85,
+    6.65
+   ]
+  ],
+  "cut": "13.2–18.0, 35.6–37.4 s"
+ },
+ "thu_co_van": {
+  "file": "dong_tac/thu_co_van.ogg",
+  "desc": "cọ, kéo thanh gỗ trên gỗ",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/104013/",
+  "author": "RutgerMuller",
+  "credit": "\"Cọ ván gỗ\" — RutgerMuller, freesound.org/s/104013 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 1.2,
+  "doan": [
+   [
+    0.0,
+    1.0
+   ],
+   [
+    1.05,
+    2.25
+   ],
+   [
+    2.3,
+    2.75
+   ]
+  ],
+  "cut": "1.0–2.0, 2.3–3.5, 0.15–0.6 s"
+ },
+ "thu_bao_go": {
+  "file": "dong_tac/thu_bao_go.ogg",
+  "desc": "bào gỗ",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/847375/",
+  "author": "DeqstersLab",
+  "credit": "\"Bào gỗ\" — DeqstersLab, freesound.org/s/847375 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 2.5,
+  "doan": [
+   [
+    0.0,
+    2.5
+   ],
+   [
+    2.55,
+    5.05
+   ],
+   [
+    5.1,
+    7.6
+   ]
+  ],
+  "cut": "9.24–11.74, 13.99–16.49, 19.24–21.74 s (cắt theo mức to đo được)"
+ },
+ "thu_cua_tay": {
+  "file": "dong_tac/thu_cua_tay.ogg",
+  "desc": "cưa tay",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/383725/",
+  "author": "deleted_user_7146007",
+  "credit": "\"Cưa tay\" — deleted_user_7146007, freesound.org/s/383725 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 4.0,
+  "doan": [
+   [
+    0.0,
+    4.0
+   ],
+   [
+    4.05,
+    8.05
+   ]
+  ],
+  "cut": "10.09–14.09, 57.34–61.34 s (cắt theo mức to đo được)"
+ },
+ "thu_van_do": {
+  "file": "dong_tac/thu_van_do.ogg",
+  "desc": "tấm ván đổ",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/376035/",
+  "author": "Relenzo2",
+  "credit": "\"Tấm ván đổ\" — Relenzo2, freesound.org/s/376035 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 2.5,
+  "doan": [
+   [
+    0.0,
+    2.5
+   ]
+  ],
+  "cut": "5.14–7.64 s (cắt theo mức to đo được)"
+ },
+ "thu_meo": {
+  "file": "dong_tac/thu_meo.ogg",
+  "desc": "mèo kêu",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/406613/",
+  "author": "_stubb",
+  "credit": "\"Mèo kêu\" — _stubb, freesound.org/s/406613 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 1.43,
+  "doan": [
+   [
+    0.0,
+    1.429
+   ]
+  ],
+  "cut": "0.49–1.92 s (cắt theo mức to đo được)"
+ },
+ "thu_om_ho": {
+  "file": "dong_tac/thu_om_ho.ogg",
+  "desc": "người ốm ho, rên",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/666618/",
+  "author": "drdock",
+  "credit": "\"Người ốm ho, rên, khò khè\" — drdock, freesound.org/s/666618 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 3.0,
+  "doan": [
+   [
+    0.0,
+    3.0
+   ],
+   [
+    3.05,
+    6.05
+   ],
+   [
+    6.1,
+    9.1
+   ],
+   [
+    9.15,
+    12.15
+   ]
+  ],
+  "cut": "1.14–4.14, 4.89–7.89, 17.19–20.19, 33.19–36.19 s (cắt theo mức to đo được)"
+ },
+ "thu_xuc_dat": {
+  "file": "dong_tac/thu_xuc_dat.ogg",
+  "desc": "xúc, đắp đất",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/384362/",
+  "author": "Ali_6868",
+  "credit": "\"Xúc, đắp đất\" — Ali_6868, freesound.org/s/384362 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 2.0,
+  "doan": [
+   [
+    0.0,
+    2.0
+   ],
+   [
+    2.05,
+    4.05
+   ],
+   [
+    4.1,
+    6.1
+   ]
+  ],
+  "cut": "7.99–9.99, 12.09–14.09, 23.74–25.74 s (cắt theo mức to đo được)"
+ },
+ "thu_xe_dap": {
+  "file": "dong_tac/thu_xe_dap.ogg",
+  "desc": "xe đạp cũ",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/380288/",
+  "author": "dawidwmika",
+  "credit": "\"Xe đạp cũ\" — dawidwmika, freesound.org/s/380288 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 5.0,
+  "doan": [
+   [
+    0.0,
+    5.0
+   ],
+   [
+    5.05,
+    10.05
+   ]
+  ],
+  "cut": "31.29–36.29, 41.49–46.49 s (cắt theo mức to đo được)"
+ },
+ "thu_vi_cam_len": {
+  "file": "dong_tac/thu_vi_cam_len.ogg",
+  "desc": "vĩ cầm rợn lên dần, đặt TRƯỚC cú giật, tắt khi còn 1 giây",
+  "place": "không rõ nơi thu (tiếng động tác, không phải tiếng riêng của Việt Nam)",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/244417/",
+  "author": "lennyboy",
+  "credit": "\"Vĩ cầm rợn\" — lennyboy, freesound.org/s/244417 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac",
+  "dur": 7.5,
+  "doan": [
+   [
+    0.0,
+    7.5
+   ]
+  ],
+  "cut": "0–7.5 s"
+ },
+ "thu_giat": {
+  "file": "dong_tac/thu_giat.ogg",
+  "desc": "CÚ GIẬT: trầm nặng, chũm choẹ, vĩ cầm, gõ gỗ, bàn tay đập, chăn; đánh ngay đầu tệp",
+  "dur": 3.2,
+  "doan": [
+   [
+    0,
+    3.2
+   ]
+  ],
+  "place": "không rõ nơi thu",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/856380/ https://freesound.org/s/244417/ https://freesound.org/s/191697/ https://freesound.org/s/33190/ https://freesound.org/s/275679/ https://freesound.org/s/151897/",
+  "author": "adina.trx, lennyboy, UnderlinedDesigns, Komponist, adharca, carroll27",
+  "cut": "ghép từ 6 bản thu",
+  "credit": "\"Chăn sột soạt\" — adina.trx, freesound.org/s/856380; \"Vĩ cầm rợn\" — lennyboy, freesound.org/s/244417; \"Tiếng trầm nặng\" — UnderlinedDesigns, freesound.org/s/191697; \"Chũm chọe kéo vĩ\" — Komponist, freesound.org/s/33190; \"Gõ gỗ một tiếng\" — adharca, freesound.org/s/275679; \"Lòng bàn tay vỗ bàn gỗ\" — carroll27, freesound.org/s/151897 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac"
+ },
+ "thu_giat_nuoc": {
+  "file": "dong_tac/thu_giat_nuoc.ogg",
+  "desc": "CÚ NGÃ XUỐNG NƯỚC: nước văng lớn thêm tiếng trầm; đánh ngay đầu tệp",
+  "dur": 3.0,
+  "doan": [
+   [
+    0,
+    3.0
+   ]
+  ],
+  "place": "không rõ nơi thu",
+  "licence": "CC0",
+  "source": "https://freesound.org/s/585744/ https://freesound.org/s/442773/ https://freesound.org/s/191697/",
+  "author": "Nox_Sound, qubodup, UnderlinedDesigns",
+  "cut": "ghép từ 3 bản thu",
+  "credit": "\"Người nhảy xuống nước (3 lần)\" — Nox_Sound, freesound.org/s/585744; \"Nước văng lớn\" — qubodup, freesound.org/s/442773; \"Tiếng trầm nặng\" — UnderlinedDesigns, freesound.org/s/191697 (CC0)",
+  "checked": "2026-12-24",
+  "setting": "ca_hai",
+  "loai": "dong_tac"
+ }
+}

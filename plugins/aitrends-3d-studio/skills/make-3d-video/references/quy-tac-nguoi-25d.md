@@ -63,6 +63,12 @@ Người dùng: "trong video mẫu toàn chỉ thấy những cảnh quay ngang"
 
 `demSau(st, N, .36)` làm đêm sâu: chỉ quanh đèn là sáng. Quá .5 thì điện thoại không đọc được (đo trên clip thử 23/12). `denLay(t, { that, tat })` làm đèn chập chờn không đều rồi lịm. Người bị giấu bằng `an(true)` phải `an(false)` ở cảnh sau. Chỗ nằm trống thì đổi sang tấm chăn xẹp, đừng ép chăn đang phồng.
 
+**Mương làng, bàn tay cận, té nước** (7.4.0, mẫu chạy được: `examples/muong-lang`):
+- `T.W.muongLang(st, { gio, mua, vetTruot, trongMep })`: mương Bắc Bộ, ruộng mạ, làng mái ngói ở xa; `r.tick(t)` mỗi khung, `r.gon(x, z, t0)` vòng sóng. Người đứng sát mép thì đặt `trongMep` để cỏ không che bàn chân.
+- `tayVe('gia_nam' 'siet' 'bam', rộng, da, daT, ao)` và `ngon(vat, n, 'T')`: chỉ cho cảnh cận. Đuôi tay áo phải ra ngoài mép khung.
+- `toe({ st }, [x, y, z], t0)`: bắt đầu đúng khung người chạm nước, đúng chỗ chạm. Đã xuống nước thì dùng `nuoc: true`, người ở DƯỚI mặt nước, không ngồi trên bờ.
+- Nằm ngửa: `TU_THE.nam_ngua` với `nam: true`.
+
 8. **Không quá 4 shot liền máy ngang tầm người** (chếch < 12°): 5 là vàng, 7 là đỏ (`may-ngang-mai`).
 9. **Hai shot liền nhau đổi ít nhất hai thứ** trong: cỡ người, độ cao máy, phía máy. Đổi ít hơn trông như nhảy hình.
 10. **Không cắt ngang đầu** (`cat-dau`), không để mẩu người ở mép khung (`mau-nguoi-o-mep`), mặt không bị vật hay người che (`che-mat`). Góc `rinh` và `tren_cao` hay vướng lá cây, cột nhà của bối cảnh: chạy kiem25d rồi đổi `ben` hoặc `u`.

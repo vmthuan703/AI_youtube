@@ -22,3 +22,4 @@
 | 2026-12-23 | Cú giật và khoảng lặng (Tèo duyệt sau đoạn thử kinh dị): `4-hinh.md` phần D, ba nhãn `[GIEO]` `[HỤT]` `[GIẬT]`, cổng `cong-cu/soat_giat.py`, `ke_hoach_canh.py` tự chuyển sang kế hoạch cảnh |
 | 2026-12-23 | Đồng bộ với plugin 3D 7.3.1 (Tèo đồng ý): `[GIẬT: giọng]` cho cú giật bằng một câu nói; bảng năng lực tự làm mới, thêm mục "Chỗ sợ dựng được"; quy tắc đề xuất đồng bộ ngay khi cải tiến một bên |
 | 2026-12-24 | Rà soát luật cũ (Tèo đồng ý): tên người nói so với bảng vai `net25d.js` thay cho `channel/cast.js` đã gỡ; tên khác mã vai thì khai `# VAI …` trong `NGUOI_NOI.txt` |
+| 2026-12-24 | Đồng bộ với plugin 3D 7.4.0 (Tèo đồng ý): nhãn `[VỌNG: ai]` cho lời vọng trong đầu; nhắc khi câu trong ngoặc kép giao cho người kể; độ dài tính 159 tiếng/phút (mức 2), 15 phút khoảng 2.385 tiếng, bảng nhịp chỉnh theo |

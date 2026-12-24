@@ -2,6 +2,14 @@
 
 Mô tả của từng bản là ảnh chụp lúc phát hành: nhiều thứ trong các bản cũ (khung xương `T.character`, người mực, roster `cast.js`, shot mẫu) đã gỡ ở 5.11.0 và 6.0.0.
 
+## 7.4.0 — cách làm đoạn thử kinh dị được duyệt (24/12/2026)
+- **Tốc độ đọc** `tools/nhanh_giong.py`: đo, đưa ba mức, làm theo mức người dùng chọn, trước khi lập kế hoạch cảnh; dời mọi mốc giờ, trả lại được.
+- **Trộn tiếng:** nền liền không phát lại từ đầu ở mỗi cảnh; giọng có vang (tự bật với phim kinh dị), `giong=xa` cho lời nhớ lại; trước cú giật nền rút dần rồi gần im, tiếng phụ cũng im, sau đó nền trở lại chậm. Bản thu thật phát cả bài 2 phút thay vì lặp 20 giây. Phép thử `tools/thu_mix.py`.
+- **44 tiếng động tác thu thật** `thu_*` (CC0, `audio/real/dong_tac.json`), nhiều bản cho một tiếng; `thu_giat`, `thu_giat_nuoc` là cú giật ghép từ bản thu. `danh=` chọn tiếng cú giật.
+- **Mương làng Bắc Bộ** `T.W.muongLang`, giờ tối `datGio`, **bàn tay cận từng ngón** và **té nước** `tay25d.js`; mẫu `examples/muong-lang`.
+- **`tools/nang_sang.py`** nâng riêng cảnh quá tối, `pipeline.py final` tự chạy với phim kinh dị; **`tools/xem_ky.py`** ra tấm ảnh từng khung cho cảnh ngã, kéo, giật.
+- **Luật C13–C18** (`luat-chuoi-canh.md`): khung tối, tiếng thu thật, tốc độ đọc, lời nhân vật, nền và tiếng phụ, xem từng khung. C13–C17 máy đo, có ca gài.
+
 ## 7.3.2 — dọn luật cũ và luật đánh nhau (24/12/2026)
 - **Một luật sửa lỗi:** chỉ `framing`, `physics`, `light` được sửa thật, còn lại dùng hình dự phòng (bỏ bản 4.4.0 ngược lại trong `workflow-rules.md`, `3-shots.md`). Tối đa 2 lô cùng lúc. Soát đủ mọi shot của lô (`audit --ids`), `selfCheck` không được miễn.
 - **Thiếu agent thì khởi động lại app**; bỏ `audit-brief.md`, `builder-brief.md`, `fix-brief.md` (chép lại agent). Ý chỉ có trong đó đã chuyển vào `shot-builder` và `shot-auditor`.

@@ -120,9 +120,9 @@ Người dùng được bỏ qua việc nào, nhưng phải nói ra; ghi "bỏ q
 Chỉ khi người dùng đồng ý xem: dựng ảnh tĩnh (hình A và hình B) cho cảnh 🟡 và 🔴 bằng plugin 3D, người dùng duyệt ở máy bàn (không qua Remote Control). Không duyệt thì quyết bằng chữ: đổi sang hình B hoặc viết lại cùng Ý. Chỉ ảnh tĩnh chứng minh được hình đọc được; công cụ chỉ so chữ.
 
 ### Cổng trước thu giọng
-Chạy `python -X utf8 tools/lam_sach.py <KICH_BAN.md> --out-dir research/<chu-de>/thu-giong --cast D:/aitrends-3d-studio-vn/channel/cast.js D:/aitrends-3d-studio-vn/projects/<slug>/scenes` rồi kiểm:
+Chạy `python -X utf8 tools/lam_sach.py <KICH_BAN.md> --out-dir research/<chu-de>/thu-giong --cast D:/aitrends-3d-studio-vn/engine/nguoi25d/net25d.js` rồi kiểm:
 - **Bản sạch** `KICH_BAN_SACH.md`: `*(...)*` đã thành `(...)` (own_voice đọc là ghi chú người nói và giọng, dấu `*` từng làm nó đọc thành câu rỗng); không còn nhãn dựng hình, `[SHORT]`, dòng `[HÌNH]`. Đây là bản duy nhất đưa vào `own_voice`.
-- **Người nói** `NGUOI_NOI.txt`: danh sách người nói chốt cuối (tên phải bằng `speaker` trong `cast.js` hoặc file vai của dự án) và mỗi câu thoại chưa rõ người nói có một dòng `<số dòng>=<TÊN>` (mẫu của `own_voice --speakers`). Ghi chú khớp tên vai ("bố", "bà Tư") được điền sẵn; "nó", "thằng bé" để `=?` cho người dùng chọn. Còn dòng `=?` thì chưa đạt. Sau khi thu, không đổi tên người nói.
+- **Người nói** `NGUOI_NOI.txt`: danh sách người nói chốt cuối (tên bỏ dấu phải trùng mã vai trong `net25d.js`; tên khác như "ÔNG", "BÉ" thì khai một dòng `# VAI ÔNG = ong_noi`, tiếng không có người thì `# VAI RADIO = không hình`) và mỗi câu thoại chưa rõ người nói có một dòng `<số dòng>=<TÊN>` (mẫu của `own_voice --speakers`). Ghi chú khớp tên vai ("bố", "bà Tư") được điền sẵn; "nó", "thằng bé" để `=?` cho người dùng chọn. Còn dòng `=?` thì chưa đạt. Sau khi thu, không đổi tên người nói.
 - **Từ dễ nhận sai** `TU_DE_NHAM.txt`: câu ngắn ("Dạ", "Ừ", "Hả"), tên riêng, từ địa phương. Dùng khi sửa `whisper.json` và đưa vào gợi ý cho Whisper nếu công cụ hỗ trợ.
 - Thu theo từng mục, mỗi vai một lượt; vấp thì nói câu hiệu "đọc lại" rồi đọc lại cả câu, để dễ cắt.
 
@@ -154,7 +154,7 @@ Mốc 25%/45% là gợi ý, chưa kiểm chứng trên kênh.
 - `KICH_BAN_vN_HINH.md`: mỗi đoạn lời kèm dòng `[HÌNH]`: bối cảnh (id trong kho), nhân vật, động tác, đạo cụ, góc máy. Gắn `[CÓ]`, `[GHÉP]`, `[THIẾU]`. Ghi thời điểm/năm của bối cảnh.
 - `KICH_BAN_vN.md`: chỉ lời đọc (`NARRATOR:`), tách tự động từ file HÌNH để hai bản không lệch.
 - `CAN_DUNG.md`: bảng bối cảnh, nhân vật, đạo cụ, động tác còn thiếu, mức ưu tiên, thứ tự làm, lưu ý an toàn.
-- Đối chiếu bằng `D:\aitrends-3d-studio-vn`: `engine/catalog.json`, `engine/vn_book.json`, `channel/cast.js`, mã trong `engine/`. Không đoán; chưa kiểm thì ghi "chưa kiểm tra".
+- Đối chiếu bằng `D:\aitrends-3d-studio-vn`: `engine/catalog.json`, `engine/vn_book.json`, bảng vai `engine/nguoi25d/net25d.js`, mã trong `engine/`. Không đoán; chưa kiểm thì ghi "chưa kiểm tra".
 - Sửa lời thì cập nhật cả ba file.
 
 ## Nguyên tắc không bỏ
@@ -162,7 +162,6 @@ Mốc 25%/45% là gợi ý, chưa kiểm chứng trên kênh.
 - Chuyện riêng tư, nhất là về gia đình, chỉ đưa vào khi được phép; đề nghị đổi tên.
 - Giữ giọng của người dùng khi sửa.
 - Không hứa chắc YouTube sẽ không đánh giá lặp lại.
-- Bộ "mức Sâu" (`MUC_SAU_VIET_SCRIPT.md`) chỉ chạy khi được yêu cầu.
 
 ## Sau video (0.3.0)
 Lỗi hình ghi vào sổ của plugin 3D (`channel/lessons.json`); chạy lại `nang_luc.py` để `NANG_LUC_3D.md` và `SO_GHI_LOI_HINH.md` mới; vật mới dựng xong đưa vào catalog (`promote.py`) thì lần sau thành 🟢.

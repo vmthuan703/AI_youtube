@@ -30,7 +30,7 @@ Phần cố định (quy trình, công cụ) nằm trong skill này. Phần hay 
 | "soát hình <file>" | `python tools/soat_hinh.py <file> --cau-hinh <CAU_HINH.md>`, rồi tự soát cổng "một câu = một khoảnh khắc" (`quy-tac/4-hinh.md`) |
 | "soát dựng được <file>" | `python tools/soat_dung_duoc.py <file> --cau-hinh <CAU_HINH.md> --out research/<chu-de>/PHIEU_DUNG_DUOC_TAP<n>.md` (cần plugin 3D từ 4.8.0). Đọc phiếu, điền đề xuất cho cảnh 🔴, chờ người dùng chọn |
 | "cập nhật năng lực 3D" | chạy `nang_luc.py` của plugin 3D với `--root D:/aitrends-3d-studio-vn --out kich-ban` (sinh `NANG_LUC_3D.md`, `SO_GHI_LOI_HINH.md`) |
-| "làm sạch <file>" / "chuẩn bị thu giọng" | `python tools/lam_sach.py <file> --out-dir research/<chu-de>/thu-giong --cast D:/aitrends-3d-studio-vn/channel/cast.js D:/aitrends-3d-studio-vn/projects/<slug>/scenes`; nhắc 4 việc chỉ người dùng làm được (quy trình, "Phần chỉ người dùng làm được") nếu chưa xong |
+| "làm sạch <file>" / "chuẩn bị thu giọng" | `python tools/lam_sach.py <file> --out-dir research/<chu-de>/thu-giong --cast D:/aitrends-3d-studio-vn/engine/nguoi25d/net25d.js`; nhắc 4 việc chỉ người dùng làm được (quy trình, "Phần chỉ người dùng làm được") nếu chưa xong |
 | "so trùng <file>" | `python tools/so_trung.py <file> --cau-hinh <CAU_HINH.md>` |
 | "sinh kế hoạch cảnh" | `python tools/ke_hoach_canh.py --script <file> [--words <words.json>]`, rồi điền các cột theo `quy-tac/4-hinh.md` phần C |
 | "cập nhật vân tay" | Thêm một dòng tập vừa khoá vào `kich-ban/van-tay-cac-tap.md`, sửa mục "Đã dùng nhiều" |

@@ -36,7 +36,7 @@ Mỗi câu có nhãn vai ở đầu, kèm một dòng ghi chú diễn:
 Nhãn: `[NGƯỜI KỂ]`, `[MẸ]`, `[TÍ]`, `[MA]`; thêm vai khác theo truyện. Ghi chú diễn để trong ngoặc.
 
 ## Khoá người nói và phân biệt vai (Tèo chốt 2026-12-11, rút từ tập 2)
-- Tên người nói chốt trước khi thu, một lần, trong `NGUOI_NOI.txt` (sinh bằng `tools/lam_sach.py`); tên bằng `speaker` trong `channel/cast.js` hoặc file vai của dự án. Tập 2 đổi "THẰNG BẠN" thành "TÍ" sau khi thu nên phải chạy lại `own_voice`.
+- Tên người nói chốt trước khi thu, một lần, trong `NGUOI_NOI.txt` (sinh bằng `tools/lam_sach.py`); tên bỏ dấu trùng mã vai trong bảng `VAI` của `engine/nguoi25d/net25d.js` (BÀ TƯ = `ba_tu`); tên khác thì khai `# VAI BÉ = ban9` hoặc `# VAI RADIO = không hình`. Tập 2 đổi "THẰNG BẠN" thành "TÍ" sau khi thu nên phải chạy lại `own_voice`.
 - Chỉ đưa `KICH_BAN_SACH.md` vào `own_voice`: ở đó `*(...)*` đã thành `(...)` (ghi chú giọng, không đọc thành chữ) và nhãn dựng hình đã bỏ. Ghi chú đừng mở đầu bằng chữ viết hoa không phải tên vai (ví dụ "(Máy lia…)"), vì own_voice hiểu chữ hoa đầu là người nói.
 - Hai vai trẻ con xưng hô khác nhau trong lời đọc và thoại (ví dụ "bạn" và "thằng kia"), không gọi chung "thằng bé"; mỗi vai một đặc điểm hình dáng lớn (xem `4-hinh.md` phần A mục 5).
 - Câu ngắn dễ bị Whisper nghe nhầm ("Dạ" thành "Cha/trả" ba lần ở tập 2), tên riêng: ghi vào `TU_DE_NHAM.txt` trước khi chạy, rồi soát đúng những chỗ đó trong `whisper.json`.

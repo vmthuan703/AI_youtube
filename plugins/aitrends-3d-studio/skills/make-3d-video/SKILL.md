@@ -22,7 +22,7 @@ Check the plugin agents exist in this session: `aitrends-3d-studio:shot-planner`
 to restart the app; do not fall back to general-purpose agents reading `agents/*.md` (it cost more).
 
 ## 4.7.0 two review stops (details: `references/readability-4-7.md`)
-After the kit's still sheet (A) and after a 60–90 s audited sample (B) the video waits for the user, at the desk. Not in Remote Control, not auto-run. If `shot-auditor` / `shot-builder` are not offered as agent types, brief a general-purpose agent with `references/audit-brief.md` / `builder-brief.md` / `fix-brief.md`.
+After the kit's still sheet (A) and after a 60–90 s audited sample (B) the video waits for the user, at the desk. Not in Remote Control, not auto-run.
 
 ## One session per video, on Sonnet (4.4.0; details: `references/workflow-rules.md`)
 The user opens ONE session per video and picks **Sonnet** for it. Opus work goes to agents, never to the main session. Between phases (and whenever
@@ -78,7 +78,7 @@ rules, plugin ideas) goes in a separate session: say so in one line and do not s
 | 1 | prepare, voice, timeline | `stages/1-voice.md` | `pipeline.py start`, `voice`, `project` | approved voice, word timings |
 | 2 | needs, match, asset verdicts, bible, plan with tiers A/B/K | `stages/2-plan.md` | `pipeline.py match`, `plan` | shots.json + visual_beats.json, build list |
 | 3 | kit, batches, key shots, line check, audit, QC | `stages/3-shots.md` | `pipeline.py audit`, `qc` | every audited shot passes, 0 red |
-| 4 | sound, preview, final, lessons, keep, clean up | `stages/4-deliver.md` | `pipeline.py final` (background) | the 4K MP4, library, token report |
+| 4 | sound, preview, final, lessons, keep, clean up | `stages/4-deliver.md` | `pipeline.py final` (background) | the final MP4 (1080p60, upscaled to 1440p), library, token report |
 
 At the end of a phase: update STATE.md (head ≤ 40 lines: Next, Decisions with the user's words and date, open issues; log to `story/LOG.md`),
 then tell the user: "Đã lưu tiến độ. Gõ `/clear` rồi gõ `/make-3d-video tiếp <slug>`." (4.4.0: same session, no new session.)

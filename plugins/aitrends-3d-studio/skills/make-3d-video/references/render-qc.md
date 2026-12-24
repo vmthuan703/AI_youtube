@@ -90,12 +90,12 @@ from `/engine/vn41_kit.js` before building new; on-screen text in Vietnamese wit
 - [ ] **No missing limbs.** Seated characters show their legs in front of the seat; nothing is cut off by the seat, the floor or another mesh. (v2, 0:54: the hero lost his legs on the bus seat.)
 - [ ] **Props read as the real thing at a glance.** A receipt has printed lines, a total, a torn or zigzag edge and paper proportions, and it is held in the hand, not a plain grey slab standing upright. Give every named prop one detail that says what it is. (v2, 0:02.)
 - [ ] **Every prop the narration names is visible.** Small ones (headphones, earbuds, a ring, a key) get a colour that contrasts with hair and skin, a slightly larger scale, and at least one close-up or insert. (v2, 3:59: headphones could not be seen.)
-- [ ] **Speech bubbles hold still** for the whole line: the box is anchored once per line (engine/player.js) and only the tail moves. If one still jumps, set `shot.bubble = {x, y}` by hand. (v2, 1:12.)
+- [ ] **No speech bubbles** (rule 44 of `quy-tac-nguoi-25d.md`).
 - [ ] **Cast matches the script**: every role is the right person of `engine/nguoi25d`, and names and pronouns match.
 - [ ] Outfits and screen direction consistent within a scene; same set geometry in every shot of a location.
 - [ ] Light: 1–3 bright accents, faces not too dark, nothing blown out (bloom only on lamps/screens/neon), almost no pure black inside the picture.
 - [ ] Explainers: a moving picture in every one, none is just text on an empty stage, and some sit on the blurred scene.
-- [ ] Bars: nothing important under them; text between y = 90 and y = 990. Speech bubbles sit near the right head and cover no face.
+- [ ] Bars: nothing important under them; text between y = 90 and y = 990.
 - [ ] Size variety: giant foreground heads, macro inserts, wides, no run of same-sized faces.
 - [ ] Every shot has camera motion and some atmosphere (dust, bokeh, rain, glows).
 - [ ] **Motion reads as acting** (check in a moving preview): pose changes anticipate and settle, nobody stands frozen,
@@ -121,7 +121,6 @@ sets the interpreter) and the lesson book reads it; after the mix `python tools/
   character back from the table, or lift the hands onto an object on the table. Render `--from A --to B` to check it in motion.
 - **Legs vanish on a seat** → the seat mesh or its back is in front of the legs, or the sit pose puts them inside the cushion. Move the seat
   back, lower the seat height to match the pose, or frame the shot so the knees are visible.
-- **Speech bubble jumps** → it was placed by hand from a moving value. Give `shot.bubble` fixed `x, y` (the tail still follows the head).
 - **Something that should move is frozen** → it was merged as static. Return it from `init` or set
   `obj.userData.dynamic = true`.
 - **Workers render different things / jumps at worker boundaries** → `draw()` used state from previous frames. Make it a

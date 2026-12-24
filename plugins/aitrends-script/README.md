@@ -13,10 +13,11 @@ Trợ lý viết kịch bản cho kênh What If tiếng Việt. Skill: `viet-kic
 | `so_trung.py <file> --cau-hinh <CAU_HINH.md>` | chuỗi 8 chữ trùng nguyên văn với kịch bản cũ (bỏ qua bản khác của cùng tập) |
 | `soat_hinh.py <file> --cau-hinh <CAU_HINH.md>` | hình đọc được: dấu hiệu lớn, đoạn cảm giác thiếu NHỊP, số vai/không gian, kiểu chuyển, đặc điểm vai, tỉ lệ thoại thuần |
 | `soat_dung_duoc.py <file> --cau-hinh <CAU_HINH.md> [--out phiếu.md]` | phiếu "dựng được không" (0.3.0): từng cảnh chìa khoá 🟢🟡🔴 theo bảng năng lực plugin 3D; chặn thiếu `[Ý]`, thiếu `[B]` |
-| `lam_sach.py <file> [--out-dir …] [--cast cast.js]` | cổng trước thu giọng: `KICH_BAN_SACH.md`, `NGUOI_NOI.txt`, `TU_DE_NHAM.txt` |
+| `lam_sach.py <file> [--out-dir …] [--cast net25d.js]` | cổng trước thu giọng: `KICH_BAN_SACH.md`, `NGUOI_NOI.txt`, `TU_DE_NHAM.txt`; so tên người nói với bảng vai (tự thử: `thu_lam_sach.py`) |
 | `ke_hoach_canh.py --script <file> [--words words.json] [--tpm 150]` | khung `KE_HOACH_CANH.md`: một cảnh mỗi câu, mỗi khoảng lặng một cảnh không lời, mốc theo tốc độ giọng hoặc giọng thật; chép nhãn hình vào cột Nền, Hình |
 
 ## Lịch sử
+- 0.5.2 (2026-12-24): `lam_sach.py` so tên người nói với bảng `VAI` của `net25d.js`. Trước đó `--cast` trỏ tới `channel/cast.js` đã gỡ, cổng vẫn báo ok mà không kiểm gì; nay thiếu file là lỗi, tên không trùng mã vai phải khai `# VAI …` trong `NGUOI_NOI.txt`. Phép thử `tools/thu_lam_sach.py`. Bỏ dòng nhắc `MUC_SAU_VIET_SCRIPT.md` (file không còn).
 - 0.5.1 (2026-12-23): `[GIẬT: giọng]`, cú giật là một câu nói giữa im lặng (`scare=giong` của plugin 3D 7.3.1); `soat_dung_duoc.py` báo khi `NANG_LUC_3D.md` đã cũ; quy tắc đồng bộ hai plugin trong `HOP_DONG_HINH.md`.
 - 0.5.0 (2026-12-23): cú giật và khoảng lặng (`4-hinh.md` phần D): nhãn `[GIEO]`, `[HỤT]`, `[GIẬT]`; cổng `cong-cu/soat_giat.py`; `ke_hoach_canh.py` cho mỗi `> LẶNG` một cảnh không lời và chuyển nhãn sang `scare= so= den= lap=` của plugin 3D 7.3.0; `soat_hinh`, `soat_dung_duoc`, `lam_sach`, `soat_de_dung` hiểu nhãn mới; phép thử `tools/thu_cho_so.py`.
 - 0.4.0 (2026-12-23): phong cách "Lời dặn thiếu một vế"; kho kỷ niệm, kho điều kiêng, sổ giọng; phiếu cốt trước khi viết lời; ba phép thử; viết cú lộ và kết trước; bản đồ cảm xúc; agent `nguoi-doc-lanh`; `soat_khung.py`; gộp 12 file luật còn 5; các công cụ `soat_de_dung`, `soat_cuon_hut`, `soat_giong` nay có trong bản mặc định (`defaults/kich-ban/cong-cu/`); nhãn `[KHUNG: …]`; tốc độ mặc định 150 tiếng/phút. File `kho/ky-niem.md` và `kho/giong-teo.md` trong plugin là mẫu trống vì nội dung thật là riêng tư.

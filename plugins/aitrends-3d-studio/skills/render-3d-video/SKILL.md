@@ -37,8 +37,7 @@ context (`shot-auditor` / `runner` look). Fix rounds are lean: one Sonnet fix ag
 
 ## 2. Export quality
 Confirm or change `config.json`: `resolution` (720p/1080p/1440p/2160p), `fps` (24/30/60), `quality`
-(draft/standard/high/max) and `export.upscale` ("1440p"/"2160p" for YouTube). Recommend 1080p · 60 fps · high, plus
-upscale 1440p for YouTube when the machine can afford it. Measure first: `node render.mjs --project projects/<slug>
+(draft/standard/high/max) and `export.upscale` ("1440p"/"2160p" for YouTube). The channel's choice (user, 2026-12-24, to save time): **1080p · 60 fps · high, upscaled to 1440p**; 1440p or 4K only when the user asks. Measure first: `node render.mjs --project projects/<slug>
 --bench` prints whether the GPU is used and estimates the full render; quote that (GPU tips in `render-qc.md`).
 Switching aspect needs a fresh sheet review (9:16 framing differs).
 

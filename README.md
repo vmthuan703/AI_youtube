@@ -14,34 +14,34 @@
 <!-- DAILY:START -->
 ## Báo cáo hôm nay
 
-_Cập nhật tự động 2026-12-22. Số liệu từ YouTube Data API, đối chiếu bằng tay trước khi quyết định._
+_Cập nhật tự động 2026-12-24. Số liệu từ YouTube Data API, đối chiếu bằng tay trước khi quyết định._
 
-### Tóm tắt thu thập 2026-12-22
+### Tóm tắt thu thập 2026-12-24
 
-- Quota đã dùng: 2210 / ngân sách 6000 đơn vị
-- Kênh theo dõi: 60 · video đã chụp: 2513
+- Quota đã dùng: 2206 / ngân sách 6000 đơn vị
+- Kênh theo dõi: 60 · video đã chụp: 2494
 
 #### What-If Fiction × Mỹ
 
 - Truy vấn đã chạy: 20 · bỏ qua: 0 · lỗi: 0
-- Kênh mới thêm vào theo dõi: không
+- Kênh mới thêm vào theo dõi: Niko
 - Kênh bỏ khỏi theo dõi vì lệch ngách: không
-- Bảng chấm nhanh (chỉ dữ liệu hôm nay): **CỬA MỞ** · tuổi trung vị top 5: 2.1 tháng · video ≥ 100k: 529
+- Bảng chấm nhanh (chỉ dữ liệu hôm nay): **CỬA MỞ** · tuổi trung vị top 5: 2.2 tháng · video ≥ 100k: 521
 
 | Kênh mới thắng | Tuổi (ngày) | Sub | Video to nhất |
 |---|---|---|---|
-| Miko | 65 | 118.000 | 8.500.240 |
-| Born in Lore | 55 | 89.700 | 8.391.512 |
-| ConChaser | 59 | 42.200 | 3.961.225 |
-| IfYou Films | 58 | 15.900 | 2.854.543 |
-| Minute Zero | 72 | 24.500 | 2.580.967 |
-| DOOMPERK | 63 | 36.000 | 2.335.258 |
-| The Hidden Why | 74 | 6.130 | 2.136.535 |
-|  Jeremy Bearimy | 72 | 73.000 | 2.086.980 |
-| OminiAM | 77 | 9.090 | 1.959.167 |
-| Zack Mils | 49 | 86.800 | 1.889.514 |
+| Miko | 67 | 140.000 | 9.016.611 |
+| Born in Lore | 57 | 91.300 | 8.570.567 |
+| ConChaser | 61 | 42.500 | 3.982.466 |
+| IfYou Films | 60 | 16.400 | 2.861.049 |
+| Minute Zero | 74 | 24.500 | 2.584.581 |
+| Niko | 26 | 32.900 | 2.369.948 |
+| DOOMPERK | 65 | 36.300 | 2.360.095 |
+| The Hidden Why | 76 | 6.200 | 2.140.199 |
+|  Jeremy Bearimy | 74 | 73.200 | 2.088.027 |
+| OminiAM | 79 | 9.120 | 1.972.566 |
 
-Xem thêm: [dữ liệu ngày 2026-12-22](https://github.com/vmthuan703/AI_youtube/blob/research/reports/data/2026-12-22/TOM_TAT.md)
+Xem thêm: [dữ liệu ngày 2026-12-24](https://github.com/vmthuan703/AI_youtube/blob/research/reports/data/2026-12-24/TOM_TAT.md)
 
 <!-- DAILY:END -->
 
@@ -110,7 +110,6 @@ từ **nghiên cứu ngách** → **viết kịch bản** → **giọng đọc**
 | `market_watch.py`, `config/markets.json` | Tự động thu thập thị trường hằng ngày và tính số liệu đối thủ hằng tuần |
 | `.github/workflows/market-daily.yml` | Lịch chạy `market_watch.py` mỗi ngày lúc 15:17 giờ VN, sau khi quota YouTube hồi |
 | `tests/` | Kiểm thử cho `niche_finder`, `audience_research`, `market_watch`, TTS |
-| `.claude/skills/` | Skill `script-to-2d-video`: từ kịch bản sang giọng đọc rồi sang video |
 | `plugins/aitrends-3d-studio/` | **Plugin video 3D**: kịch bản → giọng đọc Kokoro → video hoạt hình 3D (Three.js), tới 4K/60 fps. Xem [README plugin](plugins/aitrends-3d-studio/README.md) |
 | `.claude-plugin/marketplace.json` | Marketplace để cài plugin bằng `/plugin` |
 

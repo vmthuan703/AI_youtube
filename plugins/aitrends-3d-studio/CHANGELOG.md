@@ -2,7 +2,7 @@
 
 Mô tả của từng bản là ảnh chụp lúc phát hành: nhiều thứ trong các bản cũ (khung xương `T.character`, người mực, roster `cast.js`, shot mẫu) đã gỡ ở 5.11.0 và 6.0.0.
 
-## Chưa phát hành — dọn luật cũ và luật đánh nhau (24/12/2026)
+## 7.3.2 — dọn luật cũ và luật đánh nhau (24/12/2026)
 - **Một luật sửa lỗi:** chỉ `framing`, `physics`, `light` được sửa thật, còn lại dùng hình dự phòng (bỏ bản 4.4.0 ngược lại trong `workflow-rules.md`, `3-shots.md`). Tối đa 2 lô cùng lúc. Soát đủ mọi shot của lô (`audit --ids`), `selfCheck` không được miễn.
 - **Thiếu agent thì khởi động lại app**; bỏ `audit-brief.md`, `builder-brief.md`, `fix-brief.md` (chép lại agent). Ý chỉ có trong đó đã chuyển vào `shot-builder` và `shot-auditor`.
 - **`style-bible.md`:** bối cảnh Việt Nam thay cho đoạn "America, specifically"; không bong bóng thoại, không nút đăng ký; phong cách kênh là `veTay`.

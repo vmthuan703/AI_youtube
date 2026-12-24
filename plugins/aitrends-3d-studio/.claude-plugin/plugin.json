@@ -1,6 +1,6 @@
 {
   "name": "aitrends-3d-studio",
-  "version": "7.3.1",
+  "version": "7.3.2",
   "description": "Turn a finished script into a finished 3D animated story video (every shot hand-built by the plugin's own agents, one session per phase): channel identity kit, open-source or own-voice voiceover (Chatterbox, VieNeu, Kokoro fallback), word timings, story breakdown, set match against the kit's catalogue (builds what is missing inside the video, proposes it for the plugin afterwards), Vietnamese 3D sets baked in Blender and code-built 3D sets, the Tiem Anh Tho 2.5D line as the default cast (15 hand-drawn, jointed Vietnamese people redrawn every frame, that take light and shadow inside the 3D sets) with a motion library and an automatic checker (kiem25d), full-frame inserts with the same people, a film picture (sky, sun, weather, haze, lens), light from props, animated explainer diagrams, style and palette choice, frame-by-frame render up to 4K / 60 fps, music and SFX, whole-episode checks, final MP4.",
   "author": {
     "name": "aiTrends"

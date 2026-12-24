@@ -35,6 +35,17 @@ Mỗi câu có nhãn vai ở đầu, kèm một dòng ghi chú diễn:
 
 Nhãn: `[NGƯỜI KỂ]`, `[MẸ]`, `[TÍ]`, `[MA]`; thêm vai khác theo truyện. Ghi chú diễn để trong ngoặc.
 
+## Lời nhân vật và lời vọng (0.5.3, từ nhận xét của Tèo về "Cái thước của ông", 24/12/2026)
+- **Câu trong ngoặc kép do chính nhân vật nói**, người kể không đọc hộ. Muốn người kể giữ lời thì viết gián tiếp, bỏ ngoặc kép ("bác bảo chú nằm im"). `lam_sach.py` in dòng XEM cho mỗi câu trong ngoặc kép được giao cho người kể; Tèo cố ý thì để nguyên.
+- **`[VỌNG: ai]`**: câu nhân vật nhớ lại hoặc nghe trong đầu, lời của người đã khuất. Đặt ngay trước câu nói; câu đó thành một cảnh riêng, bên dựng tự làm giọng xa, đuôi vang dài. Hình giữ ở người đang nghe, không cho thấy người nói mở miệng.
+- Không dùng cho hồi tưởng dựng thành cảnh có người nói trong hình, và không dùng cho người nói thật ở xa hay sau cánh cửa.
+```
+[VỌNG: ông]
+*(ông, chậm)* "Đo xong thì cất thước đi." //
+```
+- Gọi được cùng cú giật bằng giọng: `[GIẬT: giọng | …]`, dòng dưới là `[VỌNG: ông]`, rồi tới câu nói.
+- Máy chỉ thấy câu có ngoặc kép. Lời nhân vật viết lẫn trong lời kể mà không có ngoặc thì phải tự soát.
+
 ## Khoá người nói và phân biệt vai (Tèo chốt 2026-12-11, rút từ tập 2)
 - Tên người nói chốt trước khi thu, một lần, trong `NGUOI_NOI.txt` (sinh bằng `tools/lam_sach.py`); tên bỏ dấu trùng mã vai trong bảng `VAI` của `engine/nguoi25d/net25d.js` (BÀ TƯ = `ba_tu`); tên khác thì khai `# VAI BÉ = ban9` hoặc `# VAI RADIO = không hình`. Tập 2 đổi "THẰNG BẠN" thành "TÍ" sau khi thu nên phải chạy lại `own_voice`.
 - Chỉ đưa `KICH_BAN_SACH.md` vào `own_voice`: ở đó `*(...)*` đã thành `(...)` (ghi chú giọng, không đọc thành chữ) và nhãn dựng hình đã bỏ. Ghi chú đừng mở đầu bằng chữ viết hoa không phải tên vai (ví dụ "(Máy lia…)"), vì own_voice hiểu chữ hoa đầu là người nói.
@@ -59,7 +70,7 @@ Nhãn: `[NGƯỜI KỂ]`, `[MẸ]`, `[TÍ]`, `[MA]`; thêm vai khác theo truy�
 2. Hét và thì thào thu thành đoạn riêng, để mình chồng lên lời kể.
 2b. Chỗ `> LẶNG`: cứ đọc liền, máy tự chèn khoảng lặng. Câu ngay sau `[GIẬT]` thu riêng, nhỏ và sát mic (`4-hinh.md` phần D). Câu của `[GIẬT: giọng]` cũng thu riêng: tiếng vọng từ ngoài cổng thì đứng sau cánh cửa khép mà đọc, đừng gằn giọng.
 3. Thu 2 bản cho các câu quan trọng, nhất là lời mẹ dọa.
-4. Tốc độ thật của Tèo: tập 1 đo 145, tập 4 đo 155 tiếng/phút kể cả chỗ lặng. Tính độ dài theo 150.
+4. Tốc độ thật của Tèo: tập 1 đo 145, tập 4 đo 155 tiếng/phút kể cả chỗ lặng. Đó là lúc thu, chưa chỉnh. Tính độ dài theo 159: tốc độ sau khi chỉnh ở mức 2 (`CAU_HINH.md`). Khi thu cứ đọc tự nhiên, không cần cố đọc nhanh.
 5. Nhận bản thu là so với kịch bản ngay, báo câu thiếu trước khi dựng (tập 4 thiếu một câu, tới lúc cắt mới biết).
 
 ## Việc cần làm khi áp dụng

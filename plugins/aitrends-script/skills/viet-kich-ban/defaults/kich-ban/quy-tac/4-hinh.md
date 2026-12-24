@@ -107,16 +107,16 @@ Chạy: `python kich-ban/cong-cu/soat_de_dung.py <kịch bản> [--so <bản cũ
 - Nhãn hợp đồng hình (0.3.0): `[Ý: …]` và `[GIỮ: …]` chép vào cột Hình (đầu cảnh), `[B: …]` vào cột Dự phòng; trong `KE_HOACH_DUNG_CANH` thì `[Ý]` thành "Ý phải toát lên" và `[B]` thành "Dự phòng". Cảnh 🟡 và 🔴 trong phiếu `PHIEU_DUNG_DUOC_TAP<n>.md` ghi tình trạng "Ghép" hoặc "Thiếu".
 - Đoạn `[SHORT]` theo `references/shorts.md` của plugin 3D: mở đầu → thân → khung dừng + câu hỏi mở; không cắt thẳng từ video dài.
 - Plugin 3D đọc thẳng file này ở phase 2 để lập `plan.txt` (khi plugin đã có công cụ nhập). Sửa lời thì sửa cả kế hoạch cảnh.
-- Khung bảng sinh bằng công cụ: `python <skill>/tools/ke_hoach_canh.py --script <KICH_BAN.md> [--words <timeline/words.json>] [--tpm 150]`, rồi điền cột Hình, Góc máy, Tình trạng, Dự phòng.
+- Khung bảng sinh bằng công cụ: `python <skill>/tools/ke_hoach_canh.py --script <KICH_BAN.md> [--words <timeline/words.json>] [--tpm 159]`, rồi điền cột Hình, Góc máy, Tình trạng, Dự phòng.
 
 ## D. Cú giật và khoảng lặng
 
 Tèo duyệt 23/12/2026. **Vì sao:** cả ba cú giật tập 4 đều có lời đè lên tiếng đập, hai cú còn bị nói và cho thấy trước; lời chiếm 69% thời lượng, chỉ 7 chỗ lặng từ 2 giây. Lỗi nằm ở lúc viết, khâu dựng không cứu được. Các con số dưới đây là mức đề xuất, chưa kiểm chứng qua video đã đăng; có số liệu thì sửa.
 
 ### 1. Sáu điều khi viết
-1. **Không gọi tên thứ sắp hiện ra** trong 8 giây trước cú giật (khoảng 20 tiếng, tính cả chỗ lặng). Lời chỉ kể điều nhân vật đang tưởng.
+1. **Không gọi tên thứ sắp hiện ra** trong 8 giây trước cú giật (khoảng 21 tiếng, tính cả chỗ lặng). Lời chỉ kể điều nhân vật đang tưởng.
 2. **Để trống lời ở cú giật.** Lặng ít nhất 1 giây trước và 1 giây sau. Câu hay nhất đặt sau đó, trong bóng tối. Ngoại lệ duy nhất là kiểu `giọng`: chính câu nói là cú giật.
-3. **Khoảng lặng là một dòng riêng**, và tính vào độ dài: 4–6 giây mỗi phút phim (tập 15 phút: 60–90 giây, bớt khoảng 150–225 tiếng).
+3. **Khoảng lặng là một dòng riêng**, và tính vào độ dài: 4–6 giây mỗi phút phim (tập 15 phút: 60–90 giây, bớt khoảng 160–240 tiếng).
 4. **Viết việc làm, không viết cảm giác.** "Chăn chỉ phập phồng một bên" dựng được; "mẹ sợ lạnh người" thì không.
 5. **Gieo sự bình thường trước.** Tả một khung quen, về sau quay lại đúng khung đó và đổi một thứ.
 6. **Mỗi tập khoảng 3 cú thật và 1–2 cú hụt**, các cú thật cách nhau ít nhất 60 giây. Sau cú hụt, cú thật tới trong 1–10 giây.
@@ -168,6 +168,7 @@ Kiểu `giọng`:
 | `[HỤT]` | `scare=hut@0.8` và một tiếng thật |
 | `[GIẬT]` | `scare=face\|hand\|sound\|im@0`, `so=<vật>`, `den=<giây>` |
 | `[GIẬT: giọng …]` | `scare=giong@0` trên cảnh của chính câu nói đó (cần plugin 3D từ 7.3.1) |
+| `[VỌNG: ai]` | `giong=xa` trên cảnh của chính câu đó, hình giữ ở người nghe (`5-giong.md`; cần plugin 3D từ 7.4.0) |
 | `tưởng:` | cột Góc máy: nhìn sai chỗ trước |
 
 Plugin 3D (từ 7.3.0) kiểm lại bằng luật C12 trên giọng thật.

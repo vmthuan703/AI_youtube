@@ -32,5 +32,8 @@ chay('khai vai không có', '(giọng bé) "Con về đi."', 'fail', 'không có
 chay('thiếu file bảng vai', '(giọng mẹ) "Con về đi."', 'fail', 'không thấy', cast='khong_co/cast.js')
 chay('file không có vai nào', '(giọng mẹ) "Con về đi."', 'fail', 'không đọc được vai nào', js='export const X = 1;\n')
 chay('không đưa --cast thì nói rõ', '(giọng mẹ) "Con về đi."', 'ok', 'CHƯA so tên với bảng vai', cast='')
+chay('người kể đọc hộ thì nhắc', '*(chậm)* "Nằm im nhé, bác."', 'ok', 'người kể đọc hộ lời nhân vật', khai='5=NARRATOR\n')
+chay('nhân vật tự nói thì không nhắc', '*(chậm)* "Nằm im nhé, bác."', 'ok', '0 câu người kể đọc hộ', khai='5=BÀ TƯ\n')
+chay('nhãn lời vọng không lọt vào bản thu', '[VỌNG: bà Tư] (giọng bà Tư) "Con về đi."', 'ok', '; 0 lỗi')
 if len(sys.argv) > 1: chay('bảng vai thật', '(giọng bà Tư) "Con về đi."', 'ok', 'đã so tên', cast=sys.argv[1])
 print(f'RESULT {"fail" if hong else "ok"} thu_lam_sach: {len(hong)} ca hỏng')

@@ -68,6 +68,7 @@ Theo `quy-tac/2-cot-truyen.md` phần A.
 - Viết theo các file trong `kich-ban/quy-tac/` (phong cách, cốt truyện, lời văn, hình, giọng) và hồ sơ series đang dùng.
 - **Chỗ sợ (0.5.0):** viết theo `quy-tac/4-hinh.md` phần D: khoảng 3 cú `[GIẬT]`, 1–2 cú `[HỤT]`, có `[GIEO]` trước, và dòng `> LẶNG` tính vào độ dài ngay từ dàn ý.
 - Dàn ý đã có `[DÀN VAI]`, mỗi mục một `[KHÔNG GIAN]`, và danh sách câu chìa khoá kèm vật dấu hiệu. Khi viết đủ: gắn `[DẤU HIỆU …]`, `[NHỊP: …]`, `[THOẠI THUẦN]` theo `quy-tac/4-hinh.md`, và (0.3.0) với mỗi cảnh chìa khoá (khoảng 10–15, không phải mọi câu) `[Ý: điều người xem phải cảm thấy]`, `[B: hình dự phòng cùng Ý]`, `[CẢNH KHÓ: …]` cho cảnh khó không có dấu hiệu; `[GIỮ: lý do]` ở chỗ Tèo không cho đổi (câu mở, cảnh xúc động nhất, câu kết; tối đa khoảng 6). Chi tiết: `quy-tac/HOP_DONG_HINH.md`.
+- **Lời nhân vật (0.5.3):** câu trong ngoặc kép do chính nhân vật nói; lời nhớ lại hoặc của người đã khuất thì đặt `[VỌNG: ai]` ngay trước (`quy-tac/5-giong.md`).
 - Trước khi đưa bất kỳ bản nháp nào cho người dùng: chạy `tools/soat_ai.py` (vòng A chặn, vòng B xem lại bằng tai), `kich-ban/cong-cu/soat_khung.py`, `soat_de_dung.py`, `soat_cuon_hut.py`, `soat_giat.py` (0.5.0, truyện ma), `tools/soat_hinh.py` và (0.3.0) `tools/soat_dung_duoc.py <file> --cau-hinh <CAU_HINH.md> --out research/<chu-de>/PHIEU_DUNG_DUOC_TAP<n>.md`; không còn lỗi "chặn". Cảnh 🔴 thì đọc dòng "trùng chữ với" (công cụ chỉ so chữ, có thể đã có dưới tên khác), rồi điền 2–3 đề xuất viết lại cùng Ý để người dùng chọn; chỉ sửa lời khi người dùng đồng ý.
 
 ### 7. Kiểm tra
@@ -138,15 +139,15 @@ Sửa xong thì chạy lại `lam_sach.py` và sửa cả kế hoạch cảnh.
 - Không bỏ hai điểm dừng kể cả khi người dùng nói "làm tự động"; chỉ bỏ khi người dùng nói rõ bỏ điểm dừng.
 
 ## Ngân sách tiếng
-Theo dòng "Ngân sách tiếng" trong `CAU_HINH.md` (giọng Tèo: 150 tiếng/phút). Đo lại sau mỗi lần thu.
+Theo dòng "Ngân sách tiếng" trong `CAU_HINH.md` (159 tiếng/phút sau khi chỉnh tốc độ ở mức 2). Đo lại sau mỗi lần thu.
 
 | Điều kiện | Giới hạn |
 |---|---|
 | Đúng cảnh ảnh bìa | trong tiếng 1-35 |
-| Nói xong lời dặn, hỏi xong câu tiêu đề | trước tiếng 75 (0:30 ở 150 tiếng/phút) |
+| Nói xong lời dặn, hỏi xong câu tiêu đề | trước tiếng 80 (0:30 ở 159 tiếng/phút) |
 | Kéo lại lần 1 | khoảng 25% |
 | Kéo lại lần 2 | khoảng 45% |
-| Tổng | tốc độ giọng × số phút mục tiêu (150 × 15 phút ≈ 2.250 tiếng) |
+| Tổng | tốc độ giọng × số phút mục tiêu (159 × 15 phút ≈ 2.385 tiếng) |
 
 Mốc 25%/45% là gợi ý, chưa kiểm chứng trên kênh.
 

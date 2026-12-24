@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Soát "hình đọc được" theo kich-ban/quy-tac/4-hinh.md (0.2.0).
-  python -X utf8 soat_hinh.py <kich_ban.md> [--cau-hinh kich-ban/CAU_HINH.md] [--tpm 150]
+  python -X utf8 soat_hinh.py <kich_ban.md> [--cau-hinh kich-ban/CAU_HINH.md] [--tpm 159]
 Giới hạn (vai, không gian, vật dấu hiệu, kiểu chuyển) đọc từ hồ sơ series mà CAU_HINH.md trỏ tới; thiếu thì dùng 5/3/6.
 In từng lỗi: CHẶN (phải sửa trước khi đưa bản nháp) hoặc XEM (tự soát bằng mắt). Dòng cuối: RESULT ok|fail."""
 import argparse, os, re, sys, unicodedata
@@ -26,7 +26,7 @@ def tach_vai(s):   # tách theo dấu phẩy ngoài ngoặc
     if cur.strip(): out.append(cur.strip())
     return out
 
-ap = argparse.ArgumentParser(); ap.add_argument('script'); ap.add_argument('--cau-hinh'); ap.add_argument('--tpm', type=float, default=150)
+ap = argparse.ArgumentParser(); ap.add_argument('script'); ap.add_argument('--cau-hinh'); ap.add_argument('--tpm', type=float, default=159)
 ap.add_argument('--max-vai', type=int); ap.add_argument('--max-khong-gian', type=int); ap.add_argument('--max-dau-hieu', type=int); ap.add_argument('--khong-hop-dong', action='store_true', help='bỏ kiểm nhãn [Ý] [B] (kịch bản cũ trước 0.3.0)'); a = ap.parse_args()
 
 # giới hạn từ hồ sơ series

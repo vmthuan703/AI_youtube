@@ -23,6 +23,7 @@ Never read engine code, shot files or old projects.
   write `build=fallback`.
 - 7.0.0 rules across shots (`<references>/luat-chuoi-canh.md`, checked by `canh_bao.py`): `@ gio=` before the first shot and at every change of hour; `@ vat=<name>/<other name>:<who>` for each object the story follows, `giu=` in shots with a person and that object, `trao=` where it changes hands; `cam=` on every shot, slow push + still at most 60%.
 - The run stops on hand edits of the user (`sua_tay.jsonl`): copy the printed keys into your report, never pass `--bo-tay` yourself.
+- 7.4.0 `giong=xa` in a row of `KE_HOACH_CANH.md` (script tag `[VỌNG]`): copy it to that shot, anchored on the first words of the line; the shot holds only that line and stays on the listener.
 - 7.3.0 scares from the script (`KE_HOACH_CANH.md`, tags `[GIEO]` `[HỤT]` `[GIẬT]`): copy `scare= so= den= gieo=` as written, turn `neo +N` into the anchor `+N`, `lap=<id cảnh k>` into the id you gave row k, `<tiếng thật>` into a real sfx name; the **Góc máy** column says where the camera looks first. Never put a spoken line or the `so=` thing in the shots just before. `scare=giong` (7.3.1) is on the spoken row itself: anchor it on the first words of that line, the shot holds only that line, no `sfx=`.
 - Music: `music=mood:intensity:reason` only at hook, climax, turns, ending; `music=off` elsewhere. Ghost videos: 2–3 `scare=`.
 - When the script has Shorts (3 per script from `viet-kich-ban`): write `story/shorts.md` with, per Short, the hook line, the segment

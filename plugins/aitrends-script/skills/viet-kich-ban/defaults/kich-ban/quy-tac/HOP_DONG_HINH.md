@@ -34,6 +34,8 @@ Bạn chạm vào một chỗ gồ lên, nhăn và bóng, ngay trên cổ chân.
 
 **Nhãn chỗ sợ (0.5.0):** `[GIEO]`, `[HỤT]`, `[GIẬT]` theo `4-hinh.md` phần D. Kiểu giật và vật gây sợ là Ý của người viết; góc máy, giây đánh trong cảnh và tiếng là của bên dựng.
 
+**Nhãn lời vọng (0.5.3):** `[VỌNG: ai]` theo `5-giong.md`, ngay trước câu nói. Người viết quyết câu nào là lời vọng; độ xa và độ vang là của bên dựng.
+
 ## 3. Ba phiếu (đều là file)
 ### 3.1 Bảng năng lực: `kich-ban/NANG_LUC_3D.md` (3D → người viết, trước khi viết)
 Tự sinh từ `engine/catalog.json`, `engine/nguoi25d/vai/*.json`, `channel/lessons.json`. Mỗi vật, địa điểm, hành động, vai, hiệu ứng có một trạng thái:

@@ -23,6 +23,7 @@ Read `sound-design.md`. Music, `sfx` and `amb` come from `story/plan.txt` (phase
 runs after the final render (or `python audio/mix.py --project projects/<slug>` now to audition `build/mix.wav`).
 
 **7.2.0: sound is settled before the picture is rendered**: `python audio/can_tieng.py --project P`, `python audio/mix.py --project P --wav-only`, `python audio/can_tieng.py --project P --do` (0 red). `pipeline.py final` does the three by itself.
+7.4.0, horror only: `pipeline.py final` runs `tools/nang_sang.py` between the render and the mix. It lifts only the shots too dark for a phone, each by its own amount, and keeps them dark (C13); the untouched picture stays in `build/video_silent_goc.mp4`.
 
 ## 4.2–4.7 Render and deliver
 Read `render-qc.md`.

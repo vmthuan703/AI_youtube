@@ -49,6 +49,9 @@ CHO_SO = [
     (True, "Khung cũ quay lại, chỉ đổi một thứ", "`[GIEO: …]` rồi `[GIEO lặp: thứ đã đổi]`"),
     (True, "Nhìn trộm qua khe cửa, khe liếp, kẽ lá", "viết rõ người ấy đứng đâu mà nhìn qua khe"),
     (True, "Nền sau lưng giãn ra lúc nhân vật nhận ra; khung lệch dần", "một câu nhận ra, mỗi tập 1–2 lần"),
+    (True, "Ngã xuống mương làng, nước té, chìm, bị kéo chân", "nói rõ ngã lúc nào, chìm bao lâu; tiếng kêu của chính nhân vật"),
+    (True, "Bàn tay người già nắm chặt một vật, cận từng ngón", "một câu chỉ có bàn tay, rồi `> LẶNG`"),
+    (True, "Giọng người nói vọng lại trong đầu", "ghi lời dưới tên nhân vật ấy, không để người kể đọc hộ"),
     (True, "Đêm sâu chỉ quanh đèn là sáng; đèn chập chờn rồi lịm", "trong cảnh phải có một nguồn sáng thật (đèn dầu, bếp, đuốc)"),
     (False, "Một câu nói ngoài khung giữa im lặng hoàn toàn", "`[GIẬT: giọng | vật: tiếng ai | tưởng: …]` rồi câu nói ở dòng dưới"),
     (False, "Hình đáng sợ hiện ra mà mọi tiếng tắt hết", "`[GIẬT: im | …]`"),
@@ -278,7 +281,7 @@ class Capability:
             L.append(f"| {A if c >= 2 else G} {name} | {c}/{nv} | {tip} |")
         L.append("")
         if os.path.exists(os.path.join(self.root, "engine", "nguoi25d", "kinhdi25d.js")):
-            L += ["## 2b. Chỗ sợ dựng được (truyện ma, 7.3.1)", "| Người xem thấy | Người viết cần đưa |", "|---|---|"]
+            L += ["## 2b. Chỗ sợ dựng được (truyện ma, 7.4.0)", "| Người xem thấy | Người viết cần đưa |", "|---|---|"]
             L += [f"| {G if q else A} {a} | {b.replace('|', chr(92) + '|')} |" for q, a, b in CHO_SO]
             L += ["", f"{G} đã có trong phim hoặc đoạn thử Tèo duyệt; {A} máy có hàm nhưng chưa dựng lần nào: phải dựng thử trước. Cách viết: `quy-tac/4-hinh.md` phần D.", ""]
         L += ["## 3. Người có sẵn (Tiệm Ảnh Thờ 2.5D, engine/nguoi25d)", "| Vai | Mô tả | Gọi bằng | Lưu ý |", "|---|---|---|---|"]

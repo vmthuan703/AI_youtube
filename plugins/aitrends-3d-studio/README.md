@@ -28,7 +28,7 @@ Bản hiện tại: **7.1.0**. Lịch sử: `CHANGELOG.md`.
 1. **Giọng:** nhận kịch bản đã duyệt (không chấm lại), thu hoặc tạo giọng, mốc thời gian.
 2. **Kế hoạch:** nhu cầu cảnh, so với kho bối cảnh, `story/shots.json` + `visual_beats.json`.
 3. **Dựng shot:** theo lô, mỗi shot dựng tay, kiểm 0 đỏ trong từng lô, duyệt ảnh.
-4. **Giao:** âm thanh, xem thử, bản cuối 4K, ghi bài học, đề xuất đưa vào plugin.
+4. **Giao:** âm thanh, xem thử, bản cuối 1080p60 phóng lên 1440p, ghi bài học, đề xuất đưa vào plugin.
 
 Hai điểm dừng chờ bạn duyệt: bảng ảnh bộ kit (A) và đoạn mẫu 60–90 giây (B); rồi bản cuối.
 

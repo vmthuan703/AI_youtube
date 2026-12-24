@@ -30,11 +30,9 @@ a long main context times many small Opus turns (stills, QC, file checks, relayi
 - **Review stop A** after the kit still sheet and **review stop B** after the 60–90 s sample: the user decides at the desk (not by Remote Control). Never build the full video past them.
 - Audit each batch when it ends (`audit_prep.py --ids ... --tag <bid>`); action shots on three frames; `selfCheck` is not a pass.
 - After the single fix round: `audit_prep.py --merge` prints `GATE` under 70%: stop and ask the user (render / replan / rebuild kit). `tools/yield_report.py` after every fix agent; two runs under 0.5 shots per 100k tokens end the round.
-- Fix only `framing`, `physics`, `light`; `action`, `prop`, `role`, `scare`, `face` go to the planned fallback.
 
 ## Lean fix rounds (default)
 One Sonnet fix agent per batch per round → one re-audit of only the fixed ids → the planned fallback (close-up / insert / cutaway). **No third round.**
 Every risky shot has its fallback written at plan time (`fallback=` in `plan.txt`; `plan_shots.py` tags `risk` and adds a default). The cause of each error becomes a helper, prop or rule.
-4.4.0, measured on me-doa-1: first audit 85/129 pass; ONE real fix passed 16/44, and only 5/22 for problems of kind `action`, `light`, `role`.
-So in the fix round those kinds go **straight to the fallback** (no real-fix attempt, no second re-audit round for them); `framing`, `prop`, `physics`,
-`face` get one real fix. `build=fallback` in the plan builds the fallback from the start when the full shot clearly cannot read.
+**Which kinds get a real fix (4.7.0, the one rule):** `framing`, `physics`, `light` get one real fix; `action`, `prop`, `role`, `scare`, `face` go **straight to the
+fallback** (no real-fix attempt, no re-audit round for a second try). Measured: me-doa-1 passed 16 of 44 after one real fix, me-doa-2 38 of 154. `build=fallback` in the plan builds the fallback from the start when the full shot clearly cannot read.

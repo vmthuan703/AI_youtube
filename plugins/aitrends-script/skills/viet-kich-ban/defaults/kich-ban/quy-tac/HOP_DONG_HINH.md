@@ -36,7 +36,7 @@ Bạn chạm vào một chỗ gồ lên, nhăn và bóng, ngay trên cổ chân.
 
 ## 3. Ba phiếu (đều là file)
 ### 3.1 Bảng năng lực: `kich-ban/NANG_LUC_3D.md` (3D → người viết, trước khi viết)
-Tự sinh từ `engine/catalog.json`, `channel/cast.js`, `channel/lessons.json`. Mỗi vật, địa điểm, hành động, vai, hiệu ứng có một trạng thái:
+Tự sinh từ `engine/catalog.json`, `engine/nguoi25d/vai/*.json`, `channel/lessons.json`. Mỗi vật, địa điểm, hành động, vai, hiệu ứng có một trạng thái:
 - 🟢 dựng tốt: có trong catalog, chưa có lỗi ghi sổ.
 - 🟡 dựng được nhưng hay lỗi: vật mảnh (cần phóng to), hành động nhỏ (tay, mắt), đã có ghi lỗi trong `lessons.json`.
 - 🔴 chưa có, hoặc vượt giới hạn series (vai, không gian, vật dấu hiệu).

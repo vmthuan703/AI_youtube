@@ -30,7 +30,7 @@ and the kit did not have the object, so every hand-made shot invented it. These 
 ## 3. Sample reel before the full build (phase 3.3)
 - Build the hook plus the most difficult scene (the first scare or the key recognition) as a **60–90 s sample**: `pipeline.py audit --slug <slug> --ids <sample ids> --tag sample`.
   The sample must pass 85%+ (after at most one fix round) before the other batches start.
-- **Review stop B** (the user, at the desk): the sample at 1440p. A "no" means the plan or the kit changes, not more fixing.
+- **Review stop B** (the user, at the desk): the sample at the video's own resolution (1080p). A "no" means the plan or the kit changes, not more fixing.
 
 ## 4. Audit per batch, not at the end
 - Each batch is audited when its build ends (`audit_prep.py --ids <batch> --tag <bid>`), by one auditor, in parallel with the next batch. `selfCheck:true` is **not** a reason to
@@ -60,7 +60,3 @@ and the kit did not have the object, so every hand-made shot invented it. These 
 ## 9. Roles that read apart
 - Two characters with the same hair style, same top, a near hair colour, no head item and the same size are confused. Give one a hat/scarf/glasses, a different hair style or
   a clearly different top colour (and the script gives them different ways of speaking).
-
-## 10. If the agent types are not offered
-`shot-auditor`, `shot-builder`, `shot-planner` may not be callable as agent types in a session started before the plugin was updated. Use a general-purpose Agent and brief it with
-`Read <plugin>/skills/make-3d-video/references/audit-brief.md` (or `builder-brief.md`, `fix-brief.md`): the same instructions, shipped as files.

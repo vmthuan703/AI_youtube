@@ -26,10 +26,10 @@
   "bars": "cine",
   "aspect": "16:9",
   "export": {
-    "resolution": "1440p",
+    "resolution": "1080p",
     "fps": 60,
     "quality": "high",
-    "upscale": "2160p",
+    "upscale": "1440p",
     "captions": false
   },
   "speechBubbles": false,

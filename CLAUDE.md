@@ -10,14 +10,12 @@
 - Ưu tiên gạch đầu dòng thay cho đoạn văn dài.
 - Dùng bảng khi so sánh nhiều phương án, số liệu hoặc thuộc tính.
 
-## Hỏi trước khi chỉnh sửa
-- Hỏi trước khi xuất bản bản xem trước (theo quy tắc chung trong CLAUDE.md của người dùng).
-
 ## Góp ý sau khi video đã duyệt
 - Góp ý lỗi của một video đã chấp nhận là để sửa plugin cho video sau; không làm lại video cũ trừ khi người dùng nói rõ.
 
 
 ## Viết script
+- Khi người dùng nói "Chốt chủ đề: …", gọi skill `aitrends-script:viet-kich-ban`.
 
 ## Chọn nhánh
 - Khi chưa rõ việc thuộc nhánh nào: hỏi người dùng mô tả việc, chọn nhánh,

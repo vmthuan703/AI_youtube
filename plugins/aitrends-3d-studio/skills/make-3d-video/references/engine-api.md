@@ -69,10 +69,10 @@ paths (`'/engine/core.js'`) and project files relatively (`'../_kit.js'`, `'../s
 
 ## config.json
 ```json
-{ "title": "…", "aspect": "16:9", "resolution": "1080p", "fps": 60, "quality": "high", "style": "pearl", "palette": "dusk",
+{ "title": "…", "aspect": "16:9", "resolution": "1080p", "fps": 60, "quality": "high", "style": "veTay", "palette": null,
   "voiceover": "input/voiceover.mp3", "script": null, "duration": 312.4, "captions": false, "captionStyle": null,
   // 4.2.1 "captionStyle": { "mode": "karaoke" } = phụ đề cả cụm chữ thường, Nunito đậm trắng viền tối, chữ đang đọc vàng to hơn (mẫu D); tùy chọn size, bottom, hi, color, rim
-  "bars": "cine", "fadeIn": 0.5, "fadeOut": 0.8, "speechBubbles": true,
+  "bars": "cine", "fadeIn": 0.5, "fadeOut": 0.8, "speechBubbles": false,
   "music": {"enabled": true, "gainDb": -15, "duckDb": -6, "releaseS": 0.16}, "sfx": {"enabled": true, "gainDb": -6},
   "loudness": -14, "export": {"upscale": "1440p"}, "handheld": 0.35 }
 ```
@@ -82,7 +82,7 @@ paths (`'/engine/core.js'`) and project files relatively (`'../_kit.js'`, `'../s
 - `palette`: dusk | cozy | tropic | alert | school | midnight (engine/styles.js `PALETTES`), this video's colour world on top of the style. Add your own there.
 - `handheld`: a light hand-held drift the player adds to every 3D shot at render time (0 = locked-off tripod, 0.35 default, 1 = documentary).
   It never changes what `draw()` set, so shots stay deterministic; a shot can override it in shots.json (`"handheld": 0` for macros and diagrams on a 3D stage).
-- `speechBubbles`: every line of a named character gets a bubble while spoken (from `timeline/lines.json`). (6.0.0: the subscribe gag is gone.)
+- `speechBubbles`: keep it `false` (rule 44: on = red). `true` gives every line of a named character a bubble while spoken.
 
 ## story/shots.json
 ```json
@@ -92,7 +92,6 @@ paths (`'/engine/core.js'`) and project files relatively (`'../_kit.js'`, `'../s
                "look": null, "mblur": 1, "bars": null, "handheld": 0.35, "ramp": [[0, 1], [0.8, 0.25], [2.2, 0.25], [2.6, 1]],
                "sfx": [{"at": 0.4, "name": "whoosh", "gain": -10}], "amb": {"name": "city", "gain": -24},
                "params": {}, "captions": true, "notes": "",
-               "bubbles": true, "bubble": {"x": 900, "y": 240, "tx": 1000, "ty": 400},
                "backdrop": {"shot": "s009", "at": 1.5, "blur": 14, "dim": 0.5, "sat": 0.9, "tint": "#1c1432"} } ],
   "music": [ {"start": 0, "end": 42, "mood": "mystery", "intensity": 0.4} ] }
 ```
@@ -105,7 +104,7 @@ paths (`'/engine/core.js'`) and project files relatively (`'../_kit.js'`, `'../s
   speeds up while the voice runs on: the dive in slow motion, the fall that hangs in the air. `draw()` receives the ramped time; overlays,
   bubbles and lip-sync keep real time. Keep it to 1–3 moments a video.
 - `backdrop` (2D shots): a still of another shot, without its overlays, blurred and dimmed behind this shot's drawing. Built once per worker, so it costs almost nothing.
-- `bubbles: false` turns the automatic speech bubble off for one shot; `bubble` places it by hand.
+- `bubbles`, `bubble`: only for an old video with `speechBubbles` on.
 - `hud: false` hides the game HUD over heads in one shot; `counters: false` hides the corner counters in one shot.
 - Top-level `counters` (next to `shots`): trackers of the story's variable that stay on screen across cuts, drawn under the grade:
   `[{ "from": 12, "to": 95, "kind": "pill", "label": "DAY", "keys": [[12, "1"], [40, "15"]], "corner": "tr", "icon": "calendar" },

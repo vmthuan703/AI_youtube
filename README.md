@@ -14,34 +14,34 @@
 <!-- DAILY:START -->
 ## Báo cáo hôm nay
 
-_Cập nhật tự động 2026-12-24. Số liệu từ YouTube Data API, đối chiếu bằng tay trước khi quyết định._
+_Cập nhật tự động 2026-12-25. Số liệu từ YouTube Data API, đối chiếu bằng tay trước khi quyết định._
 
-### Tóm tắt thu thập 2026-12-24
+### Tóm tắt thu thập 2026-12-25
 
 - Quota đã dùng: 2206 / ngân sách 6000 đơn vị
-- Kênh theo dõi: 60 · video đã chụp: 2494
+- Kênh theo dõi: 60 · video đã chụp: 2512
 
 #### What-If Fiction × Mỹ
 
 - Truy vấn đã chạy: 20 · bỏ qua: 0 · lỗi: 0
-- Kênh mới thêm vào theo dõi: Niko
+- Kênh mới thêm vào theo dõi: không
 - Kênh bỏ khỏi theo dõi vì lệch ngách: không
-- Bảng chấm nhanh (chỉ dữ liệu hôm nay): **CỬA MỞ** · tuổi trung vị top 5: 2.2 tháng · video ≥ 100k: 521
+- Bảng chấm nhanh (chỉ dữ liệu hôm nay): **CỬA MỞ** · tuổi trung vị top 5: 2.2 tháng · video ≥ 100k: 525
 
 | Kênh mới thắng | Tuổi (ngày) | Sub | Video to nhất |
 |---|---|---|---|
-| Miko | 67 | 140.000 | 9.016.611 |
-| Born in Lore | 57 | 91.300 | 8.570.567 |
-| ConChaser | 61 | 42.500 | 3.982.466 |
-| IfYou Films | 60 | 16.400 | 2.861.049 |
-| Minute Zero | 74 | 24.500 | 2.584.581 |
-| Niko | 26 | 32.900 | 2.369.948 |
-| DOOMPERK | 65 | 36.300 | 2.360.095 |
-| The Hidden Why | 76 | 6.200 | 2.140.199 |
-|  Jeremy Bearimy | 74 | 73.200 | 2.088.027 |
-| OminiAM | 79 | 9.120 | 1.972.566 |
+| Miko | 68 | 152.000 | 9.680.455 |
+| Born in Lore | 58 | 92.000 | 8.644.655 |
+| ConChaser | 62 | 42.600 | 3.992.515 |
+| IfYou Films | 61 | 16.500 | 2.862.750 |
+| Minute Zero | 75 | 24.500 | 2.585.913 |
+| Niko | 27 | 37.800 | 2.498.996 |
+| DOOMPERK | 66 | 36.400 | 2.367.685 |
+| The Hidden Why | 77 | 6.220 | 2.142.113 |
+|  Jeremy Bearimy | 75 | 73.300 | 2.088.420 |
+| OminiAM | 80 | 9.120 | 1.980.396 |
 
-Xem thêm: [dữ liệu ngày 2026-12-24](https://github.com/vmthuan703/AI_youtube/blob/research/reports/data/2026-12-24/TOM_TAT.md)
+Xem thêm: [dữ liệu ngày 2026-12-25](https://github.com/vmthuan703/AI_youtube/blob/research/reports/data/2026-12-25/TOM_TAT.md)
 
 <!-- DAILY:END -->
 

@@ -28,7 +28,7 @@ Thước đo chung: **một thứ chỉ "có" trên hình khi đọc ra được
 - `[THOẠI THUẦN]` không quá khoảng 15% số câu; nhiều hơn là kịch bản đang kể thay vì cho thấy.
 
 ### 4. Dàn vai, giới hạn không gian và kiểu chuyển
-- Đầu kịch bản khai một dòng `[DÀN VAI: Tèo (ướt, nhỏ giọt, áo trắng), thằng kia (khô, khoanh tay, cười toe), mẹ (nón lá, áo nâu)]`. Số vai không giới hạn; chỉ chặn khi hồ sơ series tự ghi "Tối đa N vai".
+- Đầu kịch bản khai một dòng `[DÀN VAI: Tèo (ướt, nhỏ giọt, áo trắng), thằng kia (khô, khoanh tay, cười toe), mẹ (nón lá, áo nâu)]`. Số vai không có mức trần, nhưng vai nào bỏ đi mà cốt vẫn đứng thì bỏ, hoặc để làm người nền không tên; công cụ chỉ chặn khi hồ sơ series tự ghi "Tối đa N vai".
 - Mỗi mục (`## …`) mở bằng `[KHÔNG GIAN: bờ ao]`: một không gian chính. Tổng số không gian chính tối đa theo hồ sơ series.
 - Đổi không gian giữa mục thì ghi `[CHUYỂN: <kiểu>]`, chỉ dùng kiểu có trong hồ sơ series (đã dựng sẵn).
 
@@ -121,7 +121,7 @@ Tèo duyệt 23/12/2026. **Vì sao:** cả ba cú giật tập 4 đều có lờ
 5. **Gieo sự bình thường trước.** Tả một khung quen, về sau quay lại đúng khung đó và đổi một thứ.
 6. **Mỗi tập khoảng 3 cú thật và 1–2 cú hụt**, các cú thật cách nhau ít nhất 60 giây. Sau cú hụt, cú thật tới trong 1–10 giây.
 
-Điều đáng sợ chỉ lấy từ niềm tin dân gian có thật (`kho/dieu-kieng.md`), không tự đặt luật ma mới.
+Nguồn sợ chọn theo `1-phong-cach.md` phần F. Dùng niềm tin dân gian thì phải có thật (`kho/dieu-kieng.md`), không tự đặt luật ma mới. Hai chỗ sợ liền nhau cách nhau tối đa khoảng 4 phút.
 
 ### 2. Ba nhãn
 | Nhãn | Nghĩa | Bám vào |

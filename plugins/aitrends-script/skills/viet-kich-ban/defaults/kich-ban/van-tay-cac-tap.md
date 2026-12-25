@@ -16,10 +16,10 @@ Trợ lý kịch bản đọc file này ở bước 1 và thêm một dòng khi 
 Ghi chú: ba dòng tập 2, 3, 4 thêm ngày 23/12/2026, đọc lại từ kịch bản đã dựng. Độ lạnh tập 3 và 4 lấy theo dàn ý và mình ước, Tèo chưa chấm.
 
 ## Vân tay khung "Lời dặn thiếu một vế"
-`cong-cu/soat_khung.py --cot` so phiếu mới với **dòng cuối** của bảng này: phải khác ít nhất 4/6 cột, riêng "Vì sao giấu" và "Kiểu kết" không được trùng với bất kỳ dòng nào. Khoá kịch bản thì thêm một dòng.
+`cong-cu/soat_khung.py --cot` so phiếu mới với **dòng cuối** của bảng này: phải khác ít nhất 4/6 cột, riêng "Vì sao giấu" và "Kiểu kết" không được trùng với bất kỳ dòng nào. Khoá kịch bản thì thêm một dòng. Bốn cột cuối: nguồn sợ, cách thoát, kiểu hậu quả không được trùng tập liền trước; xem bằng `--tranh` **trước khi nghĩ cốt**.
 
-| Tập | Ai dặn | Vì sao giấu | Kẻ đáng giận | Ai gánh | Kiểu mở | Kiểu kết | Vế thiếu | Kỷ niệm gốc | Câu hỏi tình người |
-|---|---|---|---|---|---|---|---|---|---|
+| Tập | Ai dặn | Vì sao giấu | Kẻ đáng giận | Ai gánh | Kiểu mở | Kiểu kết | Vế thiếu | Kỷ niệm gốc | Câu hỏi tình người | Nguồn sợ | Kiểu nguy hiểm | Cách thoát | Kiểu hậu quả |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 
 ## Đã dùng nhiều (tập sau tránh)
 - **Mẹ là trung tâm** (đối đầu, cần được hiểu, hoặc được cứu): cả 6 tập có kịch bản. Tập sau chọn người khác.

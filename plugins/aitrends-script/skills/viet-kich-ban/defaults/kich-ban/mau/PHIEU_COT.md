@@ -25,6 +25,44 @@ Giữ đúng tên ở cột trái: công cụ đọc theo tên. Phần Vân tay 
 | Kể một câu, không nhắc ma | |
 | Ngôi kể | bạn |
 
+## Nguy hiểm và mạch truyện
+| Mục | Nội dung |
+|---|---|
+| Câu hỏi chính của tập | |
+| Nguy 1: ai hại, gần tới đâu | |
+| Nguy 2: nặng hơn chỗ nào | |
+| Lần tưởng thoát mà chưa | |
+| Bạn tự thoát nhờ chi tiết nào | |
+| Kẻ ác đáp trả ra sao | |
+| Mất mát là gì | |
+| Người im lặng về sau ra sao | |
+| Một câu hỏi nhỏ để ngỏ | |
+
+Truyện không có người im lặng hay tiếp tay thì ghi "không có". Cần thêm lần nguy thứ ba thì thêm dòng.
+
+## Việc này dẫn tới việc kia
+Nối bằng "vì vậy" hoặc "nhưng". Thêm dòng cho đủ mọi cảnh.
+| Cảnh trước | Vì vậy / nhưng |
+|---|---|
+| Cảnh 1 → 2 | |
+| Cảnh 2 → 3 | |
+| Cảnh 3 → 4 | |
+
+## Số phận cuối truyện
+Thay tên thật vào cột trái, mỗi nhân vật và nơi chính một dòng.
+| Ai, nơi nào | Cuối cùng ra sao |
+|---|---|
+| Bạn | |
+| Kẻ ác | |
+| Nơi chính | |
+
+## Chỗ sợ (Tèo duyệt trước khi viết)
+| Chỗ | Phút mấy, thấy gì, vì sao sợ |
+|---|---|
+| Chỗ sợ 1 | |
+| Chỗ sợ 2 | |
+| Chỗ sợ 3 | |
+
 ## Vân tay
 | Mục | Nội dung |
 |---|---|
@@ -35,6 +73,13 @@ Giữ đúng tên ở cột trái: công cụ đọc theo tên. Phần Vân tay 
 | Kiểu mở | |
 | Kiểu kết | |
 | Độ lạnh | |
+| Nguồn sợ | |
+| Kiểu nguy hiểm | |
+| Cách thoát | |
+| Kiểu hậu quả | |
+
+- **Nguồn sợ**, chọn đúng một: niềm tin dân gian, con người, nơi chốn, đồ vật, người chết quay về.
+- **Kiểu hậu quả**, chọn đúng một: mất một thứ của mình, người khác gánh, kẻ ác trả giá.
 
 ## Ba phép thử
 | Mục | Nội dung |

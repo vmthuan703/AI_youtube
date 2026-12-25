@@ -24,3 +24,5 @@
 | 2026-12-24 | Rà soát luật cũ (Tèo đồng ý): tên người nói so với bảng vai `net25d.js` thay cho `channel/cast.js` đã gỡ; tên khác mã vai thì khai `# VAI …` trong `NGUOI_NOI.txt` |
 | 2026-12-24 | Đồng bộ với plugin 3D 7.4.0 (Tèo đồng ý): nhãn `[VỌNG: ai]` cho lời vọng trong đầu; nhắc khi câu trong ngoặc kép giao cho người kể; độ dài tính 159 tiếng/phút (mức 2), 15 phút khoảng 2.385 tiếng, bảng nhịp chỉnh theo |
 | 2026-12-25 | Bỏ giới hạn 5 vai một tập (Tèo yêu cầu): hồ sơ series, `2-cot-truyen.md`, `4-hinh.md`, `soat_hinh.py`. Giới hạn không gian và vật dấu hiệu giữ nguyên |
+| 2026-12-25 | Số vai: không có mức trần, nhưng chỉ thêm vai khi cốt truyện cần, vì thừa vai dễ lẫn (Tèo đồng ý): hồ sơ series, `4-hinh.md`. Công cụ soát giữ nguyên |
+| 2026-12-25 | Bảy điểm sau tập gần nhất (Tèo đồng ý): nguồn sợ đổi loại mỗi tập, kết mở nhỏ, số phận người im lặng khi truyện có, lời bình dân dễ đọc, bỏ người đọc lạnh, "bạn" gặp nguy ít nhất hai lần rồi tự thoát, mạch nối bằng nguyên nhân. Tránh lặp từ lúc nghĩ cốt (`soat_khung.py --tranh`). Thêm `TU_KHO_DOC.md`, `soat_doc_tron.py`; phiếu cốt thêm 4 bảng |

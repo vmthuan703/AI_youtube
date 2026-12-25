@@ -13,7 +13,7 @@ Tèo chốt 2026-12-06.
 - Mỗi truyện trọn vẹn, xem riêng vẫn hiểu.
 
 ## Giới hạn dựng (Tèo chốt 2026-12-11, `quy-tac/4-hinh.md`)
-- Số vai: không giới hạn (Tèo bỏ mức 5 vai ngày 2026-12-25). Vẫn khai đủ trong `[DÀN VAI]`.
+- Số vai: không có mức trần, nhưng chỉ thêm vai khi cốt truyện cần; thừa vai thì người xem dễ lẫn (Tèo, 2026-12-25). Vẫn khai đủ trong `[DÀN VAI]`.
 - Tối đa 3 không gian chính trong một tập; mỗi mục một không gian.
 - Kiểu chuyển: W1 (cửa sổ nước), bóng trên mặt nước, cắt thẳng.
 - Bối cảnh dựng sẵn: ao=aoLang, sân=sanQue, buồng=buongQue, bếp=bepQue, hiên nhà bà Tư=nhaBaTu, nhà bà Tư=nhaBaTu

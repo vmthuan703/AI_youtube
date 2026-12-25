@@ -4,7 +4,7 @@ Tèo chốt 2026-12-23. Gộp từ: khung Lạnh ruột Tèo, chất Việt (L�
 
 > Người thương bạn dặn một điều nhưng giấu đi một vế. Bạn phạm lời dặn từng chút. Đến khi biết vế còn thiếu thì đã có người trả thay.
 
-**Vế thiếu là một sự thật về người trong nhà.** Không bao giờ là luật ma bịa thêm. (Tèo đã bác "luật ao" ngày 20/12: "quá hư cấu, không hợp logic".) **Mỗi tập một điều kiêng duy nhất**, lấy từ `kho/dieu-kieng.md`. (Tèo chê bản nháp tập 4: "nhiều niềm tin dân gian quá".)
+**Vế thiếu là một sự thật về người trong nhà.** Không bao giờ là luật ma bịa thêm. (Tèo đã bác "luật ao" ngày 20/12: "quá hư cấu, không hợp logic".) **Mỗi tập tối đa một điều kiêng**, lấy từ `kho/dieu-kieng.md`; không phải tập nào cũng cần (phần F). (Tèo chê bản nháp tập 4: "nhiều niềm tin dân gian quá".)
 
 ## A. Ba tầng của mỗi tập
 | Tầng | Gồm | Quy tắc |
@@ -39,7 +39,7 @@ Bắt đầu từ tầng ba: chọn kỷ niệm trong `kho/ky-niem.md` trước,
 - Chi tiết đời thường Việt dày: giá tiền, tên món, tên quán, giờ trên đồng hồ. Thoại ngắn, cộc, không giải thích. Xưng hô đúng vùng.
 - Khen ngược, mỉa nhẹ ("một đứa con rất chăm chỉ, ngủ tới trưa"). Câu rất ngắn xen câu dài.
 - Tả việc lạ bằng giọng kể việc thường. Không viết "rùng rợn"; để đôi dép quay mũi vào trong nhà.
-- Kết lạnh, cụt. Không giảng bài học, không hỏi bình luận.
+- Kết gọn. Không giảng bài học, không hỏi bình luận. Được kết trọn, kẻ gây tội trả giá, miễn còn một dư âm nhỏ. **Kết mở nhỏ:** chỉ để ngỏ đúng một câu hỏi nhỏ; số phận từng nhân vật và từng nơi chính phải rõ (Tèo, 2026-12-25).
 - Giọng riêng của Tèo: đọc `kho/giong-teo.md` trước khi viết.
 - Không cờ bạc, tình dục, chất cấm, chửi tục, máu me chi tiết.
 
@@ -62,3 +62,13 @@ Bắt đầu từ tầng ba: chọn kỷ niệm trong `kho/ky-niem.md` trước,
 | Hay và khó dựng | Giữ ý, đổi cách kể (`4-hinh.md`). Không bỏ ý vì khó dựng khi chưa thử kể lại |
 | Vòng B của soát AI (đếm nhịp) | Lỗi vòng A là **chặn**. Lỗi vòng B là **xem lại bằng tai** |
 | Kéo dài và thêm tình tiết | Truyện mới: đủ tình tiết từ phiếu cốt. Truyện đã duyệt cốt: chỉ kéo bằng cảnh, muốn thêm tình tiết thì hỏi |
+
+## F. Kinh dị, và không lặp (Tèo đồng ý 2026-12-25)
+**Chọn tránh ngay từ lúc nghĩ cốt.** Trước khi nghĩ ba cốt, chạy `python kich-ban/cong-cu/soat_khung.py --tranh` để xem tập trước đã dùng gì, rồi chỉ nghĩ trong phần còn lại. Không viết xong mới so.
+
+1. **Một nguồn sợ rõ ràng mỗi tập**, khác loại với tập liền trước: `niềm tin dân gian` (phải có thật, không tự bịa luật ma), `con người` (kẻ ác, người thân giấu tội), `nơi chốn`, `đồ vật`, `người chết quay về`. Chỗ sợ cách nhau tối đa khoảng 4 phút (số ước lượng).
+2. **"Bạn" gặp nguy trực tiếp ít nhất hai lần**, lần sau nặng và gần hơn lần trước, có một lần tưởng thoát mà chưa. Rồi tự thoát bằng việc mình làm, nhờ chi tiết đã gài; không ai cứu hộ. Cách thoát khác tập liền trước. "Phạm lời dặn" chưa phải là gặp nguy.
+3. **Có mất mát thật, nhưng không bắt buộc "bạn" chịu.** Chọn một, khác tập liền trước: `mất một thứ của mình` (nhỏ, đúng với lỗi của mình), `người khác gánh` (cứu được một người), `kẻ ác trả giá` (bạn thoát trọn). "Có người trả thay" ở phần A vì vậy không bắt buộc ở kiểu thứ nhất và thứ ba.
+4. **Truyện có người im lặng hoặc tiếp tay thì phải cho thấy họ ra sao về sau:** chuộc lỗi, chối tới cùng, bỏ đi, hoặc không hối hận mà chính điều đó làm lạnh người. Cho thấy bằng việc làm, không giảng. Truyện không có người như vậy thì thôi, không ép vào.
+
+Vì sao: tập gần nhất bị chê nhân vật chính an toàn quá, không ghê rợn, kết mở loãng (Tèo, 2026-12-25). Đọc lại hai kênh truyện ma cùng ngày: truyện có cái giá xuất hiện ở cả tập đông lẫn tập ít người xem, nên không bắt "bạn" phải chịu giá.

@@ -10,6 +10,10 @@ Gộp từ `cuon-hut-de-dung` (phần B), `do-dai-va-doc-ban` (tả cảnh, dấ
    - Sai: "Rồi bạn thấy một chỗ khác, gồ lên, nhăn và bóng, ngay trên cổ chân."
    - Đúng: "Rồi bạn thấy ngay trên cổ chân bà có một chỗ gồ lên nhăn bóng."
 5. **Tối đa 1–2 câu dữ kiện thật** mỗi tập (tục lệ, số đo), không giảng.
+6. **Lời bình dân, dễ đọc, vẫn có chất văn** (Tèo, 2026-12-25). Nền là lời nói hằng ngày, nghe một lần là hiểu, hợp khán giả đại chúng; không từ cao siêu.
+   - Được dùng thưa vài từ có chất văn ở chỗ sợ hoặc cần không khí, miễn quen tai và đọc trơn: "bất giác ngoảnh lại", "kinh hãi tột độ".
+   - Đọc bị vấp thì đổi, dù từ đó hay đến đâu. Danh sách: `TU_KHO_DOC.md`; soát bằng `cong-cu/soat_doc_tron.py`. Tèo vấp thêm từ nào thì ghi vào đó ngay.
+   - Tiếng động dùng âm thanh thật, không viết tiếng tượng thanh bắt Tèo đọc.
 
 ## B. Tả cảnh
 - Tả cảnh **25–30%** số tiếng, sự việc khoảng 37%, phần còn lại là lời dẫn, phản ứng và thoại (thoại khoảng 5–10%).

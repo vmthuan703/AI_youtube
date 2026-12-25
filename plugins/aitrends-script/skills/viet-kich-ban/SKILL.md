@@ -1,8 +1,8 @@
 ---
 name: viet-kich-ban
-description: "Trợ lý viết kịch bản cho kênh What If tiếng Việt (series hiện tại: truyện ma, truyền thuyết Việt, gia đình và tuổi thơ). Dùng khi người dùng nói \"Chốt chủ đề: …\", \"viết kịch bản\", \"đổi series\", \"soát dấu hiệu AI\", \"so trùng kịch bản cũ\", \"soát hình\", \"làm sạch kịch bản\", \"chuẩn bị thu giọng\", \"sinh kế hoạch cảnh\", \"cập nhật vân tay\", \"ghi kỷ niệm\", \"ba cốt\", \"phiếu cốt\", \"soát khung\", \"soát giật\", \"đọc lạnh\", hoặc muốn đổi quy tắc viết. Số liệu và kiểm gói, phỏng vấn, nghiên cứu, tiêu đề, hướng kể, viết, soát (quy tắc tránh dấu hiệu AI, hình đọc được, chống lặp), 3 Short, cổng trước thu giọng, kế hoạch cảnh cho plugin 3D."
+description: "Trợ lý viết kịch bản cho kênh What If tiếng Việt (series hiện tại: truyện ma, truyền thuyết Việt, gia đình và tuổi thơ). Dùng khi người dùng nói \"Chốt chủ đề: …\", \"viết kịch bản\", \"đổi series\", \"soát dấu hiệu AI\", \"so trùng kịch bản cũ\", \"soát hình\", \"làm sạch kịch bản\", \"chuẩn bị thu giọng\", \"sinh kế hoạch cảnh\", \"cập nhật vân tay\", \"ghi kỷ niệm\", \"ba cốt\", \"phiếu cốt\", \"soát khung\", \"soát giật\", \"soát đọc trơn\", hoặc muốn đổi quy tắc viết. Số liệu và kiểm gói, phỏng vấn, nghiên cứu, tiêu đề, hướng kể, viết, soát (quy tắc tránh dấu hiệu AI, hình đọc được, chống lặp), 3 Short, cổng trước thu giọng, kế hoạch cảnh cho plugin 3D."
 metadata:
-  version: "0.5.4"
+  version: "0.5.5"
   author: aiTrends
 ---
 
@@ -23,7 +23,7 @@ Phần cố định (quy trình, công cụ) nằm trong skill này. Phần hay 
 | "ba cốt" / "phiếu cốt" | Bước 5 của quy trình: 3 cốt khác hẳn nhau, chọn một, điền `mau/PHIEU_COT.md`, chạy `kich-ban/cong-cu/soat_khung.py --cot` |
 | "soát khung <file>" | `python kich-ban/cong-cu/soat_khung.py <file>` |
 | "soát giật <file>" / "soát chỗ sợ" | `python kich-ban/cong-cu/soat_giat.py <file>` (`quy-tac/4-hinh.md` phần D) |
-| "đọc lạnh <file>" | `python tools/chia_phan.py <file>`, rồi giao agent `aitrends-script:nguoi-doc-lanh`, lời giao việc chỉ có 4 đường dẫn phần |
+| "soát đọc trơn <file>" | `python kich-ban/cong-cu/soat_doc_tron.py <file>` (`quy-tac/TU_KHO_DOC.md`) |
 | "đổi series …" / "series mới" | Hỏi ngắn: hướng, khán giả, kho đề tài, điều cấm, hình. Viết `kich-ban/series/<ten>.md` theo mẫu series đang có, đổi dòng "Series đang dùng" trong `CAU_HINH.md`, ghi `LICH_SU.md` |
 | "đổi quy tắc …" | Tóm tắt thay đổi, chờ đồng ý, sửa file trong `kich-ban/quy-tac/`, ghi `LICH_SU.md` |
 | "soát AI <file>" | `python tools/soat_ai.py <file>` (vòng A, B), rồi tự soát vòng C và 4 cổng cụ thể hoá |

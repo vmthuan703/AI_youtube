@@ -1,4 +1,5 @@
 """soat_khung.py: cổng "Lời dặn thiếu một vế" (kich-ban/quy-tac/1-phong-cach.md, 2-cot-truyen.md).
+  python soat_khung.py --tranh                                                 trước khi nghĩ cốt: tập trước đã dùng gì, còn chọn được gì
   python soat_khung.py --cot <PHIEU_COT.md> [--van-tay <van-tay-cac-tap.md>]   phiếu cốt, trước khi viết lời
   python soat_khung.py <kịch bản.md> [--tpm 159] [--phut 15]                    kịch bản có nhãn [KHUNG: …], sau khi viết
 ĐỎ = chặn. VÀNG = tự xem. Dòng cuối: RESULT ok|fail (mã thoát 0|1).
@@ -10,6 +11,11 @@ COT = ["Kỷ niệm gốc", "Nghề hoặc nơi", "Đồ vật riêng", "Câu h�
        "Lần 3: làm, được, mất", "Chi tiết gài 1", "Chi tiết gài 2", "Vì sao người dặn không nói hết", "Vì sao người biết im lặng", "Câu lặp",
        "Cú lộ (viết trước)", "Cảnh kết (viết trước)", "Kể một câu, không nhắc ma", "Ngôi kể"]
 XOAY = ["Ai dặn", "Vì sao giấu", "Kẻ đáng giận", "Ai gánh", "Kiểu mở", "Kiểu kết"]
+NGUY = ["Câu hỏi chính của tập", "Nguy 1: ai hại, gần tới đâu", "Nguy 2: nặng hơn chỗ nào", "Lần tưởng thoát mà chưa", "Bạn tự thoát nhờ chi tiết nào",
+        "Kẻ ác đáp trả ra sao", "Mất mát là gì", "Người im lặng về sau ra sao", "Một câu hỏi nhỏ để ngỏ"]
+LAP = ["Nguồn sợ", "Kiểu nguy hiểm", "Cách thoát", "Kiểu hậu quả"]   # 1-phong-cach.md phần F
+CHON = {"Nguồn sợ": ["niềm tin dân gian", "con người", "nơi chốn", "đồ vật", "người chết quay về"],
+        "Kiểu hậu quả": ["mất một thứ của mình", "người khác gánh", "kẻ ác trả giá"]}
 THU = ["Thay lời dặn thì hỏng ở đâu", "Giống tập cũ nào nhất, khác ở đâu", "Người xem phút thứ ba sẽ đoán gì, sai ở đâu"]
 DOAN = ["Lời dặn", "Trong nhà", "Lần 1", "Lần 2", "Lần 3", "Người khác gánh", "Vế còn thiếu", "Kết"]
 CAN_CAM_XUC = ["ấm", "rợn", "giận", "thương"]
@@ -51,9 +57,15 @@ def giong(a, b):
 def soat_cot(p, vt):
     do, vang = [], []; B = bang(doc(p))
     o = lambda m, k: B.get(m, {}).get(k, "")
-    for m, ks in (("Cốt", COT), ("Vân tay", XOAY + ["Độ lạnh"]), ("Ba phép thử", THU), ("Bản đồ cảm xúc", DOAN)):
+    for m, ks in (("Cốt", COT), ("Vân tay", XOAY + ["Độ lạnh"] + LAP), ("Nguy hiểm và mạch truyện", NGUY), ("Ba phép thử", THU), ("Bản đồ cảm xúc", DOAN)):
         for k in ks:
             if not tu(o(m, k)): do.append(f"ô trống: {m} / {k}")
+    for m, it in (("Việc này dẫn tới việc kia", 3), ("Số phận cuối truyện", 3), ("Chỗ sợ (Tèo duyệt trước khi viết)", 2)):
+        b = {k: v for k, v in list(B.get(m, {}).items()) if set(k) - set("-: ") and k not in ("Cảnh trước", "Ai, nơi nào", "Chỗ")}
+        if len(b) < it: do.append(f"bảng «{m}» có {len(b)} dòng, cần ít nhất {it}")
+        do += [f"ô trống: {m} / {k}" for k, v in b.items() if not tu(v)]
+    for k, ds in CHON.items():
+        if tu(o("Vân tay", k)) and gon(o("Vân tay", k)) not in ds: do.append(f"«{k}» phải là một trong: " + ", ".join(ds))
     lap = o("Cốt", "Câu lặp")
     if len(tu(lap)) > 6: do.append(f"câu lặp {len(tu(lap))} tiếng, tối đa 6")
     if re.search(MA, o("Cốt", "Kể một câu, không nhắc ma").lower()): do.append("câu kể không nhắc ma vẫn có chữ ma/quỷ/hồn")
@@ -69,6 +81,8 @@ def soat_cot(p, vt):
     else:
         khac = [k for k in XOAY if not giong(o("Vân tay", k), cu[-1].get(k, ""))]
         if len(khac) < 4: do.append(f"chỉ khác tập trước ({cu[-1].get('Tập', '?')}) {len(khac)}/6 thứ xoay vòng, cần ít nhất 4")
+        for k in LAP:
+            if tu(o("Vân tay", k)) and giong(o("Vân tay", k), cu[-1].get(k, "")): (vang if k == "Kiểu nguy hiểm" else do).append(f"«{k}» lặp lại tập trước ({cu[-1].get('Tập', '?')}): {cu[-1].get(k)}")
         for k in ("Vì sao giấu", "Kiểu kết"):
             for r in cu:
                 if giong(o("Vân tay", k), r.get(k, "")): do.append(f"«{k}» trùng tập {r.get('Tập', '?')}: {r.get(k)}")
@@ -126,8 +140,16 @@ def soat_kb(p, tpm, phut):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("kich_ban", nargs="?"); ap.add_argument("--cot"); ap.add_argument("--van-tay", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "van-tay-cac-tap.md"))
+    ap = argparse.ArgumentParser(); ap.add_argument("kich_ban", nargs="?"); ap.add_argument("--cot"); ap.add_argument("--tranh", action="store_true"); ap.add_argument("--van-tay", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "van-tay-cac-tap.md"))
     ap.add_argument("--tpm", type=float, default=159); ap.add_argument("--phut", type=float, default=15); a = ap.parse_args()
+    if a.tranh:
+        cu = van_tay(a.van_tay)
+        if not cu: print("RESULT ok soat_khung --tranh: chưa có tập nào trong bảng, chọn tự do"); sys.exit(0)
+        r = cu[-1]; print(f"Tập trước: {r.get('Tập', '?')}")
+        for k in LAP + XOAY: print(f"  {'KHÔNG DÙNG LẠI' if k in ('Nguồn sợ', 'Cách thoát', 'Kiểu hậu quả') else 'nên đổi'}  {k}: {r.get(k) or 'chưa ghi'}")
+        for k, ds in CHON.items(): print(f"  còn chọn được, {k}: " + ", ".join(x for x in ds if x != gon(r.get(k, ""))))
+        print("  Vì sao giấu, Kiểu kết: tránh mọi tập: " + "; ".join(f"{x.get('Vì sao giấu')} / {x.get('Kiểu kết')}" for x in cu))
+        print(f"RESULT ok soat_khung --tranh: {len(cu)} tập"); sys.exit(0)
     if not (a.cot or a.kich_ban): ap.error("cần --cot <phiếu> hoặc <kịch bản>")
     d, v, ghi = soat_cot(a.cot, a.van_tay) if a.cot else soat_kb(a.kich_ban, a.tpm, a.phut)
     for x in d: print("ĐỎ   " + x)

@@ -3,10 +3,11 @@
 Gộp từ `cuon-hut-de-dung` (phần A), `logic-va-hoi-tuong`, `do-dai-va-doc-ban` (phần độc bản). **Chưa duyệt phiếu cốt thì chưa viết lời.**
 
 ## A. Thứ tự làm
+0. Chạy `python kich-ban/cong-cu/soat_khung.py --tranh`, ghi ra nguồn sợ, cách thoát và kiểu hậu quả **không được dùng** ở tập này. Ba cốt chỉ nghĩ trong phần còn lại.
 1. Chọn kỷ niệm gốc trong `kho/ky-niem.md`. Kho không có gì hợp thì hỏi Tèo một câu.
-2. Chọn điều kiêng hợp với nó trong `kho/dieu-kieng.md`. Dòng ghi "chưa có nguồn" thì tra trước.
+2. Chọn nguồn sợ (`1-phong-cach.md` phần F). Nếu là niềm tin dân gian thì chọn trong `kho/dieu-kieng.md`. Dòng ghi "chưa có nguồn" thì tra trước.
 3. Viết **ba cốt khác hẳn nhau**, mỗi cốt 5–7 dòng. Ba cốt phải khác nhau ở vế thiếu, người gánh và kiểu kết. Tèo chọn một.
-4. Điền `mau/PHIEU_COT.md`, chạy `cong-cu/soat_khung.py --cot`, làm ba phép thử, đưa Tèo duyệt.
+4. Điền `mau/PHIEU_COT.md`, chạy `cong-cu/soat_khung.py --cot`, làm ba phép thử. Đưa Tèo duyệt kèm **danh sách chỗ sợ** và **cái kết**; chưa duyệt thì chưa viết.
 5. Viết **cú lộ và cái kết trước**, rồi viết ngược lên để gài chi tiết. Sau đó mới viết ba câu mở để Tèo đọc thành tiếng và chọn.
 
 ## B. Ba phép thử (ghi câu trả lời vào phiếu)
@@ -25,6 +26,8 @@ Mỗi đoạn trong nhịp 15 phút ghi một cảm xúc chính: tò mò, ấm, 
 5. **Vật quan trọng xuất hiện ít nhất 2 lần**, lần sau đã đổi trạng thái.
 6. **Một câu ngắn lặp lại** (≤ 6 tiếng, 3–4 lần), mỗi lần một nghĩa.
 7. **Mọi việc lạ có lời giải thích:** ai làm, vì sao làm được, vì sao không ai thấy. Chưa trả lời được thì ghi vào "Còn treo".
+8. **Mạch liền bằng nguyên nhân:** cả tập một câu hỏi chính. Giữa hai cảnh phải nối được bằng "vì vậy" hoặc "nhưng"; chỉ nối được bằng "rồi thì" là cảnh rời, bỏ hoặc sửa. Ghi vào bảng "Việc này dẫn tới việc kia" của phiếu.
+9. **Kẻ ác phải đáp trả** mỗi lần "bạn" làm điều đụng tới nó: dọa, canh, chặn, gài bẫy, hoặc ra tay.
 
 ## E. Bảng cơ hội (vì sao không làm?)
 Mỗi cảnh, mỗi nhân vật có mục đích một dòng: `Cảnh | Ai | Đang muốn gì | Cơ hội trước mắt | Vì sao không làm | Câu nào cho người xem biết`.

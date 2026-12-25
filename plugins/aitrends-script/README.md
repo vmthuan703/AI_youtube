@@ -17,6 +17,7 @@ Trợ lý viết kịch bản cho kênh What If tiếng Việt. Skill: `viet-kic
 | `ke_hoach_canh.py --script <file> [--words words.json] [--tpm 150]` | khung `KE_HOACH_CANH.md`: một cảnh mỗi câu, mỗi khoảng lặng một cảnh không lời, mốc theo tốc độ giọng hoặc giọng thật; chép nhãn hình vào cột Nền, Hình |
 
 ## Lịch sử
+- 0.5.5 (2026-12-25): luật kinh dị và tránh lặp (`1-phong-cach.md` phần F): nguồn sợ đổi loại mỗi tập, nhân vật chính gặp nguy ít nhất hai lần rồi tự thoát, ba kiểu hậu quả, kết mở nhỏ, số phận người im lặng; mạch nối bằng nguyên nhân (`2-cot-truyen.md`); lời bình dân, dễ đọc (`3-loi-van.md`, `TU_KHO_DOC.md`, cổng `soat_doc_tron.py`). `soat_khung.py --tranh` xem tập trước đã dùng gì trước khi nghĩ cốt; phiếu cốt thêm bốn bảng. Bỏ agent `nguoi-doc-lanh` và `chia_phan.py`: người dùng duyệt danh sách chỗ sợ và cái kết trước khi viết. Thư mục `kich-ban/` đã có sẵn không tự đổi khi nâng bản.
 - 0.5.4 (2026-12-25): bỏ giới hạn 5 vai một tập; `soat_hinh.py` chỉ chặn số vai khi hồ sơ series ghi "Tối đa N vai".
 - 0.5.3 (2026-12-24): nhãn `[VỌNG: ai]` cho lời vọng trong đầu (plugin 3D 7.4.0 tự làm giọng xa); nhắc khi người kể đọc hộ lời nhân vật; độ dài tính 159 tiếng/phút.
 - 0.5.2 (2026-12-24): `lam_sach.py` so tên người nói với bảng `VAI` của `net25d.js`. Trước đó `--cast` trỏ tới `channel/cast.js` đã gỡ, cổng vẫn báo ok mà không kiểm gì; nay thiếu file là lỗi, tên không trùng mã vai phải khai `# VAI …` trong `NGUOI_NOI.txt`. Phép thử `tools/thu_lam_sach.py`. Bỏ dòng nhắc `MUC_SAU_VIET_SCRIPT.md` (file không còn).
